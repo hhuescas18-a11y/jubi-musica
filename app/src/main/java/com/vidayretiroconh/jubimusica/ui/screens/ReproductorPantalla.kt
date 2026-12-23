@@ -1,3 +1,5 @@
+@file:OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
+
 package com.vidayretiroconh.jubimusica.ui.screens
 
 import android.app.Activity
@@ -26,6 +28,7 @@ import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.awaitEachGesture
@@ -687,12 +690,13 @@ private fun BoxScope.Paneles(
         ) {
             BotonBarra(Icons.Rounded.KeyboardArrowDown, "Regresar", 34.dp) { vibrar(Toque.CLIC); vm.regresar() }
             Column(Modifier.weight(1f).padding(horizontal = 4.dp)) {
+                // si el nombre no cabe, se desliza solito (como en las pantallas de los autos)
                 Text(
                     c.titulo, fontFamily = Titulos, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = Jc.Texto,
-                    maxLines = 1, overflow = TextOverflow.Ellipsis,
+                    maxLines = 1, modifier = Modifier.basicMarquee(iterations = Int.MAX_VALUE, initialDelayMillis = 2500, repeatDelayMillis = 3000),
                 )
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    if (c.artista.isNotBlank()) Text(c.artista, fontSize = 13.sp, color = Jc.Oro, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
+                    if (c.artista.isNotBlank()) Text(c.artista, fontSize = 13.sp, color = Jc.Oro, maxLines = 1, modifier = Modifier.weight(1f, fill = false).basicMarquee(iterations = Int.MAX_VALUE, initialDelayMillis = 3500, repeatDelayMillis = 3000))
                     if (dormirEn != null) {
                         Spacer(Modifier.width(6.dp))
                         val falta = ((dormirEn - System.currentTimeMillis()) / 60_000).coerceAtLeast(0)

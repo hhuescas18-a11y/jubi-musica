@@ -16,7 +16,7 @@ import kotlin.math.sin
  * cada una debe salir exactamente a la mitad del sonido original (el espectro y su regreso no deben dañar nada).
  */
 class SeparadorTest {
-    @Test fun espectro_ida_y_vuelta_perfecto() = runBlocking {
+    @Test fun espectro_ida_y_vuelta_perfecto(): Unit = runBlocking {
         val n = 44100 * 15 // 15 segundos (más de un pedazo de 512 cuadros)
         val pcm = ShortArray(n * 2) { i ->
             val t = (i / 2) / 44100.0

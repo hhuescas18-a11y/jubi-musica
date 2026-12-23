@@ -161,7 +161,8 @@ fun HojaKaraoke(vm: AppViewModel, c: Cancion, a: Ajustes) {
             Spacer(Modifier.height(14.dp))
             val (cuantas, bytes) = remember(listos) { SeparadorVoz.espacioUsado(ctx) }
             Text(
-                "Karaoke listo en $cuantas ${if (cuantas == 1) "canción" else "canciones"} · ${"%.0f".format(bytes / 1_048_576.0)} MB. Cada minuto de canción ocupa unos 21 MB.",
+                (if (cuantas == 0) "Todavía ninguna canción tiene karaoke." else "Karaoke listo en $cuantas ${if (cuantas == 1) "canción" else "canciones"} · ${"%.0f".format(bytes / 1_048_576.0)} MB.") +
+                    " Cada minuto de canción ocupa unos 21 MB en tu celular.",
                 fontSize = 12.sp, lineHeight = 17.sp, color = Jc.TextoSuave,
             )
             if (listo) {

@@ -284,7 +284,7 @@ fun PantallaAjustes(vm: AppViewModel) {
             val ctx = androidx.compose.ui.platform.LocalContext.current
             val listos by vm.karaokeListos.collectAsState()
             val (n, bytes) = androidx.compose.runtime.remember(listos) { com.vidayretiroconh.jubimusica.data.SeparadorVoz.espacioUsado(ctx) }
-            Text("$n ${if (n == 1) "canción lista" else "canciones listas"} · ${"%.0f".format(bytes / 1_048_576.0)} MB", fontSize = 15.sp, color = Jc.Texto)
+            Text(if (n == 0) "Todavía ninguna canción con karaoke" else "$n ${if (n == 1) "canción lista" else "canciones listas"} · ${"%.0f".format(bytes / 1_048_576.0)} MB", fontSize = 15.sp, color = Jc.Texto)
             Text("Prepara una canción desde el micrófono del reproductor. Todo se hace dentro de tu celular.", fontSize = 13.sp, lineHeight = 18.sp, color = Jc.TextoSuave)
             if (n > 0) {
                 Spacer(Modifier.height(12.dp))
