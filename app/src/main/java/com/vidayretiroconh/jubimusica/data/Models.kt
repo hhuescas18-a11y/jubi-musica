@@ -28,6 +28,7 @@ data class Cancion(
     val vecesEscuchada: Int = 0,
     val msEscuchado: Long = 0,      // tiempo real escuchado, medido segundo a segundo
     val favorita: Boolean = false,
+    val desfaseMs: Long = 0,        // cuánto se ha movido la letra a mano (solo para mostrarlo)
 ) {
     /** Lo que se guarda en info.json dentro del paquete (sin uris: así se puede restaurar). */
     fun infoJson(): JSONObject = JSONObject()
@@ -43,6 +44,7 @@ data class Cancion(
         .put("vecesEscuchada", vecesEscuchada)
         .put("msEscuchado", msEscuchado)
         .put("favorita", favorita)
+        .put("desfaseMs", desfaseMs)
         .put("version", 1)
 
     /** Copia completa para el índice rápido del celular (incluye uris). */
@@ -73,6 +75,7 @@ data class Cancion(
             vecesEscuchada = o.optInt("vecesEscuchada"),
             msEscuchado = o.optLong("msEscuchado"),
             favorita = o.optBoolean("favorita"),
+            desfaseMs = o.optLong("desfaseMs"),
         )
     }
 }
@@ -121,10 +124,39 @@ data class Carpeta(
     }
 }
 
-/** Una línea de letra con su tiempo de inicio. */
-data class LineaLetra(val tiempoMs: Long, val texto: String)
+/** Una palabra con el momento en que se canta. */
+data class Palabra(val ms: Long, val texto: String)
+
+/** Una línea de letra con su tiempo de inicio (y, si se conocen, los tiempos de cada palabra). */
+data class LineaLetra(val tiempoMs: Long, val texto: String, val palabras: List<Palabra> = emptyList())
 
 data class Letra(val lineas: List<LineaLetra>, val sincronizada: Boolean) {
+    /** ¿Trae tiempos reales palabra por palabra (LRC mejorado)? */
+    val palabraPorPalabra: Boolean get() = lineas.any { it.palabras.isNotEmpty() }
+
+    /**
+     * Las palabras de una línea con su momento. Si la letra no los trae, se calculan:
+     * el tiempo de la línea se reparte entre sus palabras según lo largas que son.
+     * Devuelve también cuándo termina de cantarse la línea.
+     */
+    fun palabrasDe(i: Int): Pair<List<Palabra>, Long> {
+        val l = lineas.getOrNull(i) ?: return emptyList<Palabra>() to 0L
+        val siguiente = lineas.getOrNull(i + 1)?.tiempoMs
+        val dur = ((siguiente ?: (l.tiempoMs + 4000)) - l.tiempoMs).coerceIn(600, 7000)
+        if (l.palabras.isNotEmpty()) {
+            val fin = siguiente?.let { minOf(it, l.palabras.last().ms + 1200) } ?: (l.palabras.last().ms + 1200)
+            return l.palabras to fin
+        }
+        val trozos = l.texto.split(' ').filter { it.isNotBlank() }
+        if (trozos.isEmpty()) return emptyList<Palabra>() to l.tiempoMs + dur
+        val canto = (dur * .88f).toLong()
+        val pesos = trozos.map { w -> w.count { it.isLetterOrDigit() }.coerceAtLeast(1) + 1.5f }
+        val total = pesos.sum()
+        var t = l.tiempoMs.toFloat()
+        val res = trozos.mapIndexed { k, w -> Palabra(t.toLong(), w).also { t += canto * pesos[k] / total } }
+        return res to l.tiempoMs + canto
+    }
+
     /** Índice de la línea que se está cantando en [posMs]; -1 antes de la primera. */
     fun indiceEn(posMs: Long): Int {
         if (!sincronizada || lineas.isEmpty()) return -1

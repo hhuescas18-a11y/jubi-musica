@@ -16,7 +16,7 @@ android {
         minSdk = 29          // Android 10 en adelante
         targetSdk = 35
         versionCode = (System.getenv("JUBI_VERSION_CODE") ?: "1").toInt()
-        versionName = "3"
+        versionName = "4"
     }
 
     signingConfigs {
@@ -75,6 +75,9 @@ dependencies {
     implementation("androidx.media3:media3-ui:1.5.1")
     implementation("androidx.media3:media3-transformer:1.5.1")
     implementation("androidx.media3:media3-effect:1.5.1")
+    // Traductor sin internet (los modelos de idioma se bajan una sola vez, gratis y sin anuncios)
+    implementation("com.google.mlkit:translate:17.0.3")
+    implementation("com.google.mlkit:language-id:17.0.6")
     implementation("io.coil-kt:coil-compose:2.7.0")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
 

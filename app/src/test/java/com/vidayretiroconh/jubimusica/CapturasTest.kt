@@ -83,18 +83,32 @@ class CapturasTest {
         sincronizada = true,
     )
 
+    private val sonne = Letra(
+        listOf(
+            "Alle warten auf das Licht", "Fürchtet euch, fürchtet euch nicht", "Die Sonne scheint mir aus den Augen",
+            "Sie wird heut Nacht nicht untergehen", "Und die Welt zählt laut bis zehn", "Eins, hier kommt die Sonne",
+            "Zwei, hier kommt die Sonne", "Drei, sie ist der hellste Stern von allen",
+        ).mapIndexed { i, t -> LineaLetra(i * 5000L, t) },
+        sincronizada = true,
+    )
+    private val sonneEs = listOf(
+        "Todos esperan la luz", "No tengan miedo, no tengan miedo", "El sol me brilla en los ojos",
+        "Hoy en la noche no se pondrá", "Y el mundo cuenta en voz alta hasta diez", "Uno, aquí viene el sol",
+        "Dos, aquí viene el sol", "Tres, es la estrella más brillante de todas",
+    )
+
     private fun cancion(id: String, t: String, ar: String, dur: Long, video: Boolean, ms: Long, veces: Int, fav: Boolean) = Cancion(
         id = id, carpetaNombre = t, carpetaUri = "", mediaUri = "", nombreArchivo = "original.mp4",
         titulo = t, artista = ar, duracionMs = dur, esVideo = video, estadoLetra = EstadoLetra.SINCRONIZADA,
         vecesEscuchada = veces, msEscuchado = ms, favorita = fav,
     )
 
-    private fun vm(actual: Cancion? = canciones[0]): AppViewModel {
+    private fun vm(actual: Cancion? = canciones[0], l: Letra = letra, trad: List<String>? = null, pos: Long = 26_500): AppViewModel {
         com.vidayretiroconh.jubimusica.ui.screens.ModoCaptura.activo = true
         val v = AppViewModel(ApplicationProvider.getApplicationContext())
         Thread.sleep(400) // deja terminar la carga inicial (sin carpeta) antes de poner los datos de ejemplo
         regla.waitForIdle()
-        v.demo(canciones, carpetas, actual, letra, 26_500, sonando = false)
+        v.demo(canciones, carpetas, actual, l, pos, sonando = false, traduccion = trad, idioma = if (trad != null) "de" else null)
         v.cambiarAjustes { it.copy(nombre = "Horacio", efecto = Efecto.AGUA, resalte = Resalte.SOMBRA) }
         return v
     }
@@ -192,6 +206,26 @@ class CapturasTest {
     @Test @Config(qualifiers = DE_PIE) fun e08_eclipse() { vm(); efecto("e08_eclipse", Efecto.ECLIPSE) }
     @Test @Config(qualifiers = DE_PIE) fun e09_nebulosa() { vm(); efecto("e09_nebulosa", Efecto.BRUMA) }
 
+    // ── v4: letra de lujo ──
+    @Test @Config(qualifiers = DE_PIE) fun p26_relleno_karaoke() {
+        val v = vm(); escena(v, vertical = Escena.SOLO_LETRA); v.cambiarAjustes { it.copy(efecto = Efecto.BRUMA) }
+        foto("p26_relleno_karaoke") { PantallaReproductor(v) }
+    }
+    @Test @Config(qualifiers = DE_PIE) fun p27_traduccion_ambas() {
+        val v = vm(canciones[1], sonne, sonneEs, 27_800); escena(v, vertical = Escena.VIDEO_LETRA); v.cambiarAjustes { it.copy(videoVertical = .4f) }
+        foto("p27_traduccion_ambas") { PantallaReproductor(v) }
+    }
+    @Test @Config(qualifiers = DE_PIE) fun p28_palabra_clasica_izq() {
+        val v = vm(); escena(v, vertical = Escena.SOLO_LETRA)
+        v.cambiarAjustes { it.copy(estiloKaraoke = com.vidayretiroconh.jubimusica.data.Karaoke.PALABRA, fuenteLetra = com.vidayretiroconh.jubimusica.data.FuenteLetra.CLASICA, alinearIzquierda = true, colorLetra = 0xFFFFFFFF, efecto = Efecto.HALO) }
+        foto("p28_palabra_clasica_izq") { PantallaReproductor(v) }
+    }
+    @Test @Config(qualifiers = LARGO) fun p29_hoja_letra() {
+        val v = vm(canciones[1], sonne, sonneEs, 27_800)
+        foto("p29_hoja_letra") { com.vidayretiroconh.jubimusica.ui.screens.HojaLetra(v.ajustes.value, v, canciones[1], sonne, "de", true, false) }
+    }
+    @Test @Config(qualifiers = DE_PIE) fun p31_toca_al_ritmo() { val v = vm(); foto("p31_toca_al_ritmo") { com.vidayretiroconh.jubimusica.ui.screens.PantallaSincronizar(v, "1") } }
+
     // ── Acostado ──
     @Test @Config(qualifiers = ACOSTADO) fun h10_dividida_60() { val v = vm(); escena(v, horizontal = Escena.VIDEO_LETRA); foto("h10_dividida_60") { PantallaReproductor(v) } }
     @Test @Config(qualifiers = ACOSTADO) fun h11_dividida_70_izquierda() {
@@ -207,6 +241,11 @@ class CapturasTest {
     @Test @Config(qualifiers = ACOSTADO) fun h16_subtitulo_luz() {
         val v = vm(); escena(v, horizontal = Escena.SUBTITULO); v.cambiarAjustes { it.copy(luzIntensidad = 1f) }
         foto("h16_subtitulo_luz") { PantallaReproductor(v) }
+    }
+    @Test @Config(qualifiers = ACOSTADO) fun h17_subtitulo_traducido() {
+        val v = vm(canciones[1], sonne, sonneEs, 27_800); escena(v, horizontal = Escena.SUBTITULO)
+        v.cambiarAjustes { it.copy(resalte = Resalte.CAPSULA) }
+        foto("h17_subtitulo_traducido") { PantallaReproductor(v) }
     }
     @Test @Config(qualifiers = ACOSTADO) fun h14_hoja_vista() { val v = vm(); escena(v, horizontal = Escena.VIDEO_LETRA); foto("h14_hoja_vista") { HojaEscenas(v.ajustes.value, true, true, v) } }
 }

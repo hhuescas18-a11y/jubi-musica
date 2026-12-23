@@ -51,6 +51,19 @@ data class Version(val numero: Int, val nombre: String, val titulo: String, val 
 object Versiones {
     val lista = listOf(
         Version(
+            5, "4", "Letra de lujo y traductor", "23 de diciembre de 2026",
+            listOf(
+                "Karaoke de verdad: el color llena la línea letra por letra al ritmo de la voz (Relleno), palabra por palabra con brillo (Palabra) o toda de una vez (Línea).",
+                "Si la letra trae tiempos de cada palabra (LRC mejorado), se usan exactos; si no, la app los calcula sola.",
+                "Estilos de letra: 4 tipografías (Moderna, Suave, Clásica y A mano), color de la línea que se canta, qué tan visibles son las demás líneas y acomodo al centro o a la izquierda.",
+                "Traductor dentro del celular: detecta el idioma de la canción y la traduce al español, gratis y sin anuncios. Después de bajar cada idioma una vez, funciona sin internet.",
+                "4 formas de ver la traducción: original y abajo traducida, traducida y abajo original, solo traducida o solo original. También en los subtítulos.",
+                "Medidor «¿La letra va desfasada?» con explicación ⓘ, pasos de una décima y de medio segundo, y botón para regresarla a su lugar original.",
+                "«Toca al ritmo» rehecho: tutorial animado, modo palabra por palabra, velocidad lenta para practicar, cuenta regresiva 3-2-1, revisión escuchándola y corrección fina antes de guardar.",
+                "Todo lo de la letra junto en el menú ⋮ › Letra: tamaño, estilo, traducción y tiempos.",
+            ),
+        ),
+        Version(
             4, "3", "Efectos de obra de arte y carpetas vivas", "23 de diciembre de 2026",
             listOf(
                 "9 efectos nuevos que escuchan la canción de verdad: Agua (cada golpe del bajo cae como gota y abre anillos con reflejos), Aurora, Seda, Halo, Polvo de estrellas, Lava, Cristal, Eclipse y Nebulosa.",

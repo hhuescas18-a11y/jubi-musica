@@ -17,6 +17,15 @@ enum class Efecto { NINGUNO, AGUA, AURORA, SEDA, HALO, ESTRELLAS, LAVA, CRISTAL,
 /** De qué colores se pinta el efecto. */
 enum class ColorEfecto { ACENTO, DUO, ARCOIRIS }
 
+/** Cómo avanza el color dentro de la línea que se canta. */
+enum class Karaoke { LINEA, RELLENO, PALABRA }
+
+/** Tipografía de la letra de las canciones. */
+enum class FuenteLetra { MODERNA, SUAVE, CLASICA, MANUSCRITA }
+
+/** Cómo se ve la traducción de la letra. */
+enum class Traduccion { ORIGINAL, TRADUCIDA, AMBAS, AMBAS_INVERTIDA }
+
 /** Cómo resalta la línea que se está cantando. */
 enum class Resalte { NINGUNO, SOMBRA, CAPSULA, RESPLANDOR }
 
@@ -53,6 +62,14 @@ data class Ajustes(
     val resalte: Resalte = Resalte.SOMBRA,
     val resalteFuerza: Float = .6f,
     val tonoNatural: Boolean = true,            // al cambiar la velocidad, la voz conserva su tono
+    // ── Letra (v4) ──
+    val estiloKaraoke: Karaoke = Karaoke.RELLENO,
+    val fuenteLetra: FuenteLetra = FuenteLetra.MODERNA,
+    val colorLetra: Long = 0L,                  // 0 = el color de acento
+    val alinearIzquierda: Boolean = false,
+    val opacidadOtras: Float = .68f,            // qué tan visibles son las líneas que no se cantan
+    val modoTraduccion: Traduccion = Traduccion.AMBAS,
+    val traducirSolo: Boolean = true,           // traduce sola la letra en otro idioma
     val gestosVideo: Boolean = true,
     val ventanaFlotante: Boolean = true,
     // ── Apariencia ──
@@ -111,6 +128,13 @@ class Preferencias(context: Context) {
             resalte = enumDe("resalte", d.resalte),
             resalteFuerza = sp.getFloat("resalteFuerza", d.resalteFuerza),
             tonoNatural = sp.getBoolean("tonoNatural", d.tonoNatural),
+            estiloKaraoke = enumDe("estiloKaraoke", d.estiloKaraoke),
+            fuenteLetra = enumDe("fuenteLetra", d.fuenteLetra),
+            colorLetra = sp.getLong("colorLetra", d.colorLetra),
+            alinearIzquierda = sp.getBoolean("alinearIzquierda", d.alinearIzquierda),
+            opacidadOtras = sp.getFloat("opacidadOtras", d.opacidadOtras),
+            modoTraduccion = enumDe("modoTraduccion", d.modoTraduccion),
+            traducirSolo = sp.getBoolean("traducirSolo", d.traducirSolo),
             gestosVideo = sp.getBoolean("gestosVideo", d.gestosVideo),
             ventanaFlotante = sp.getBoolean("ventanaFlotante", d.ventanaFlotante),
             acento = sp.getLong("acento", d.acento),
@@ -156,6 +180,13 @@ class Preferencias(context: Context) {
             .putString("resalte", n.resalte.name)
             .putFloat("resalteFuerza", n.resalteFuerza)
             .putBoolean("tonoNatural", n.tonoNatural)
+            .putString("estiloKaraoke", n.estiloKaraoke.name)
+            .putString("fuenteLetra", n.fuenteLetra.name)
+            .putLong("colorLetra", n.colorLetra)
+            .putBoolean("alinearIzquierda", n.alinearIzquierda)
+            .putFloat("opacidadOtras", n.opacidadOtras)
+            .putString("modoTraduccion", n.modoTraduccion.name)
+            .putBoolean("traducirSolo", n.traducirSolo)
             .putBoolean("gestosVideo", n.gestosVideo)
             .putBoolean("ventanaFlotante", n.ventanaFlotante)
             .putLong("acento", n.acento)

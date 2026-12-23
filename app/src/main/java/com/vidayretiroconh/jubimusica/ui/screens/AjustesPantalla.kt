@@ -116,6 +116,13 @@ fun PantallaAjustes(vm: AppViewModel) {
             PanelLuz(a, vm)
         }
 
+        // ───────── Letra de las canciones ─────────
+        Seccion("Letra de las canciones", "Cómo avanza el color, tipografía y traducción") {
+            PanelEstiloLetra(a, vm)
+            Linea()
+            PanelTraduccion(a, vm, null, false, false, general = true)
+        }
+
         // ───────── Vista por defecto ─────────
         Seccion("Vista del reproductor", "Cómo se acomodan video y letra. También se cambia con ▦ en el reproductor.") {
             Titulo("Celular de pie")

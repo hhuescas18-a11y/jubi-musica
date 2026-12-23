@@ -168,6 +168,7 @@ class Biblioteca(private val ctx: Context, private val prefs: Preferencias) {
             vecesEscuchada = info?.optInt("vecesEscuchada") ?: 0,
             msEscuchado = info?.optLong("msEscuchado") ?: 0,
             favorita = info?.optBoolean("favorita") ?: false,
+            desfaseMs = info?.optLong("desfaseMs") ?: 0L,
         )
     }
 
@@ -452,6 +453,14 @@ class Biblioteca(private val ctx: Context, private val prefs: Preferencias) {
     }
 
     /** Guarda el info.json de una canción (para que su tiempo escuchado sobreviva a una restauración). */
+    /** Lleva la cuenta de cuánto se ha movido la letra de una canción (para el medidor). */
+    suspend fun sumarDesfase(id: String, deltaMs: Long) = withContext(Dispatchers.IO) {
+        mutex.withLock {
+            actualizar(id) { it.copy(desfaseMs = it.desfaseMs + deltaMs) }?.let(::guardarInfo)
+            guardarSinCandado()
+        }
+    }
+
     suspend fun guardarInfoDe(id: String) = withContext(Dispatchers.IO) {
         _estado.value.canciones.firstOrNull { it.id == id }?.let(::guardarInfo)
     }

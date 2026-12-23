@@ -89,6 +89,7 @@ import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.Shuffle
 import androidx.compose.material.icons.rounded.Speed
+import androidx.compose.material.icons.rounded.Subtitles
 import androidx.compose.material.icons.rounded.SkipNext
 import androidx.compose.material.icons.rounded.SkipPrevious
 import androidx.compose.material.icons.rounded.TouchApp
@@ -148,6 +149,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -216,6 +220,11 @@ fun PantallaReproductor(vm: AppViewModel) {
     val buscando by vm.buscandoLetra.collectAsState()
     val dormirEn by vm.dormirEn.collectAsState()
     val velocidad by vm.velocidad.collectAsState()
+    val traduccion by vm.traduccion.collectAsState()
+    val idiomaLetra by vm.idiomaLetra.collectAsState()
+    val traduciendo by vm.traduciendo.collectAsState()
+    val estilo = estiloLetraDe(a, traduccion)
+    var hojaLetra by remember { mutableStateOf(false) }
     var hojaVelocidad by remember { mutableStateOf(false) }
     val c = r.cancion?.let { rc -> e.canciones.firstOrNull { it.id == rc.id } ?: rc }
     val vibrar = LocalVibrar.current
@@ -401,7 +410,7 @@ fun PantallaReproductor(vm: AppViewModel) {
                 VistaLetra(
                     letra = letra, posMs = r.posicionMs, escala = a.tamanoLetraCancion,
                     buscando = buscando, sinDatos = a.sinInternet, padArriba = pa, padAbajo = pb,
-                    centrada = centrada, tocarSalta = a.tocarLetraSalta, resalte = a.resalte, fuerza = a.resalteFuerza, modifier = m,
+                    centrada = centrada && !a.alinearIzquierda, tocarSalta = a.tocarLetraSalta, est = estilo, modifier = m,
                     alTocarLinea = { vm.irA(it); vibrar(Toque.LIGERO) },
                     alBuscar = { vm.buscarLetra(c.id) },
                     alSincronizar = { vm.ir(Pantalla.Sincronizar(c.id)) },
@@ -439,7 +448,7 @@ fun PantallaReproductor(vm: AppViewModel) {
                 Escena.SOLO_VIDEO -> videoAjustable()
                 Escena.SUBTITULO -> {
                     videoAjustable()
-                    Subtitulo(letra, r.posicionMs, a.tamanoLetraCancion, padAbajo, a.resalte, a.resalteFuerza, Modifier.align(Alignment.BottomCenter))
+                    Subtitulo(letra, r.posicionMs, a.tamanoLetraCancion, padAbajo, estilo, Modifier.align(Alignment.BottomCenter))
                 }
                 Escena.SOLO_LETRA -> {
                     // de fondo, el video o la portada borrosos y oscurecidos
@@ -578,6 +587,7 @@ fun PantallaReproductor(vm: AppViewModel) {
         val hoja = rememberModalBottomSheetState(skipPartiallyExpanded = true)
         ModalBottomSheet(onDismissRequest = { menu = false; tocado() }, sheetState = hoja, containerColor = Jc.Fondo2) {
             Column(Modifier.verticalScroll(rememberScrollState()).navigationBarsPadding().padding(horizontal = 20.dp).padding(bottom = 18.dp)) {
+                OpcionMenu(Icons.Rounded.Subtitles, "Letra: estilo, traducción y tiempos") { menu = false; hojaLetra = true }
                 OpcionMenu(Icons.Rounded.Speed, "Velocidad de reproducción · ${formatoVelocidad(velocidad)}") { menu = false; hojaVelocidad = true }
                 Spacer(Modifier.height(10.dp))
                 TituloHoja("Temporizador para dormir")
@@ -587,20 +597,6 @@ fun PantallaReproductor(vm: AppViewModel) {
                     listOf(15, 30, 45, 60).forEach { m -> BotonBorde("$m min", null, Modifier.weight(1f)) { vm.dormir(m); menu = false } }
                 }
                 if (dormirEn != null) OpcionMenu(Icons.Rounded.Bedtime, "Apagar temporizador") { vm.dormir(null); menu = false }
-                Spacer(Modifier.height(16.dp))
-                TituloHoja("Tamaño de la letra de la canción")
-                Medidor(a.tamanoLetraCancion, .5f, 2f)
-                DeslizadorOro(a.tamanoLetraCancion, .5f..2f, pasos = 15) { v -> vm.cambiarAjustes { it.copy(tamanoLetraCancion = v) } }
-                if (letra?.sincronizada == true) {
-                    Spacer(Modifier.height(12.dp))
-                    TituloHoja("¿La letra va desfasada?")
-                    Text("Cada toque mueve toda la letra medio segundo. (En la Tanda 2 llega el medidor con explicación.)", fontSize = 13.sp, color = Jc.TextoSuave)
-                    Spacer(Modifier.height(8.dp))
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        BotonBorde("Antes", Icons.Rounded.FastRewind, Modifier.weight(1f)) { vm.moverLetra(-500) }
-                        BotonBorde("Después", Icons.Rounded.FastForward, Modifier.weight(1f)) { vm.moverLetra(500) }
-                    }
-                }
                 Spacer(Modifier.height(10.dp))
                 if (giroFijo) OpcionMenu(Icons.Rounded.ScreenLockRotation, "Volver al giro automático") {
                     actividad?.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED; giroFijo = false; menu = false
@@ -612,6 +608,13 @@ fun PantallaReproductor(vm: AppViewModel) {
                 OpcionMenu(Icons.Rounded.PlaylistAdd, "Agregar a una carpeta") { menu = false; aCarpeta = true }
                 OpcionMenu(Icons.Rounded.Settings, "Ajustes del reproductor") { menu = false; vm.ir(Pantalla.Ajustes) }
             }
+        }
+    }
+    // ── Hoja: Letra (estilo, traducción, desfase) ──
+    if (hojaLetra && c != null) {
+        val hoja = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+        ModalBottomSheet(onDismissRequest = { hojaLetra = false; tocado() }, sheetState = hoja, containerColor = Jc.Fondo2) {
+            HojaLetra(a, vm, c, letra, idiomaLetra, traduccion != null, traduciendo)
         }
     }
     // ── Hoja: Velocidad ──
@@ -968,13 +971,13 @@ private fun BoxScope.PortadaDeFondo(c: Cancion) {
     }
 }
 
-/** Letra encima del video, estilo cine: el renglón actual y el siguiente, sin encimarse. */
+/** Letra encima del video, estilo cine: el renglón actual (con su relleno) y el siguiente o su traducción. */
 @Composable
-private fun Subtitulo(letra: Letra?, posMs: Long, escala: Float, padAbajo: Dp, resalte: Resalte, fuerza: Float, modifier: Modifier) {
+private fun Subtitulo(letra: Letra?, posMs: Long, escala: Float, padAbajo: Dp, est: EstiloLetra, modifier: Modifier) {
     val l = letra?.takeIf { it.sincronizada && it.lineas.isNotEmpty() } ?: return
     val i = l.indiceEn(posMs)
-    val actual = l.lineas.getOrNull(i)?.texto.orEmpty()
-    val siguiente = l.lineas.getOrNull(i + 1)?.texto.orEmpty()
+    val (principal, secundario) = est.textos(l, i)
+    val siguiente = if (secundario == null) est.textos(l, i + 1).first else ""
     val sombra = Shadow(Color.Black, Offset(0f, 3f), 12f)
     val acento = Jc.Oro
     Column(
@@ -982,36 +985,47 @@ private fun Subtitulo(letra: Letra?, posMs: Long, escala: Float, padAbajo: Dp, r
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         AnimatedContent(
-            targetState = actual,
+            targetState = i,
             transitionSpec = {
                 (fadeIn(tween(260, delayMillis = 90)) + slideInVertically(tween(320)) { it / 2 }) togetherWith
                     (fadeOut(tween(140)) + slideOutVertically(tween(220)) { -it / 2 }) using SizeTransform(clip = false)
             },
             contentAlignment = Alignment.BottomCenter,
             label = "sub",
-        ) { t ->
-            if (t.isNotBlank()) Box(
+        ) { k ->
+            val (p0, s0) = est.textos(l, k)
+            if (p0.isNotBlank()) Box(
                 Modifier.fillMaxWidth().drawBehind {
-                    if (resalte == Resalte.SOMBRA || resalte == Resalte.RESPLANDOR) {
+                    if (est.resalte == Resalte.SOMBRA || est.resalte == Resalte.RESPLANDOR) {
                         val alto = size.height * .62f
-                        dibujarResalte(resalte, fuerza, Offset(size.width * .1f, (size.height - alto) / 2), Size(size.width * .8f, alto), acento)
+                        dibujarResalte(est.resalte, est.fuerza, Offset(size.width * .1f, (size.height - alto) / 2), Size(size.width * .8f, alto), acento)
                     }
                 },
                 contentAlignment = Alignment.Center,
             ) {
-                Text(
-                    t, textAlign = TextAlign.Center, fontWeight = FontWeight.Bold, fontFamily = Titulos,
-                    style = TextStyle(fontSize = (24 * escala).sp, lineHeight = (31 * escala).sp, color = Jc.OroClaro, shadow = sombra),
-                    modifier = Modifier.padding(horizontal = 26.dp)
-                        .drawBehind { if (resalte == Resalte.CAPSULA) dibujarResalte(resalte, fuerza, Offset.Zero, size, acento) }
+                Column(
+                    Modifier.padding(horizontal = 26.dp)
+                        .drawBehind { if (est.resalte == Resalte.CAPSULA) dibujarResalte(est.resalte, est.fuerza, Offset.Zero, size, acento) }
                         .padding(horizontal = 14.dp, vertical = 6.dp),
-                )
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    val texto = if (est.principalOriginal) textoCantado(l, k, posMs, est.karaoke, Color.White.copy(alpha = .92f), est.colorActual)
+                        else AnnotatedString(p0, SpanStyle(color = est.colorActual))
+                    Text(
+                        texto, textAlign = TextAlign.Center, fontWeight = FontWeight.Bold, fontFamily = est.fuente,
+                        style = TextStyle(fontSize = (24 * escala).sp, lineHeight = (31 * escala).sp, shadow = sombra),
+                    )
+                    if (s0 != null) Text(
+                        s0, textAlign = TextAlign.Center, fontStyle = FontStyle.Italic, fontWeight = FontWeight.Medium,
+                        style = TextStyle(fontSize = (15 * escala).sp, lineHeight = (20 * escala).sp, color = Color.White.copy(alpha = .78f), shadow = sombra),
+                    )
+                }
             } else Spacer(Modifier.height(1.dp))
         }
-        if (siguiente.isNotBlank()) {
+        if (siguiente.isNotBlank() && principal.isNotBlank()) {
             Spacer(Modifier.height(6.dp))
             Text(
-                siguiente, textAlign = TextAlign.Center, fontWeight = FontWeight.Medium,
+                siguiente, textAlign = TextAlign.Center, fontWeight = FontWeight.Medium, fontFamily = est.fuente,
                 style = TextStyle(fontSize = (16 * escala).sp, color = Color.White.copy(alpha = .75f), shadow = sombra),
                 modifier = Modifier.padding(horizontal = 26.dp),
             )
@@ -1028,7 +1042,7 @@ private fun Subtitulo(letra: Letra?, posMs: Long, escala: Float, padAbajo: Dp, r
 @Composable
 private fun VistaLetra(
     letra: Letra?, posMs: Long, escala: Float, buscando: Boolean, sinDatos: Boolean,
-    padArriba: Dp, padAbajo: Dp, centrada: Boolean, tocarSalta: Boolean, resalte: Resalte, fuerza: Float, modifier: Modifier,
+    padArriba: Dp, padAbajo: Dp, centrada: Boolean, tocarSalta: Boolean, est: EstiloLetra, modifier: Modifier,
     alTocarLinea: (Long) -> Unit, alBuscar: () -> Unit, alSincronizar: () -> Unit,
 ) {
     if (letra == null || letra.lineas.isEmpty()) {
@@ -1069,15 +1083,15 @@ private fun VistaLetra(
                     blendMode = BlendMode.DstIn,
                 )
             }
-        if (compacto) LetraCompacta(letra, posMs, base, centrada, tocarSalta, resalte, fuerza, marco, alTocarLinea)
-        else LetraLista(letra, posMs, base, auto, centrada, tocarSalta, resalte, fuerza, marco, alTocarLinea, alSincronizar)
+        if (compacto) LetraCompacta(letra, posMs, base, centrada, tocarSalta, est, marco, alTocarLinea)
+        else LetraLista(letra, posMs, base, auto, centrada, tocarSalta, est, marco, alTocarLinea, alSincronizar)
     }
 }
 
 @Composable
 private fun LetraLista(
     letra: Letra, posMs: Long, base: Float, auto: Float, centrada: Boolean, tocarSalta: Boolean,
-    resalte: Resalte, fuerza: Float, modifier: Modifier, alTocarLinea: (Long) -> Unit, alSincronizar: () -> Unit,
+    est: EstiloLetra, modifier: Modifier, alTocarLinea: (Long) -> Unit, alSincronizar: () -> Unit,
 ) {
     BoxWithConstraints(modifier) {
         val estado = rememberLazyListState()
@@ -1092,12 +1106,12 @@ private fun LetraLista(
             if (estado.isScrollInProgress && !autoMoviendo) pausaHasta = System.currentTimeMillis() + 4000
         }
         // La línea que se canta se lleva al centro exacto
-        LaunchedEffect(actual, letra, maxHeight) {
+        LaunchedEffect(actual, letra, maxHeight, est.modo, est.traduccion != null) {
             if (!letra.sincronizada) return@LaunchedEffect
             val espera = pausaHasta - System.currentTimeMillis()
             if (espera > 0) delay(espera)
             autoMoviendo = true
-            val i = actual.coerceAtLeast(0) + (if (!letra.sincronizada) 1 else 0)
+            val i = actual.coerceAtLeast(0)
             val altoItem = estado.layoutInfo.visibleItemsInfo.firstOrNull { it.index == i }?.size
                 ?: with(densidad) { (base * 1.16f * 1.28f).dp.roundToPx() + 6.dp.roundToPx() }
             runCatching { estado.animateScrollToItem(i, altoItem / 2) }
@@ -1121,35 +1135,53 @@ private fun LetraLista(
             itemsIndexed(letra.lineas) { i, l ->
                 val esActual = letra.sincronizada && i == actual
                 val yaPaso = letra.sincronizada && i < actual
+                val (principal, secundario) = est.textos(letra, i)
                 val color by animateColorAsState(
-                    when { !letra.sincronizada -> Jc.Texto; esActual -> Jc.OroClaro; yaPaso -> Jc.Texto.copy(alpha = .34f); else -> Jc.Texto.copy(alpha = .68f) },
+                    when {
+                        !letra.sincronizada -> Jc.Texto
+                        esActual -> est.colorActual
+                        yaPaso -> Jc.Texto.copy(alpha = est.opacidad * .5f)
+                        else -> Jc.Texto.copy(alpha = est.opacidad)
+                    },
                     tween(350), label = "c",
                 )
                 val tam by animateFloatAsState(if (esActual) 1.16f else 1f, tween(380), label = "t")
-                val luzResalte by animateFloatAsState(if (esActual) fuerza else 0f, tween(420), label = "r")
+                val luzResalte by animateFloatAsState(if (esActual) est.fuerza else 0f, tween(420), label = "r")
                 // la fila ocupa el ancho, pero solo el texto es tocable
                 Box(
                     Modifier.widthIn(max = 640.dp).fillMaxWidth().drawBehind {
-                        if (luzResalte > .01f && (resalte == Resalte.SOMBRA || resalte == Resalte.RESPLANDOR)) {
-                            dibujarResalte(resalte, luzResalte, Offset(size.width * .04f, 0f), Size(size.width * .92f, size.height), acento)
+                        if (luzResalte > .01f && (est.resalte == Resalte.SOMBRA || est.resalte == Resalte.RESPLANDOR)) {
+                            dibujarResalte(est.resalte, luzResalte, Offset(size.width * .04f, 0f), Size(size.width * .92f, size.height), acento)
                         }
                     },
                     contentAlignment = if (centrada) Alignment.Center else Alignment.CenterStart,
                 ) {
-                    Text(
-                        l.texto.ifBlank { "♪" },
-                        fontFamily = Titulos,
-                        fontSize = (base * tam).sp, lineHeight = (base * tam * 1.28f).sp,
-                        fontWeight = if (esActual) FontWeight.Bold else FontWeight.Medium,
-                        color = color,
-                        textAlign = if (centrada) TextAlign.Center else TextAlign.Start,
-                        style = TextStyle(shadow = Shadow(Color.Black.copy(alpha = .55f), Offset(0f, 2f), 10f)),
-                        modifier = Modifier
-                            .drawBehind { if (luzResalte > .01f && resalte == Resalte.CAPSULA) dibujarResalte(resalte, luzResalte, Offset.Zero, size, acento) }
+                    Column(
+                        Modifier
+                            .drawBehind { if (luzResalte > .01f && est.resalte == Resalte.CAPSULA) dibujarResalte(est.resalte, luzResalte, Offset.Zero, size, acento) }
                             .clip(RoundedCornerShape(12.dp))
                             .then(if (letra.sincronizada && tocarSalta) Modifier.clickable { alTocarLinea(l.tiempoMs) } else Modifier)
                             .padding(vertical = 4.dp, horizontal = 10.dp),
-                    )
+                        horizontalAlignment = if (centrada) Alignment.CenterHorizontally else Alignment.Start,
+                    ) {
+                        val texto = if (esActual && est.principalOriginal) textoCantado(letra, i, posMs, est.karaoke, Jc.Texto.copy(alpha = .9f), est.colorActual)
+                            else AnnotatedString(principal.ifBlank { "♪" }, SpanStyle(color = color))
+                        Text(
+                            texto,
+                            fontFamily = est.fuente,
+                            fontSize = (base * tam).sp, lineHeight = (base * tam * 1.28f).sp,
+                            fontWeight = if (esActual) FontWeight.Bold else FontWeight.Medium,
+                            textAlign = if (centrada) TextAlign.Center else TextAlign.Start,
+                            style = TextStyle(shadow = Shadow(Color.Black.copy(alpha = .55f), Offset(0f, 2f), 10f)),
+                        )
+                        if (secundario != null) Text(
+                            secundario,
+                            fontSize = (base * .64f).sp, lineHeight = (base * .82f).sp, fontStyle = FontStyle.Italic,
+                            color = (if (esActual) Color(0xFFBFD8FF) else Jc.Texto).copy(alpha = if (esActual) .92f else est.opacidad * .7f),
+                            textAlign = if (centrada) TextAlign.Center else TextAlign.Start,
+                            modifier = Modifier.padding(top = 2.dp),
+                        )
+                    }
                 }
             }
         }
@@ -1160,7 +1192,7 @@ private fun LetraLista(
 @Composable
 private fun LetraCompacta(
     letra: Letra, posMs: Long, base: Float, centrada: Boolean, tocarSalta: Boolean,
-    resalte: Resalte, fuerza: Float, modifier: Modifier, alTocarLinea: (Long) -> Unit,
+    est: EstiloLetra, modifier: Modifier, alTocarLinea: (Long) -> Unit,
 ) {
     val actual = letra.indiceEn(posMs)
     val acento = Jc.Oro
@@ -1183,28 +1215,33 @@ private fun LetraCompacta(
                     val esActual = k == 1
                     Box(
                         Modifier.fillMaxWidth().weight(if (esActual) 1.25f else 1f).drawBehind {
-                            if (esActual && linea != null && (resalte == Resalte.SOMBRA || resalte == Resalte.RESPLANDOR)) {
-                                dibujarResalte(resalte, fuerza, Offset(size.width * .03f, size.height * .12f), Size(size.width * .94f, size.height * .76f), acento)
+                            if (esActual && linea != null && (est.resalte == Resalte.SOMBRA || est.resalte == Resalte.RESPLANDOR)) {
+                                dibujarResalte(est.resalte, est.fuerza, Offset(size.width * .03f, size.height * .12f), Size(size.width * .94f, size.height * .76f), acento)
                             }
                         },
                         contentAlignment = if (centrada) Alignment.Center else Alignment.CenterStart,
                     ) {
-                        if (linea != null) Text(
-                            linea.texto.ifBlank { "♪" },
-                            fontFamily = Titulos,
-                            fontSize = (if (esActual) grande else chica).sp,
-                            lineHeight = ((if (esActual) grande else chica) * 1.2f).sp,
-                            fontWeight = if (esActual) FontWeight.Bold else FontWeight.Medium,
-                            color = when (k) { 0 -> Jc.Texto.copy(alpha = .38f); 1 -> Jc.OroClaro; else -> Jc.Texto.copy(alpha = .7f) },
-                            textAlign = if (centrada) TextAlign.Center else TextAlign.Start,
-                            maxLines = 2, overflow = TextOverflow.Ellipsis,
-                            style = TextStyle(shadow = Shadow(Color.Black.copy(alpha = .6f), Offset(0f, 2f), 8f)),
-                            modifier = Modifier
-                                .drawBehind { if (esActual && resalte == Resalte.CAPSULA) dibujarResalte(resalte, fuerza, Offset.Zero, size, acento) }
-                                .clip(RoundedCornerShape(10.dp))
-                                .then(if (tocarSalta) Modifier.clickable { alTocarLinea(linea.tiempoMs) } else Modifier)
-                                .padding(horizontal = 10.dp, vertical = 1.dp),
-                        )
+                        if (linea != null) {
+                            val principal = est.textos(letra, idx).first.ifBlank { "♪" }
+                            val colorBase = when (k) { 0 -> Jc.Texto.copy(alpha = est.opacidad * .55f); 1 -> est.colorActual; else -> Jc.Texto.copy(alpha = est.opacidad) }
+                            val texto = if (esActual && est.principalOriginal) textoCantado(letra, idx, posMs, est.karaoke, Jc.Texto.copy(alpha = .9f), est.colorActual)
+                                else AnnotatedString(principal, SpanStyle(color = colorBase))
+                            Text(
+                                texto,
+                                fontFamily = est.fuente,
+                                fontSize = (if (esActual) grande else chica).sp,
+                                lineHeight = ((if (esActual) grande else chica) * 1.2f).sp,
+                                fontWeight = if (esActual) FontWeight.Bold else FontWeight.Medium,
+                                textAlign = if (centrada) TextAlign.Center else TextAlign.Start,
+                                maxLines = 2, overflow = TextOverflow.Ellipsis,
+                                style = TextStyle(shadow = Shadow(Color.Black.copy(alpha = .6f), Offset(0f, 2f), 8f)),
+                                modifier = Modifier
+                                    .drawBehind { if (esActual && est.resalte == Resalte.CAPSULA) dibujarResalte(est.resalte, est.fuerza, Offset.Zero, size, acento) }
+                                    .clip(RoundedCornerShape(10.dp))
+                                    .then(if (tocarSalta) Modifier.clickable { alTocarLinea(linea.tiempoMs) } else Modifier)
+                                    .padding(horizontal = 10.dp, vertical = 1.dp),
+                            )
+                        }
                     }
                 }
             }
@@ -1271,6 +1308,32 @@ private fun Candado(verCandado: Long, alTocar: () -> Unit, alDesbloquear: () -> 
                     fontSize = 13.sp, color = Jc.Texto,
                     modifier = Modifier.cristal(RoundedCornerShape(50)).padding(horizontal = 14.dp, vertical = 6.dp),
                 )
+            }
+        }
+    }
+}
+
+/** Todo lo de la letra en una hoja: tamaño, estilo, traducción y desfase. */
+@Composable
+fun HojaLetra(a: Ajustes, vm: AppViewModel, c: Cancion, letra: Letra?, idioma: String?, hayTraduccion: Boolean, traduciendo: Boolean) {
+    Column(
+        Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).navigationBarsPadding().padding(horizontal = 20.dp).padding(bottom = 22.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Column(Modifier.widthIn(max = 620.dp)) {
+            Text("Letra", fontFamily = Titulos, fontSize = 24.sp, fontWeight = FontWeight.SemiBold, color = Jc.Texto)
+            Text("Así se ve la letra en todas tus canciones.", fontSize = 13.sp, color = Jc.TextoSuave)
+            Spacer(Modifier.height(14.dp))
+            TituloHoja("Tamaño de la letra")
+            Medidor(a.tamanoLetraCancion, .5f, 2f)
+            DeslizadorOro(a.tamanoLetraCancion, .5f..2f, pasos = 15) { v -> vm.cambiarAjustes { it.copy(tamanoLetraCancion = v) } }
+            Spacer(Modifier.height(10.dp))
+            PanelEstiloLetra(a, vm)
+            Box(Modifier.padding(vertical = 18.dp).fillMaxWidth().height(1.dp).background(Color.White.copy(alpha = .07f)))
+            PanelTraduccion(a, vm, idioma, hayTraduccion, traduciendo)
+            if (letra?.sincronizada == true) {
+                Box(Modifier.padding(vertical = 18.dp).fillMaxWidth().height(1.dp).background(Color.White.copy(alpha = .07f)))
+                PanelDesfase(c.desfaseMs, vm)
             }
         }
     }

@@ -7,6 +7,7 @@ package com.vidayretiroconh.jubimusica.data
  */
 object Lrc {
     private val marca = Regex("""\[(\d{1,3}):(\d{1,2})(?:[.:](\d{1,3}))?]""")
+    private val marcaPalabra = Regex("""<(\d{1,3}):(\d{1,2})(?:[.:](\d{1,3}))?>""")
     private val offsetTag = Regex("""\[offset:\s*([+-]?\d+)]""", RegexOption.IGNORE_CASE)
 
     fun leer(texto: String): Letra {
@@ -18,7 +19,18 @@ object Lrc {
             val marcas = marca.findAll(crudo).toList()
             if (marcas.isEmpty()) continue
             algunaConTiempo = true
-            val letra = crudo.substring(marcas.last().range.last + 1).trim()
+            val resto = crudo.substring(marcas.last().range.last + 1)
+            // LRC mejorado: <mm:ss.xx> antes de cada palabra
+            val palabras = mutableListOf<Palabra>()
+            val tags = marcaPalabra.findAll(resto).toList()
+            if (tags.isNotEmpty()) {
+                tags.forEachIndexed { k, m ->
+                    val fin = if (k + 1 < tags.size) tags[k + 1].range.first else resto.length
+                    val txt = resto.substring(m.range.last + 1, fin).trim()
+                    if (txt.isNotEmpty()) palabras += Palabra((aMs(m) - offset).coerceAtLeast(0), txt)
+                }
+            }
+            val letra = if (tags.isNotEmpty()) palabras.joinToString(" ") { it.texto } else resto.trim()
             for (m in marcas) {
                 val min = m.groupValues[1].toLong()
                 val seg = m.groupValues[2].toLong()
@@ -31,11 +43,17 @@ object Lrc {
                 }
                 // En LRC un offset positivo adelanta la letra
                 val t = (min * 60_000 + seg * 1000 + ms - offset).coerceAtLeast(0)
-                lineas += LineaLetra(t, letra)
+                lineas += LineaLetra(t, letra, palabras)
             }
         }
         if (!algunaConTiempo) return simple(texto)
         return Letra(lineas.sortedBy { it.tiempoMs }, sincronizada = true)
+    }
+
+    private fun aMs(m: MatchResult): Long {
+        val frac = m.groupValues[3]
+        val ms = when (frac.length) { 0 -> 0L; 1 -> frac.toLong() * 100; 2 -> frac.toLong() * 10; else -> frac.take(3).toLong() }
+        return m.groupValues[1].toLong() * 60_000 + m.groupValues[2].toLong() * 1000 + ms
     }
 
     /** Letra sin tiempos (se muestra completa, sin avanzar sola). */
@@ -46,7 +64,10 @@ object Lrc {
         appendLine("[ti:$titulo]")
         appendLine("[ar:$artista]")
         appendLine("[by:Jubi Música]")
-        for (l in letra.lineas) appendLine("[${formato(l.tiempoMs)}]${l.texto}")
+        for (l in letra.lineas) {
+            if (l.palabras.isEmpty()) appendLine("[${formato(l.tiempoMs)}]${l.texto}")
+            else appendLine("[${formato(l.tiempoMs)}]" + l.palabras.joinToString(" ") { "<${formato(it.ms)}>${it.texto}" })
+        }
     }
 
     fun formato(ms: Long): String {
@@ -58,5 +79,10 @@ object Lrc {
 
     /** Recorre toda la letra en el tiempo (para corregir si va adelantada o atrasada). */
     fun desplazar(letra: Letra, deltaMs: Long): Letra =
-        letra.copy(lineas = letra.lineas.map { it.copy(tiempoMs = (it.tiempoMs + deltaMs).coerceAtLeast(0)) })
+        letra.copy(lineas = letra.lineas.map { l ->
+            l.copy(
+                tiempoMs = (l.tiempoMs + deltaMs).coerceAtLeast(0),
+                palabras = l.palabras.map { it.copy(ms = (it.ms + deltaMs).coerceAtLeast(0)) },
+            )
+        })
 }

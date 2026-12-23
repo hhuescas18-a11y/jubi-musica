@@ -21,6 +21,11 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import com.vidayretiroconh.jubimusica.data.RecortarVideo
+import com.vidayretiroconh.jubimusica.data.Traductor
+import com.vidayretiroconh.jubimusica.data.BuscadorLetras
+import com.vidayretiroconh.jubimusica.data.Conexion
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -81,6 +86,15 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     private val _letra = MutableStateFlow<Letra?>(null)
     val letra: StateFlow<Letra?> = _letra.asStateFlow()
 
+    // ── Traducción de la letra ──
+    private val _traduccion = MutableStateFlow<List<String>?>(null)
+    /** La letra traducida, línea por línea (misma cantidad de líneas que la original). */
+    val traduccion: StateFlow<List<String>?> = _traduccion.asStateFlow()
+    private val _idiomaLetra = MutableStateFlow<String?>(null)
+    val idiomaLetra: StateFlow<String?> = _idiomaLetra.asStateFlow()
+    private val _traduciendo = MutableStateFlow(false)
+    val traduciendo: StateFlow<Boolean> = _traduciendo.asStateFlow()
+
     private val _buscandoLetra = MutableStateFlow(false)
     val buscandoLetra: StateFlow<Boolean> = _buscandoLetra.asStateFlow()
 
@@ -119,8 +133,11 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     fun demo(
         canciones: List<Cancion>, carpetas: List<Carpeta>, actual: Cancion?, letra: Letra?, posMs: Long, sonando: Boolean,
         especiales: Map<String, Carpeta> = emptyMap(),
+        traduccion: List<String>? = null, idioma: String? = null,
     ) {
         demoActivo = true
+        _traduccion.value = traduccion
+        _idiomaLetra.value = idioma
         biblio.demo(canciones, carpetas, especiales)
         demoLetra = letra
         _letra.value = letra
@@ -179,12 +196,69 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                 .distinctUntilChanged { a, b -> a.first == b.first }
                 .collect { (_, c) ->
                     _letra.value = demoLetra ?: c?.let { biblio.leerLetra(it) }
+                    if (!demoActivo) prepararTraduccion(c, _letra.value)
                     // Si la canción aún no tiene letra, se busca sola (si hay internet y está permitido)
                     if (c != null && c.estadoLetra == EstadoLetra.PENDIENTE && !prefs.ajustes.value.sinInternet) {
                         buscarLetra(c.id, silencioso = true)
                     }
                 }
         }
+    }
+
+    // ───────────── traducción ─────────────
+    private fun archivoTraduccion(id: String) = java.io.File(getApplication<Application>().filesDir, "traducciones/$id-es.txt")
+    private var trabajoTraduccion: Job? = null
+
+    private fun prepararTraduccion(c: Cancion?, l: Letra?) {
+        trabajoTraduccion?.cancel()
+        _traduccion.value = null; _idiomaLetra.value = null; _traduciendo.value = false
+        if (c == null || l == null || l.lineas.isEmpty()) return
+        trabajoTraduccion = viewModelScope.launch {
+            val f = archivoTraduccion(c.id)
+            if (f.exists()) {
+                val lineas = withContext(Dispatchers.IO) { f.readLines() }
+                // primera línea del archivo: el idioma original
+                if (lineas.size == l.lineas.size + 1) { _idiomaLetra.value = lineas[0]; _traduccion.value = lineas.drop(1); return@launch }
+            }
+            val idioma = Traductor.idioma(l.lineas.joinToString(" ") { it.texto })
+            _idiomaLetra.value = idioma
+            if (idioma != null && idioma != "es" && prefs.ajustes.value.traducirSolo) traducirAhora(c, l, idioma, silencioso = true)
+        }
+    }
+
+    /** Desde el menú: traducir la letra de la canción que suena. */
+    fun traducirLetra() {
+        val c = cancionActual() ?: return
+        val l = _letra.value ?: return
+        viewModelScope.launch {
+            val idioma = _idiomaLetra.value ?: Traductor.idioma(l.lineas.joinToString(" ") { it.texto }).also { _idiomaLetra.value = it }
+            if (idioma == null) { aviso("No pude reconocer el idioma de esta letra."); return@launch }
+            if (idioma == "es") { aviso("Esta letra ya está en español."); return@launch }
+            traducirAhora(c, l, idioma, silencioso = false)
+        }
+    }
+
+    private suspend fun traducirAhora(c: Cancion, l: Letra, idioma: String, silencioso: Boolean) {
+        if (!Traductor.soportado(idioma)) { if (!silencioso) aviso("El traductor todavía no conoce el ${Traductor.nombre(idioma).lowercase()}."); return }
+        val a = prefs.ajustes.value
+        if (!BuscadorLetras.permitido(getApplication(), a.conexion) && !silencioso) {
+            aviso("La primera vez hay que bajar el idioma (unos 30 MB). Revisa tu internet o permítelo en Ajustes › Internet.")
+        }
+        _traduciendo.value = true
+        val res = withContext(Dispatchers.IO) {
+            Traductor.traducir(l.lineas.map { it.texto }, idioma, "es", soloWifi = a.conexion != Conexion.TODAS)
+        }
+        _traduciendo.value = false
+        if (res == null || res.size != l.lineas.size) {
+            if (!silencioso) aviso("No se pudo traducir ahorita. La primera vez necesita internet para bajar el idioma.")
+            return
+        }
+        if (cancionActual()?.id != c.id) return
+        _traduccion.value = res
+        withContext(Dispatchers.IO) {
+            archivoTraduccion(c.id).apply { parentFile?.mkdirs() }.writeText((listOf(idioma) + res).joinToString("\n"))
+        }
+        if (!silencioso) aviso("Traducida del ${Traductor.nombre(idioma).lowercase()} al español.")
     }
 
     // ───────────── tiempo escuchado ─────────────
@@ -352,7 +426,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         val l = _letra.value?.takeIf { it.sincronizada } ?: return
         val nueva = Lrc.desplazar(l, deltaMs)
         _letra.value = nueva
-        viewModelScope.launch { biblio.guardarLetra(c.id, nueva) }
+        if (demoActivo) return
+        viewModelScope.launch { biblio.guardarLetra(c.id, nueva); biblio.sumarDesfase(c.id, deltaMs) }
     }
 
     // ───────────── reproducción ─────────────
