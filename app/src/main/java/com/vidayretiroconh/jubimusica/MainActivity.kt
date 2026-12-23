@@ -83,6 +83,13 @@ class MainActivity : ComponentActivity() {
     private val enVentana = mutableStateOf(false)
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        // ── Seguridad: copia modificada o alguien espiando con un depurador ──
+        if (Seguridad.espiando()) { super.onCreate(savedInstanceState); finishAndRemoveTask(); return }
+        if (!Seguridad.esOficial(this)) {
+            super.onCreate(savedInstanceState)
+            setContent { CopiaNoOficial() }
+            return
+        }
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         vm = ViewModelProvider(this)[AppViewModel::class.java]
@@ -107,11 +114,12 @@ class MainActivity : ComponentActivity() {
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
-        recibir(intent)
+        if (::vm.isInitialized) recibir(intent)
     }
 
     override fun onStart() {
         super.onStart()
+        if (!::vm.isInitialized) return
         // Conectarse al servicio mantiene viva la música en segundo plano y en la pantalla de bloqueo
         if (controlador == null) {
             controlador = MediaController.Builder(
@@ -123,7 +131,7 @@ class MainActivity : ComponentActivity() {
     /** Al salir de la app con un video sonando, sigue en una ventanita flotante. */
     override fun onUserLeaveHint() {
         super.onUserLeaveHint()
-        if (vm.debeFlotar() && packageManager.hasSystemFeature(PackageManager.FEATURE_PICTURE_IN_PICTURE)) {
+        if (::vm.isInitialized && vm.debeFlotar() && packageManager.hasSystemFeature(PackageManager.FEATURE_PICTURE_IN_PICTURE)) {
             runCatching {
                 enterPictureInPictureMode(PictureInPictureParams.Builder().setAspectRatio(Rational(16, 9)).build())
             }
@@ -149,7 +157,7 @@ class MainActivity : ComponentActivity() {
             Intent.ACTION_SEND_MULTIPLE -> IntentCompat.getParcelableArrayListExtra(i, Intent.EXTRA_STREAM, Uri::class.java) ?: emptyList()
             Intent.ACTION_VIEW -> listOfNotNull(i.data)
             else -> emptyList()
-        }
+        }.filter { it.scheme == "content" } // seguridad: solo archivos compartidos con permiso, nunca rutas directas
         if (uris.isNotEmpty()) {
             vm.agregar(uris)
             i.action = Intent.ACTION_MAIN // para no agregarlas dos veces
@@ -245,5 +253,19 @@ private fun Raiz(vm: AppViewModel) {
                 shape = RoundedCornerShape(18.dp),
             ) { Text(datos.visuals.message, fontSize = 18.sp, fontWeight = FontWeight.SemiBold) }
         }
+    }
+}
+
+/** Si alguien modificó la app y la volvió a firmar, no abre la música: avisa y nada más. */
+@androidx.compose.runtime.Composable
+private fun CopiaNoOficial() {
+    androidx.compose.foundation.layout.Box(
+        androidx.compose.ui.Modifier.fillMaxSize().background(androidx.compose.ui.graphics.Color(0xFF0C0B0A)).padding(32.dp),
+        contentAlignment = androidx.compose.ui.Alignment.Center,
+    ) {
+        androidx.compose.material3.Text(
+            "🔒 Esta copia de Jubi Música fue modificada por alguien más y no es la oficial.\n\nPor tu seguridad no se abrirá. Instala la versión original.",
+            color = androidx.compose.ui.graphics.Color.White, fontSize = 20.sp, lineHeight = 28.sp,
+        )
     }
 }

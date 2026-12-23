@@ -51,8 +51,13 @@ data class Version(val numero: Int, val nombre: String, val titulo: String, val 
 object Versiones {
     val lista = listOf(
         Version(
-            7, "6", "Tu mundo: Resumen, buscar por letra, cola y Para ti", "23 de diciembre de 2026",
+            7, "6", "Tu mundo y máxima seguridad", "23 de diciembre de 2026",
             listOf(
+                "Seguridad: el código va revuelto y encogido (quien abra el instalable no puede leerlo ni copiarlo fácil).",
+                "Seguridad: al abrir, la app revisa que siga firmada con tu llave; si alguien la modifica y la vuelve a firmar, no abre y avisa.",
+                "Seguridad: internet solo cifrado (HTTPS) y solo con certificados del sistema; nadie puede espiar con certificados falsos.",
+                "Seguridad: los datos internos no salen en respaldos, no se deja espiar con depuradores y solo acepta archivos compartidos con permiso.",
+                "Sigue sin pedir permisos de más: nada de contactos, fotos, micrófono ni ubicación.",
                 "«Tu Resumen» por semana, mes, año o desde siempre: tiempo total, tus 10 canciones y 5 artistas con barras, tu obsesión (la que más repetiste en un día), comparaciones divertidas, tu reloj de 24 horas con tu personalidad musical, tu día más musical, calendario de 12 semanas, rachas, la canción de cada mes, la que redescubriste y la que casi nunca terminas.",
                 "«Ver mi historia»: tu resumen en historias a pantalla completa, con tu canción número 1 sonando desde la mitad y los efectos de fondo.",
                 "Compartir tu resumen como imagen por WhatsApp.",

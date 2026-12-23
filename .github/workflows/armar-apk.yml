@@ -30,10 +30,16 @@ jobs:
         id: llave
         env:
           LLAVE_B64: ${{ secrets.JUBI_KEYSTORE_BASE64 }}
+          JUBI_KEYSTORE_PASSWORD: ${{ secrets.JUBI_KEYSTORE_PASSWORD }}
+          JUBI_KEY_ALIAS: ${{ secrets.JUBI_KEY_ALIAS }}
         run: |
           if [ -n "$LLAVE_B64" ]; then
             echo "$LLAVE_B64" | base64 -d > "$RUNNER_TEMP/jubi.jks"
             echo "JUBI_KEYSTORE_PATH=$RUNNER_TEMP/jubi.jks" >> "$GITHUB_ENV"
+            # huella pública de la llave (no es secreta): la app la usa para saber que es la copia oficial
+            HUELLA=$(keytool -list -v -keystore "$RUNNER_TEMP/jubi.jks" -storepass "$JUBI_KEYSTORE_PASSWORD" -alias "$JUBI_KEY_ALIAS" | grep -m1 "SHA256:" | sed 's/.*SHA256: *//' | tr -d ':' | tr 'A-F' 'a-f')
+            echo "Huella: $HUELLA"
+            echo "JUBI_FIRMA_SHA256=$HUELLA" >> "$GITHUB_ENV"
             echo "firmado=si" >> "$GITHUB_OUTPUT"
           else
             echo "::warning::No hay llave de firma (secreto JUBI_KEYSTORE_BASE64). Se arma versión de prueba."
@@ -55,6 +61,11 @@ jobs:
           if [ "${{ steps.llave.outputs.firmado }}" = "si" ]; then
             gradle --no-daemon assembleRelease 2>&1 | tee /tmp/armado.txt
             cp app/build/outputs/apk/release/app-release.apk "JubiMusica-v${{ steps.version.outputs.nombre }}-armado${{ github.run_number }}.apk"
+            # comprobación de seguridad: la firma real del APK debe ser la misma huella que la app revisa al abrir
+            APKSIGNER=$(ls $ANDROID_HOME/build-tools/*/apksigner | sort -V | tail -1)
+            REAL=$($APKSIGNER verify --print-certs app/build/outputs/apk/release/app-release.apk | grep -m1 "SHA-256 digest" | sed 's/.*: *//' | tr -d ':' | tr 'A-F' 'a-f')
+            echo "Huella real del APK: $REAL"
+            if [ -n "$JUBI_FIRMA_SHA256" ] && [ "$REAL" != "$JUBI_FIRMA_SHA256" ]; then echo "::error::La huella no coincide; no se publica"; exit 1; fi
           else
             gradle --no-daemon assembleDebug 2>&1 | tee /tmp/armado.txt
             cp app/build/outputs/apk/debug/app-debug.apk "JubiMusica-prueba-v${{ github.run_number }}.apk"

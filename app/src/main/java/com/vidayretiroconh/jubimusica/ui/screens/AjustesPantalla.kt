@@ -279,6 +279,21 @@ fun PantallaAjustes(vm: AppViewModel) {
             BotonBorde("Usar otra carpeta", Icons.Rounded.FolderOpen, Modifier.fillMaxWidth()) { cambiarCarpeta.launch(null) }
         }
 
+        Seccion("Seguridad", "Lo que protege a tu app") {
+            val ctx = androidx.compose.ui.platform.LocalContext.current
+            val estado = androidx.compose.runtime.remember { com.vidayretiroconh.jubimusica.Seguridad.estado(ctx) }
+            estado.forEach { (t, ok) ->
+                Row(Modifier.padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text(if (ok) "✓" else "•", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = if (ok) Color(0xFF6BD39A) else Jc.TextoSuave, modifier = Modifier.width(24.dp))
+                    Text(t, fontSize = 14.sp, lineHeight = 19.sp, color = Jc.Texto)
+                }
+            }
+            Text(
+                "Además: solo tú tienes la llave que firma la app (nadie puede instalar una «actualización» falsa encima de la tuya) y el código fuente vive en tu repositorio privado.",
+                fontSize = 12.sp, lineHeight = 17.sp, color = Jc.TextoSuave, modifier = Modifier.padding(top = 6.dp),
+            )
+        }
+
         Seccion("Acerca de", null) {
             val v = Versiones.actual
             Row(verticalAlignment = Alignment.CenterVertically) {

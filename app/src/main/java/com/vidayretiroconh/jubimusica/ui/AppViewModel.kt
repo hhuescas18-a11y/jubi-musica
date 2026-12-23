@@ -120,6 +120,11 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     private val player get() = Reproductor.obtener(getApplication())
 
+    // (se declara antes del init: refrescar() la usa desde el arranque)
+    private val _cola = MutableStateFlow<List<EntradaCola>>(emptyList())
+    /** Lo que sigue después de la canción actual (en el orden real, también en aleatorio). */
+    val cola: StateFlow<List<EntradaCola>> = _cola.asStateFlow()
+
     /** Velocidad de reproducción (0.1× a 4×). Vuelve a 1× cada vez que se abre la app. */
     private val _velocidad = MutableStateFlow(1f)
     val velocidad: StateFlow<Float> = _velocidad.asStateFlow()
@@ -218,9 +223,6 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     // ───────────── cola de reproducción ─────────────
-    private val _cola = MutableStateFlow<List<EntradaCola>>(emptyList())
-    /** Lo que sigue después de la canción actual (en el orden real, también en aleatorio). */
-    val cola: StateFlow<List<EntradaCola>> = _cola.asStateFlow()
 
     private fun calcularCola(p: Player): List<EntradaCola> {
         val porId = biblio.estado.value.canciones.associateBy { it.id }

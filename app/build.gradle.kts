@@ -32,9 +32,17 @@ android {
 
     buildTypes {
         release {
-            isMinifyEnabled = false
+            // Seguridad: el código se encoge y se revuelve (R8). Quien abra el instalable ve nombres sin sentido.
+            isMinifyEnabled = true
+            isShrinkResources = true
+            isDebuggable = false
             if (llavePath != null) signingConfig = signingConfigs.getByName("jubi")
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+            // Huella de la llave oficial: la app revisa al abrir que nadie la haya vuelto a firmar
+            buildConfigField("String", "FIRMA_OFICIAL", "\"${System.getenv("JUBI_FIRMA_SHA256") ?: ""}\"")
+        }
+        debug {
+            buildConfigField("String", "FIRMA_OFICIAL", "\"\"")
         }
     }
 
@@ -43,7 +51,7 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
     kotlinOptions { jvmTarget = "17" }
-    buildFeatures { compose = true }
+    buildFeatures { compose = true; buildConfig = true }
     testOptions {
         unitTests {
             isIncludeAndroidResources = true
