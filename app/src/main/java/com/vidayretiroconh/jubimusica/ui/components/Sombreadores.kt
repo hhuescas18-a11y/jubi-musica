@@ -34,6 +34,9 @@ float ruido(float2 p) {
     return mix(mix(hash(i), hash(i + float2(1.0, 0.0)), u.x),
                mix(hash(i + float2(0.0, 1.0)), hash(i + float2(1.0, 1.0)), u.x), u.y);
 }
+// exp y pow con el exponente acotado: nunca se desbordan (en ninguna tarjeta gráfica)
+float ex(float x) { return exp(max(x, -40.0)); }
+float pw(float b, float e) { return exp2(max(e * log2(max(b, 0.000001)), -40.0)); }
 // La luz se suma encima: alfa = lo que oscurece el fondo, pero nunca menor que la luz (color premultiplicado válido)
 half4 salida(float3 luz, float sombra) {
     float3 l = clamp(luz * inten, 0.0, 1.0);
@@ -62,7 +65,7 @@ float onda(float2 p, float4 g) {
     float vivo = step(0.0, edad) * step(edad, 4.5);
     float d = length(p - g.xy);
     float fr = d - edad * 0.42;
-    float env = exp(-fr * fr * 22.0) * exp(-edad * 0.85) * g.w * vivo;
+    float env = ex(-fr * fr * 22.0) * ex(-edad * 0.85) * g.w * vivo;
     return env * cos(fr * 48.0) * 0.03 / (1.0 + d * 1.5);
 }
 float altura(float2 p) {
@@ -80,11 +83,11 @@ half4 main(float2 fc) {
     float3 n = normalize(float3(-hx / e, -hy / e, 1.0));
     float3 L = normalize(float3(-0.35, -0.55, 0.75));
     float3 R = reflect(-L, n);
-    float brillo = pow(max(R.z, 0.0), 70.0);
+    float brillo = pw(max(R.z, 0.0), 70.0);
     float pend = clamp(length(float2(hx, hy)) / e, 0.0, 3.0);
     float r = length(p);
-    float3 luz = c1 * (0.10 + 0.28 * graves + 0.10 * golpe) * exp(-r * r * 2.2);
-    luz += mix(c1, c2, clamp(p.y + 0.5, 0.0, 1.0)) * pend * 0.55;
+    float3 luz = c1 * (0.10 + 0.28 * graves + 0.10 * golpe) * ex(-r * r * 2.2);
+    luz += mix(c1, c2, clamp(p.y + 0.5, 0.0, 1.0)) * pw(pend / 3.0, 1.4) * 1.1;
     luz += float3(1.0, 0.96, 0.88) * brillo * 1.4;
     luz *= 1.0 - smoothstep(0.55, 1.25, r) * 0.6;
     float sombra = 0.25 + 0.2 * smoothstep(0.3, 1.2, r);
@@ -105,12 +108,12 @@ half4 main(float2 fc) {
         float y0 = 0.30 + fi * 0.16 + (forma0 - 0.5) * 0.45 + 0.05 * sin(x * 2.0 + t * 0.3 + fi);
         float sube = max(y0 - uv.y, 0.0);
         float bajo = max(uv.y - y0, 0.0);
-        float forma = exp(-sube * 5.5) * exp(-bajo * bajo * 900.0);
-        float rayos = 0.45 + 0.75 * pow(fbm(float2(x * 14.0 + fi * 5.0, t * 0.22 + fi)), 1.5);
+        float forma = ex(-sube * 5.5) * ex(-bajo * bajo * 900.0);
+        float rayos = 0.45 + 0.75 * pw(fbm(float2(x * 14.0 + fi * 5.0, t * 0.22 + fi)), 1.5);
         float e = i == 0 ? graves : (i == 1 ? medios : agudos);
         float fuerza = 0.35 + e * 1.3 + golpe * 0.25;
         float3 col = mix(c1, c2, fi * 0.5);
-        col = mix(col, float3(1.0), exp(-bajo * bajo * 3000.0) * 0.35);
+        col = mix(col, float3(1.0), ex(-bajo * bajo * 3000.0) * 0.35);
         luz += col * forma * rayos * fuerza * 0.62;
     }
     // estrellitas lejanas
@@ -139,9 +142,10 @@ half4 main(float2 fc) {
         grad += -2.0 * r * r * d / (dd * dd);
     }
     float borde = smoothstep(0.9, 1.15, f);
-    float3 n = normalize(float3(-grad * 0.04, 1.0));
+    float inclina = clamp(1.25 / f, 0.0, 1.0) * 0.85;
+    float3 n = normalize(float3(-normalize(grad + float2(0.00001, 0.0)) * inclina, 1.0));
     float3 L = normalize(float3(-0.4, -0.6, 0.7));
-    float brillo = pow(max(reflect(-L, n).z, 0.0), 30.0);
+    float brillo = pw(max(reflect(-L, n).z, 0.0), 30.0);
     float3 col = mix(c1, c2, clamp(0.5 + p.y * 1.2 + 0.25 * sin(t * 0.2), 0.0, 1.0));
     float3 luz = col * borde * (0.55 + 0.45 * dot(n, L));
     luz += float3(1.0, 0.95, 0.9) * brillo * borde * 0.9;
@@ -160,9 +164,9 @@ half4 main(float2 fc) {
     float fil = fbm(float2(a * 3.0 + t * 0.08, r * 4.0 - t * 0.35));
     float fil2 = fbm(float2(a * 7.0 - t * 0.05, r * 9.0 - t * 0.6));
     float fuera = max(r - R, 0.0);
-    float corona = exp(-fuera * (7.0 - agudos * 3.0)) * (0.35 + 1.8 * fil * fil2);
-    float anillo = exp(-abs(r - R) * 120.0);
-    float3 col = mix(c2, c1, exp(-fuera * 6.0));
+    float corona = ex(-fuera * (7.0 - agudos * 3.0)) * (0.35 + 1.8 * fil * fil2);
+    float anillo = ex(-abs(r - R) * 120.0);
+    float3 col = mix(c2, c1, ex(-fuera * 6.0));
     col = mix(col, float3(1.0, 0.97, 0.9), anillo * 0.8);
     float3 luz = col * (corona * (0.5 + energia) + anillo * 1.4);
     float ang = t * 0.15;

@@ -58,7 +58,7 @@ object Versiones {
                 "Intensidad visual de 10 % a 100 % y colores del efecto: tu color, dúo o arcoíris.",
                 "Resaltar la línea que se canta: sombra suave, cápsula de cristal o resplandor de tu color, con su fuerza ajustable. También en los subtítulos.",
                 "La línea que se canta queda siempre en medio: arriba la que ya pasó y abajo la que sigue.",
-                "«Video y letra» de pie llega hasta 90 % de video; con poco espacio la letra cambia sola a 3 líneas que caben siempre.",
+                "«Video y letra» de pie llega hasta 90 % de video; con poco espacio la letra cambia sola a 3 líneas que caben siempre, y los controles se acomodan sobre el video para no taparlas.",
                 "«Solo video» y «Con subtítulo»: tamaño del video desde ajustado hasta 100 % de la pantalla, de pie y acostado.",
                 "Luz ambiental rehecha: lo negro alrededor del video se ilumina de verdad con sus colores, con intensidad de 0 a 100 % y vista previa.",
                 "Candado nuevo: mantén presionado 2.5 segundos y un anillo se llena para que sepas cuánto falta.",
