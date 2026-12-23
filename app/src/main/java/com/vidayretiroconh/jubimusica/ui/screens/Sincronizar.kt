@@ -47,8 +47,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -76,7 +74,7 @@ fun PantallaSincronizar(vm: AppViewModel, cancionId: String) {
     var cargado by remember { mutableStateOf(false) }
     val lineas = remember { mutableStateListOf<String>() }
     val tiempos = remember { mutableStateListOf<Long>() }
-    val h = LocalHapticFeedback.current
+    val vibrar = com.vidayretiroconh.jubimusica.ui.components.LocalVibrar.current
 
     LaunchedEffect(cancionId) {
         if (!cargado) {
@@ -159,7 +157,7 @@ fun PantallaSincronizar(vm: AppViewModel, cancionId: String) {
                         .shadow(16.dp, RoundedCornerShape(32.dp), spotColor = Jc.OroFuerte)
                         .clip(RoundedCornerShape(32.dp)).background(Jc.Dorado)
                         .clickable {
-                            h.performHapticFeedback(HapticFeedbackType.LongPress)
+                            vibrar(com.vidayretiroconh.jubimusica.ui.components.Toque.FUERTE)
                             // se restan 150 ms: es lo que tardamos en reaccionar al oír
                             tiempos.add((vm.posicionAhora() - 150).coerceAtLeast(0))
                             if (tiempos.size >= lineas.size) { vm.pausar(); paso = 2 }
@@ -167,8 +165,8 @@ fun PantallaSincronizar(vm: AppViewModel, cancionId: String) {
                     contentAlignment = Alignment.Center,
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Rounded.TouchApp, null, tint = Jc.Fondo, modifier = Modifier.size(48.dp))
-                        Text("¡AHORA!", fontSize = 36.sp, fontWeight = FontWeight.Black, color = Jc.Fondo)
+                        Icon(Icons.Rounded.TouchApp, null, tint = Jc.sobre(Jc.Oro), modifier = Modifier.size(48.dp))
+                        Text("¡AHORA!", fontSize = 36.sp, fontWeight = FontWeight.Black, color = Jc.sobre(Jc.Oro))
                     }
                 }
                 Spacer(Modifier.height(12.dp))

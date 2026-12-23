@@ -1,9 +1,9 @@
-# Jubi Música · Fase 1
+# Jubi Música
 
 Rocola personal de Horacio Huescas (Vida y Retiro con H) para Android.
 Sin publicidad, sin suscripciones, todo guardado en el celular.
 
-## Qué trae la Fase 1
+## Qué trae (v1.0 Fase 1 + v1.1 Tanda 1)
 - Reproductor de MP3, M4A, FLAC, OGG, WAV y videos MP4, con la pantalla apagada,
   controles en la pantalla de bloqueo, audífonos Bluetooth y temporizador para dormir.
 - Agregar canciones con el botón «Agregar canciones» o desde cualquier app con
@@ -18,6 +18,16 @@ Sin publicidad, sin suscripciones, todo guardado en el celular.
 - Modo sin datos: la app no usa internet para nada.
 - La música vive en una carpeta elegida por el usuario; si se borra la app o se cambia
   de celular, se elige la misma carpeta y todo regresa (canciones, letras y carpetas).
+
+## Novedades v1.1 (Tanda 1: reproductor a tu medida)
+Pantalla completa real, controles que se esconden solos (1–10 s o nunca) con flechita,
+letra debajo / encima / izquierda / derecha / sola, pantalla dividida 40-50-60 %,
+botón para girar, video completo o llenar pantalla, doble toque ±10 s, tamaño de controles,
+botones premium con vibración configurable, barra de avance nueva, Novedades.
+
+## Ramas
+- `main`: versión oficial (Releases v1.N).
+- `tanda-*`: versiones de prueba (Releases marcadas como «Pre-release») para revisar antes de aprobar.
 
 ## Cómo se arma el instalable (APK)
 GitHub lo arma solo y gratis (archivo `.github/workflows/armar-apk.yml`):

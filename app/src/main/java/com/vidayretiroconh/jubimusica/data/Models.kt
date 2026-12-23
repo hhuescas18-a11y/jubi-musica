@@ -26,6 +26,7 @@ data class Cancion(
     val estadoLetra: EstadoLetra = EstadoLetra.PENDIENTE,
     val agregadaEn: Long = System.currentTimeMillis(),
     val vecesEscuchada: Int = 0,
+    val msEscuchado: Long = 0,      // tiempo real escuchado, medido segundo a segundo
     val favorita: Boolean = false,
 ) {
     /** Lo que se guarda en info.json dentro del paquete (sin uris: así se puede restaurar). */
@@ -40,6 +41,7 @@ data class Cancion(
         .put("estadoLetra", estadoLetra.name)
         .put("agregadaEn", agregadaEn)
         .put("vecesEscuchada", vecesEscuchada)
+        .put("msEscuchado", msEscuchado)
         .put("favorita", favorita)
         .put("version", 1)
 
@@ -69,6 +71,7 @@ data class Cancion(
                 .getOrDefault(EstadoLetra.PENDIENTE),
             agregadaEn = o.optLong("agregadaEn", System.currentTimeMillis()),
             vecesEscuchada = o.optInt("vecesEscuchada"),
+            msEscuchado = o.optLong("msEscuchado"),
             favorita = o.optBoolean("favorita"),
         )
     }

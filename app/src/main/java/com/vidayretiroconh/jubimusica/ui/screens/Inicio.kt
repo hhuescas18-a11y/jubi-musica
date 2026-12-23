@@ -79,13 +79,14 @@ fun PantallaInicio(vm: AppViewModel, espacioAbajo: Int) {
         vm.agregar(uris)
     }
 
+    fun colorDe(id: String, def: Color) = a.coloresEspeciales[id]?.let { Color(it) } ?: def
     val accesos = buildList {
-        add(Acceso(Especial.TODAS, "Todas mis canciones", "🎶", e.canciones.size, Jc.OroFuerte))
-        add(Acceso(Especial.FAVORITAS, "Favoritas", "❤️", e.canciones.count { it.favorita }, Color(0xFFC2185B)))
-        add(Acceso(Especial.MAS, "Las que más escucho", "🔥", e.canciones.count { it.vecesEscuchada > 0 }, Color(0xFFB5532E)))
-        add(Acceso(Especial.RECIENTES, "Recién agregadas", "✨", minOf(50, e.canciones.size), Jc.Azul))
+        add(Acceso(Especial.TODAS, "Todas mis canciones", "🎶", e.canciones.size, colorDe(Especial.TODAS, Jc.OroFuerte)))
+        add(Acceso(Especial.FAVORITAS, "Favoritas", "❤️", e.canciones.count { it.favorita }, colorDe(Especial.FAVORITAS, Color(0xFFC2185B))))
+        add(Acceso(Especial.MAS, "Las que más escucho", "🔥", e.canciones.count { it.vecesEscuchada > 0 || it.msEscuchado > 0 }, colorDe(Especial.MAS, Color(0xFFB5532E))))
+        add(Acceso(Especial.RECIENTES, "Recién agregadas", "✨", minOf(50, e.canciones.size), colorDe(Especial.RECIENTES, Jc.Azul)))
         val v = e.canciones.count { it.esVideo }
-        if (v > 0) add(Acceso(Especial.VIDEOS, "Videos", "🎬", v, Color(0xFF5B3A8C)))
+        if (v > 0) add(Acceso(Especial.VIDEOS, "Videos", "🎬", v, colorDe(Especial.VIDEOS, Color(0xFF5B3A8C))))
     }
 
     LazyVerticalGrid(

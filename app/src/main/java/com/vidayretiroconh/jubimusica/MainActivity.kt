@@ -7,6 +7,12 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.app.PictureInPictureParams
+import android.content.res.Configuration
+import android.util.Rational
+import androidx.compose.ui.graphics.Color
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.launch
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -29,6 +35,7 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -50,7 +57,13 @@ import com.google.common.util.concurrent.ListenableFuture
 import com.vidayretiroconh.jubimusica.playback.PlaybackService
 import com.vidayretiroconh.jubimusica.ui.AppViewModel
 import com.vidayretiroconh.jubimusica.ui.Pantalla
+import com.vidayretiroconh.jubimusica.ui.components.Haptica
+import com.vidayretiroconh.jubimusica.ui.components.LocalVibrar
 import com.vidayretiroconh.jubimusica.ui.components.MiniReproductor
+import com.vidayretiroconh.jubimusica.ui.components.Toque
+import com.vidayretiroconh.jubimusica.ui.screens.DialogoQueHayDeNuevo
+import com.vidayretiroconh.jubimusica.ui.screens.PantallaNovedades
+import com.vidayretiroconh.jubimusica.ui.screens.Versiones
 import com.vidayretiroconh.jubimusica.ui.screens.PantallaAjustes
 import com.vidayretiroconh.jubimusica.ui.screens.PantallaBienvenida
 import com.vidayretiroconh.jubimusica.ui.screens.PantallaCarpeta
@@ -63,15 +76,27 @@ import com.vidayretiroconh.jubimusica.ui.theme.TemaJubi
 class MainActivity : ComponentActivity() {
     private lateinit var vm: AppViewModel
     private var controlador: ListenableFuture<MediaController>? = null
+    /** true mientras el video está en la ventana flotante (picture-in-picture). */
+    private val enVentana = mutableStateOf(false)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         vm = ViewModelProvider(this)[AppViewModel::class.java]
         if (savedInstanceState == null) recibir(intent)
+        // El color de acento se aplica antes de dibujar y cada vez que cambia
+        Jc.ponerAcento(Color(vm.ajustes.value.acento))
+        lifecycleScope.launch { vm.ajustes.collect { Jc.ponerAcento(Color(it.acento)) } }
         setContent {
             val a by vm.ajustes.collectAsState()
-            TemaJubi(a.escalaLetra) { Raiz(vm) }
+            val ctx = this
+            val nivel = a.vibracion
+            val vibrar: (Toque) -> Unit = remember(nivel) { { t: Toque -> Haptica.vibrar(ctx, nivel, t) } }
+            TemaJubi(a.escalaLetra) {
+                CompositionLocalProvider(LocalVibrar provides vibrar) {
+                    if (enVentana.value) VentanaFlotante() else Raiz(vm)
+                }
+            }
         }
     }
 
@@ -88,6 +113,21 @@ class MainActivity : ComponentActivity() {
                 this, SessionToken(this, ComponentName(this, PlaybackService::class.java)),
             ).buildAsync()
         }
+    }
+
+    /** Al salir de la app con un video sonando, sigue en una ventanita flotante. */
+    override fun onUserLeaveHint() {
+        super.onUserLeaveHint()
+        if (vm.debeFlotar() && packageManager.hasSystemFeature(PackageManager.FEATURE_PICTURE_IN_PICTURE)) {
+            runCatching {
+                enterPictureInPictureMode(PictureInPictureParams.Builder().setAspectRatio(Rational(16, 9)).build())
+            }
+        }
+    }
+
+    override fun onPictureInPictureModeChanged(isInPictureInPictureMode: Boolean, newConfig: Configuration) {
+        super.onPictureInPictureModeChanged(isInPictureInPictureMode, newConfig)
+        enVentana.value = isInPictureInPictureMode
     }
 
     override fun onDestroy() {
@@ -112,6 +152,21 @@ class MainActivity : ComponentActivity() {
     }
 }
 
+/** Lo único que se ve en la ventana flotante: el video. */
+@androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
+@Composable
+private fun VentanaFlotante() {
+    androidx.compose.ui.viewinterop.AndroidView(
+        modifier = Modifier.fillMaxSize().background(androidx.compose.ui.graphics.Color.Black),
+        factory = { ctx ->
+            (android.view.LayoutInflater.from(ctx).inflate(R.layout.video_jubi, null) as androidx.media3.ui.PlayerView).apply {
+                player = com.vidayretiroconh.jubimusica.playback.Reproductor.obtener(ctx)
+            }
+        },
+        onRelease = { it.player = null },
+    )
+}
+
 @Composable
 private fun Raiz(vm: AppViewModel) {
     val pantalla = vm.pila.lastOrNull() ?: Pantalla.Inicio
@@ -119,6 +174,7 @@ private fun Raiz(vm: AppViewModel) {
     val mensaje by vm.mensaje.collectAsState()
     val avisos = remember { SnackbarHostState() }
     val ctx = androidx.compose.ui.platform.LocalContext.current
+    val ajustes by vm.ajustes.collectAsState()
 
     BackHandler(enabled = vm.pila.size > 1) { vm.regresar() }
 
@@ -161,9 +217,20 @@ private fun Raiz(vm: AppViewModel) {
                 Pantalla.Reproduciendo -> PantallaReproductor(vm)
                 is Pantalla.Sincronizar -> PantallaSincronizar(vm, p.cancionId)
                 Pantalla.Ajustes -> PantallaAjustes(vm)
+                Pantalla.Novedades -> PantallaNovedades(vm)
             }
         }
         if (conMini) MiniReproductor(vm, Modifier.align(Alignment.BottomCenter))
+        // «Qué hay de nuevo»: una sola vez por versión, ya con la app configurada
+        if (ajustes.bienvenidaHecha && pantalla == Pantalla.Inicio && ajustes.ultimaVersionVista < Versiones.actual.numero) {
+            DialogoQueHayDeNuevo(
+                alCerrar = { vm.cambiarAjustes { it.copy(ultimaVersionVista = Versiones.actual.numero) } },
+                alVerTodo = {
+                    vm.cambiarAjustes { it.copy(ultimaVersionVista = Versiones.actual.numero) }
+                    vm.ir(Pantalla.Novedades)
+                },
+            )
+        }
         SnackbarHost(avisos, Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(12.dp)) { datos ->
             Snackbar(
                 containerColor = Jc.Tarjeta2, contentColor = Jc.Texto,
