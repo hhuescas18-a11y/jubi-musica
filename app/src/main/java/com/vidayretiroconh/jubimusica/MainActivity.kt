@@ -1,0 +1,174 @@
+package com.vidayretiroconh.jubimusica
+
+import android.Manifest
+import android.content.ComponentName
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.net.Uri
+import android.os.Build
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Snackbar
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.core.content.ContextCompat
+import androidx.core.content.IntentCompat
+import androidx.lifecycle.ViewModelProvider
+import androidx.media3.session.MediaController
+import androidx.media3.session.SessionToken
+import com.google.common.util.concurrent.ListenableFuture
+import com.vidayretiroconh.jubimusica.playback.PlaybackService
+import com.vidayretiroconh.jubimusica.ui.AppViewModel
+import com.vidayretiroconh.jubimusica.ui.Pantalla
+import com.vidayretiroconh.jubimusica.ui.components.MiniReproductor
+import com.vidayretiroconh.jubimusica.ui.screens.PantallaAjustes
+import com.vidayretiroconh.jubimusica.ui.screens.PantallaBienvenida
+import com.vidayretiroconh.jubimusica.ui.screens.PantallaCarpeta
+import com.vidayretiroconh.jubimusica.ui.screens.PantallaInicio
+import com.vidayretiroconh.jubimusica.ui.screens.PantallaReproductor
+import com.vidayretiroconh.jubimusica.ui.screens.PantallaSincronizar
+import com.vidayretiroconh.jubimusica.ui.theme.Jc
+import com.vidayretiroconh.jubimusica.ui.theme.TemaJubi
+
+class MainActivity : ComponentActivity() {
+    private lateinit var vm: AppViewModel
+    private var controlador: ListenableFuture<MediaController>? = null
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
+        vm = ViewModelProvider(this)[AppViewModel::class.java]
+        if (savedInstanceState == null) recibir(intent)
+        setContent {
+            val a by vm.ajustes.collectAsState()
+            TemaJubi(a.escalaLetra) { Raiz(vm) }
+        }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        recibir(intent)
+    }
+
+    override fun onStart() {
+        super.onStart()
+        // Conectarse al servicio mantiene viva la música en segundo plano y en la pantalla de bloqueo
+        if (controlador == null) {
+            controlador = MediaController.Builder(
+                this, SessionToken(this, ComponentName(this, PlaybackService::class.java)),
+            ).buildAsync()
+        }
+    }
+
+    override fun onDestroy() {
+        controlador?.let { MediaController.releaseFuture(it) }
+        controlador = null
+        super.onDestroy()
+    }
+
+    /** Canciones que llegan con "Compartir" o "Abrir con" desde otra app. */
+    private fun recibir(i: Intent?) {
+        if (i == null) return
+        val uris: List<Uri> = when (i.action) {
+            Intent.ACTION_SEND -> listOfNotNull(IntentCompat.getParcelableExtra(i, Intent.EXTRA_STREAM, Uri::class.java))
+            Intent.ACTION_SEND_MULTIPLE -> IntentCompat.getParcelableArrayListExtra(i, Intent.EXTRA_STREAM, Uri::class.java) ?: emptyList()
+            Intent.ACTION_VIEW -> listOfNotNull(i.data)
+            else -> emptyList()
+        }
+        if (uris.isNotEmpty()) {
+            vm.agregar(uris)
+            i.action = Intent.ACTION_MAIN // para no agregarlas dos veces
+        }
+    }
+}
+
+@Composable
+private fun Raiz(vm: AppViewModel) {
+    val pantalla = vm.pila.lastOrNull() ?: Pantalla.Inicio
+    val repro by vm.repro.collectAsState()
+    val mensaje by vm.mensaje.collectAsState()
+    val avisos = remember { SnackbarHostState() }
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+
+    BackHandler(enabled = vm.pila.size > 1) { vm.regresar() }
+
+    // Permiso de notificaciones (Android 13+) para ver los controles en la pantalla de bloqueo
+    var pedido by rememberSaveable { mutableStateOf(false) }
+    val permiso = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { }
+    LaunchedEffect(pantalla) {
+        if (!pedido && pantalla == Pantalla.Inicio && Build.VERSION.SDK_INT >= 33 &&
+            ContextCompat.checkSelfPermission(ctx, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+        ) {
+            pedido = true
+            permiso.launch(Manifest.permission.POST_NOTIFICATIONS)
+        }
+    }
+
+    LaunchedEffect(mensaje) {
+        val m = mensaje ?: return@LaunchedEffect
+        avisos.currentSnackbarData?.dismiss()
+        avisos.showSnackbar(m)
+        vm.avisoVisto()
+    }
+
+    val conMini = repro.cancion != null && (pantalla == Pantalla.Inicio || pantalla is Pantalla.VerCarpeta)
+    val espacio = if (conMini) 110 else 0
+
+    Box(Modifier.fillMaxSize().background(Jc.Fondo)) {
+        AnimatedContent(
+            targetState = pantalla,
+            transitionSpec = {
+                if (targetState == Pantalla.Reproduciendo) {
+                    (slideInVertically { it / 3 } + fadeIn()) togetherWith fadeOut()
+                } else fadeIn() togetherWith fadeOut()
+            },
+            label = "pantallas",
+        ) { p ->
+            when (p) {
+                Pantalla.Bienvenida -> PantallaBienvenida(vm)
+                Pantalla.Inicio -> Box(Modifier.statusBarsPadding()) { PantallaInicio(vm, espacio) }
+                is Pantalla.VerCarpeta -> PantallaCarpeta(vm, p.id, espacio)
+                Pantalla.Reproduciendo -> PantallaReproductor(vm)
+                is Pantalla.Sincronizar -> PantallaSincronizar(vm, p.cancionId)
+                Pantalla.Ajustes -> PantallaAjustes(vm)
+            }
+        }
+        if (conMini) MiniReproductor(vm, Modifier.align(Alignment.BottomCenter))
+        SnackbarHost(avisos, Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(12.dp)) { datos ->
+            Snackbar(
+                containerColor = Jc.Tarjeta2, contentColor = Jc.Texto,
+                shape = RoundedCornerShape(18.dp),
+            ) { Text(datos.visuals.message, fontSize = 18.sp, fontWeight = FontWeight.SemiBold) }
+        }
+    }
+}

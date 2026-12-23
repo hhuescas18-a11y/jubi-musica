@@ -1,0 +1,537 @@
+package com.vidayretiroconh.jubimusica.data
+
+import android.content.Context
+import android.content.Intent
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.media.MediaMetadataRetriever
+import android.net.Uri
+import android.provider.OpenableColumns
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
+import org.json.JSONArray
+import org.json.JSONObject
+import java.io.ByteArrayOutputStream
+import java.io.File
+import java.text.Normalizer
+import java.util.UUID
+import kotlin.math.abs
+
+data class EstadoBiblioteca(
+    val canciones: List<Cancion> = emptyList(),
+    val carpetas: List<Carpeta> = emptyList(),
+    val lista: Boolean = false,
+)
+
+data class ResultadoImportacion(
+    val agregadas: List<Cancion>,
+    val repetidas: Int,
+    val fallidas: List<String>,
+)
+
+/**
+ * La biblioteca vive en la carpeta que el usuario eligió:
+ *
+ *   <su carpeta>/
+ *     canciones/<Artista - Título>/original.mp3 · letra.lrc · portada.jpg · info.json
+ *     portadas-carpetas/<id>.jpg
+ *     biblioteca.json        ← carpetas, colores y qué canciones lleva cada una
+ *
+ * Así, si se desinstala la app o se cambia de celular, todo se recupera eligiendo
+ * la misma carpeta. Además se guarda un índice rápido dentro de la app.
+ */
+class Biblioteca(private val ctx: Context, private val prefs: Preferencias) {
+    private val cr = ctx.contentResolver
+    private val mutex = Mutex()
+    private val _estado = MutableStateFlow(EstadoBiblioteca())
+    val estado: StateFlow<EstadoBiblioteca> = _estado.asStateFlow()
+
+    private val indiceLocal = File(ctx.filesDir, "indice.json")
+
+    private val tree: Uri? get() = prefs.ajustes.value.raiz?.let(Uri::parse)
+
+    // ───────────────────────── arranque y restauración ─────────────────────────
+
+    suspend fun cargar() = withContext(Dispatchers.IO) {
+        mutex.withLock {
+            val t = tree
+            if (t == null) { _estado.value = EstadoBiblioteca(lista = true); return@withLock }
+            val desdeIndice = leerIndiceLocal(t.toString())
+            if (desdeIndice != null && desdeIndice.canciones.isNotEmpty()) {
+                _estado.value = desdeIndice.copy(lista = true)
+            } else {
+                _estado.value = restaurarSinCandado(t).copy(lista = true)
+                guardarSinCandado()
+            }
+        }
+    }
+
+    /** El usuario eligió (o volvió a elegir) la carpeta de su música. */
+    suspend fun usarCarpeta(nueva: Uri) = withContext(Dispatchers.IO) {
+        cr.takePersistableUriPermission(
+            nueva, Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION,
+        )
+        prefs.cambiar { it.copy(raiz = nueva.toString()) }
+        mutex.withLock {
+            val r = Saf.raiz(nueva)
+            Saf.carpeta(cr, nueva, r, CANCIONES)
+            Saf.carpeta(cr, nueva, r, PORTADAS)
+            _estado.value = restaurarSinCandado(nueva).copy(lista = true)
+            guardarSinCandado()
+        }
+    }
+
+    /** Vuelve a leer todo desde la carpeta (sirve si se copiaron canciones a mano). */
+    suspend fun reconstruir() = withContext(Dispatchers.IO) {
+        val t = tree ?: return@withContext
+        mutex.withLock {
+            _estado.value = restaurarSinCandado(t).copy(lista = true)
+            guardarSinCandado()
+        }
+    }
+
+    private fun restaurarSinCandado(t: Uri): EstadoBiblioteca {
+        val raiz = Saf.raiz(t)
+        val dirCanciones = Saf.carpeta(cr, t, raiz, CANCIONES)
+        val canciones = mutableListOf<Cancion>()
+        for (dir in Saf.hijos(cr, t, dirCanciones).filter { it.esCarpeta }) {
+            runCatching { leerPaquete(t, dir) }.getOrNull()?.let { canciones += it }
+        }
+        // Carpetas del usuario
+        val dirPortadas = Saf.carpeta(cr, t, raiz, PORTADAS)
+        val portadas = Saf.hijos(cr, t, dirPortadas).associateBy { it.nombre }
+        val ids = canciones.map { it.id }.toSet()
+        val carpetas = Saf.buscar(cr, t, raiz, BIBLIOTECA)?.let { Saf.leerTexto(cr, it.uri) }
+            ?.let { txt ->
+                runCatching {
+                    val arr = JSONObject(txt).optJSONArray("carpetas") ?: JSONArray()
+                    List(arr.length()) { i ->
+                        val o = arr.getJSONObject(i)
+                        val c = Carpeta.desde(o)
+                        val archivo = o.optStringONull("portadaArchivo")
+                        c.copy(
+                            canciones = c.canciones.filter { it in ids },
+                            portadaUri = archivo?.let { portadas[it]?.uri?.toString() },
+                        )
+                    }
+                }.getOrNull()
+            } ?: emptyList()
+        return EstadoBiblioteca(canciones.sortedByDescending { it.agregadaEn }, carpetas.sortedBy { it.orden })
+    }
+
+    private fun leerPaquete(t: Uri, dir: Saf.Hijo): Cancion? {
+        val archivos = Saf.hijos(cr, t, dir.uri).associateBy { it.nombre }
+        val info = archivos[INFO]?.let { Saf.leerTexto(cr, it.uri) }?.let { JSONObject(it) }
+        val media = info?.optString("archivo")?.let { archivos[it] }
+            ?: archivos.values.firstOrNull { it.nombre.startsWith("original.") }
+            ?: archivos.values.firstOrNull { it.mime.startsWith("audio/") || it.mime.startsWith("video/") }
+            ?: return null
+        val letra = archivos[LETRA_LRC] ?: archivos[LETRA_TXT]
+        val (artistaArchivo, tituloArchivo) = Limpieza.deNombreArchivo(dir.nombre + ".x")
+        return Cancion(
+            id = info?.optString("id")?.takeIf { it.isNotBlank() } ?: UUID.randomUUID().toString(),
+            carpetaNombre = dir.nombre,
+            carpetaUri = dir.uri.toString(),
+            mediaUri = media.uri.toString(),
+            nombreArchivo = media.nombre,
+            titulo = info?.optString("titulo")?.takeIf { it.isNotBlank() } ?: tituloArchivo,
+            artista = info?.optString("artista") ?: artistaArchivo,
+            album = info?.optString("album") ?: "",
+            duracionMs = info?.optLong("duracionMs") ?: 0,
+            esVideo = info?.optBoolean("esVideo") ?: media.mime.startsWith("video/"),
+            portadaUri = archivos[PORTADA]?.uri?.toString(),
+            letraUri = letra?.uri?.toString(),
+            estadoLetra = when {
+                archivos[LETRA_LRC] != null -> EstadoLetra.SINCRONIZADA
+                archivos[LETRA_TXT] != null -> EstadoLetra.SIMPLE
+                else -> info?.optString("estadoLetra")?.let { s ->
+                    runCatching { EstadoLetra.valueOf(s) }.getOrNull()
+                }?.takeIf { it == EstadoLetra.NINGUNA } ?: EstadoLetra.PENDIENTE
+            },
+            agregadaEn = info?.optLong("agregadaEn") ?: System.currentTimeMillis(),
+            vecesEscuchada = info?.optInt("vecesEscuchada") ?: 0,
+            favorita = info?.optBoolean("favorita") ?: false,
+        )
+    }
+
+    // ───────────────────────── guardar ─────────────────────────
+
+    private fun leerIndiceLocal(raiz: String): EstadoBiblioteca? = runCatching {
+        if (!indiceLocal.exists()) return null
+        val o = JSONObject(indiceLocal.readText())
+        if (o.optString("raiz") != raiz) return null
+        val c = o.getJSONArray("canciones")
+        val f = o.getJSONArray("carpetas")
+        EstadoBiblioteca(
+            canciones = List(c.length()) { Cancion.desdeIndice(c.getJSONObject(it)) },
+            carpetas = List(f.length()) { Carpeta.desde(f.getJSONObject(it)) }.sortedBy { it.orden },
+        )
+    }.getOrNull()
+
+    private fun guardarSinCandado() {
+        val t = tree ?: return
+        val e = _estado.value
+        // 1) Índice rápido dentro de la app
+        val o = JSONObject()
+            .put("raiz", t.toString())
+            .put("canciones", JSONArray(e.canciones.map { it.indiceJson() }))
+            .put("carpetas", JSONArray(e.carpetas.map { it.json() }))
+        indiceLocal.writeText(o.toString())
+        // 2) biblioteca.json en la carpeta del usuario (para restaurar algún día)
+        runCatching {
+            val carp = JSONArray(e.carpetas.map { c ->
+                c.json().put("portadaArchivo", if (c.portadaUri != null) "${c.id}.jpg" else JSONObject.NULL)
+                    .put("portadaUri", JSONObject.NULL)
+            })
+            val b = JSONObject().put("version", 1).put("app", "Jubi Música")
+                .put("guardado", System.currentTimeMillis()).put("carpetas", carp)
+            Saf.escribir(cr, t, Saf.raiz(t), BIBLIOTECA, b.toString(2).toByteArray())
+        }
+    }
+
+    private fun guardarInfo(c: Cancion) {
+        val t = tree ?: return
+        runCatching { Saf.escribir(cr, t, Uri.parse(c.carpetaUri), INFO, c.infoJson().toString(2).toByteArray()) }
+    }
+
+    private fun actualizar(id: String, f: (Cancion) -> Cancion): Cancion? {
+        var nueva: Cancion? = null
+        _estado.value = _estado.value.let { e ->
+            e.copy(canciones = e.canciones.map { if (it.id == id) f(it).also { n -> nueva = n } else it })
+        }
+        return nueva
+    }
+
+    // ───────────────────────── agregar canciones ─────────────────────────
+
+    suspend fun importar(
+        uris: List<Uri>,
+        progreso: suspend (hecho: Int, total: Int, nombre: String) -> Unit,
+    ): ResultadoImportacion = withContext(Dispatchers.IO) {
+        val t = tree ?: return@withContext ResultadoImportacion(emptyList(), 0, uris.map { "Primero elige tu carpeta de música" })
+        val agregadas = mutableListOf<Cancion>()
+        val fallidas = mutableListOf<String>()
+        var repetidas = 0
+        mutex.withLock {
+            val raiz = Saf.raiz(t)
+            val dirCanciones = Saf.carpeta(cr, t, raiz, CANCIONES)
+            val nombresUsados = Saf.hijos(cr, t, dirCanciones).map { it.nombre.lowercase() }.toMutableSet()
+            uris.forEachIndexed { i, src ->
+                val visible = nombreVisible(src)
+                progreso(i, uris.size, visible)
+                try {
+                    val meta = leerMetadatos(src, visible)
+                    val existentes = _estado.value.canciones + agregadas
+                    if (existentes.any { esMisma(it, meta) }) { repetidas++; return@forEachIndexed }
+
+                    var base = Limpieza.nombreSeguro(
+                        if (meta.artista.isNotBlank()) "${meta.artista} - ${meta.titulo}" else meta.titulo,
+                    )
+                    var n = 2
+                    val original = base
+                    while (base.lowercase() in nombresUsados) base = "$original ($n)".also { n++ }
+                    nombresUsados += base.lowercase()
+
+                    val dir = Saf.crearCarpetaNueva(cr, dirCanciones, base)
+                    val ext = extension(visible, cr.getType(src), meta.esVideo)
+                    val nombreArchivo = "original.$ext"
+                    val destino = Saf.crearArchivo(cr, dir, nombreArchivo)
+                    cr.openInputStream(src).use { entrada ->
+                        requireNotNull(entrada) { "no se pudo abrir" }
+                        cr.openOutputStream(destino, "wt").use { salida ->
+                            requireNotNull(salida) { "no se pudo guardar" }
+                            entrada.copyTo(salida, 256 * 1024)
+                        }
+                    }
+                    val portada = meta.portada?.let { Saf.escribir(cr, t, dir, PORTADA, it) }
+                    val c = Cancion(
+                        id = UUID.randomUUID().toString(),
+                        carpetaNombre = base,
+                        carpetaUri = dir.toString(),
+                        mediaUri = destino.toString(),
+                        nombreArchivo = nombreArchivo,
+                        titulo = meta.titulo,
+                        artista = meta.artista,
+                        album = meta.album,
+                        duracionMs = meta.duracionMs,
+                        esVideo = meta.esVideo,
+                        portadaUri = portada?.toString(),
+                        estadoLetra = EstadoLetra.PENDIENTE,
+                    )
+                    Saf.escribir(cr, t, dir, INFO, c.infoJson().toString(2).toByteArray())
+                    agregadas += c
+                } catch (e: Exception) {
+                    fallidas += visible
+                }
+            }
+            progreso(uris.size, uris.size, "")
+            if (agregadas.isNotEmpty()) {
+                _estado.value = _estado.value.let { it.copy(canciones = agregadas.reversed() + it.canciones) }
+                guardarSinCandado()
+            }
+        }
+        ResultadoImportacion(agregadas, repetidas, fallidas)
+    }
+
+    private data class Meta(
+        val titulo: String, val artista: String, val album: String,
+        val duracionMs: Long, val esVideo: Boolean, val portada: ByteArray?,
+    )
+
+    private fun leerMetadatos(src: Uri, visible: String): Meta {
+        val r = MediaMetadataRetriever()
+        try {
+            r.setDataSource(ctx, src)
+            val (artArchivo, titArchivo) = Limpieza.deNombreArchivo(visible)
+            val titulo = r.extractMetadata(MediaMetadataRetriever.METADATA_KEY_TITLE)?.trim()
+                ?.takeIf { it.isNotBlank() }?.let(Limpieza::tituloParaBuscar) ?: titArchivo
+            val artista = (r.extractMetadata(MediaMetadataRetriever.METADATA_KEY_ARTIST)
+                ?: r.extractMetadata(MediaMetadataRetriever.METADATA_KEY_ALBUMARTIST))
+                ?.trim()?.takeIf { it.isNotBlank() } ?: artArchivo
+            val album = r.extractMetadata(MediaMetadataRetriever.METADATA_KEY_ALBUM)?.trim() ?: ""
+            val dur = r.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION)?.toLongOrNull() ?: 0L
+            val esVideo = r.extractMetadata(MediaMetadataRetriever.METADATA_KEY_HAS_VIDEO) == "yes"
+            val portada = r.embeddedPicture?.let(::reducirImagen)
+                ?: if (esVideo) runCatching {
+                    r.getFrameAtTime(dur * 1000 / 3, MediaMetadataRetriever.OPTION_CLOSEST_SYNC)?.let(::aJpg)
+                }.getOrNull() else null
+            return Meta(titulo, artista, album, dur, esVideo, portada)
+        } finally {
+            runCatching { r.release() }
+        }
+    }
+
+    private fun reducirImagen(bytes: ByteArray): ByteArray {
+        val bmp = BitmapFactory.decodeByteArray(bytes, 0, bytes.size) ?: return bytes
+        return aJpg(bmp)
+    }
+
+    private fun aJpg(bmp: Bitmap): ByteArray {
+        val lado = 720
+        val escala = minOf(1f, lado.toFloat() / maxOf(bmp.width, bmp.height))
+        val b = if (escala < 1f) Bitmap.createScaledBitmap(bmp, (bmp.width * escala).toInt(), (bmp.height * escala).toInt(), true) else bmp
+        return ByteArrayOutputStream().also { b.compress(Bitmap.CompressFormat.JPEG, 90, it) }.toByteArray()
+    }
+
+    private fun esMisma(c: Cancion, m: Meta): Boolean =
+        normal(c.titulo) == normal(m.titulo) && normal(c.artista) == normal(m.artista) &&
+            (c.duracionMs == 0L || m.duracionMs == 0L || abs(c.duracionMs - m.duracionMs) < 2500)
+
+    private fun normal(s: String) = Normalizer.normalize(s.lowercase(), Normalizer.Form.NFD)
+        .replace(Regex("""\p{M}"""), "").replace(Regex("""[^a-z0-9]"""), "")
+
+    private fun nombreVisible(uri: Uri): String = runCatching {
+        cr.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { c ->
+            if (c.moveToFirst()) c.getString(0) else null
+        }
+    }.getOrNull() ?: uri.lastPathSegment?.substringAfterLast('/') ?: "cancion"
+
+    private fun extension(nombre: String, mime: String?, esVideo: Boolean): String {
+        val porNombre = nombre.substringAfterLast('.', "").lowercase().takeIf { it.length in 2..5 && it.all(Char::isLetterOrDigit) }
+        if (porNombre != null) return porNombre
+        return when (mime) {
+            "audio/mpeg" -> "mp3"
+            "audio/mp4", "audio/aac", "audio/x-m4a" -> "m4a"
+            "audio/ogg" -> "ogg"
+            "audio/flac", "audio/x-flac" -> "flac"
+            "audio/wav", "audio/x-wav" -> "wav"
+            "video/mp4" -> "mp4"
+            "video/webm" -> "webm"
+            "video/3gpp" -> "3gp"
+            else -> if (esVideo) "mp4" else "mp3"
+        }
+    }
+
+    // ───────────────────────── letras ─────────────────────────
+
+    suspend fun leerLetra(c: Cancion): Letra? = withContext(Dispatchers.IO) {
+        val u = c.letraUri ?: return@withContext null
+        val txt = Saf.leerTexto(cr, Uri.parse(u)) ?: return@withContext null
+        if (u.endsWith(Uri.encode(LETRA_TXT)) || c.estadoLetra == EstadoLetra.SIMPLE) Lrc.simple(txt) else Lrc.leer(txt)
+    }
+
+    /** Busca la letra en internet y la deja guardada en el paquete. */
+    suspend fun buscarLetra(id: String): ResultadoLetra = withContext(Dispatchers.IO) {
+        val c = _estado.value.canciones.firstOrNull { it.id == id } ?: return@withContext ResultadoLetra.NoEncontrada
+        if (prefs.ajustes.value.modoSinDatos) return@withContext ResultadoLetra.SinInternet
+        val r = BuscadorLetras.buscar(ctx, c.titulo, c.artista, c.duracionMs)
+        mutex.withLock {
+            val t = tree ?: return@withLock
+            val dir = Uri.parse(c.carpetaUri)
+            when (r) {
+                is ResultadoLetra.Sincronizada -> {
+                    val u = Saf.escribir(cr, t, dir, LETRA_LRC, r.lrc.toByteArray())
+                    Saf.buscar(cr, t, dir, LETRA_TXT)?.let { Saf.borrar(cr, it.uri) }
+                    actualizar(id) { it.copy(letraUri = u.toString(), estadoLetra = EstadoLetra.SINCRONIZADA) }?.let(::guardarInfo)
+                }
+                is ResultadoLetra.Simple -> {
+                    val u = Saf.escribir(cr, t, dir, LETRA_TXT, r.texto.toByteArray())
+                    actualizar(id) { it.copy(letraUri = u.toString(), estadoLetra = EstadoLetra.SIMPLE) }?.let(::guardarInfo)
+                }
+                ResultadoLetra.NoEncontrada ->
+                    actualizar(id) { it.copy(estadoLetra = EstadoLetra.NINGUNA) }?.let(::guardarInfo)
+                else -> Unit
+            }
+            guardarSinCandado()
+        }
+        r
+    }
+
+    /** Guarda una letra hecha o corregida a mano (editor "toca al ritmo" o ajustes de tiempo). */
+    suspend fun guardarLetra(id: String, letra: Letra) = withContext(Dispatchers.IO) {
+        mutex.withLock {
+            val t = tree ?: return@withLock
+            val c = _estado.value.canciones.firstOrNull { it.id == id } ?: return@withLock
+            val dir = Uri.parse(c.carpetaUri)
+            if (letra.sincronizada) {
+                val u = Saf.escribir(cr, t, dir, LETRA_LRC, Lrc.escribir(letra, c.titulo, c.artista).toByteArray())
+                Saf.buscar(cr, t, dir, LETRA_TXT)?.let { Saf.borrar(cr, it.uri) }
+                actualizar(id) { it.copy(letraUri = u.toString(), estadoLetra = EstadoLetra.SINCRONIZADA) }?.let(::guardarInfo)
+            } else {
+                val u = Saf.escribir(cr, t, dir, LETRA_TXT, letra.lineas.joinToString("\n") { it.texto }.toByteArray())
+                actualizar(id) { it.copy(letraUri = u.toString(), estadoLetra = EstadoLetra.SIMPLE) }?.let(::guardarInfo)
+            }
+            guardarSinCandado()
+        }
+    }
+
+    // ───────────────────────── canciones ─────────────────────────
+
+    suspend fun editarDatos(id: String, titulo: String, artista: String) = withContext(Dispatchers.IO) {
+        mutex.withLock {
+            actualizar(id) { it.copy(titulo = titulo.trim(), artista = artista.trim(), estadoLetra = if (it.letraUri == null) EstadoLetra.PENDIENTE else it.estadoLetra) }
+                ?.let(::guardarInfo)
+            guardarSinCandado()
+        }
+    }
+
+    suspend fun sumarEscucha(id: String) = withContext(Dispatchers.IO) {
+        mutex.withLock {
+            actualizar(id) { it.copy(vecesEscuchada = it.vecesEscuchada + 1) }?.let(::guardarInfo)
+            guardarSinCandado()
+        }
+    }
+
+    suspend fun alternarFavorita(id: String) = withContext(Dispatchers.IO) {
+        mutex.withLock {
+            actualizar(id) { it.copy(favorita = !it.favorita) }?.let(::guardarInfo)
+            guardarSinCandado()
+        }
+    }
+
+    suspend fun borrarCancion(id: String) = withContext(Dispatchers.IO) {
+        mutex.withLock {
+            val c = _estado.value.canciones.firstOrNull { it.id == id } ?: return@withLock
+            Saf.borrar(cr, Uri.parse(c.carpetaUri))
+            _estado.value = _estado.value.let { e ->
+                e.copy(
+                    canciones = e.canciones.filterNot { it.id == id },
+                    carpetas = e.carpetas.map { f -> f.copy(canciones = f.canciones - id) },
+                )
+            }
+            guardarSinCandado()
+        }
+    }
+
+    // ───────────────────────── carpetas ─────────────────────────
+
+    suspend fun crearCarpeta(nombre: String, color: Long, emoji: String): Carpeta = withContext(Dispatchers.IO) {
+        mutex.withLock {
+            val c = Carpeta(
+                id = UUID.randomUUID().toString().take(12), nombre = nombre.trim().ifBlank { "Mi carpeta" },
+                color = color, emoji = emoji, orden = (_estado.value.carpetas.maxOfOrNull { it.orden } ?: 0) + 1,
+            )
+            _estado.value = _estado.value.let { it.copy(carpetas = it.carpetas + c) }
+            guardarSinCandado()
+            c
+        }
+    }
+
+    suspend fun editarCarpeta(id: String, nombre: String, color: Long, emoji: String) = withContext(Dispatchers.IO) {
+        mutex.withLock {
+            cambiarCarpeta(id) { it.copy(nombre = nombre.trim().ifBlank { it.nombre }, color = color, emoji = emoji) }
+            guardarSinCandado()
+        }
+    }
+
+    suspend fun portadaCarpeta(id: String, imagen: Uri?) = withContext(Dispatchers.IO) {
+        mutex.withLock {
+            val t = tree ?: return@withLock
+            val dirP = Saf.carpeta(cr, t, Saf.raiz(t), PORTADAS)
+            if (imagen == null) {
+                Saf.buscar(cr, t, dirP, "$id.jpg")?.let { Saf.borrar(cr, it.uri) }
+                cambiarCarpeta(id) { it.copy(portadaUri = null) }
+            } else {
+                val bytes = cr.openInputStream(imagen)?.use { it.readBytes() } ?: return@withLock
+                val u = Saf.escribir(cr, t, dirP, "$id.jpg", reducirImagen(bytes))
+                // se agrega una marca para que la imagen se refresque en pantalla
+                cambiarCarpeta(id) { it.copy(portadaUri = u.toString() + "#" + System.currentTimeMillis()) }
+            }
+            guardarSinCandado()
+        }
+    }
+
+    suspend fun borrarCarpeta(id: String) = withContext(Dispatchers.IO) {
+        mutex.withLock {
+            _estado.value = _estado.value.let { e -> e.copy(carpetas = e.carpetas.filterNot { it.id == id }) }
+            guardarSinCandado()
+        }
+    }
+
+    suspend fun moverCarpeta(id: String, delta: Int) = withContext(Dispatchers.IO) {
+        mutex.withLock {
+            val lista = _estado.value.carpetas.sortedBy { it.orden }.toMutableList()
+            val i = lista.indexOfFirst { it.id == id }
+            val j = i + delta
+            if (i < 0 || j !in lista.indices) return@withLock
+            val tmp = lista[i]; lista[i] = lista[j]; lista[j] = tmp
+            _estado.value = _estado.value.copy(carpetas = lista.mapIndexed { k, c -> c.copy(orden = k) })
+            guardarSinCandado()
+        }
+    }
+
+    suspend fun agregarACarpeta(carpetaId: String, ids: List<String>) = withContext(Dispatchers.IO) {
+        mutex.withLock {
+            cambiarCarpeta(carpetaId) { it.copy(canciones = (it.canciones + ids).distinct()) }
+            guardarSinCandado()
+        }
+    }
+
+    suspend fun quitarDeCarpeta(carpetaId: String, id: String) = withContext(Dispatchers.IO) {
+        mutex.withLock {
+            cambiarCarpeta(carpetaId) { it.copy(canciones = it.canciones - id) }
+            guardarSinCandado()
+        }
+    }
+
+    suspend fun moverEnCarpeta(carpetaId: String, id: String, delta: Int) = withContext(Dispatchers.IO) {
+        mutex.withLock {
+            cambiarCarpeta(carpetaId) { c ->
+                val l = c.canciones.toMutableList()
+                val i = l.indexOf(id); val j = i + delta
+                if (i >= 0 && j in l.indices) { l[i] = l[j]; l[j] = id }
+                c.copy(canciones = l)
+            }
+            guardarSinCandado()
+        }
+    }
+
+    private fun cambiarCarpeta(id: String, f: (Carpeta) -> Carpeta) {
+        _estado.value = _estado.value.let { e -> e.copy(carpetas = e.carpetas.map { if (it.id == id) f(it) else it }) }
+    }
+
+    companion object {
+        const val CANCIONES = "canciones"
+        const val PORTADAS = "portadas-carpetas"
+        const val BIBLIOTECA = "biblioteca.json"
+        const val INFO = "info.json"
+        const val LETRA_LRC = "letra.lrc"
+        const val LETRA_TXT = "letra.txt"
+        const val PORTADA = "portada.jpg"
+    }
+}

@@ -1,0 +1,250 @@
+package com.vidayretiroconh.jubimusica.ui.screens
+
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.LibraryAdd
+import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import coil.compose.AsyncImage
+import com.vidayretiroconh.jubimusica.R
+import com.vidayretiroconh.jubimusica.data.Carpeta
+import com.vidayretiroconh.jubimusica.ui.AppViewModel
+import com.vidayretiroconh.jubimusica.ui.Especial
+import com.vidayretiroconh.jubimusica.ui.Pantalla
+import com.vidayretiroconh.jubimusica.ui.ProgresoImportacion
+import com.vidayretiroconh.jubimusica.ui.components.BotonOro
+import com.vidayretiroconh.jubimusica.ui.theme.Jc
+import java.util.Calendar
+
+private data class Acceso(val id: String, val nombre: String, val emoji: String, val cuantas: Int, val color: Color)
+
+@Composable
+fun PantallaInicio(vm: AppViewModel, espacioAbajo: Int) {
+    val e by vm.biblioteca.collectAsState()
+    val a by vm.ajustes.collectAsState()
+    val imp by vm.importando.collectAsState()
+    var nueva by remember { mutableStateOf(false) }
+    val agregar = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
+        vm.agregar(uris)
+    }
+
+    val accesos = buildList {
+        add(Acceso(Especial.TODAS, "Todas mis canciones", "🎶", e.canciones.size, Jc.OroFuerte))
+        add(Acceso(Especial.FAVORITAS, "Favoritas", "❤️", e.canciones.count { it.favorita }, Color(0xFFC2185B)))
+        add(Acceso(Especial.MAS, "Las que más escucho", "🔥", e.canciones.count { it.vecesEscuchada > 0 }, Color(0xFFB5532E)))
+        add(Acceso(Especial.RECIENTES, "Recién agregadas", "✨", minOf(50, e.canciones.size), Jc.Azul))
+        val v = e.canciones.count { it.esVideo }
+        if (v > 0) add(Acceso(Especial.VIDEOS, "Videos", "🎬", v, Color(0xFF5B3A8C)))
+    }
+
+    LazyVerticalGrid(
+        columns = GridCells.Fixed(2),
+        modifier = Modifier.fillMaxSize().background(Jc.FondoBrillo),
+        contentPadding = PaddingValues(start = 18.dp, end = 18.dp, top = 8.dp, bottom = (espacioAbajo + 24).dp),
+        horizontalArrangement = Arrangement.spacedBy(14.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp),
+    ) {
+        item(span = { GridItemSpan(maxLineSpan) }) {
+            Column {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Image(painterResource(R.drawable.jubi_audifonos), null, Modifier.size(58.dp))
+                    Spacer(Modifier.width(6.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text("Jubi Música", style = MaterialTheme.typography.headlineMedium, color = Jc.Oro)
+                        Text("Tu rocola personal", fontSize = 14.sp, color = Jc.TextoSuave)
+                    }
+                    IconButton(onClick = { vm.ir(Pantalla.Ajustes) }, modifier = Modifier.size(58.dp)) {
+                        Icon(Icons.Rounded.Settings, "Ajustes", tint = Jc.Oro, modifier = Modifier.size(34.dp))
+                    }
+                }
+                Spacer(Modifier.height(14.dp))
+                Text(
+                    saludo() + (a.nombre.takeIf { it.isNotBlank() }?.let { ", $it" } ?: ""),
+                    style = MaterialTheme.typography.headlineSmall, color = Jc.Texto,
+                )
+                Text(
+                    if (e.canciones.isEmpty()) "Vamos a llenar tu rocola." else "${e.canciones.size} canciones guardadas en tu celular",
+                    fontSize = 16.sp, color = Jc.TextoSuave,
+                )
+                Spacer(Modifier.height(16.dp))
+                BotonOro("Agregar canciones", Icons.Rounded.LibraryAdd, Modifier.fillMaxWidth()) {
+                    agregar.launch(arrayOf("audio/*", "video/*"))
+                }
+                imp?.let { TarjetaProgreso(it) }
+            }
+        }
+
+        if (e.lista && e.canciones.isEmpty()) {
+            item(span = { GridItemSpan(maxLineSpan) }) { Vacio() }
+        } else {
+            item(span = { GridItemSpan(maxLineSpan) }) {
+                LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    items(accesos, key = { it.id }) { ac -> TarjetaAcceso(ac) { vm.ir(Pantalla.VerCarpeta(ac.id)) } }
+                }
+            }
+        }
+
+        item(span = { GridItemSpan(maxLineSpan) }) {
+            Text("Mis carpetas", style = MaterialTheme.typography.headlineSmall, color = Jc.Oro, modifier = Modifier.padding(top = 6.dp))
+        }
+        items(e.carpetas, key = { it.id }) { c ->
+            TarjetaCarpeta(c) { vm.ir(Pantalla.VerCarpeta(c.id)) }
+        }
+        item { TarjetaNueva { nueva = true } }
+    }
+
+    if (nueva) DialogoCarpeta(null, { nueva = false }) { n, col, em -> vm.crearCarpeta(n, col, em) }
+}
+
+private fun saludo(): String = when (Calendar.getInstance().get(Calendar.HOUR_OF_DAY)) {
+    in 5..11 -> "Buenos días"
+    in 12..18 -> "Buenas tardes"
+    else -> "Buenas noches"
+}
+
+@Composable
+fun TarjetaProgreso(p: ProgresoImportacion) {
+    Column(
+        Modifier.padding(top = 14.dp).fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(Jc.Tarjeta)
+            .border(1.dp, Jc.Linea, RoundedCornerShape(18.dp)).padding(16.dp),
+    ) {
+        Text("${p.fase}… ${minOf(p.hecho + 1, p.total)} de ${p.total}", fontWeight = FontWeight.Bold, fontSize = 17.sp, color = Jc.OroClaro)
+        if (p.nombre.isNotBlank()) Text(p.nombre, fontSize = 15.sp, color = Jc.TextoSuave, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Spacer(Modifier.height(10.dp))
+        LinearProgressIndicator(
+            progress = { if (p.total == 0) 0f else p.hecho.toFloat() / p.total },
+            modifier = Modifier.fillMaxWidth().height(10.dp).clip(RoundedCornerShape(5.dp)),
+            color = Jc.Oro, trackColor = Jc.Tarjeta2,
+        )
+    }
+}
+
+@Composable
+private fun Vacio() {
+    Column(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(Jc.Tarjeta).padding(22.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        JubiFlotando(150)
+        Text("Tu rocola está vacía", style = MaterialTheme.typography.headlineSmall, color = Jc.Oro)
+        Spacer(Modifier.height(10.dp))
+        Text(
+            "Hay dos formas de agregar música:\n\n" +
+                "① Toca «Agregar canciones» y elige tus archivos MP3 o MP4.\n\n" +
+                "② Desde otra app (Mis archivos, WhatsApp, Drive) mantén presionada la canción, " +
+                "toca «Compartir» y elige «Jubi Música».",
+            fontSize = 17.sp, lineHeight = 25.sp, color = Jc.Texto,
+        )
+    }
+}
+
+@Composable
+private fun TarjetaAcceso(a: Acceso, onClick: () -> Unit) {
+    Column(
+        Modifier.width(150.dp).height(132.dp).clip(RoundedCornerShape(22.dp))
+            .background(Brush.linearGradient(listOf(a.color.copy(alpha = .85f), a.color.copy(alpha = .25f), Jc.Tarjeta)))
+            .border(1.dp, Color.White.copy(alpha = .12f), RoundedCornerShape(22.dp))
+            .clickable(onClick = onClick).padding(14.dp),
+        verticalArrangement = Arrangement.SpaceBetween,
+    ) {
+        Text(a.emoji, fontSize = 30.sp)
+        Column {
+            Text(a.nombre, fontWeight = FontWeight.Bold, fontSize = 16.sp, lineHeight = 19.sp, color = Color.White, maxLines = 2)
+            Text("${a.cuantas}", fontSize = 14.sp, color = Color.White.copy(alpha = .8f))
+        }
+    }
+}
+
+@Composable
+fun TarjetaCarpeta(c: Carpeta, onClick: () -> Unit) {
+    val forma = RoundedCornerShape(24.dp)
+    Box(
+        Modifier.fillMaxWidth().aspectRatio(.92f).clip(forma)
+            .background(Brush.linearGradient(listOf(Color(c.color), Color(c.color).copy(alpha = .4f), Jc.Fondo2)))
+            .border(1.dp, Color.White.copy(alpha = .14f), forma)
+            .clickable(onClick = onClick),
+    ) {
+        if (c.portadaUri != null) {
+            AsyncImage(c.portadaUri, null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+            Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = .85f)))))
+        } else {
+            Text(c.emoji, fontSize = 64.sp, modifier = Modifier.align(Alignment.Center).padding(bottom = 30.dp))
+        }
+        Column(Modifier.align(Alignment.BottomStart).padding(14.dp)) {
+            if (c.portadaUri != null) Text(c.emoji, fontSize = 22.sp)
+            Text(c.nombre, fontWeight = FontWeight.ExtraBold, fontSize = 19.sp, lineHeight = 22.sp, color = Color.White, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(if (c.canciones.size == 1) "1 canción" else "${c.canciones.size} canciones", fontSize = 14.sp, color = Color.White.copy(alpha = .8f))
+        }
+    }
+}
+
+@Composable
+private fun TarjetaNueva(onClick: () -> Unit) {
+    Box(
+        Modifier.fillMaxWidth().aspectRatio(.92f).clip(RoundedCornerShape(24.dp))
+            .drawBehind {
+                drawRoundRect(
+                    color = Jc.Oro.copy(alpha = .6f), cornerRadius = CornerRadius(24.dp.toPx()),
+                    style = Stroke(width = 2.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(18f, 12f))),
+                )
+            }
+            .clickable(onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Icon(Icons.Rounded.Add, null, tint = Jc.Oro, modifier = Modifier.size(52.dp))
+            Text("Nueva carpeta", fontWeight = FontWeight.Bold, fontSize = 18.sp, color = Jc.Oro)
+        }
+    }
+}

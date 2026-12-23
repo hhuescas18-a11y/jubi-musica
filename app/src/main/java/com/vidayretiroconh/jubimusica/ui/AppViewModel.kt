@@ -1,0 +1,393 @@
+package com.vidayretiroconh.jubimusica.ui
+
+import android.app.Application
+import android.net.Uri
+import androidx.compose.runtime.mutableStateListOf
+import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.viewModelScope
+import androidx.media3.common.MediaItem
+import androidx.media3.common.Player
+import com.vidayretiroconh.jubimusica.JubiApp
+import com.vidayretiroconh.jubimusica.data.Ajustes
+import com.vidayretiroconh.jubimusica.data.Cancion
+import com.vidayretiroconh.jubimusica.data.Carpeta
+import com.vidayretiroconh.jubimusica.data.EstadoBiblioteca
+import com.vidayretiroconh.jubimusica.data.EstadoLetra
+import com.vidayretiroconh.jubimusica.data.Letra
+import com.vidayretiroconh.jubimusica.data.Lrc
+import com.vidayretiroconh.jubimusica.data.ResultadoLetra
+import com.vidayretiroconh.jubimusica.playback.Reproductor
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
+
+/** Pantallas de la app (navegación sencilla con "regresar"). */
+sealed class Pantalla {
+    data object Bienvenida : Pantalla()
+    data object Inicio : Pantalla()
+    data class VerCarpeta(val id: String) : Pantalla()
+    data object Reproduciendo : Pantalla()
+    data class Sincronizar(val cancionId: String) : Pantalla()
+    data object Ajustes : Pantalla()
+}
+
+/** Carpetas automáticas (no se pueden borrar). */
+object Especial {
+    const val TODAS = "@todas"
+    const val FAVORITAS = "@favoritas"
+    const val MAS = "@mas"
+    const val RECIENTES = "@recientes"
+    const val VIDEOS = "@videos"
+}
+
+enum class Vista { NORMAL, CON_LETRA }
+
+data class EstadoReproduccion(
+    val cancion: Cancion? = null,
+    val sonando: Boolean = false,
+    val posicionMs: Long = 0,
+    val duracionMs: Long = 0,
+    val aleatorio: Boolean = false,
+    val repetir: Int = Player.REPEAT_MODE_OFF,
+    val hayAnterior: Boolean = false,
+    val haySiguiente: Boolean = false,
+    val cargando: Boolean = false,
+)
+
+data class ProgresoImportacion(val hecho: Int, val total: Int, val nombre: String, val fase: String)
+
+class AppViewModel(app: Application) : AndroidViewModel(app) {
+    private val jubi = app as JubiApp
+    private val biblio = jubi.biblioteca
+    private val prefs = jubi.prefs
+
+    val ajustes: StateFlow<Ajustes> = prefs.ajustes
+    val biblioteca: StateFlow<EstadoBiblioteca> = biblio.estado
+
+    val pila = mutableStateListOf<Pantalla>()
+
+    private val _repro = MutableStateFlow(EstadoReproduccion())
+    val repro: StateFlow<EstadoReproduccion> = _repro.asStateFlow()
+
+    private val _letra = MutableStateFlow<Letra?>(null)
+    val letra: StateFlow<Letra?> = _letra.asStateFlow()
+
+    private val _buscandoLetra = MutableStateFlow(false)
+    val buscandoLetra: StateFlow<Boolean> = _buscandoLetra.asStateFlow()
+
+    private val _vista = MutableStateFlow(Vista.CON_LETRA)
+    val vista: StateFlow<Vista> = _vista.asStateFlow()
+
+    private val _mensaje = MutableStateFlow<String?>(null)
+    val mensaje: StateFlow<String?> = _mensaje.asStateFlow()
+
+    private val _importando = MutableStateFlow<ProgresoImportacion?>(null)
+    val importando: StateFlow<ProgresoImportacion?> = _importando.asStateFlow()
+
+    private val _dormirEn = MutableStateFlow<Long?>(null) // hora (ms) en que se apaga
+    val dormirEn: StateFlow<Long?> = _dormirEn.asStateFlow()
+    private var trabajoDormir: Job? = null
+
+    private val player get() = Reproductor.obtener(getApplication())
+
+    private val oyente = object : Player.Listener {
+        override fun onEvents(player: Player, events: Player.Events) = refrescar()
+        override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
+            val id = mediaItem?.mediaId ?: return
+            viewModelScope.launch { biblio.sumarEscucha(id) }
+        }
+    }
+
+    init {
+        pila += if (prefs.ajustes.value.bienvenidaHecha && prefs.ajustes.value.raiz != null) Pantalla.Inicio else Pantalla.Bienvenida
+        viewModelScope.launch { biblio.cargar() }
+        player.addListener(oyente)
+        refrescar()
+        // Reloj de la posición (para que la letra avance)
+        viewModelScope.launch {
+            while (isActive) {
+                if (player.isPlaying) _repro.value = _repro.value.copy(
+                    posicionMs = player.currentPosition,
+                    duracionMs = player.duration.takeIf { it > 0 } ?: _repro.value.duracionMs,
+                )
+                delay(120)
+            }
+        }
+        // Cargar la letra cada vez que cambia la canción o su letra
+        viewModelScope.launch {
+            combine(_repro.map { it.cancion?.id }.distinctUntilChanged(), biblio.estado) { id, e ->
+                e.canciones.firstOrNull { it.id == id }
+            }.map { c -> c?.let { Triple(it.id, it.letraUri, it.estadoLetra) } to c }
+                .distinctUntilChanged { a, b -> a.first == b.first }
+                .collect { (_, c) ->
+                    _letra.value = c?.let { biblio.leerLetra(it) }
+                    // Si la canción aún no tiene letra, se busca sola (si hay internet y está permitido)
+                    if (c != null && c.estadoLetra == EstadoLetra.PENDIENTE && !prefs.ajustes.value.modoSinDatos) {
+                        buscarLetra(c.id, silencioso = true)
+                    }
+                }
+        }
+    }
+
+    private fun refrescar() {
+        val p = player
+        val id = p.currentMediaItem?.mediaId
+        val c = biblio.estado.value.canciones.firstOrNull { it.id == id }
+        _repro.value = EstadoReproduccion(
+            cancion = c,
+            sonando = p.isPlaying,
+            posicionMs = p.currentPosition,
+            duracionMs = p.duration.takeIf { it > 0 } ?: (c?.duracionMs ?: 0),
+            aleatorio = p.shuffleModeEnabled,
+            repetir = p.repeatMode,
+            hayAnterior = p.hasPreviousMediaItem() || p.currentPosition > 3000,
+            haySiguiente = p.hasNextMediaItem(),
+            cargando = p.playbackState == Player.STATE_BUFFERING,
+        )
+    }
+
+    // ───────────── navegación ─────────────
+    fun ir(p: Pantalla) { pila += p }
+    fun regresar(): Boolean {
+        if (pila.size <= 1) return false
+        pila.removeAt(pila.lastIndex)
+        return true
+    }
+    fun aInicio() { pila.clear(); pila += Pantalla.Inicio }
+
+    fun aviso(t: String) { _mensaje.value = t }
+    fun avisoVisto() { _mensaje.value = null }
+
+    // Canciones compartidas antes de elegir la carpeta
+    private var pendientes: List<Uri> = emptyList()
+
+    // ───────────── bienvenida y ajustes ─────────────
+    fun guardarNombre(n: String) = prefs.cambiar { it.copy(nombre = n.trim()) }
+
+    fun usarCarpeta(uri: Uri) = viewModelScope.launch {
+        runCatching { biblio.usarCarpeta(uri) }
+            .onSuccess {
+                prefs.cambiar { it.copy(bienvenidaHecha = true) }
+                val n = biblio.estado.value.canciones.size
+                aInicio()
+                aviso(if (n > 0) "¡Listo! Encontré $n canciones en tu carpeta." else "¡Listo! Tu carpeta de música está preparada.")
+                if (pendientes.isNotEmpty()) { val p = pendientes; pendientes = emptyList(); agregar(p) }
+            }
+            .onFailure { aviso("No pude usar esa carpeta. Intenta con otra (por ejemplo, dentro de Música).") }
+    }
+
+    fun cambiarAjustes(f: (Ajustes) -> Ajustes) = prefs.cambiar(f)
+
+    fun reconstruir() = viewModelScope.launch {
+        biblio.reconstruir()
+        aviso("Biblioteca revisada: ${biblio.estado.value.canciones.size} canciones.")
+    }
+
+    // ───────────── agregar canciones ─────────────
+    fun agregar(uris: List<Uri>, aCarpeta: String? = null) {
+        if (uris.isEmpty()) return
+        if (prefs.ajustes.value.raiz == null) {
+            pendientes = uris
+            aviso("Primero elige dónde guardar tu música; enseguida agrego tus canciones.")
+            return
+        }
+        viewModelScope.launch {
+            val r = biblio.importar(uris) { hecho, total, nombre ->
+                _importando.value = ProgresoImportacion(hecho, total, nombre, "Guardando en tu celular")
+            }
+            if (aCarpeta != null && !aCarpeta.startsWith("@") && r.agregadas.isNotEmpty()) {
+                biblio.agregarACarpeta(aCarpeta, r.agregadas.map { it.id })
+            }
+            val partes = buildList {
+                if (r.agregadas.isNotEmpty()) add(if (r.agregadas.size == 1) "Se agregó 1 canción" else "Se agregaron ${r.agregadas.size} canciones")
+                if (r.repetidas > 0) add(if (r.repetidas == 1) "1 ya estaba en tu app" else "${r.repetidas} ya estaban en tu app")
+                if (r.fallidas.isNotEmpty()) add("${r.fallidas.size} no se pudieron leer")
+            }
+            aviso(partes.joinToString(" · ").ifBlank { "No se agregó nada." })
+            // Letras: se buscan enseguida si hay internet y el usuario lo permite
+            val a = prefs.ajustes.value
+            if (r.agregadas.isNotEmpty() && a.buscarLetrasAlAgregar && !a.modoSinDatos) {
+                var encontradas = 0
+                r.agregadas.forEachIndexed { i, c ->
+                    _importando.value = ProgresoImportacion(i, r.agregadas.size, c.titulo, "Buscando letras")
+                    val res = biblio.buscarLetra(c.id)
+                    if (res is ResultadoLetra.Sincronizada || res is ResultadoLetra.Simple) encontradas++
+                    if (res is ResultadoLetra.SinInternet) return@forEachIndexed
+                }
+                if (encontradas > 0) aviso("Letras encontradas: $encontradas de ${r.agregadas.size}")
+            }
+            _importando.value = null
+        }
+    }
+
+    fun buscarLetra(id: String, silencioso: Boolean = false) = viewModelScope.launch {
+        if (_buscandoLetra.value) return@launch
+        _buscandoLetra.value = true
+        val r = biblio.buscarLetra(id)
+        _buscandoLetra.value = false
+        if (!silencioso) aviso(
+            when (r) {
+                is ResultadoLetra.Sincronizada -> "¡Letra encontrada y sincronizada!"
+                is ResultadoLetra.Simple -> "Encontré la letra, pero sin tiempos. Puedes sincronizarla tú con «Toca al ritmo»."
+                ResultadoLetra.NoEncontrada -> "No encontré la letra. Puedes pegarla y sincronizarla con «Toca al ritmo»."
+                ResultadoLetra.SinInternet -> if (prefs.ajustes.value.modoSinDatos) "El modo sin datos está encendido." else "No hay internet en este momento."
+                is ResultadoLetra.Error -> "No se pudo buscar la letra ahora. Intenta más tarde."
+            },
+        )
+        recargarLetra()
+    }
+
+    /** Busca, una por una, las letras de las canciones que aún no tienen. */
+    fun buscarLetrasFaltantes() {
+        if (_importando.value != null) return
+        viewModelScope.launch {
+            val faltan = biblio.estado.value.canciones.filter {
+                it.estadoLetra == EstadoLetra.PENDIENTE || it.estadoLetra == EstadoLetra.NINGUNA
+            }
+            var encontradas = 0
+            for ((i, c) in faltan.withIndex()) {
+                _importando.value = ProgresoImportacion(i, faltan.size, c.titulo, "Buscando letras")
+                val res = biblio.buscarLetra(c.id)
+                if (res is ResultadoLetra.Sincronizada || res is ResultadoLetra.Simple) encontradas++
+                if (res is ResultadoLetra.SinInternet) { aviso("Se perdió el internet. Intenta más tarde."); break }
+            }
+            _importando.value = null
+            aviso("Letras encontradas: $encontradas de ${faltan.size}")
+            recargarLetra()
+        }
+    }
+
+    suspend fun leerLetraDe(id: String): Letra? =
+        biblio.estado.value.canciones.firstOrNull { it.id == id }?.let { biblio.leerLetra(it) }
+
+    private suspend fun recargarLetra() {
+        val c = cancionActual() ?: return
+        _letra.value = biblio.leerLetra(c)
+    }
+
+    fun guardarLetra(id: String, l: Letra) = viewModelScope.launch {
+        biblio.guardarLetra(id, l)
+        if (_repro.value.cancion?.id == id) _letra.value = l
+        aviso("Letra guardada en tu celular.")
+    }
+
+    /** Corrige toda la letra si va adelantada o atrasada. */
+    fun moverLetra(deltaMs: Long) {
+        val c = cancionActual() ?: return
+        val l = _letra.value?.takeIf { it.sincronizada } ?: return
+        val nueva = Lrc.desplazar(l, deltaMs)
+        _letra.value = nueva
+        viewModelScope.launch { biblio.guardarLetra(c.id, nueva) }
+    }
+
+    fun cambiarVista(v: Vista) { _vista.value = v }
+
+    // ───────────── reproducción ─────────────
+    fun cancionActual(): Cancion? = _repro.value.cancion?.let { c ->
+        biblio.estado.value.canciones.firstOrNull { it.id == c.id } ?: c
+    }
+
+    fun tocar(lista: List<Cancion>, i: Int, aleatorio: Boolean = false, abrir: Boolean = true) {
+        Reproductor.tocar(getApplication(), lista, i, aleatorio)
+        refrescar()
+        if (abrir && pila.lastOrNull() != Pantalla.Reproduciendo) ir(Pantalla.Reproduciendo)
+    }
+
+    fun playPausa() {
+        val p = player
+        if (p.mediaItemCount == 0) return
+        if (p.playbackState == Player.STATE_ENDED) p.seekTo(0, 0)
+        if (p.isPlaying) p.pause() else { p.prepare(); p.play() }
+    }
+    fun siguiente() = player.seekToNext()
+    fun anterior() = player.seekToPrevious()
+    fun irA(ms: Long) {
+        player.seekTo(ms.coerceAtLeast(0))
+        _repro.value = _repro.value.copy(posicionMs = ms)
+        if (!player.isPlaying) { player.prepare(); player.play() }
+    }
+    fun saltar(deltaMs: Long) = irA(player.currentPosition + deltaMs)
+    fun alternarAleatorio() { player.shuffleModeEnabled = !player.shuffleModeEnabled }
+    fun alternarRepetir() {
+        player.repeatMode = when (player.repeatMode) {
+            Player.REPEAT_MODE_OFF -> Player.REPEAT_MODE_ALL
+            Player.REPEAT_MODE_ALL -> Player.REPEAT_MODE_ONE
+            else -> Player.REPEAT_MODE_OFF
+        }
+    }
+    fun posicionAhora(): Long = player.currentPosition
+    fun pausar() = player.pause()
+
+    fun dormir(minutos: Int?) {
+        trabajoDormir?.cancel()
+        if (minutos == null) { _dormirEn.value = null; aviso("Temporizador apagado."); return }
+        val fin = System.currentTimeMillis() + minutos * 60_000L
+        _dormirEn.value = fin
+        aviso("La música se apagará en $minutos minutos.")
+        trabajoDormir = viewModelScope.launch {
+            while (System.currentTimeMillis() < fin) delay(1000)
+            // se baja el volumen poco a poco para no despertar
+            val p = player
+            for (k in 10 downTo 1) { p.volume = k / 10f; delay(400) }
+            p.pause(); p.volume = 1f
+            _dormirEn.value = null
+        }
+    }
+
+    // ───────────── canciones y carpetas ─────────────
+    fun favorita(id: String) = viewModelScope.launch { biblio.alternarFavorita(id) }
+    fun borrarCancion(id: String) = viewModelScope.launch {
+        if (_repro.value.cancion?.id == id) {
+            val p = player
+            val idx = (0 until p.mediaItemCount).firstOrNull { p.getMediaItemAt(it).mediaId == id }
+            if (idx != null) p.removeMediaItem(idx)
+        }
+        biblio.borrarCancion(id); aviso("Canción borrada de tu app.")
+    }
+    fun editarDatos(id: String, t: String, a: String) = viewModelScope.launch { biblio.editarDatos(id, t, a); aviso("Datos actualizados.") }
+
+    fun crearCarpeta(n: String, color: Long, emoji: String, conCanciones: List<String> = emptyList()) = viewModelScope.launch {
+        val c = biblio.crearCarpeta(n, color, emoji)
+        if (conCanciones.isNotEmpty()) biblio.agregarACarpeta(c.id, conCanciones)
+        aviso("Carpeta «${c.nombre}» creada.")
+    }
+    fun editarCarpeta(id: String, n: String, color: Long, emoji: String) = viewModelScope.launch { biblio.editarCarpeta(id, n, color, emoji) }
+    fun portadaCarpeta(id: String, uri: Uri?) = viewModelScope.launch { biblio.portadaCarpeta(id, uri) }
+    fun borrarCarpeta(id: String) = viewModelScope.launch {
+        biblio.borrarCarpeta(id); regresar(); aviso("Carpeta borrada. Tus canciones siguen en «Todas mis canciones».")
+    }
+    fun moverCarpeta(id: String, d: Int) = viewModelScope.launch { biblio.moverCarpeta(id, d) }
+    fun agregarACarpeta(carpeta: Carpeta, ids: List<String>) = viewModelScope.launch {
+        biblio.agregarACarpeta(carpeta.id, ids); aviso("Agregada a «${carpeta.nombre}».")
+    }
+    fun quitarDeCarpeta(carpetaId: String, id: String) = viewModelScope.launch { biblio.quitarDeCarpeta(carpetaId, id) }
+    fun moverEnCarpeta(carpetaId: String, id: String, d: Int) = viewModelScope.launch { biblio.moverEnCarpeta(carpetaId, id, d) }
+
+    /** Canciones de una carpeta (normal o automática). */
+    fun cancionesDe(id: String, e: EstadoBiblioteca): List<Cancion> {
+        val todas = e.canciones
+        return when (id) {
+            Especial.TODAS -> todas.sortedBy { it.titulo.lowercase() }
+            Especial.FAVORITAS -> todas.filter { it.favorita }.sortedBy { it.titulo.lowercase() }
+            Especial.MAS -> todas.filter { it.vecesEscuchada > 0 }.sortedByDescending { it.vecesEscuchada }.take(50)
+            Especial.RECIENTES -> todas.sortedByDescending { it.agregadaEn }.take(50)
+            Especial.VIDEOS -> todas.filter { it.esVideo }.sortedBy { it.titulo.lowercase() }
+            else -> {
+                val porId = todas.associateBy { it.id }
+                e.carpetas.firstOrNull { it.id == id }?.canciones?.mapNotNull { porId[it] } ?: emptyList()
+            }
+        }
+    }
+
+    override fun onCleared() {
+        player.removeListener(oyente)
+        super.onCleared()
+    }
+}

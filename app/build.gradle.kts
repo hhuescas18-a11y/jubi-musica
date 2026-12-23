@@ -1,0 +1,72 @@
+plugins {
+    id("com.android.application")
+    id("org.jetbrains.kotlin.android")
+    id("org.jetbrains.kotlin.plugin.compose")
+}
+
+// La llave de firma llega por variables de entorno (secretos de GitHub), nunca dentro del código.
+val llavePath: String? = System.getenv("JUBI_KEYSTORE_PATH")
+
+android {
+    namespace = "com.vidayretiroconh.jubimusica"
+    compileSdk = 35
+
+    defaultConfig {
+        applicationId = "com.vidayretiroconh.jubimusica"
+        minSdk = 29          // Android 10 en adelante
+        targetSdk = 35
+        versionCode = (System.getenv("JUBI_VERSION_CODE") ?: "1").toInt()
+        versionName = "1.0-fase1"
+    }
+
+    signingConfigs {
+        if (llavePath != null) {
+            create("jubi") {
+                storeFile = file(llavePath)
+                storePassword = System.getenv("JUBI_KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("JUBI_KEY_ALIAS")
+                keyPassword = System.getenv("JUBI_KEY_PASSWORD")
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            isMinifyEnabled = false
+            if (llavePath != null) signingConfig = signingConfigs.getByName("jubi")
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+    kotlinOptions { jvmTarget = "17" }
+    buildFeatures { compose = true }
+    lint {
+        // La revisión de estilo no debe detener la construcción del instalable
+        abortOnError = false
+        checkReleaseBuilds = false
+    }
+}
+
+dependencies {
+    val composeBom = platform("androidx.compose:compose-bom:2024.12.01")
+    implementation(composeBom)
+    implementation("androidx.compose.ui:ui")
+    implementation("androidx.compose.ui:ui-graphics")
+    implementation("androidx.compose.foundation:foundation")
+    implementation("androidx.compose.material3:material3")
+    implementation("androidx.compose.material:material-icons-extended")
+    implementation("androidx.activity:activity-compose:1.9.3")
+    implementation("androidx.core:core-ktx:1.15.0")
+    implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.8.7")
+    implementation("androidx.lifecycle:lifecycle-runtime-compose:2.8.7")
+    implementation("androidx.documentfile:documentfile:1.0.1")
+    implementation("androidx.media3:media3-exoplayer:1.5.1")
+    implementation("androidx.media3:media3-session:1.5.1")
+    implementation("androidx.media3:media3-ui:1.5.1")
+    implementation("io.coil-kt:coil-compose:2.7.0")
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
+}

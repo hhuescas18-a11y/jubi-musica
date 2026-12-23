@@ -1,0 +1,408 @@
+package com.vidayretiroconh.jubimusica.ui.screens
+
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.ArrowBack
+import androidx.compose.material.icons.rounded.ArrowDownward
+import androidx.compose.material.icons.rounded.ArrowUpward
+import androidx.compose.material.icons.rounded.Delete
+import androidx.compose.material.icons.rounded.Edit
+import androidx.compose.material.icons.rounded.Favorite
+import androidx.compose.material.icons.rounded.FavoriteBorder
+import androidx.compose.material.icons.rounded.HideImage
+import androidx.compose.material.icons.rounded.Image
+import androidx.compose.material.icons.rounded.LibraryAdd
+import androidx.compose.material.icons.rounded.MoreVert
+import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material.icons.rounded.PlaylistAdd
+import androidx.compose.material.icons.rounded.RemoveCircleOutline
+import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material.icons.rounded.Shuffle
+import androidx.compose.material.icons.rounded.TouchApp
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.CheckboxDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import coil.compose.AsyncImage
+import com.vidayretiroconh.jubimusica.data.Cancion
+import com.vidayretiroconh.jubimusica.data.Carpeta
+import com.vidayretiroconh.jubimusica.data.EstadoLetra
+import com.vidayretiroconh.jubimusica.ui.AppViewModel
+import com.vidayretiroconh.jubimusica.ui.Especial
+import com.vidayretiroconh.jubimusica.ui.Pantalla
+import com.vidayretiroconh.jubimusica.ui.components.BotonBorde
+import com.vidayretiroconh.jubimusica.ui.components.BotonOro
+import com.vidayretiroconh.jubimusica.ui.components.Pildora
+import com.vidayretiroconh.jubimusica.ui.components.Portada
+import com.vidayretiroconh.jubimusica.ui.components.tiempo
+import com.vidayretiroconh.jubimusica.ui.theme.Jc
+import java.text.Normalizer
+
+private fun sinAcentos(s: String) = Normalizer.normalize(s.lowercase(), Normalizer.Form.NFD).replace(Regex("""\p{M}"""), "")
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun PantallaCarpeta(vm: AppViewModel, id: String, espacioAbajo: Int) {
+    val e by vm.biblioteca.collectAsState()
+    val repro by vm.repro.collectAsState()
+    val carpeta = e.carpetas.firstOrNull { it.id == id }
+    val esEspecial = id.startsWith("@")
+    val titulo = when (id) {
+        Especial.TODAS -> "Todas mis canciones"
+        Especial.FAVORITAS -> "Favoritas"
+        Especial.MAS -> "Las que más escucho"
+        Especial.RECIENTES -> "Recién agregadas"
+        Especial.VIDEOS -> "Videos"
+        else -> carpeta?.nombre ?: "Carpeta"
+    }
+    val emoji = when (id) {
+        Especial.TODAS -> "🎶"; Especial.FAVORITAS -> "❤️"; Especial.MAS -> "🔥"
+        Especial.RECIENTES -> "✨"; Especial.VIDEOS -> "🎬"; else -> carpeta?.emoji ?: "🎵"
+    }
+    val color = carpeta?.color?.let { Color(it) } ?: when (id) {
+        Especial.FAVORITAS -> Color(0xFFC2185B); Especial.MAS -> Color(0xFFB5532E)
+        Especial.RECIENTES -> Jc.Azul; Especial.VIDEOS -> Color(0xFF5B3A8C); else -> Jc.OroFuerte
+    }
+    var busqueda by remember { mutableStateOf("") }
+    val todas = vm.cancionesDe(id, e)
+    val lista = if (busqueda.isBlank()) todas else todas.filter {
+        sinAcentos(it.titulo + " " + it.artista).contains(sinAcentos(busqueda.trim()))
+    }
+
+    var menuDe by remember { mutableStateOf<Cancion?>(null) }
+    var elegirCarpetaPara by remember { mutableStateOf<List<String>?>(null) }
+    var crearCon by remember { mutableStateOf<List<String>?>(null) }
+    var editar by remember { mutableStateOf(false) }
+    var borrarCarpeta by remember { mutableStateOf(false) }
+    var borrarCancion by remember { mutableStateOf<Cancion?>(null) }
+    var datosDe by remember { mutableStateOf<Cancion?>(null) }
+    var deBiblioteca by remember { mutableStateOf(false) }
+
+    val agregarArchivos = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
+        vm.agregar(uris, aCarpeta = id)
+    }
+    val elegirFoto = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+        if (uri != null && carpeta != null) vm.portadaCarpeta(carpeta.id, uri)
+    }
+
+    LazyColumn(
+        Modifier.fillMaxSize().background(Jc.Fondo),
+        contentPadding = PaddingValues(bottom = (espacioAbajo + 24).dp),
+    ) {
+        item {
+            // ── Encabezado con color o foto de la carpeta ──
+            Box(Modifier.fillMaxWidth().heightIn(min = 250.dp)) {
+                Box(Modifier.matchParentSize().background(Brush.verticalGradient(listOf(color, color.copy(alpha = .35f), Jc.Fondo))))
+                carpeta?.portadaUri?.let {
+                    AsyncImage(it, null, contentScale = ContentScale.Crop, modifier = Modifier.matchParentSize())
+                    Box(Modifier.matchParentSize().background(Brush.verticalGradient(listOf(Color.Black.copy(alpha = .25f), Jc.Fondo))))
+                }
+                Column(Modifier.statusBarsPadding().padding(horizontal = 18.dp).padding(top = 8.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        IconButton(onClick = { vm.regresar() }, modifier = Modifier.size(58.dp).clip(RoundedCornerShape(50)).background(Color.Black.copy(alpha = .3f))) {
+                            Icon(Icons.Rounded.ArrowBack, "Regresar", tint = Color.White, modifier = Modifier.size(32.dp))
+                        }
+                        Spacer(Modifier.weight(1f))
+                        if (!esEspecial && carpeta != null) {
+                            IconButton(onClick = { editar = true }, modifier = Modifier.size(58.dp).clip(RoundedCornerShape(50)).background(Color.Black.copy(alpha = .3f))) {
+                                Icon(Icons.Rounded.Edit, "Editar carpeta", tint = Color.White, modifier = Modifier.size(28.dp))
+                            }
+                        }
+                    }
+                    Spacer(Modifier.height(18.dp))
+                    Text(emoji, fontSize = 50.sp)
+                    Text(titulo, style = MaterialTheme.typography.displaySmall, color = Color.White, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    val dur = todas.sumOf { it.duracionMs }
+                    Text(
+                        "${if (todas.size == 1) "1 canción" else "${todas.size} canciones"}${if (dur > 0) " · " + duracionLarga(dur) else ""}",
+                        fontSize = 16.sp, color = Color.White.copy(alpha = .85f),
+                    )
+                    Spacer(Modifier.height(16.dp))
+                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        BotonOro("Reproducir", Icons.Rounded.PlayArrow, Modifier.weight(1f), habilitado = lista.isNotEmpty()) { vm.tocar(lista, 0) }
+                        BotonBorde("Al azar", Icons.Rounded.Shuffle, Modifier.weight(1f)) {
+                            if (lista.isNotEmpty()) vm.tocar(lista, lista.indices.random(), aleatorio = true)
+                        }
+                    }
+                    Spacer(Modifier.height(12.dp))
+                }
+            }
+        }
+
+        if (!esEspecial && carpeta != null) item {
+            Column(Modifier.padding(horizontal = 18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    BotonBorde("Desde mi app", Icons.Rounded.PlaylistAdd, Modifier.weight(1f)) { deBiblioteca = true }
+                    BotonBorde("Archivos nuevos", Icons.Rounded.LibraryAdd, Modifier.weight(1f)) { agregarArchivos.launch(arrayOf("audio/*", "video/*")) }
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    BotonBorde(if (carpeta.portadaUri == null) "Poner foto" else "Cambiar foto", Icons.Rounded.Image, Modifier.weight(1f)) {
+                        elegirFoto.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+                    }
+                    if (carpeta.portadaUri != null) BotonBorde("Quitar foto", Icons.Rounded.HideImage, Modifier.weight(1f)) { vm.portadaCarpeta(carpeta.id, null) }
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    BotonBorde("Más arriba", Icons.Rounded.ArrowUpward, Modifier.weight(1f)) { vm.moverCarpeta(carpeta.id, -1) }
+                    BotonBorde("Más abajo", Icons.Rounded.ArrowDownward, Modifier.weight(1f)) { vm.moverCarpeta(carpeta.id, 1) }
+                }
+                Spacer(Modifier.height(4.dp))
+            }
+        }
+
+        if (todas.size > 8 || busqueda.isNotEmpty()) item {
+            OutlinedTextField(
+                value = busqueda, onValueChange = { busqueda = it }, singleLine = true,
+                leadingIcon = { Icon(Icons.Rounded.Search, null, tint = Jc.Oro, modifier = Modifier.size(28.dp)) },
+                placeholder = { Text("Buscar canción o artista", fontSize = 18.sp) },
+                textStyle = TextStyle(fontSize = 19.sp, color = Jc.Texto),
+                shape = RoundedCornerShape(18.dp),
+                colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = Jc.Oro, unfocusedBorderColor = Jc.Linea, cursorColor = Jc.Oro),
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 8.dp),
+            )
+        }
+
+        if (todas.isEmpty()) item {
+            Text(
+                when (id) {
+                    Especial.FAVORITAS -> "Aún no tienes favoritas. Toca el corazón ♡ de una canción para guardarla aquí."
+                    Especial.MAS -> "Aquí aparecerán las canciones que más escuches."
+                    else -> "Esta carpeta está vacía. Agrega canciones con los botones de arriba."
+                },
+                fontSize = 18.sp, lineHeight = 26.sp, color = Jc.TextoSuave, modifier = Modifier.padding(24.dp),
+            )
+        }
+
+        itemsIndexed(lista, key = { _, c -> c.id }) { i, c ->
+            FilaCancion(
+                c = c, sonando = repro.cancion?.id == c.id, numero = i + 1,
+                onClick = { vm.tocar(lista, i) },
+                onCorazon = { vm.favorita(c.id) },
+                onMenu = { menuDe = c },
+            )
+        }
+    }
+
+    // ── Menú de una canción (grande, desde abajo) ──
+    menuDe?.let { c ->
+        val estado = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+        ModalBottomSheet(onDismissRequest = { menuDe = null }, sheetState = estado, containerColor = Jc.Fondo2) {
+            Column(Modifier.navigationBarsPadding().padding(horizontal = 18.dp).padding(bottom = 18.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Portada(c, Modifier.size(64.dp))
+                    Spacer(Modifier.width(12.dp))
+                    Column {
+                        Text(c.titulo, fontSize = 20.sp, fontWeight = FontWeight.Bold, color = Jc.Texto, maxLines = 2)
+                        if (c.artista.isNotBlank()) Text(c.artista, fontSize = 16.sp, color = Jc.TextoSuave)
+                    }
+                }
+                Spacer(Modifier.height(12.dp))
+                fun cerrar() { menuDe = null }
+                OpcionMenu(Icons.Rounded.PlaylistAdd, "Agregar a una carpeta") { elegirCarpetaPara = listOf(c.id); cerrar() }
+                if (!esEspecial && carpeta != null) {
+                    OpcionMenu(Icons.Rounded.ArrowUpward, "Subir en la lista") { vm.moverEnCarpeta(carpeta.id, c.id, -1) }
+                    OpcionMenu(Icons.Rounded.ArrowDownward, "Bajar en la lista") { vm.moverEnCarpeta(carpeta.id, c.id, 1) }
+                    OpcionMenu(Icons.Rounded.RemoveCircleOutline, "Quitar de esta carpeta") { vm.quitarDeCarpeta(carpeta.id, c.id); cerrar() }
+                }
+                OpcionMenu(if (c.favorita) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder, if (c.favorita) "Quitar de favoritas" else "Agregar a favoritas") { vm.favorita(c.id); cerrar() }
+                OpcionMenu(Icons.Rounded.Search, "Buscar la letra en internet") { vm.buscarLetra(c.id); cerrar() }
+                OpcionMenu(Icons.Rounded.TouchApp, "Sincronizar letra: «Toca al ritmo»") { vm.ir(Pantalla.Sincronizar(c.id)); cerrar() }
+                OpcionMenu(Icons.Rounded.Edit, "Corregir nombre y artista") { datosDe = c; cerrar() }
+                OpcionMenu(Icons.Rounded.Delete, "Borrar de mi app", Jc.Rojo) { borrarCancion = c; cerrar() }
+            }
+        }
+    }
+
+    elegirCarpetaPara?.let { ids ->
+        DialogoElegirCarpeta(
+            carpetas = e.carpetas, alCerrar = { elegirCarpetaPara = null },
+            alElegir = { vm.agregarACarpeta(it, ids) },
+            alCrearNueva = { crearCon = ids; elegirCarpetaPara = null },
+        )
+    }
+    crearCon?.let { ids ->
+        DialogoCarpeta(null, { crearCon = null }) { n, col, em -> vm.crearCarpeta(n, col, em, ids) }
+    }
+    if (editar && carpeta != null) {
+        DialogoCarpeta(carpeta, { editar = false }, alBorrar = { editar = false; borrarCarpeta = true }) { n, col, em ->
+            vm.editarCarpeta(carpeta.id, n, col, em)
+        }
+    }
+    if (borrarCarpeta && carpeta != null) {
+        DialogoConfirmar(
+            "¿Borrar la carpeta «${carpeta.nombre}»?",
+            "Solo se borra la carpeta. Tus canciones NO se borran: siguen en «Todas mis canciones».",
+            "Borrar carpeta", { borrarCarpeta = false },
+        ) { vm.borrarCarpeta(carpeta.id) }
+    }
+    borrarCancion?.let { c ->
+        DialogoConfirmar(
+            "¿Borrar «${c.titulo}»?",
+            "Se borra de tu app y de tu celular (con su letra). Si la quieres de nuevo, tendrás que volver a agregarla.",
+            "Borrar", { borrarCancion = null },
+        ) { vm.borrarCancion(c.id) }
+    }
+    datosDe?.let { c -> DialogoDatos(c.titulo, c.artista, { datosDe = null }) { t, a -> vm.editarDatos(c.id, t, a) } }
+    if (deBiblioteca && carpeta != null) {
+        DialogoElegirCanciones(
+            todas = e.canciones.filterNot { it.id in carpeta.canciones }.sortedBy { it.titulo.lowercase() },
+            alCerrar = { deBiblioteca = false },
+        ) { ids -> vm.agregarACarpeta(carpeta, ids) }
+    }
+}
+
+
+private fun duracionLarga(ms: Long): String {
+    val min = ms / 60_000
+    return if (min < 60) "$min min" else "${min / 60} h ${min % 60} min"
+}
+
+@Composable
+fun FilaCancion(c: Cancion, sonando: Boolean, numero: Int, onClick: () -> Unit, onCorazon: () -> Unit, onMenu: () -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().clickable(onClick = onClick)
+            .background(if (sonando) Jc.Oro.copy(alpha = .10f) else Color.Transparent)
+            .padding(horizontal = 14.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box {
+            Portada(c, Modifier.size(70.dp))
+            if (sonando) Box(Modifier.size(70.dp).clip(RoundedCornerShape(14.dp)).background(Color.Black.copy(alpha = .45f)), contentAlignment = Alignment.Center) {
+                Text("♪", fontSize = 34.sp, color = Jc.Oro)
+            }
+        }
+        Spacer(Modifier.width(14.dp))
+        Column(Modifier.weight(1f)) {
+            Text(
+                c.titulo, fontSize = 19.sp, fontWeight = FontWeight.Bold, color = if (sonando) Jc.Oro else Jc.Texto,
+                maxLines = 2, overflow = TextOverflow.Ellipsis, lineHeight = 23.sp,
+            )
+            if (c.artista.isNotBlank()) Text(c.artista, fontSize = 16.sp, color = Jc.TextoSuave, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(top = 4.dp)) {
+                if (c.estadoLetra == EstadoLetra.SINCRONIZADA) Pildora("🎤 Letra")
+                if (c.estadoLetra == EstadoLetra.SIMPLE) Pildora("Letra sin tiempos", Jc.TextoSuave)
+                if (c.esVideo) Pildora("Video", Color(0xFFB39DDB))
+                if (c.duracionMs > 0) Text(tiempo(c.duracionMs), fontSize = 14.sp, color = Jc.TextoSuave)
+            }
+        }
+        IconButton(onClick = onCorazon, modifier = Modifier.size(52.dp)) {
+            Icon(
+                if (c.favorita) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder,
+                if (c.favorita) "Quitar de favoritas" else "Agregar a favoritas",
+                tint = if (c.favorita) Color(0xFFFF6F91) else Jc.TextoSuave, modifier = Modifier.size(30.dp),
+            )
+        }
+        IconButton(onClick = onMenu, modifier = Modifier.size(52.dp)) {
+            Icon(Icons.Rounded.MoreVert, "Más opciones", tint = Jc.Texto, modifier = Modifier.size(32.dp))
+        }
+    }
+}
+
+@Composable
+fun OpcionMenu(icono: ImageVector, texto: String, color: Color = Jc.Texto, onClick: () -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().heightIn(min = 60.dp).clip(RoundedCornerShape(14.dp)).clickable(onClick = onClick)
+            .padding(horizontal = 10.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(icono, null, tint = if (color == Jc.Texto) Jc.Oro else color, modifier = Modifier.size(30.dp))
+        Spacer(Modifier.width(16.dp))
+        Text(texto, fontSize = 19.sp, color = color, fontWeight = FontWeight.SemiBold)
+    }
+}
+
+/** Elegir varias canciones que ya están en la app para meterlas a una carpeta. */
+@Composable
+fun DialogoElegirCanciones(todas: List<Cancion>, alCerrar: () -> Unit, alListo: (List<String>) -> Unit) {
+    val elegidas = remember { mutableStateListOf<String>() }
+    var filtro by remember { mutableStateOf("") }
+    val lista = if (filtro.isBlank()) todas else todas.filter { sinAcentos(it.titulo + " " + it.artista).contains(sinAcentos(filtro)) }
+    AlertDialog(
+        onDismissRequest = alCerrar,
+        containerColor = Jc.Fondo2,
+        title = { Text("Elige canciones", fontSize = 24.sp, fontWeight = FontWeight.Bold, color = Jc.Oro) },
+        text = {
+            Column {
+                CampoTexto(filtro, { filtro = it }, "Buscar")
+                Spacer(Modifier.height(8.dp))
+                if (todas.isEmpty()) Text("Todas tus canciones ya están en esta carpeta.", fontSize = 17.sp, color = Jc.TextoSuave)
+                LazyColumn(Modifier.heightIn(max = 400.dp)) {
+                    items(lista, key = { it.id }) { c ->
+                        val marcada = c.id in elegidas
+                        Row(
+                            Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))
+                                .clickable { if (marcada) elegidas.remove(c.id) else elegidas.add(c.id) }
+                                .padding(vertical = 6.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Checkbox(marcada, { if (it) elegidas.add(c.id) else elegidas.remove(c.id) }, colors = CheckboxDefaults.colors(checkedColor = Jc.Oro, checkmarkColor = Jc.Fondo))
+                            Portada(c, Modifier.size(46.dp), 10.dp)
+                            Spacer(Modifier.width(10.dp))
+                            Column(Modifier.weight(1f)) {
+                                Text(c.titulo, fontSize = 17.sp, fontWeight = FontWeight.Bold, color = Jc.Texto, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                if (c.artista.isNotBlank()) Text(c.artista, fontSize = 14.sp, color = Jc.TextoSuave, maxLines = 1)
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = { alListo(elegidas.toList()); alCerrar() }, enabled = elegidas.isNotEmpty()) {
+                Text("Agregar (${elegidas.size})", fontSize = 19.sp, fontWeight = FontWeight.Bold, color = if (elegidas.isEmpty()) Jc.TextoSuave else Jc.Oro)
+            }
+        },
+        dismissButton = { TextButton(onClick = alCerrar) { Text("Cancelar", fontSize = 18.sp, color = Jc.TextoSuave) } },
+    )
+}

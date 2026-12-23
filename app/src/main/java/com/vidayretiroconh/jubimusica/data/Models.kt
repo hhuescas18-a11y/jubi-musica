@@ -1,0 +1,149 @@
+package com.vidayretiroconh.jubimusica.data
+
+import org.json.JSONArray
+import org.json.JSONObject
+
+/** Estado de la letra de una canción. */
+enum class EstadoLetra { SINCRONIZADA, SIMPLE, NINGUNA, PENDIENTE }
+
+/**
+ * Una canción guardada como "paquete": una carpeta con el archivo original,
+ * la letra, la portada e info.json. Todo vive en el celular.
+ */
+data class Cancion(
+    val id: String,
+    val carpetaNombre: String,      // nombre de su carpeta dentro de "canciones/"
+    val carpetaUri: String,         // uri del documento de su carpeta
+    val mediaUri: String,           // uri del archivo de audio o video
+    val nombreArchivo: String,      // p. ej. original.mp3
+    val titulo: String,
+    val artista: String,
+    val album: String = "",
+    val duracionMs: Long = 0,
+    val esVideo: Boolean = false,
+    val portadaUri: String? = null,
+    val letraUri: String? = null,   // letra.lrc o letra.txt
+    val estadoLetra: EstadoLetra = EstadoLetra.PENDIENTE,
+    val agregadaEn: Long = System.currentTimeMillis(),
+    val vecesEscuchada: Int = 0,
+    val favorita: Boolean = false,
+) {
+    /** Lo que se guarda en info.json dentro del paquete (sin uris: así se puede restaurar). */
+    fun infoJson(): JSONObject = JSONObject()
+        .put("id", id)
+        .put("titulo", titulo)
+        .put("artista", artista)
+        .put("album", album)
+        .put("duracionMs", duracionMs)
+        .put("esVideo", esVideo)
+        .put("archivo", nombreArchivo)
+        .put("estadoLetra", estadoLetra.name)
+        .put("agregadaEn", agregadaEn)
+        .put("vecesEscuchada", vecesEscuchada)
+        .put("favorita", favorita)
+        .put("version", 1)
+
+    /** Copia completa para el índice rápido del celular (incluye uris). */
+    fun indiceJson(): JSONObject = infoJson()
+        .put("carpetaNombre", carpetaNombre)
+        .put("carpetaUri", carpetaUri)
+        .put("mediaUri", mediaUri)
+        .put("portadaUri", portadaUri ?: JSONObject.NULL)
+        .put("letraUri", letraUri ?: JSONObject.NULL)
+
+    companion object {
+        fun desdeIndice(o: JSONObject) = Cancion(
+            id = o.getString("id"),
+            carpetaNombre = o.getString("carpetaNombre"),
+            carpetaUri = o.getString("carpetaUri"),
+            mediaUri = o.getString("mediaUri"),
+            nombreArchivo = o.optString("archivo"),
+            titulo = o.optString("titulo"),
+            artista = o.optString("artista"),
+            album = o.optString("album"),
+            duracionMs = o.optLong("duracionMs"),
+            esVideo = o.optBoolean("esVideo"),
+            portadaUri = o.optStringONull("portadaUri"),
+            letraUri = o.optStringONull("letraUri"),
+            estadoLetra = runCatching { EstadoLetra.valueOf(o.optString("estadoLetra")) }
+                .getOrDefault(EstadoLetra.PENDIENTE),
+            agregadaEn = o.optLong("agregadaEn", System.currentTimeMillis()),
+            vecesEscuchada = o.optInt("vecesEscuchada"),
+            favorita = o.optBoolean("favorita"),
+        )
+    }
+}
+
+/** Una carpeta creada por el usuario. Una canción puede estar en varias carpetas. */
+data class Carpeta(
+    val id: String,
+    val nombre: String,
+    val color: Long,                // ARGB
+    val emoji: String = "🎵",
+    val portadaUri: String? = null, // foto propia (copiada a la biblioteca)
+    val canciones: List<String> = emptyList(),
+    val orden: Int = 0,
+) {
+    fun json(): JSONObject = JSONObject()
+        .put("id", id).put("nombre", nombre).put("color", color).put("emoji", emoji)
+        .put("portadaUri", portadaUri ?: JSONObject.NULL)
+        .put("canciones", JSONArray(canciones))
+        .put("orden", orden)
+
+    companion object {
+        fun desde(o: JSONObject): Carpeta {
+            val arr = o.optJSONArray("canciones") ?: JSONArray()
+            return Carpeta(
+                id = o.getString("id"),
+                nombre = o.optString("nombre"),
+                color = o.optLong("color", 0xFFDFBE7A),
+                emoji = o.optString("emoji", "🎵"),
+                portadaUri = o.optStringONull("portadaUri"),
+                canciones = List(arr.length()) { arr.getString(it) },
+                orden = o.optInt("orden"),
+            )
+        }
+    }
+}
+
+/** Una línea de letra con su tiempo de inicio. */
+data class LineaLetra(val tiempoMs: Long, val texto: String)
+
+data class Letra(val lineas: List<LineaLetra>, val sincronizada: Boolean) {
+    /** Índice de la línea que se está cantando en [posMs]; -1 antes de la primera. */
+    fun indiceEn(posMs: Long): Int {
+        if (!sincronizada || lineas.isEmpty()) return -1
+        var lo = 0
+        var hi = lineas.size - 1
+        var ans = -1
+        while (lo <= hi) {
+            val mid = (lo + hi) / 2
+            if (lineas[mid].tiempoMs <= posMs) { ans = mid; lo = mid + 1 } else hi = mid - 1
+        }
+        return ans
+    }
+}
+
+/** Colores premium para las carpetas. */
+val ColoresCarpeta: List<Long> = listOf(
+    0xFFDFBE7A, // oro
+    0xFF2C5CC0, // azul Jubi
+    0xFF0B1F4D, // azul marino
+    0xFF7A1F2B, // vino
+    0xFF1F6B4A, // esmeralda
+    0xFF0E7C86, // turquesa
+    0xFF5B3A8C, // morado
+    0xFFB5532E, // terracota
+    0xFFC2185B, // rosa mexicano
+    0xFF8D6E63, // café
+    0xFF455A64, // acero
+    0xFF2E2A24, // negro con oro
+)
+
+val EmojisCarpeta: List<String> = listOf(
+    "🎵", "🎺", "🤠", "🎸", "❤️", "💃", "🚗", "🌙", "☀️", "🎤", "⭐", "🙏",
+    "🎉", "🍺", "🌹", "🐎", "🏠", "😢", "🔥", "🌵", "🎻", "🥁", "💍", "👴",
+)
+
+internal fun JSONObject.optStringONull(key: String): String? =
+    if (isNull(key) || !has(key)) null else optString(key).takeIf { it.isNotBlank() }
