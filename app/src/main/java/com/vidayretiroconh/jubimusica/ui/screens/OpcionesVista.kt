@@ -48,6 +48,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.text.font.FontWeight
@@ -243,16 +244,12 @@ fun DrawScope.dibujarResalte(r: Resalte, fuerza: Float, pos: Offset, tam: Size, 
     when (r) {
         Resalte.NINGUNO -> Unit
         Resalte.SOMBRA -> {
-            val alto = tam.height * 1.9f
-            val y = pos.y + tam.height / 2 - alto / 2
-            drawRect(
-                Brush.horizontalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = .78f * f), Color.Black.copy(alpha = .78f * f), Color.Transparent), 0f, anchoTotal),
-                Offset(0f, y), Size(anchoTotal, alto),
-                alpha = 1f,
-            )
-            // orillas de arriba y abajo difuminadas
-            drawRect(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = .35f * f)), y - alto * .25f, y), Offset(0f, y - alto * .25f), Size(anchoTotal, alto * .25f))
-            drawRect(Brush.verticalGradient(listOf(Color.Black.copy(alpha = .35f * f), Color.Transparent), y + alto, y + alto * 1.25f), Offset(0f, y + alto), Size(anchoTotal, alto * .25f))
+            // sombra ovalada y muy difuminada: oscurece detrás de la línea sin orillas duras
+            val c = Offset(pos.x + tam.width / 2, pos.y + tam.height / 2)
+            val rx = tam.width * .58f; val ry = tam.height * 1.05f
+            withTransform({ scale(rx / ry, 1f, c) }) {
+                drawCircle(Brush.radialGradient(listOf(Color.Black.copy(alpha = .82f * f), Color.Black.copy(alpha = .55f * f), Color.Transparent), c, ry), ry, c)
+            }
         }
         Resalte.CAPSULA -> {
             val rad = CornerRadius(tam.height * .5f)
@@ -262,8 +259,9 @@ fun DrawScope.dibujarResalte(r: Resalte, fuerza: Float, pos: Offset, tam: Size, 
         Resalte.RESPLANDOR -> {
             val c = Offset(pos.x + tam.width / 2, pos.y + tam.height / 2)
             val rx = tam.width * .62f; val ry = tam.height * 1.3f
-            val p = Path().apply { addOval(androidx.compose.ui.geometry.Rect(c.x - rx, c.y - ry, c.x + rx, c.y + ry)) }
-            drawPath(p, Brush.radialGradient(listOf(acento.copy(alpha = .55f * f), acento.copy(alpha = .18f * f), Color.Transparent), c, max(rx, ry)))
+            withTransform({ scale(rx / ry, 1f, c) }) {
+                drawCircle(Brush.radialGradient(listOf(acento.copy(alpha = .5f * f), acento.copy(alpha = .2f * f), Color.Transparent), c, ry), ry, c)
+            }
             drawRoundRect(Color.Black.copy(alpha = .25f * f), pos, tam, CornerRadius(tam.height * .5f))
         }
     }

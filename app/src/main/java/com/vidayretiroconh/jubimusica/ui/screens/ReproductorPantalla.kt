@@ -223,7 +223,9 @@ fun PantallaReproductor(vm: AppViewModel) {
 
     val horizontal = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
     val escena = if (horizontal) a.escenaHorizontal else a.escenaVertical
-    val dividida = horizontal && escena == Escena.VIDEO_LETRA
+    // Con el video muy grande (de pie, 70 % o más) los controles viven sobre el video para no tapar las 3 líneas de letra
+    val videoGrande = !horizontal && escena == Escena.VIDEO_LETRA && a.videoVertical >= .7f
+    val dividida = (horizontal && escena == Escena.VIDEO_LETRA) || videoGrande
     val actividad = ctx.buscarActivity()
     val vistaAndroid = LocalView.current
 
@@ -481,10 +483,23 @@ fun PantallaReproductor(vm: AppViewModel) {
                         } else Modifier.fillMaxWidth().fillMaxHeight(a.videoVertical.coerceIn(.2f, .9f))
                         if (c.esVideo) Spacer(Modifier.height(if (a.videoVertical <= 0f) padArriba else 0.dp))
                         // con más espacio que su tamaño natural, el video llena su caja recortando los lados (como TikTok)
-                        visual(alturaVideo, false, a.videoVertical >= .3f)
-                        Box(Modifier.weight(1f).fillMaxWidth()) {
+                        if (videoGrande) {
+                            Box(alturaVideo) {
+                                visual(Modifier.fillMaxSize(), false, true)
+                                Paneles(
+                                    vm, r, c, a, horizontal = false, mostrar = mostrar, dormirEn = dormirEn,
+                                    velocidad = velocidad, alVelocidad = { hojaVelocidad = true },
+                                    alTocar = { tocado() }, alOcultar = { mostrar = false },
+                                    alVista = { hojaVista = true }, alMenu = { menu = true },
+                                    alGirar = { giroFijo = true; girar(actividad, horizontal) },
+                                    alBloquear = { bloqueado = true; verCandado = System.currentTimeMillis() },
+                                    alAltoArriba = {}, alAltoAbajo = {},
+                                )
+                            }
+                        } else visual(alturaVideo, false, a.videoVertical >= .3f)
+                        Box(Modifier.weight(1f).fillMaxWidth().background(Color.Black.copy(alpha = .28f))) {
                             FondoMusical(a, r.sonando, Modifier.matchParentSize())
-                            vistaLetra(Modifier.fillMaxSize(), true, 4.dp, padAbajo)
+                            vistaLetra(Modifier.fillMaxSize(), true, 4.dp, if (videoGrande) 6.dp else padAbajo)
                         }
                     }
                 }

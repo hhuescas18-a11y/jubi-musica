@@ -384,8 +384,10 @@ private class Estrellas {
                 tono[i] < .8f -> lerp(c2, Color.White, .3f)
                 else -> Color.White
             }.copy(alpha = (cerca * titila * k).coerceIn(0f, 1f))
-            drawLine(col, Offset(qx, qy), Offset(px, py), (.7f + cerca * 2.8f) * density, StrokeCap.Round)
-            if (cerca > .55f) drawCircle(col.copy(alpha = col.alpha * .35f), (2f + cerca * 5f) * density, Offset(px, py))
+            drawLine(
+                Brush.linearGradient(listOf(col.copy(alpha = 0f), col), Offset(qx, qy), Offset(px, py)),
+                Offset(qx, qy), Offset(px, py), (.6f + cerca * 2.2f) * density, StrokeCap.Round,
+            )
         }
     }
 }

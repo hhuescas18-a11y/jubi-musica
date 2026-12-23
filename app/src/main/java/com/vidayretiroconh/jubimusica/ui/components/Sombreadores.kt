@@ -34,6 +34,12 @@ float ruido(float2 p) {
     return mix(mix(hash(i), hash(i + float2(1.0, 0.0)), u.x),
                mix(hash(i + float2(0.0, 1.0)), hash(i + float2(1.0, 1.0)), u.x), u.y);
 }
+// La luz se suma encima: alfa = lo que oscurece el fondo, pero nunca menor que la luz (color premultiplicado válido)
+half4 salida(float3 luz, float sombra) {
+    float3 l = clamp(luz * inten, 0.0, 1.0);
+    float a = clamp(max(sombra * inten, max(l.r, max(l.g, l.b))), 0.0, 1.0);
+    return half4(half3(l), half(a));
+}
 float fbm(float2 p) {
     float v = 0.0;
     float a = 0.5;
@@ -82,7 +88,7 @@ half4 main(float2 fc) {
     luz += float3(1.0, 0.96, 0.88) * brillo * 1.4;
     luz *= 1.0 - smoothstep(0.55, 1.25, r) * 0.6;
     float sombra = 0.25 + 0.2 * smoothstep(0.3, 1.2, r);
-    return half4(half3(luz * inten), half(sombra * inten));
+    return salida(luz, sombra);
 }
 """
 
@@ -111,7 +117,7 @@ half4 main(float2 fc) {
     float2 cel = floor(fc / 7.0);
     float est = step(0.996, hash(cel)) * (0.5 + 0.5 * sin(t * 2.0 + hash(cel + 3.0) * 40.0));
     luz += float3(est) * 0.35 * (1.0 - uv.y);
-    return half4(half3(luz * inten), half(0.30 * inten));
+    return salida(luz, 0.30);
 }
 """
 
@@ -140,7 +146,7 @@ half4 main(float2 fc) {
     float3 luz = col * borde * (0.55 + 0.45 * dot(n, L));
     luz += float3(1.0, 0.95, 0.9) * brillo * borde * 0.9;
     luz += col * smoothstep(0.35, 1.0, f) * (1.0 - borde) * 0.35;
-    return half4(half3(luz * inten), half(0.30 * inten));
+    return salida(luz, 0.30);
 }
 """
 
@@ -165,7 +171,7 @@ half4 main(float2 fc) {
     float tapa = smoothstep(R - 0.004, R + 0.002, r);
     luz *= tapa;
     float sombra = 0.30 + 0.65 * (1.0 - tapa);
-    return half4(half3(luz * inten), half(sombra * inten));
+    return salida(luz, sombra);
 }
 """
 
@@ -179,8 +185,8 @@ half4 main(float2 fc) {
     float f = fbm(p + 3.0 * r + float2(0.0, -t * 0.04 * (1.0 + energia)));
     float3 col = mix(c1 * 0.6, c2, clamp(f * f * 2.0, 0.0, 1.0));
     col = mix(col, float3(1.0, 0.95, 0.9) * 0.9, clamp(length(q) * 0.4 - 0.1, 0.0, 1.0) * 0.4);
-    float brillo = f * f * f * 1.8 * (0.55 + energia * 0.9 + golpe * 0.3);
-    return half4(half3(col * brillo * inten), half(0.30 * inten));
+    float brillo = f * f * 2.4 * (0.55 + energia * 0.9 + golpe * 0.3);
+    return salida(col * brillo, 0.30);
 }
 """
 }
