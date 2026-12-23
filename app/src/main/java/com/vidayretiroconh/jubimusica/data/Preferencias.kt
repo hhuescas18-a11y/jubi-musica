@@ -86,6 +86,9 @@ data class Ajustes(
     val desvanecerSeg: Int = 30,                // cuánto antes de terminar empieza a bajar
     val volumenFinal: Float = 0f,               // a qué volumen llega
     val alTerminar: AlTerminar = AlTerminar.PAUSAR,
+    // ── Karaoke (v7) ──
+    val karaokeVoz: Float = 0f,                 // 0 = sin voz; 1 = como el original; hasta 1.5
+    val karaokeMusica: Float = 1f,
     val gestosVideo: Boolean = true,
     val ventanaFlotante: Boolean = true,
     // ── Apariencia ──
@@ -165,6 +168,8 @@ class Preferencias(context: Context) {
             desvanecerSeg = sp.getInt("desvanecerSeg", d.desvanecerSeg),
             volumenFinal = sp.getFloat("volumenFinal", d.volumenFinal),
             alTerminar = enumDe("alTerminar", d.alTerminar),
+            karaokeVoz = sp.getFloat("karaokeVoz", d.karaokeVoz),
+            karaokeMusica = sp.getFloat("karaokeMusica", d.karaokeMusica),
             gestosVideo = sp.getBoolean("gestosVideo", d.gestosVideo),
             ventanaFlotante = sp.getBoolean("ventanaFlotante", d.ventanaFlotante),
             acento = sp.getLong("acento", d.acento),
@@ -228,6 +233,8 @@ class Preferencias(context: Context) {
             .putInt("desvanecerSeg", n.desvanecerSeg)
             .putFloat("volumenFinal", n.volumenFinal)
             .putString("alTerminar", n.alTerminar.name)
+            .putFloat("karaokeVoz", n.karaokeVoz)
+            .putFloat("karaokeMusica", n.karaokeMusica)
             .putBoolean("gestosVideo", n.gestosVideo)
             .putBoolean("ventanaFlotante", n.ventanaFlotante)
             .putLong("acento", n.acento)

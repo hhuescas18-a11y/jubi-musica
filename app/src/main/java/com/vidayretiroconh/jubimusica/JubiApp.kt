@@ -21,6 +21,7 @@ class JubiApp : Application() {
         MainScope().launch {
             prefs.ajustes.collect { a ->
                 Sonido.poner(a.eqBandas.toFloatArray(), a.refuerzoGraves, a.espacio, a.volumenParejo, a.eqEncendido)
+                Sonido.voz = a.karaokeVoz; Sonido.musica = a.karaokeMusica
             }
         }
     }

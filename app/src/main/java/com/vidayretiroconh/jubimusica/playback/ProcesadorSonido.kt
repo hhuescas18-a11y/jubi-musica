@@ -29,6 +29,9 @@ object Sonido {
     @Volatile var parejo = false            // volumen parejo entre canciones
     @Volatile var encendido = true
     @Volatile var version = 0
+    // Karaoke: cuánto se oye la voz del cantante y cuánto la música (0 a 1.5)
+    @Volatile var voz = 0f
+    @Volatile var musica = 1f
 
     fun poner(bandas: FloatArray, graves: Float, espacio: Float, parejo: Boolean, encendido: Boolean) {
         this.bandas = bandas.copyOf(); this.graves = graves; this.espacio = espacio
@@ -90,6 +93,9 @@ class ProcesadorSonido : BaseAudioProcessor() {
     private var fs = 44100.0
     private var canales = 2
     private var codificacion = C.ENCODING_PCM_16BIT
+    private var karaoke = false      // entrada de 4 canales: voz izq/der + música izq/der
+    private var vozSuave = 0.0       // las barras se mueven sin "clics"
+    private var musicaSuave = 1.0
     private var preamp = 1.0
     // volumen parejo
     private var energia = 0.01
@@ -100,10 +106,12 @@ class ProcesadorSonido : BaseAudioProcessor() {
             throw AudioProcessor.UnhandledAudioFormatException(entrada)
         }
         fs = entrada.sampleRate.toDouble()
-        canales = entrada.channelCount
         codificacion = entrada.encoding
         versionVista = -1
-        return entrada
+        karaoke = entrada.channelCount == 4
+        canales = if (karaoke) 2 else entrada.channelCount
+        vozSuave = Sonido.voz.toDouble(); musicaSuave = Sonido.musica.toDouble()
+        return if (karaoke) AudioProcessor.AudioFormat(entrada.sampleRate, 2, entrada.encoding) else entrada
     }
 
     private fun recalcular() {
@@ -127,7 +135,7 @@ class ProcesadorSonido : BaseAudioProcessor() {
         val bytes = entrada.remaining()
         if (bytes == 0) return
         if (versionVista != Sonido.version) recalcular()
-        val salida = replaceOutputBuffer(bytes)
+        val salida = replaceOutputBuffer(if (karaoke) bytes / 2 else bytes)
         val e = entrada.order(ByteOrder.nativeOrder())
         val s = salida.order(ByteOrder.nativeOrder())
         val conEspacio = Sonido.espacio > .02f && canales == 2
@@ -136,8 +144,19 @@ class ProcesadorSonido : BaseAudioProcessor() {
         val ancho = 1.0 + Sonido.espacio * 1.1
         val muestra = if (codificacion == C.ENCODING_PCM_FLOAT) 4 else 2
         val cuadro = DoubleArray(canales)
-        while (e.remaining() >= muestra * canales) {
-            for (ch in 0 until canales) {
+        val vozMeta = Sonido.voz.toDouble(); val musicaMeta = Sonido.musica.toDouble()
+        val porCuadro = if (karaoke) 4 else canales
+        while (e.remaining() >= muestra * porCuadro) {
+            if (karaoke) {
+                // mezcla en vivo: voz y música, cada una con su barra
+                vozSuave += (vozMeta - vozSuave) * .0005; musicaSuave += (musicaMeta - musicaSuave) * .0005
+                val vl = if (muestra == 4) e.float.toDouble() else e.short / 32768.0
+                val vr = if (muestra == 4) e.float.toDouble() else e.short / 32768.0
+                val ml = if (muestra == 4) e.float.toDouble() else e.short / 32768.0
+                val mr = if (muestra == 4) e.float.toDouble() else e.short / 32768.0
+                cuadro[0] = vl * vozSuave + ml * musicaSuave
+                cuadro[1] = vr * vozSuave + mr * musicaSuave
+            } else for (ch in 0 until canales) {
                 cuadro[ch] = if (muestra == 4) e.float.toDouble() else e.short / 32768.0
             }
             if (todo) {
@@ -160,6 +179,8 @@ class ProcesadorSonido : BaseAudioProcessor() {
                     ganancia += (objetivo - ganancia) * .00002
                     for (ch in 0 until canales) cuadro[ch] *= ganancia
                 }
+            }
+            if (todo || karaoke) {
                 // limitador suave: nada pasa de 1.0 (sin distorsión fea)
                 for (ch in 0 until canales) {
                     val x = cuadro[ch]

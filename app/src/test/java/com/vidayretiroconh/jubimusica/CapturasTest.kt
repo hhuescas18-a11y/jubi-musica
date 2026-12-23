@@ -260,6 +260,21 @@ class CapturasTest {
     @Test @Config(qualifiers = DE_PIE) fun p36_cola() { val v = vm(); foto("p36_cola") { com.vidayretiroconh.jubimusica.ui.screens.HojaCola(v) } }
     @Test @Config(qualifiers = LARGO) fun p37_inicio_completo() { val v = vm(); foto("p37_inicio_completo") { PantallaInicio(v, 110) } }
 
+    // ── v7: karaoke con IA ──
+    @Test @Config(qualifiers = LARGO) fun p38_karaoke_mezclador() {
+        val v = vm(); v.alternarKaraoke(true); v.cambiarAjustes { it.copy(karaokeVoz = .2f, karaokeMusica = 1f) }
+        foto("p38_karaoke_mezclador") { com.vidayretiroconh.jubimusica.ui.screens.HojaKaraoke(v, canciones[0], v.ajustes.value) }
+    }
+    @Test @Config(qualifiers = DE_PIE) fun p41_reproductor_karaoke() { val v = vm(); v.alternarKaraoke(true); escena(v, vertical = Escena.VIDEO_LETRA); foto("p41_reproductor_karaoke") { PantallaReproductor(v) } }
+    @Test @Config(qualifiers = LARGO) fun p39_karaoke_preparar() {
+        val v = vm(canciones[1])
+        foto("p39_karaoke_preparar") { com.vidayretiroconh.jubimusica.ui.screens.HojaKaraoke(v, canciones[1], v.ajustes.value) }
+    }
+    @Test @Config(qualifiers = LARGO) fun p40_karaoke_preparando() {
+        val v = vm(canciones[1]); v.demoKaraoke(com.vidayretiroconh.jubimusica.ui.EstadoKaraoke("2", "Separando la voz de la música", .64f, 3))
+        foto("p40_karaoke_preparando") { com.vidayretiroconh.jubimusica.ui.screens.HojaKaraoke(v, canciones[1], v.ajustes.value) }
+    }
+
     // ── Acostado ──
     @Test @Config(qualifiers = ACOSTADO) fun h10_dividida_60() { val v = vm(); escena(v, horizontal = Escena.VIDEO_LETRA); foto("h10_dividida_60") { PantallaReproductor(v) } }
     @Test @Config(qualifiers = ACOSTADO) fun h11_dividida_70_izquierda() {

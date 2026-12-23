@@ -90,6 +90,7 @@ import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.Shuffle
 import androidx.compose.material.icons.rounded.Speed
 import androidx.compose.material.icons.rounded.GraphicEq
+import androidx.compose.material.icons.rounded.Mic
 import androidx.compose.material.icons.rounded.QueueMusic
 import androidx.compose.material.icons.rounded.Subtitles
 import androidx.compose.material.icons.rounded.SkipNext
@@ -230,6 +231,8 @@ fun PantallaReproductor(vm: AppViewModel) {
     var hojaSonido by remember { mutableStateOf(false) }
     var hojaDormir by remember { mutableStateOf(false) }
     var hojaCola by remember { mutableStateOf(false) }
+    var hojaKaraoke by remember { mutableStateOf(false) }
+    val karaokeOn by vm.karaokeEncendido.collectAsState()
     var hojaVelocidad by remember { mutableStateOf(false) }
     val c = r.cancion?.let { rc -> e.canciones.firstOrNull { it.id == rc.id } ?: rc }
     val vibrar = LocalVibrar.current
@@ -478,6 +481,7 @@ fun PantallaReproductor(vm: AppViewModel) {
                                     alVista = { hojaVista = true }, alMenu = { menu = true },
                                     alGirar = { giroFijo = true; girar(actividad, horizontal) },
                                     alBloquear = { bloqueado = true; verCandado = System.currentTimeMillis() },
+                                    karaoke = karaokeOn, alKaraoke = { hojaKaraoke = true },
                                     alAltoArriba = {}, alAltoAbajo = {},
                                 )
                             }
@@ -507,6 +511,7 @@ fun PantallaReproductor(vm: AppViewModel) {
                                     alVista = { hojaVista = true }, alMenu = { menu = true },
                                     alGirar = { giroFijo = true; girar(actividad, horizontal) },
                                     alBloquear = { bloqueado = true; verCandado = System.currentTimeMillis() },
+                                    karaoke = karaokeOn, alKaraoke = { hojaKaraoke = true },
                                     alAltoArriba = {}, alAltoAbajo = {},
                                 )
                             }
@@ -556,6 +561,7 @@ fun PantallaReproductor(vm: AppViewModel) {
                     alVista = { hojaVista = true }, alMenu = { menu = true },
                     alGirar = { giroFijo = true; girar(actividad, horizontal) },
                     alBloquear = { bloqueado = true; verCandado = System.currentTimeMillis() },
+                                    karaoke = karaokeOn, alKaraoke = { hojaKaraoke = true },
                     alAltoArriba = { altoArribaPx = it }, alAltoAbajo = { altoAbajoPx = it },
                 )
             }
@@ -618,6 +624,10 @@ fun PantallaReproductor(vm: AppViewModel) {
             HojaLetra(a, vm, c, letra, idiomaLetra, traduccion != null, traduciendo)
         }
     }
+    if (hojaKaraoke && c != null) {
+        val hoja = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+        ModalBottomSheet(onDismissRequest = { hojaKaraoke = false; tocado() }, sheetState = hoja, containerColor = Jc.Fondo2) { HojaKaraoke(vm, c, a) }
+    }
     if (hojaCola) {
         val hoja = rememberModalBottomSheetState(skipPartiallyExpanded = true)
         ModalBottomSheet(onDismissRequest = { hojaCola = false; tocado() }, sheetState = hoja, containerColor = Jc.Fondo2) { HojaCola(vm) }
@@ -658,6 +668,7 @@ private fun BoxScope.Paneles(
     velocidad: Float, alVelocidad: () -> Unit,
     alTocar: () -> Unit, alOcultar: () -> Unit, alVista: () -> Unit, alMenu: () -> Unit, alGirar: () -> Unit, alBloquear: () -> Unit,
     alAltoArriba: (Int) -> Unit, alAltoAbajo: (Int) -> Unit,
+    karaoke: Boolean = false, alKaraoke: () -> Unit = {},
 ) {
     val vibrar = LocalVibrar.current
     AnimatedVisibility(
@@ -694,6 +705,7 @@ private fun BoxScope.Paneles(
                 }
             }
             if (c.esVideo) BotonBarra(Icons.Rounded.LockOpen, "Bloquear la pantalla", 24.dp) { vibrar(Toque.CLIC); alBloquear() }
+            BotonBarra(Icons.Rounded.Mic, if (karaoke) "Karaoke encendido" else "Karaoke", 24.dp, resaltado = karaoke) { vibrar(Toque.CLIC); alTocar(); alKaraoke() }
             BotonBarra(Icons.Rounded.ViewQuilt, "Vista: cómo acomodar video y letra", 26.dp, resaltado = true) { vibrar(Toque.CLIC); alTocar(); alVista() }
             BotonBarra(Icons.Rounded.ScreenRotation, "Girar pantalla", 24.dp) { vibrar(Toque.CLIC); alTocar(); alGirar() }
             BotonBarra(Icons.Rounded.MoreVert, "Más opciones", 28.dp) { vibrar(Toque.CLIC); alMenu() }

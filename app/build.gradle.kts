@@ -16,7 +16,9 @@ android {
         minSdk = 29          // Android 10 en adelante
         targetSdk = 35
         versionCode = (System.getenv("JUBI_VERSION_CODE") ?: "1").toInt()
-        versionName = "6"
+        versionName = "7"
+        // Solo celulares reales (todos usan procesador ARM): el instalable pesa mucho menos
+        ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
     }
 
     signingConfigs {
@@ -52,6 +54,8 @@ android {
     }
     kotlinOptions { jvmTarget = "17" }
     buildFeatures { compose = true; buildConfig = true }
+    // los modelos de IA del karaoke se guardan sin comprimir (se leen más rápido)
+    androidResources { noCompress += "onnx" }
     testOptions {
         unitTests {
             isIncludeAndroidResources = true
@@ -86,6 +90,8 @@ dependencies {
     // Traductor sin internet (los modelos de idioma se bajan una sola vez, gratis y sin anuncios)
     implementation("com.google.mlkit:translate:17.0.3")
     implementation("com.google.mlkit:language-id:17.0.6")
+    // Karaoke con IA: separa la voz de la música dentro del celular
+    implementation("com.microsoft.onnxruntime:onnxruntime-android:1.20.0")
     implementation("io.coil-kt:coil-compose:2.7.0")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
 

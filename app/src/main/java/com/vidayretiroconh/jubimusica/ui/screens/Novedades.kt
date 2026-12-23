@@ -51,6 +51,19 @@ data class Version(val numero: Int, val nombre: String, val titulo: String, val 
 object Versiones {
     val lista = listOf(
         Version(
+            8, "7", "Karaoke con inteligencia artificial", "23 de diciembre de 2026",
+            listOf(
+                "Karaoke de verdad: tu celular separa la voz del cantante de los instrumentos con inteligencia artificial, sin internet y sin mandar tu música a ningún lado.",
+                "Dos barras tipo consola de sonido: «Voz del cantante» y «Música», cada una de 0 a 150 %. Bájale la voz para cantar tú, o quita la música para oír solo la voz.",
+                "Mezclas de un toque: Karaoke, Con guía (la voz muy bajita para no perderte), Original, Voz al frente, Solo voz y Solo música.",
+                "Los cambios se oyen al instante, mientras suena la canción, sin cortes.",
+                "Se prepara una sola vez por canción (más o menos medio minuto) con un anillo que te dice cuánto lleva; después queda lista para siempre.",
+                "«Preparar mis 10 más escuchadas» de una vez, una tras otra mientras usas la app.",
+                "Botón de micrófono en el reproductor y en Ajustes cuánto espacio ocupa el karaoke, con opción de borrarlo.",
+                "Las letras sincronizadas, el ecualizador y los efectos siguen funcionando igual con el karaoke.",
+            ),
+        ),
+        Version(
             7, "6", "Tu mundo y máxima seguridad", "23 de diciembre de 2026",
             listOf(
                 "Seguridad: el código va revuelto y encogido (quien abra el instalable no puede leerlo ni copiarlo fácil).",

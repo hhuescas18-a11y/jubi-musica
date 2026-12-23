@@ -30,6 +30,7 @@ import androidx.compose.material.icons.rounded.FolderOpen
 import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material.icons.rounded.Remove
 import androidx.compose.material.icons.rounded.Repeat
 import androidx.compose.material.icons.rounded.Shuffle
@@ -277,6 +278,18 @@ fun PantallaAjustes(vm: AppViewModel) {
             BotonBorde("Revisar mi carpeta otra vez", Icons.Rounded.Refresh, Modifier.fillMaxWidth()) { vm.reconstruir() }
             Spacer(Modifier.height(10.dp))
             BotonBorde("Usar otra carpeta", Icons.Rounded.FolderOpen, Modifier.fillMaxWidth()) { cambiarCarpeta.launch(null) }
+        }
+
+        Seccion("Karaoke", "La voz y la música separadas con IA") {
+            val ctx = androidx.compose.ui.platform.LocalContext.current
+            val listos by vm.karaokeListos.collectAsState()
+            val (n, bytes) = androidx.compose.runtime.remember(listos) { com.vidayretiroconh.jubimusica.data.SeparadorVoz.espacioUsado(ctx) }
+            Text("$n ${if (n == 1) "canción lista" else "canciones listas"} · ${"%.0f".format(bytes / 1_048_576.0)} MB", fontSize = 15.sp, color = Jc.Texto)
+            Text("Prepara una canción desde el micrófono del reproductor. Todo se hace dentro de tu celular.", fontSize = 13.sp, lineHeight = 18.sp, color = Jc.TextoSuave)
+            if (n > 0) {
+                Spacer(Modifier.height(12.dp))
+                BotonBorde("Borrar todo el karaoke", Icons.Rounded.DeleteOutline, Modifier.fillMaxWidth()) { vm.borrarTodoKaraoke() }
+            }
         }
 
         Seccion("Seguridad", "Lo que protege a tu app") {

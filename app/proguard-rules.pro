@@ -18,3 +18,6 @@
 -keep class androidx.media3.exoplayer.audio.** { *; }
 -dontwarn org.slf4j.**
 -dontwarn com.google.errorprone.annotations.**
+
+# El motor de IA del karaoke llama a sus clases desde código nativo: no se renombran
+-keep class ai.onnxruntime.** { *; }

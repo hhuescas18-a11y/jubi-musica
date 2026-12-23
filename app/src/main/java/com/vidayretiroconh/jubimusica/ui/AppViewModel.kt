@@ -22,6 +22,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import com.vidayretiroconh.jubimusica.data.RecortarVideo
 import com.vidayretiroconh.jubimusica.data.Traductor
+import com.vidayretiroconh.jubimusica.data.SeparadorVoz
 import com.vidayretiroconh.jubimusica.data.BuscadorLetras
 import com.vidayretiroconh.jubimusica.data.Conexion
 import com.vidayretiroconh.jubimusica.data.AlTerminar
@@ -72,6 +73,9 @@ data class EstadoReproduccion(
 )
 
 /** Una canción en la cola, con su lugar real en la lista del reproductor. */
+/** Lo que está haciendo el karaoke: qué canción prepara, en qué etapa y cuánto lleva. */
+data class EstadoKaraoke(val preparando: String? = null, val etapa: String = "", val avance: Float = 0f, val pendientes: Int = 0)
+
 data class EntradaCola(val indice: Int, val cancion: Cancion)
 
 /** Resultado de buscar: por título/artista o por un pedazo de la letra (con el momento exacto). */
@@ -120,6 +124,18 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     private val player get() = Reproductor.obtener(getApplication())
 
+    // ── Karaoke (se declara antes del init: el oyente del reproductor lo usa) ──
+    private val _karaokeEncendido = MutableStateFlow(false)
+    val karaokeEncendido: StateFlow<Boolean> = _karaokeEncendido.asStateFlow()
+    private val _karaoke = MutableStateFlow(EstadoKaraoke())
+    val karaoke: StateFlow<EstadoKaraoke> = _karaoke.asStateFlow()
+    private val _karaokeListos = MutableStateFlow<Set<String>>(emptySet())
+    /** Canciones que ya tienen su karaoke preparado. */
+    val karaokeListos: StateFlow<Set<String>> = _karaokeListos.asStateFlow()
+    private var idEnKaraoke: String? = null
+    private val colaKaraoke = ArrayDeque<String>()
+    private var trabajoKaraoke: Job? = null
+
     // (se declara antes del init: refrescar() la usa desde el arranque)
     private val _cola = MutableStateFlow<List<EntradaCola>>(emptyList())
     /** Lo que sigue después de la canción actual (en el orden real, también en aleatorio). */
@@ -151,6 +167,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         traduccion: List<String>? = null, idioma: String? = null,
     ) {
         demoActivo = true
+        _karaokeListos.value = setOf("1")
         _cola.value = canciones.filter { it.id != actual?.id }.take(4).mapIndexed { i, c -> EntradaCola(i + 1, c) }
         _traduccion.value = traduccion
         _idiomaLetra.value = idioma
@@ -169,8 +186,11 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     private val oyente = object : Player.Listener {
         override fun onEvents(player: Player, events: Player.Events) = refrescar()
         override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
+            // al cambiar a la versión karaoke la lista se mueve, pero no es "otra escucha"
+            if (reason == Player.MEDIA_ITEM_TRANSITION_REASON_PLAYLIST_CHANGED) return
             val id = mediaItem?.mediaId ?: return
             viewModelScope.launch { biblio.sumarEscucha(id) }
+            if (_karaokeEncendido.value) viewModelScope.launch { aplicarKaraoke() }
         }
     }
 
@@ -180,6 +200,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         player.addListener(oyente)
         refrescar()
         mezclarVolumen()
+        refrescarKaraokeListos()
         // Reloj de la posición (para que la letra avance) y medidor del tiempo escuchado
         viewModelScope.launch {
             var ultimo = android.os.SystemClock.elapsedRealtime()
@@ -220,6 +241,83 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                     }
                 }
         }
+    }
+
+    // ───────────── karaoke con IA ─────────────
+    fun refrescarKaraokeListos() {
+        if (demoActivo) return
+        viewModelScope.launch(Dispatchers.IO) {
+            val ids = SeparadorVoz.carpeta(getApplication()).listFiles { f -> f.name.endsWith(".wav") }?.map { it.name.removeSuffix(".wav") }?.toSet() ?: emptySet()
+            _karaokeListos.value = ids
+        }
+    }
+
+    /** Prepara el karaoke de una o varias canciones, una tras otra (aunque cierres el reproductor). */
+    fun prepararKaraoke(ids: List<String>) {
+        ids.filter { it !in _karaokeListos.value && it !in colaKaraoke && it != _karaoke.value.preparando }.forEach { colaKaraoke.addLast(it) }
+        _karaoke.value = _karaoke.value.copy(pendientes = colaKaraoke.size)
+        if (trabajoKaraoke?.isActive == true) return
+        trabajoKaraoke = viewModelScope.launch {
+            while (colaKaraoke.isNotEmpty()) {
+                val id = colaKaraoke.removeFirst()
+                val c = biblio.estado.value.canciones.firstOrNull { it.id == id } ?: continue
+                _karaoke.value = EstadoKaraoke(id, "Empezando", 0f, colaKaraoke.size)
+                val error = SeparadorVoz.preparar(getApplication(), c.mediaUri, id) { etapa, f ->
+                    _karaoke.value = EstadoKaraoke(id, etapa, f, colaKaraoke.size)
+                }
+                if (error != null) aviso("«${c.titulo}»: $error")
+                else {
+                    _karaokeListos.value = _karaokeListos.value + id
+                    if (cancionActual()?.id == id) { _karaokeEncendido.value = true; aplicarKaraoke(); aviso("¡Karaoke listo! Mueve las barras de voz y música.") }
+                }
+            }
+            _karaoke.value = EstadoKaraoke()
+        }
+    }
+
+    /** Solo para las fotos de revisión. */
+    fun demoKaraoke(estado: EstadoKaraoke) { _karaoke.value = estado }
+
+    fun cancelarKaraoke() {
+        colaKaraoke.clear(); trabajoKaraoke?.cancel(); trabajoKaraoke = null; _karaoke.value = EstadoKaraoke()
+    }
+
+    fun alternarKaraoke(encender: Boolean) {
+        _karaokeEncendido.value = encender
+        aplicarKaraoke()
+    }
+
+    fun borrarKaraoke(id: String) {
+        if (idEnKaraoke == id) { _karaokeEncendido.value = false; aplicarKaraoke() }
+        SeparadorVoz.borrar(getApplication(), id)
+        _karaokeListos.value = _karaokeListos.value - id
+    }
+
+    fun borrarTodoKaraoke() {
+        _karaokeEncendido.value = false; aplicarKaraoke()
+        SeparadorVoz.borrarTodo(getApplication())
+        _karaokeListos.value = emptySet()
+    }
+
+    /** Pone (o quita) la versión karaoke de la canción que suena. */
+    private fun aplicarKaraoke() {
+        if (demoActivo) return
+        val p = player
+        val id = p.currentMediaItem?.mediaId ?: return
+        val c = biblio.estado.value.canciones.firstOrNull { it.id == id } ?: return
+        val ctx = getApplication<Application>()
+        val quiere = _karaokeEncendido.value && SeparadorVoz.listo(ctx, id)
+        // la canción anterior regresa a su versión normal (así nunca se queda «sin voz» por sorpresa)
+        idEnKaraoke?.takeIf { it != id || !quiere }?.let { viejo ->
+            val i = (0 until p.mediaItemCount).firstOrNull { p.getMediaItemAt(it).mediaId == viejo }
+            val cv = biblio.estado.value.canciones.firstOrNull { it.id == viejo }
+            if (i != null && cv != null) Reproductor.cambiarKaraoke(ctx, i, cv, null)
+            idEnKaraoke = null
+        }
+        if (quiere && idEnKaraoke != id) {
+            Reproductor.cambiarKaraoke(ctx, p.currentMediaItemIndex, c, SeparadorVoz.archivo(ctx, id)); idEnKaraoke = id
+        }
+        refrescar()
     }
 
     // ───────────── cola de reproducción ─────────────
