@@ -1,6 +1,7 @@
 package com.vidayretiroconh.jubimusica
 
 import android.graphics.Bitmap
+import android.graphics.Canvas
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -104,9 +105,14 @@ class CapturasTest {
             }
         }
         regla.mainClock.advanceTimeBy(1600)
-        val bmp: Bitmap = regla.onRoot().captureToImage().asAndroidBitmap()
+        var bmp: Bitmap? = null
+        regla.runOnUiThread {
+            val vista = regla.activity.window.decorView
+            bmp = Bitmap.createBitmap(vista.width, vista.height, Bitmap.Config.ARGB_8888).also { vista.draw(Canvas(it)) }
+        }
+        val img = bmp ?: return
         val dir = File("build/capturas").apply { mkdirs() }
-        FileOutputStream(File(dir, "$nombre.png")).use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        FileOutputStream(File(dir, "$nombre.png")).use { img.compress(Bitmap.CompressFormat.PNG, 100, it) }
     }
 
     private fun escena(v: AppViewModel, vertical: Escena? = null, horizontal: Escena? = null) =
