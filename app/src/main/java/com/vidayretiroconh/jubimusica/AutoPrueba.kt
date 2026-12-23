@@ -55,30 +55,38 @@ object AutoPrueba {
             if (voz <= 0.0 && mus <= 0.0) { errores++; log("ERROR karaoke: salió en silencio") }
         }
 
-        // 3) reproducir la versión karaoke (4 canales) y mover las barras
+        // 3) reproducir la versión karaoke (4 canales) y mover las barras: como canción y como video
         if (error == null) {
-            val p = Reproductor.obtener(ctx)
-            p.volume = 0f
-            Reproductor.tocar(ctx, listOf(c), 0)
-            esperar { p.playbackState == Player.STATE_READY }
-            Reproductor.cambiarKaraoke(ctx, 0, c, SeparadorVoz.archivo(ctx, c.id))
-            esperar { p.playbackState == Player.STATE_READY && p.isPlaying }
-            delay(1500)
-            log("reproductor: estado=${p.playbackState} sonando=${p.isPlaying} canales=${Sonido.canalesEntrada} error=${p.playerError?.errorCodeName}")
-            if (Sonido.canalesEntrada != 4 || p.playerError != null) { errores++; log("ERROR karaoke: no sonó la versión de 4 canales") }
-            for ((v, m) in listOf(0f to 1f, 1f to 0f, 1.5f to 1.5f, .2f to 1f)) { Sonido.voz = v; Sonido.musica = m; delay(400) }
-            log("barras movidas: sin errores=${p.playerError == null}")
-            Reproductor.cambiarKaraoke(ctx, 0, c, null)
-            esperar { p.playbackState == Player.STATE_READY }
-            delay(800)
-            log("regreso a la original: canales=${Sonido.canalesEntrada}")
-            p.stop(); p.clearMediaItems(); p.volume = 1f
+            for (comoVideo in listOf(false, true)) {
+                val cc = c.copy(esVideo = comoVideo)
+                val nombre = if (comoVideo) "video" else "canción"
+                val p = Reproductor.obtener(ctx)
+                p.volume = 0f
+                Reproductor.tocar(ctx, listOf(cc), 0)
+                esperar { p.playbackState == Player.STATE_READY }
+                Reproductor.cambiarKaraoke(ctx, 0, cc, SeparadorVoz.archivo(ctx, c.id))
+                esperar { p.playbackState == Player.STATE_READY && p.isPlaying }
+                delay(2000)
+                val sonido = p.currentTracks.groups.filter { it.type == androidx.media3.common.C.TRACK_TYPE_AUDIO && it.isSelected }
+                    .joinToString { g -> (0 until g.length).filter { g.isTrackSelected(it) }.joinToString { "${g.getTrackFormat(it).channelCount}ch ${g.getTrackFormat(it).sampleMimeType}" } }
+                log("[$nombre] reproductor: estado=${p.playbackState} sonando=${p.isPlaying} sonido elegido=$sonido canales al procesador=${Sonido.canalesEntrada} error=${p.playerError?.errorCodeName}")
+                if (Sonido.canalesEntrada != 4 || p.playerError != null) { errores++; log("ERROR karaoke [$nombre]: no sonó la versión de 4 canales") }
+                for ((v, m) in listOf(0f to 1f, 1f to 0f, 1.5f to 1.5f, .2f to 1f)) { Sonido.voz = v; Sonido.musica = m; delay(400) }
+                log("[$nombre] barras movidas: sin errores=${p.playerError == null}")
+                Reproductor.cambiarKaraoke(ctx, 0, cc, null)
+                esperar { p.playbackState == Player.STATE_READY }
+                delay(1200)
+                log("[$nombre] regreso a la original: canales=${Sonido.canalesEntrada}")
+                if (Sonido.canalesEntrada != 2) { errores++; log("ERROR karaoke [$nombre]: no regresó a la original") }
+                p.stop(); p.clearMediaItems(); p.volume = 1f
+            }
         }
         SeparadorVoz.borrar(ctx, c.id)
 
         // 4) deja la app con canciones de ejemplo para que el «robot» de toques la recorra
         vm.demo(DEMO, CARPETAS, DEMO[0], LETRA, 20_000, sonando = false)
-        vm.cambiarAjustes { it.copy(nombre = "Horacio", bienvenidaHecha = true, raiz = "content://demo") }
+        // sin efectos de fondo: el celular virtual no tiene tarjeta gráfica y los dibuja lentísimo
+        vm.cambiarAjustes { it.copy(nombre = "Horacio", bienvenidaHecha = true, efecto = com.vidayretiroconh.jubimusica.data.Efecto.NINGUNO) }
         vm.pila.clear(); vm.pila += Pantalla.Inicio
         log(if (errores == 0) "FIN TODO BIEN" else "FIN CON $errores ERRORES")
     }

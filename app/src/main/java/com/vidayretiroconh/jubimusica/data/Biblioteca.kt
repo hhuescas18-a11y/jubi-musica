@@ -75,8 +75,9 @@ class Biblioteca(private val ctx: Context, private val prefs: Preferencias) {
             if (desdeIndice != null && desdeIndice.canciones.isNotEmpty()) {
                 _estado.value = desdeIndice.copy(lista = true)
             } else {
-                _estado.value = restaurarSinCandado(t).copy(lista = true)
-                guardarSinCandado()
+                // si se perdió el permiso de la carpeta (o ya no existe), la app abre vacía en vez de cerrarse
+                _estado.value = runCatching { restaurarSinCandado(t) }.getOrElse { EstadoBiblioteca() }.copy(lista = true)
+                runCatching { guardarSinCandado() }
             }
         }
     }

@@ -17,7 +17,10 @@ object Saf {
     fun raiz(tree: Uri): Uri =
         DocumentsContract.buildDocumentUriUsingTree(tree, DocumentsContract.getTreeDocumentId(tree))
 
-    fun hijos(cr: ContentResolver, tree: Uri, dir: Uri): List<Hijo> {
+    /** Lo que hay dentro de una carpeta. Si el permiso se perdió o la carpeta ya no existe, regresa vacío (nunca truena). */
+    fun hijos(cr: ContentResolver, tree: Uri, dir: Uri): List<Hijo> = try { hijosSinCuidado(cr, tree, dir) } catch (e: Exception) { emptyList() }
+
+    private fun hijosSinCuidado(cr: ContentResolver, tree: Uri, dir: Uri): List<Hijo> {
         val hijosUri = DocumentsContract.buildChildDocumentsUriUsingTree(tree, DocumentsContract.getDocumentId(dir))
         val salida = mutableListOf<Hijo>()
         cr.query(

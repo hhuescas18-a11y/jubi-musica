@@ -183,6 +183,14 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     /** Tiempo escuchado aún no guardado (se declara antes del init: el reloj lo usa desde el arranque). */
     private val pendienteTiempo = mutableMapOf<String, Long>()
 
+    /**
+     * Red de seguridad: si algo falla en segundo plano (un archivo que ya no existe, un permiso que se perdió…),
+     * la app NO se cierra: avisa con calma y sigue funcionando.
+     */
+    private val seguro = kotlinx.coroutines.CoroutineExceptionHandler { _, e ->
+        android.util.Log.w("Jubi", "Falla atrapada", e)
+        _mensaje.value = "Algo no salió como esperaba. Inténtalo otra vez."
+    }
     private var idSonando: String? = null
     private val oyente = object : Player.Listener {
         override fun onEvents(player: Player, events: Player.Events) = refrescar()
@@ -192,20 +200,20 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             idSonando = id
             // al cambiar a la versión karaoke (o regresar) es la misma canción: no cuenta como «otra escucha»
             if (reason == Player.MEDIA_ITEM_TRANSITION_REASON_PLAYLIST_CHANGED && id == antes) return
-            viewModelScope.launch { biblio.sumarEscucha(id) }
-            if (_karaokeEncendido.value) viewModelScope.launch { aplicarKaraoke() }
+            viewModelScope.launch(seguro) { biblio.sumarEscucha(id) }
+            if (_karaokeEncendido.value) viewModelScope.launch(seguro) { aplicarKaraoke() }
         }
     }
 
     init {
         pila += if (prefs.ajustes.value.bienvenidaHecha && prefs.ajustes.value.raiz != null) Pantalla.Inicio else Pantalla.Bienvenida
-        viewModelScope.launch { biblio.cargar() }
+        viewModelScope.launch(seguro) { biblio.cargar() }
         player.addListener(oyente)
         refrescar()
         mezclarVolumen()
         refrescarKaraokeListos()
         // Reloj de la posición (para que la letra avance) y medidor del tiempo escuchado
-        viewModelScope.launch {
+        viewModelScope.launch(seguro) {
             var ultimo = android.os.SystemClock.elapsedRealtime()
             var ultimoGuardado = ultimo
             while (isActive) {
@@ -230,7 +238,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             }
         }
         // Cargar la letra cada vez que cambia la canción o su letra
-        viewModelScope.launch {
+        viewModelScope.launch(seguro) {
             combine(_repro.map { it.cancion?.id }.distinctUntilChanged(), biblio.estado) { id, e ->
                 e.canciones.firstOrNull { it.id == id }
             }.map { c -> c?.let { Triple(it.id, it.letraUri, it.estadoLetra) } to c }
@@ -249,7 +257,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     // ───────────── karaoke con IA ─────────────
     fun refrescarKaraokeListos() {
         if (demoActivo) return
-        viewModelScope.launch(Dispatchers.IO) {
+        viewModelScope.launch(Dispatchers.IO + seguro) {
             val ids = SeparadorVoz.carpeta(getApplication()).listFiles { f -> f.name.endsWith(".wav") }?.map { it.name.removeSuffix(".wav") }?.toSet() ?: emptySet()
             _karaokeListos.value = ids
         }
@@ -260,7 +268,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         ids.filter { it !in _karaokeListos.value && it !in colaKaraoke && it != _karaoke.value.preparando }.forEach { colaKaraoke.addLast(it) }
         _karaoke.value = _karaoke.value.copy(pendientes = colaKaraoke.size)
         if (trabajoKaraoke?.isActive == true) return
-        trabajoKaraoke = viewModelScope.launch {
+        trabajoKaraoke = viewModelScope.launch(seguro) {
             while (colaKaraoke.isNotEmpty()) {
                 val id = colaKaraoke.removeFirst()
                 val c = biblio.estado.value.canciones.firstOrNull { it.id == id } ?: continue
@@ -431,7 +439,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         trabajoTraduccion?.cancel()
         _traduccion.value = null; _idiomaLetra.value = null; _traduciendo.value = false
         if (c == null || l == null || l.lineas.isEmpty()) return
-        trabajoTraduccion = viewModelScope.launch {
+        trabajoTraduccion = viewModelScope.launch(seguro) {
             val f = archivoTraduccion(c.id)
             if (f.exists()) {
                 val lineas = withContext(Dispatchers.IO) { f.readLines() }
@@ -448,7 +456,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     fun traducirLetra() {
         val c = cancionActual() ?: return
         val l = _letra.value ?: return
-        viewModelScope.launch {
+        viewModelScope.launch(seguro) {
             val idioma = _idiomaLetra.value ?: Traductor.idioma(l.lineas.joinToString(" ") { it.texto }).also { _idiomaLetra.value = it }
             if (idioma == null) { aviso("No pude reconocer el idioma de esta letra."); return@launch }
             if (idioma == "es") { aviso("Esta letra ya está en español."); return@launch }
@@ -485,7 +493,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         val copia = pendienteTiempo.toMap()
         pendienteTiempo.clear()
         val dia = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(java.util.Date())
-        viewModelScope.launch {
+        viewModelScope.launch(seguro) {
             biblio.sumarTiempo(copia, dia)
             copia.keys.forEach { biblio.guardarInfoDe(it) }
         }
@@ -528,7 +536,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     // ───────────── bienvenida y ajustes ─────────────
     fun guardarNombre(n: String) = prefs.cambiar { it.copy(nombre = n.trim()) }
 
-    fun usarCarpeta(uri: Uri) = viewModelScope.launch {
+    fun usarCarpeta(uri: Uri) = viewModelScope.launch(seguro) {
         runCatching { biblio.usarCarpeta(uri) }
             .onSuccess {
                 prefs.cambiar { it.copy(bienvenidaHecha = true) }
@@ -542,7 +550,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     fun cambiarAjustes(f: (Ajustes) -> Ajustes) = prefs.cambiar(f)
 
-    fun reconstruir() = viewModelScope.launch {
+    fun reconstruir() = viewModelScope.launch(seguro) {
         biblio.reconstruir()
         aviso("Biblioteca revisada: ${biblio.estado.value.canciones.size} canciones.")
     }
@@ -555,7 +563,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             aviso("Primero elige dónde guardar tu música; enseguida agrego tus canciones.")
             return
         }
-        viewModelScope.launch {
+        viewModelScope.launch(seguro) {
             val r = biblio.importar(uris) { hecho, total, nombre ->
                 _importando.value = ProgresoImportacion(hecho, total, nombre, "Guardando en tu celular")
             }
@@ -584,7 +592,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    fun buscarLetra(id: String, silencioso: Boolean = false) = viewModelScope.launch {
+    fun buscarLetra(id: String, silencioso: Boolean = false) = viewModelScope.launch(seguro) {
         if (_buscandoLetra.value) return@launch
         _buscandoLetra.value = true
         val r = biblio.buscarLetra(id)
@@ -608,7 +616,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     /** Busca, una por una, las letras de las canciones que aún no tienen. */
     fun buscarLetrasFaltantes() {
         if (_importando.value != null) return
-        viewModelScope.launch {
+        viewModelScope.launch(seguro) {
             val faltan = biblio.estado.value.canciones.filter {
                 it.estadoLetra == EstadoLetra.PENDIENTE || it.estadoLetra == EstadoLetra.NINGUNA
             }
@@ -633,7 +641,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         _letra.value = biblio.leerLetra(c)
     }
 
-    fun guardarLetra(id: String, l: Letra) = viewModelScope.launch {
+    fun guardarLetra(id: String, l: Letra) = viewModelScope.launch(seguro) {
         biblio.guardarLetra(id, l)
         if (_repro.value.cancion?.id == id) _letra.value = l
         aviso("Letra guardada en tu celular.")
@@ -646,7 +654,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         val nueva = Lrc.desplazar(l, deltaMs)
         _letra.value = nueva
         if (demoActivo) return
-        viewModelScope.launch { biblio.guardarLetra(c.id, nueva); biblio.sumarDesfase(c.id, deltaMs) }
+        viewModelScope.launch(seguro) { biblio.guardarLetra(c.id, nueva); biblio.sumarDesfase(c.id, deltaMs) }
     }
 
     // ───────────── reproducción ─────────────
@@ -742,7 +750,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         val p0 = player
         p0.pauseAtEndOfMediaItems = false
         _dormirCanciones.value = canciones
-        trabajoDormir = viewModelScope.launch {
+        trabajoDormir = viewModelScope.launch(seguro) {
             var restantes = canciones ?: 0
             var idAnterior = p0.currentMediaItem?.mediaId
             while (isActive) {
@@ -790,7 +798,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     // ───────────── volumen: temporizador + transición suave entre canciones ─────────────
-    private fun mezclarVolumen() = viewModelScope.launch {
+    private fun mezclarVolumen() = viewModelScope.launch(seguro) {
         while (isActive) {
             val p = player
             val a = prefs.ajustes.value
@@ -818,8 +826,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     // ───────────── canciones y carpetas ─────────────
-    fun favorita(id: String) = viewModelScope.launch { biblio.alternarFavorita(id) }
-    fun borrarCancion(id: String) = viewModelScope.launch {
+    fun favorita(id: String) = viewModelScope.launch(seguro) { biblio.alternarFavorita(id) }
+    fun borrarCancion(id: String) = viewModelScope.launch(seguro) {
         // se quita del reproductor y de la cola (todas las veces que aparezca)
         val p = player
         for (i in p.mediaItemCount - 1 downTo 0) if (p.getMediaItemAt(i).mediaId == id) p.removeMediaItem(i)
@@ -829,28 +837,28 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         _karaokeListos.value = _karaokeListos.value - id
         biblio.borrarCancion(id); refrescar(); aviso("Canción borrada de tu app.")
     }
-    fun editarDatos(id: String, t: String, a: String) = viewModelScope.launch { biblio.editarDatos(id, t, a); aviso("Datos actualizados.") }
+    fun editarDatos(id: String, t: String, a: String) = viewModelScope.launch(seguro) { biblio.editarDatos(id, t, a); aviso("Datos actualizados.") }
 
-    fun crearCarpeta(n: String, color: Long, emoji: String, conCanciones: List<String> = emptyList()) = viewModelScope.launch {
+    fun crearCarpeta(n: String, color: Long, emoji: String, conCanciones: List<String> = emptyList()) = viewModelScope.launch(seguro) {
         val c = biblio.crearCarpeta(n, color, emoji)
         if (conCanciones.isNotEmpty()) biblio.agregarACarpeta(c.id, conCanciones)
         aviso("Carpeta «${c.nombre}» creada.")
     }
-    fun editarCarpeta(id: String, n: String, color: Long, emoji: String) = viewModelScope.launch { biblio.editarCarpeta(id, n, color, emoji) }
-    fun portadaCarpeta(id: String, uri: Uri?) = viewModelScope.launch { biblio.portadaCarpeta(id, uri) }
+    fun editarCarpeta(id: String, n: String, color: Long, emoji: String) = viewModelScope.launch(seguro) { biblio.editarCarpeta(id, n, color, emoji) }
+    fun portadaCarpeta(id: String, uri: Uri?) = viewModelScope.launch(seguro) { biblio.portadaCarpeta(id, uri) }
 
     // ───────────── portadas vivas de las carpetas ─────────────
     private val _preparandoVideo = MutableStateFlow<Float?>(null)
     /** Avance (0 a 1) mientras el celular recorta el video de una portada; null si no está trabajando. */
     val preparandoVideo: StateFlow<Float?> = _preparandoVideo.asStateFlow()
 
-    fun fotoCarpeta(id: String, uri: Uri, escala: Float, x: Float, y: Float) = viewModelScope.launch {
+    fun fotoCarpeta(id: String, uri: Uri, escala: Float, x: Float, y: Float) = viewModelScope.launch(seguro) {
         biblio.portadaCarpeta(id, uri, escala, x, y); aviso("Portada lista.")
     }
-    fun encuadreCarpeta(id: String, escala: Float, x: Float, y: Float) = viewModelScope.launch { biblio.encuadreCarpeta(id, escala, x, y) }
-    fun quitarPortada(id: String) = viewModelScope.launch { biblio.portadaCarpeta(id, null) }
+    fun encuadreCarpeta(id: String, escala: Float, x: Float, y: Float) = viewModelScope.launch(seguro) { biblio.encuadreCarpeta(id, escala, x, y) }
+    fun quitarPortada(id: String) = viewModelScope.launch(seguro) { biblio.portadaCarpeta(id, null) }
     fun videoCarpeta(id: String, uri: Uri, inicioMs: Long, finMs: Long, escala: Float, x: Float, y: Float, alTerminar: (Boolean) -> Unit) =
-        viewModelScope.launch {
+        viewModelScope.launch(seguro) {
             _preparandoVideo.value = 0f
             val archivo = RecortarVideo.cortar(getApplication(), uri, inicioMs, finMs) { _preparandoVideo.value = it }
             if (archivo != null) {
@@ -861,15 +869,15 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             _preparandoVideo.value = null
             alTerminar(archivo != null)
         }
-    fun borrarCarpeta(id: String) = viewModelScope.launch {
+    fun borrarCarpeta(id: String) = viewModelScope.launch(seguro) {
         biblio.borrarCarpeta(id); regresar(); aviso("Carpeta borrada. Tus canciones siguen en «Todas mis canciones».")
     }
-    fun moverCarpeta(id: String, d: Int) = viewModelScope.launch { biblio.moverCarpeta(id, d) }
-    fun agregarACarpeta(carpeta: Carpeta, ids: List<String>) = viewModelScope.launch {
+    fun moverCarpeta(id: String, d: Int) = viewModelScope.launch(seguro) { biblio.moverCarpeta(id, d) }
+    fun agregarACarpeta(carpeta: Carpeta, ids: List<String>) = viewModelScope.launch(seguro) {
         biblio.agregarACarpeta(carpeta.id, ids); aviso("Agregada a «${carpeta.nombre}».")
     }
-    fun quitarDeCarpeta(carpetaId: String, id: String) = viewModelScope.launch { biblio.quitarDeCarpeta(carpetaId, id) }
-    fun moverEnCarpeta(carpetaId: String, id: String, d: Int) = viewModelScope.launch { biblio.moverEnCarpeta(carpetaId, id, d) }
+    fun quitarDeCarpeta(carpetaId: String, id: String) = viewModelScope.launch(seguro) { biblio.quitarDeCarpeta(carpetaId, id) }
+    fun moverEnCarpeta(carpetaId: String, id: String, d: Int) = viewModelScope.launch(seguro) { biblio.moverEnCarpeta(carpetaId, id, d) }
 
     /** Canciones de una carpeta (normal o automática). */
     fun cancionesDe(id: String, e: EstadoBiblioteca): List<Cancion> {

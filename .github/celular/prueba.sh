@@ -38,7 +38,8 @@ sleep 4
 adb exec-out screencap -p > celu/03_copia_pirata.png
 
 adb logcat -d > celu/logcat_completo.txt
-grep -E "FATAL EXCEPTION|ANR in" -A30 celu/logcat_completo.txt | grep -B2 -A30 "$PKG" > celu/fallas.txt || true
+grep -E " E AndroidRuntime" celu/logcat_completo.txt > celu/fallas.txt || true
+grep -E "ANR in $PKG" -A3 celu/logcat_completo.txt >> celu/fallas.txt || true
 echo "== Fallas encontradas =="
 cat celu/fallas.txt
 echo "(fin)"

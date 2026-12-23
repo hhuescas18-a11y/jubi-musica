@@ -80,16 +80,33 @@ object Reproductor {
         .build()
 
     /**
-     * Fuente de karaoke: la canción original (para el video y los datos) + el archivo de 4 canales
-     * (voz y música separadas). Se prefiere el audio del archivo de karaoke.
+     * Fuente de karaoke.
+     * - Canción de solo audio: se toca directo el archivo de 4 canales (voz y música separadas).
+     * - Video: el video original + el sonido de karaoke, y se elige a la fuerza el sonido de 4 canales.
      */
     @androidx.annotation.OptIn(UnstableApi::class)
     fun fuenteKaraoke(context: Context, c: Cancion, wav: java.io.File): androidx.media3.exoplayer.source.MediaSource {
-        val fabrica = androidx.media3.exoplayer.source.DefaultMediaSourceFactory(context)
-        val original = fabrica.createMediaSource(item(c))
+        val karaokeItem = item(c).buildUpon().setUri(Uri.fromFile(wav)).build()
         val karaoke = androidx.media3.exoplayer.source.ProgressiveMediaSource.Factory(androidx.media3.datasource.DefaultDataSource.Factory(context))
-            .createMediaSource(MediaItem.fromUri(Uri.fromFile(wav)))
+            .createMediaSource(karaokeItem)
+        if (!c.esVideo) return karaoke
+        val original = androidx.media3.exoplayer.source.DefaultMediaSourceFactory(context).createMediaSource(item(c))
         return androidx.media3.exoplayer.source.MergingMediaSource(true, true, original, karaoke)
+    }
+
+    /** En un video con dos sonidos, escoge el de 4 canales (karaoke) en cuanto el reproductor los conoce. */
+    @androidx.annotation.OptIn(UnstableApi::class)
+    private val elegirSonidoKaraoke = object : Player.Listener {
+        override fun onTracksChanged(tracks: androidx.media3.common.Tracks) {
+            val p = instancia ?: return
+            val grupo = tracks.groups.firstOrNull { g ->
+                g.type == C.TRACK_TYPE_AUDIO && (0 until g.length).any { g.getTrackFormat(it).channelCount == 4 }
+            } ?: return
+            if (grupo.isSelected) return
+            val pista = (0 until grupo.length).first { grupo.getTrackFormat(it).channelCount == 4 }
+            p.trackSelectionParameters = p.trackSelectionParameters.buildUpon()
+                .setOverrideForType(androidx.media3.common.TrackSelectionOverride(grupo.mediaTrackGroup, pista)).build()
+        }
     }
 
     /** Cambia la canción [indice] por su versión karaoke (o regresa a la normal) sin perder el lugar. */
@@ -100,10 +117,14 @@ object Reproductor {
         val actual = indice == p.currentMediaItemIndex
         val pos = if (actual) p.currentPosition else 0L
         val sonaba = p.isPlaying
-        // si hay dos sonidos (original y karaoke) se prefiere el de karaoke; con uno solo no cambia nada
-        if (wav != null) p.trackSelectionParameters = p.trackSelectionParameters.buildUpon()
-            .setPreferredAudioMimeType(androidx.media3.common.MimeTypes.AUDIO_RAW).build()
-        if (wav != null) p.addMediaSource(indice + 1, fuenteKaraoke(context, c, wav)) else p.addMediaItem(indice + 1, item(c))
+        p.removeListener(elegirSonidoKaraoke)
+        if (wav != null) {
+            if (c.esVideo) p.addListener(elegirSonidoKaraoke)
+            p.addMediaSource(indice + 1, fuenteKaraoke(context, c, wav))
+        } else {
+            p.trackSelectionParameters = p.trackSelectionParameters.buildUpon().clearOverridesOfType(C.TRACK_TYPE_AUDIO).build()
+            p.addMediaItem(indice + 1, item(c))
+        }
         p.removeMediaItem(indice)
         if (actual) { p.seekTo(indice, pos); if (sonaba) p.play() }
     }
