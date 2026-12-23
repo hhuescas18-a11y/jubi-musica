@@ -23,6 +23,7 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.toArgb
 import androidx.media3.common.util.UnstableApi
 import com.vidayretiroconh.jubimusica.data.Ajustes
@@ -166,7 +167,7 @@ private fun girarTono(c: Color, grados: Float, sat: Float = 1f, luz: Float = 1f)
 }
 
 private fun coloresDe(modo: ColorEfecto, acento: Color, t: Float): Pair<Color, Color> = when (modo) {
-    ColorEfecto.ACENTO -> acento to girarTono(acento, 28f, .85f, 1.15f)
+    ColorEfecto.ACENTO -> acento to girarTono(acento, -14f, .7f, 1.25f)
     ColorEfecto.DUO -> acento to girarTono(acento, 165f, 1.1f, 1.1f)
     ColorEfecto.ARCOIRIS -> {
         val h = (t * 18f) % 360f
@@ -217,8 +218,10 @@ fun FondoMusical(
         if (cuadro < 0) return@Canvas // leerlo hace que se redibuje en cada cuadro
         m.aspecto = size.width / max(1f, size.height)
         val (c1, c2) = coloresDe(modoColor, acento, m.t)
-        if (sombreador != null && Build.VERSION.SDK_INT >= 33) {
-            dibujarSombreador(sombreador, m, c1, c2, k)
+        // la tarjeta gráfica solo puede usarse si la pantalla se dibuja con aceleración (siempre en el celular)
+        val conGrafica = drawContext.canvas.nativeCanvas.isHardwareAccelerated || ModoCaptura.activo
+        if (sombreador != null && Build.VERSION.SDK_INT >= 33 && conGrafica) {
+            if (!dibujarSombreador(sombreador, m, c1, c2, k)) dibujarAuraSimple(m, c1, c2, k)
         } else when (efecto) {
             Efecto.SEDA -> dibujarSeda(m, c1, c2, k)
             Efecto.HALO -> dibujarHalo(m, c1, c2, k)
@@ -229,8 +232,8 @@ fun FondoMusical(
     }
 }
 
-private fun DrawScope.dibujarSombreador(s: RuntimeShader, m: Musica, c1: Color, c2: Color, k: Float) {
-    if (Build.VERSION.SDK_INT < 33) return
+private fun DrawScope.dibujarSombreador(s: RuntimeShader, m: Musica, c1: Color, c2: Color, k: Float): Boolean {
+    if (Build.VERSION.SDK_INT < 33) return false
     fun f(n: String, vararg v: Float) = runCatching { s.setFloatUniform(n, v) }
     f("res", size.width, size.height)
     f("t", m.t)
@@ -240,7 +243,7 @@ private fun DrawScope.dibujarSombreador(s: RuntimeShader, m: Musica, c1: Color, 
     f("graves", m.graves); f("medios", m.medios); f("agudos", m.agudos)
     f("energia", m.nivel); f("golpe", m.golpe)
     for (i in 0 until 8) f("g$i", m.gotas[i * 4], m.gotas[i * 4 + 1], m.gotas[i * 4 + 2], m.gotas[i * 4 + 3])
-    drawRect(ShaderBrush(s))
+    return runCatching { drawRect(ShaderBrush(s)) }.isSuccess
 }
 
 // ───────────────────────── efectos dibujados a mano ─────────────────────────
@@ -256,8 +259,9 @@ private fun DrawScope.dibujarSeda(m: Musica, c1: Color, c2: Color, k: Float) {
         val p = Path()
         for (j in 0..puntos) {
             val u = j / puntos.toFloat()
-            val banda = m.espectro(abs(u - .5f) * 2f)
-            val amp = h * (.06f + .22f * banda) * (.65f + m.nivel * .6f)
+            val campana = exp(-((u - .5f) * 2.4f).pow(2))
+            val banda = (m.espectro(abs(u - .5f) * 2f) * .6f + m.graves * .25f + m.medios * .15f)
+            val amp = h * (.05f + .16f * banda) * (.7f + m.nivel * .5f) * (.35f + .65f * campana)
             val y = h * .5f + (f - .5f) * h * .24f +
                 sin(u * 6.283f + m.t * .6f + f * 2.2f) * amp * .5f +
                 sin(u * 14.4f - m.t * .9f + f * 1.3f) * amp * .22f * (.5f + m.medios) +
@@ -266,10 +270,10 @@ private fun DrawScope.dibujarSeda(m: Musica, c1: Color, c2: Color, k: Float) {
         }
         val col = lerp(c1, c2, f)
         val brillante = hilo % 6 == 3
-        val alfa = ((.16f + .22f * m.nivel) * k).coerceIn(0f, 1f)
+        val alfa = ((.30f + .30f * m.nivel) * k).coerceIn(0f, 1f)
         val pincel = Brush.horizontalGradient(listOf(Color.Transparent, col.copy(alpha = alfa), lerp(col, Color.White, .35f).copy(alpha = alfa * 1.3f), col.copy(alpha = alfa), Color.Transparent))
-        if (brillante) drawPath(p, Brush.horizontalGradient(listOf(Color.Transparent, col.copy(alpha = alfa * .35f), Color.Transparent)), style = Stroke(6f * density, cap = StrokeCap.Round))
-        drawPath(p, pincel, style = Stroke((if (brillante) 1.6f else 1f) * density, cap = StrokeCap.Round))
+        if (brillante) drawPath(p, Brush.horizontalGradient(listOf(Color.Transparent, col.copy(alpha = alfa * .45f), Color.Transparent)), style = Stroke(9f * density, cap = StrokeCap.Round))
+        drawPath(p, pincel, style = Stroke((if (brillante) 1.8f else 1.1f) * density, cap = StrokeCap.Round))
     }
 }
 
@@ -347,7 +351,7 @@ private fun DrawScope.dibujarCristal(m: Musica, c1: Color, c2: Color, k: Float, 
 
 /** POLVO DE ESTRELLAS: 260 estrellas en 3D que vienen hacia ti. */
 private class Estrellas {
-    private val n = 260
+    private val n = 420
     private val x = FloatArray(n); private val y = FloatArray(n); private val z = FloatArray(n)
     private val tono = FloatArray(n)
     private val azar = Random(11)
@@ -360,7 +364,7 @@ private class Estrellas {
     fun dibujar(d: DrawScope, m: Musica, c1: Color, c2: Color, k: Float) = with(d) {
         val w = size.width; val h = size.height
         val dt = (m.t - antes).coerceIn(0f, .05f); antes = m.t
-        val vel = .07f + m.nivel * .22f + m.golpe * .9f
+        val vel = .09f + m.nivel * .22f + m.golpe * .9f
         val centro = Offset(w / 2, h / 2)
         drawCircle(Brush.radialGradient(listOf(c1.copy(alpha = (.12f + m.graves * .2f) * k), Color.Transparent), centro, max(w, h) * .5f), max(w, h) * .5f, centro)
         val esc = max(w, h) * .42f
@@ -373,14 +377,15 @@ private class Estrellas {
             val zAntes = (z[i] + vel * .06f).coerceAtMost(1f)
             val qx = centro.x + x[i] / zAntes * esc
             val qy = centro.y + y[i] / zAntes * esc
-            val cerca = (1f - z[i]).pow(1.3f)
+            val cerca = (1f - z[i]).pow(1.1f).coerceAtLeast(.18f)
             val titila = .75f + .25f * sin(m.t * 9f + i) * (.4f + m.agudos)
             val col = when {
                 tono[i] < .45f -> lerp(c1, Color.White, .4f)
                 tono[i] < .8f -> lerp(c2, Color.White, .3f)
                 else -> Color.White
             }.copy(alpha = (cerca * titila * k).coerceIn(0f, 1f))
-            drawLine(col, Offset(qx, qy), Offset(px, py), (.5f + cerca * 2.6f) * density, StrokeCap.Round)
+            drawLine(col, Offset(qx, qy), Offset(px, py), (.7f + cerca * 2.8f) * density, StrokeCap.Round)
+            if (cerca > .55f) drawCircle(col.copy(alpha = col.alpha * .35f), (2f + cerca * 5f) * density, Offset(px, py))
         }
     }
 }

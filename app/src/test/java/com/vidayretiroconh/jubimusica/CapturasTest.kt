@@ -115,7 +115,12 @@ class CapturasTest {
         var bmp: Bitmap? = null
         regla.runOnUiThread {
             val vista = regla.activity.window.decorView
-            bmp = Bitmap.createBitmap(vista.width, vista.height, Bitmap.Config.ARGB_8888).also { vista.draw(Canvas(it)) }
+            bmp = Bitmap.createBitmap(vista.width, vista.height, Bitmap.Config.ARGB_8888).also {
+                val lienzo = Canvas(it)
+                // permite dibujar los efectos de la tarjeta gráfica (RuntimeShader) en el simulador
+                runCatching { lienzo.javaClass.getMethod("setHwFeaturesInSwModeEnabled", Boolean::class.javaPrimitiveType).invoke(lienzo, true) }
+                vista.draw(lienzo)
+            }
         }
         val img = bmp ?: return
         val dir = File("build/capturas").apply { mkdirs() }
