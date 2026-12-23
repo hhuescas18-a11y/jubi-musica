@@ -734,9 +734,22 @@ private fun Controles(vm: AppViewModel, r: EstadoReproduccion, c: Cancion, a: Aj
  * El video vive en un TextureView: se puede mover, achicar, difuminar y acercar sin fallas.
  * Si [alColor] no es nulo, cada medio segundo lee los colores de las orillas (luz ambiental).
  */
+/** Solo para las fotos automáticas de revisión (el simulador no puede dibujar video real). */
+object ModoCaptura { @Volatile var activo = false }
+
 @androidx.annotation.OptIn(UnstableApi::class)
 @Composable
 private fun VideoJubi(modifier: Modifier, alColor: ((Color, Color) -> Unit)?) {
+    if (ModoCaptura.activo) {
+        Box(modifier, contentAlignment = Alignment.Center) {
+            Box(
+                Modifier.fillMaxWidth().aspectRatio(16f / 9f)
+                    .background(Brush.linearGradient(listOf(Color(0xFF1C2A4A), Color(0xFF4A2C1C), Color(0xFF12301E)))),
+                contentAlignment = Alignment.Center,
+            ) { Text("VIDEO 16:9", color = Color.White.copy(alpha = .6f), fontSize = 14.sp, fontWeight = FontWeight.Bold) }
+        }
+        return
+    }
     var vista by remember { mutableStateOf<PlayerView?>(null) }
     val color by rememberUpdatedState(alColor)
     AndroidView(
@@ -973,7 +986,8 @@ private fun IndicadorGesto(lado: Lado, valor: Float, modifier: Modifier) {
 fun HojaEscenas(a: Ajustes, horizontal: Boolean, esVideo: Boolean, vm: AppViewModel) {
     val vibrar = LocalVibrar.current
     val elegida = if (horizontal) a.escenaHorizontal else a.escenaVertical
-    Column(Modifier.verticalScroll(rememberScrollState()).navigationBarsPadding().padding(horizontal = 20.dp).padding(bottom = 22.dp)) {
+    Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).navigationBarsPadding().padding(horizontal = 20.dp).padding(bottom = 22.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+      Column(Modifier.widthIn(max = 620.dp)) {
         Text("Vista", fontFamily = Titulos, fontSize = 24.sp, fontWeight = FontWeight.SemiBold, color = Jc.Texto)
         Text(
             if (horizontal) "Se guarda para cuando tengas el celular acostado." else "Se guarda para cuando tengas el celular de pie.",
@@ -1009,6 +1023,7 @@ fun HojaEscenas(a: Ajustes, horizontal: Boolean, esVideo: Boolean, vm: AppViewMo
             }
             Text("Tip: pellizca el video con dos dedos para acercarlo a tu gusto.", fontSize = 12.sp, color = Jc.Oro, modifier = Modifier.padding(top = 8.dp))
         }
+      }
     }
 }
 
@@ -1036,8 +1051,8 @@ fun OpcionesVideoLetra(a: Ajustes, horizontal: Boolean, vm: AppViewModel) {
                 ChipElegir(t, abs(a.videoVertical - p) < .01f, Modifier.weight(1f)) { vibrar(Toque.LIGERO); vm.cambiarAjustes { it.copy(videoVertical = p) } }
             }
         }
-        DeslizadorOro(if (a.videoVertical <= 0f) .3f else a.videoVertical, .3f..0.75f, pasos = 9) { v -> vm.cambiarAjustes { it.copy(videoVertical = v) } }
-        Text("«Auto» usa el ancho completo del video y deja el resto para la letra.", fontSize = 12.sp, color = Jc.TextoSuave)
+        if (a.videoVertical > 0f) DeslizadorOro(a.videoVertical, .3f..0.75f, pasos = 9) { v -> vm.cambiarAjustes { it.copy(videoVertical = v) } }
+        else Text("«Auto» usa el ancho completo del video y deja el resto para la letra. Elige un porcentaje para ajustarlo a mano.", fontSize = 12.sp, lineHeight = 17.sp, color = Jc.TextoSuave, modifier = Modifier.padding(top = 8.dp))
     }
 }
 

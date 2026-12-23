@@ -86,6 +86,7 @@ class CapturasTest {
     )
 
     private fun vm(actual: Cancion? = canciones[0]): AppViewModel {
+        com.vidayretiroconh.jubimusica.ui.screens.ModoCaptura.activo = true
         val v = AppViewModel(ApplicationProvider.getApplicationContext())
         Thread.sleep(400) // deja terminar la carga inicial (sin carpeta) antes de poner los datos de ejemplo
         regla.waitForIdle()

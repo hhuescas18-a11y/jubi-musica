@@ -196,22 +196,22 @@ fun PantallaCarpeta(vm: AppViewModel, id: String, espacioAbajo: Int) {
         }
 
         if (!esEspecial && carpeta != null) item {
-            Column(Modifier.padding(horizontal = 18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    BotonBorde("Desde mi app", Icons.Rounded.PlaylistAdd, Modifier.weight(1f)) { deBiblioteca = true }
-                    BotonBorde("Archivos nuevos", Icons.Rounded.LibraryAdd, Modifier.weight(1f)) { agregarArchivos.launch(arrayOf("audio/*", "video/*")) }
-                }
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    BotonBorde(if (carpeta.portadaUri == null) "Poner foto" else "Cambiar foto", Icons.Rounded.Image, Modifier.weight(1f)) {
+            // Acciones compactas en una sola fila (se desliza si no caben)
+            androidx.compose.foundation.lazy.LazyRow(
+                contentPadding = PaddingValues(horizontal = 18.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier.padding(bottom = 6.dp),
+            ) {
+                item { AccionChip(Icons.Rounded.PlaylistAdd, "Desde mi app") { deBiblioteca = true } }
+                item { AccionChip(Icons.Rounded.LibraryAdd, "Archivos") { agregarArchivos.launch(arrayOf("audio/*", "video/*")) } }
+                item {
+                    AccionChip(Icons.Rounded.Image, if (carpeta.portadaUri == null) "Foto" else "Cambiar foto") {
                         elegirFoto.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
                     }
-                    if (carpeta.portadaUri != null) BotonBorde("Quitar foto", Icons.Rounded.HideImage, Modifier.weight(1f)) { vm.portadaCarpeta(carpeta.id, null) }
                 }
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    BotonBorde("Más arriba", Icons.Rounded.ArrowUpward, Modifier.weight(1f)) { vm.moverCarpeta(carpeta.id, -1) }
-                    BotonBorde("Más abajo", Icons.Rounded.ArrowDownward, Modifier.weight(1f)) { vm.moverCarpeta(carpeta.id, 1) }
-                }
-                Spacer(Modifier.height(4.dp))
+                if (carpeta.portadaUri != null) item { AccionChip(Icons.Rounded.HideImage, "Quitar foto") { vm.portadaCarpeta(carpeta.id, null) } }
+                item { AccionChip(Icons.Rounded.ArrowUpward, "Subir") { vm.moverCarpeta(carpeta.id, -1) } }
+                item { AccionChip(Icons.Rounded.ArrowDownward, "Bajar") { vm.moverCarpeta(carpeta.id, 1) } }
             }
         }
 
@@ -393,6 +393,20 @@ fun tiempoLargo(ms: Long): String {
         h > 0 -> "%d h %02d min %02d s".format(h, m, ss)
         m > 0 -> "%d min %02d s".format(m, ss)
         else -> "$ss s"
+    }
+}
+
+@Composable
+private fun AccionChip(icono: ImageVector, texto: String, onClick: () -> Unit) {
+    val vibrar = com.vidayretiroconh.jubimusica.ui.components.LocalVibrar.current
+    Row(
+        Modifier.cristal(RoundedCornerShape(50)).clickable { vibrar(com.vidayretiroconh.jubimusica.ui.components.Toque.CLIC); onClick() }
+            .padding(horizontal = 14.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(icono, null, tint = Jc.Oro, modifier = Modifier.size(18.dp))
+        Spacer(Modifier.width(6.dp))
+        Text(texto, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = Jc.Texto)
     }
 }
 

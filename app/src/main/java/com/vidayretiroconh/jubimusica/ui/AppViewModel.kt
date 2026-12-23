@@ -95,7 +95,9 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     /** Solo para las fotos automáticas de revisión. */
     private var demoLetra: Letra? = null
+    private var demoActivo = false
     fun demo(canciones: List<Cancion>, carpetas: List<Carpeta>, actual: Cancion?, letra: Letra?, posMs: Long, sonando: Boolean) {
+        demoActivo = true
         biblio.demo(canciones, carpetas)
         demoLetra = letra
         _letra.value = letra
@@ -175,6 +177,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     private fun refrescar() {
+        if (demoActivo) return
         val p = player
         val id = p.currentMediaItem?.mediaId
         val c = biblio.estado.value.canciones.firstOrNull { it.id == id }
