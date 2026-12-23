@@ -12,6 +12,7 @@ import android.content.res.Configuration
 import android.util.Rational
 import androidx.compose.ui.graphics.Color
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.launch
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
@@ -96,7 +97,7 @@ class MainActivity : ComponentActivity() {
         if (savedInstanceState == null) recibir(intent)
         // solo en el armado de prueba del celular virtual (en tu app no existe: R8 lo quita)
         if (BuildConfig.AUTOPRUEBA && savedInstanceState == null && intent?.getBooleanExtra("autoprueba", false) == true) {
-            lifecycleScope.launch { runCatching { AutoPrueba.correr(this@MainActivity, vm) }.onFailure { android.util.Log.e("JUBI_AUTOPRUEBA", "ERROR general", it) } }
+            vm.viewModelScope.launch { runCatching { AutoPrueba.correr(applicationContext, vm) }.onFailure { android.util.Log.e("JUBI_AUTOPRUEBA", "ERROR general", it) } }
         }
         // El color de acento se aplica antes de dibujar y cada vez que cambia
         Jc.ponerAcento(Color(vm.ajustes.value.acento))
