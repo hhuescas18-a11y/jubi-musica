@@ -22,6 +22,7 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipe
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.Density
 import androidx.test.core.app.ApplicationProvider
@@ -273,7 +274,8 @@ class RecorridoTest {
         repeat(pasos) {
             try {
                 val c = clicables()
-                when (val dado = rnd.nextInt(100)) {
+                val dado = rnd.nextInt(100)
+                when (dado) {
                     in 0..74 -> if (c.isNotEmpty()) { val n = c[rnd.nextInt(c.size)]; camino += n.firma; tocar(n.firma) }
                     in 75..82 -> { camino += "⟵ regresar"; regla.runOnUiThread { regla.activity.onBackPressedDispatcher.onBackPressed() }; avanzar(400) }
                     in 83..94 -> {
