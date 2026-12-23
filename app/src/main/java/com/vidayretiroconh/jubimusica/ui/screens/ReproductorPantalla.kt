@@ -286,12 +286,12 @@ fun PantallaReproductor(vm: AppViewModel) {
     var indicador by remember { mutableStateOf<Pair<Lado, Float>?>(null) }
     var indicadorMarca by remember { mutableLongStateOf(0L) }
     LaunchedEffect(indicadorMarca) { if (indicadorMarca > 0) { delay(900); indicador = null } }
-    LaunchedEffect(zoom) { if (zoom > 1.02f) { zoomVisible = true; delay(2500); zoomVisible = false } else zoomVisible = false }
 
     // Luz ambiental: una imagen diminuta del video que se derrama, difuminada, alrededor
     val luz = remember { LuzVideo() }
     // El aviso del zoom se esconde solo a los 2.5 segundos
     var zoomVisible by remember { mutableStateOf(false) }
+    LaunchedEffect(zoom) { if (zoom > 1.02f) { zoomVisible = true; delay(2500); zoomVisible = false } else zoomVisible = false }
 
     val audio = remember { ctx.getSystemService(AudioManager::class.java) }
     var volumenFr by remember { mutableFloatStateOf(0f) }
