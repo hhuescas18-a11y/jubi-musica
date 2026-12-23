@@ -40,6 +40,10 @@ jobs:
             echo "firmado=no" >> "$GITHUB_OUTPUT"
           fi
 
+      - name: Leer la versión de la app
+        id: version
+        run: echo "nombre=$(grep -m1 'versionName' app/build.gradle.kts | cut -d'"' -f2)" >> "$GITHUB_OUTPUT"
+
       - name: Armar el APK
         env:
           JUBI_KEYSTORE_PASSWORD: ${{ secrets.JUBI_KEYSTORE_PASSWORD }}
@@ -49,7 +53,7 @@ jobs:
         run: |
           if [ "${{ steps.llave.outputs.firmado }}" = "si" ]; then
             gradle --no-daemon assembleRelease
-            cp app/build/outputs/apk/release/app-release.apk "JubiMusica-v${{ github.run_number }}.apk"
+            cp app/build/outputs/apk/release/app-release.apk "JubiMusica-v${{ steps.version.outputs.nombre }}-armado${{ github.run_number }}.apk"
           else
             gradle --no-daemon assembleDebug
             cp app/build/outputs/apk/debug/app-debug.apk "JubiMusica-prueba-v${{ github.run_number }}.apk"
@@ -64,8 +68,8 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           # En main: versión oficial. En ramas tanda-*: versión de prueba para revisar antes de aprobar.
-          tag_name: ${{ github.ref_name == 'main' && format('v1.{0}', github.run_number) || format('prueba-{0}-{1}', github.ref_name, github.run_number) }}
-          name: ${{ github.ref_name == 'main' && format('Jubi Música · versión {0}', github.run_number) || format('PRUEBA {0} · armado {1}', github.ref_name, github.run_number) }}
+          tag_name: ${{ github.ref_name == 'main' && format('jubi-v{0}', steps.version.outputs.nombre) || format('prueba-{0}-{1}', github.ref_name, github.run_number) }}
+          name: ${{ github.ref_name == 'main' && format('Jubi Música v{0}', steps.version.outputs.nombre) || format('PRUEBA v{0} · {1} · armado {2}', steps.version.outputs.nombre, github.ref_name, github.run_number) }}
           prerelease: ${{ github.ref_name != 'main' }}
           target_commitish: ${{ github.sha }}
           body: |
