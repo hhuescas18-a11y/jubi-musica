@@ -32,6 +32,8 @@ object Sonido {
     // Karaoke: cuánto se oye la voz del cantante y cuánto la música (0 a 1.5)
     @Volatile var voz = 0f
     @Volatile var musica = 1f
+    /** Cuántos canales llegaron en la última canción (4 = versión karaoke). Lo usa la autoprueba. */
+    @Volatile var canalesEntrada = 0
 
     fun poner(bandas: FloatArray, graves: Float, espacio: Float, parejo: Boolean, encendido: Boolean) {
         this.bandas = bandas.copyOf(); this.graves = graves; this.espacio = espacio
@@ -108,6 +110,7 @@ class ProcesadorSonido : BaseAudioProcessor() {
         fs = entrada.sampleRate.toDouble()
         codificacion = entrada.encoding
         versionVista = -1
+        Sonido.canalesEntrada = entrada.channelCount
         karaoke = entrada.channelCount == 4
         canales = if (karaoke) 2 else entrada.channelCount
         vozSuave = Sonido.voz.toDouble(); musicaSuave = Sonido.musica.toDouble()

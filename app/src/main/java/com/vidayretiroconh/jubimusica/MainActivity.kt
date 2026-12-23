@@ -94,6 +94,10 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         vm = ViewModelProvider(this)[AppViewModel::class.java]
         if (savedInstanceState == null) recibir(intent)
+        // solo en el armado de prueba del celular virtual (en tu app no existe: R8 lo quita)
+        if (BuildConfig.AUTOPRUEBA && savedInstanceState == null && intent?.getBooleanExtra("autoprueba", false) == true) {
+            lifecycleScope.launch { runCatching { AutoPrueba.correr(this@MainActivity, vm) }.onFailure { android.util.Log.e("JUBI_AUTOPRUEBA", "ERROR general", it) } }
+        }
         // El color de acento se aplica antes de dibujar y cada vez que cambia
         Jc.ponerAcento(Color(vm.ajustes.value.acento))
         lifecycleScope.launch { vm.ajustes.collect { Jc.ponerAcento(Color(it.acento)) } }
@@ -181,7 +185,7 @@ private fun VentanaFlotante() {
 }
 
 @Composable
-private fun Raiz(vm: AppViewModel) {
+internal fun Raiz(vm: AppViewModel) {
     val pantalla = vm.pila.lastOrNull() ?: Pantalla.Inicio
     val repro by vm.repro.collectAsState()
     val mensaje by vm.mensaje.collectAsState()

@@ -1,0 +1,145 @@
+package com.vidayretiroconh.jubimusica
+
+import android.content.Context
+import android.net.Uri
+import android.os.SystemClock
+import android.util.Log
+import androidx.media3.common.Player
+import com.vidayretiroconh.jubimusica.data.Cancion
+import com.vidayretiroconh.jubimusica.data.Carpeta
+import com.vidayretiroconh.jubimusica.data.Letra
+import com.vidayretiroconh.jubimusica.data.LineaLetra
+import com.vidayretiroconh.jubimusica.data.SeparadorVoz
+import com.vidayretiroconh.jubimusica.playback.Reproductor
+import com.vidayretiroconh.jubimusica.playback.Sonido
+import com.vidayretiroconh.jubimusica.ui.AppViewModel
+import com.vidayretiroconh.jubimusica.ui.Pantalla
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
+import java.io.File
+import java.io.RandomAccessFile
+import java.nio.ByteBuffer
+import java.nio.ByteOrder
+import kotlin.math.PI
+import kotlin.math.sin
+import kotlin.math.sqrt
+
+/**
+ * Autoprueba para el celular virtual de GitHub (solo existe en el armado de prueba, nunca en la app que instalas).
+ * Prueba de verdad, con la versión final revuelta (R8): el modelo de IA del karaoke, el reproductor con 4 canales
+ * y las barras de voz y música. Escribe los resultados en el registro con la etiqueta JUBI_AUTOPRUEBA.
+ */
+object AutoPrueba {
+    private const val TAG = "JUBI_AUTOPRUEBA"
+    private fun log(t: String) = Log.w(TAG, t)
+
+    suspend fun correr(ctx: Context, vm: AppViewModel) {
+        log("INICIO")
+        var errores = 0
+        // 1) una «canción» de 25 s: voz (tono que canta) al centro + música (bajo y golpes) a los lados
+        val wav = File(ctx.cacheDir, "autoprueba.wav")
+        withContext(Dispatchers.IO) { escribirCancion(wav, 25) }
+        val c = Cancion("autoprueba", "prueba", "", Uri.fromFile(wav).toString(), "autoprueba.wav", "Canción de prueba", "Jubi", duracionMs = 25_000)
+
+        // 2) separar con la IA
+        val t0 = SystemClock.elapsedRealtime()
+        var ultimo = ""
+        val error = SeparadorVoz.preparar(ctx, c.mediaUri, c.id) { etapa, f -> val e = "$etapa ${(f * 100).toInt()}%"; if (e != ultimo && (f * 100).toInt() % 20 == 0) { ultimo = e; log("avance $e") } }
+        val seg = (SystemClock.elapsedRealtime() - t0) / 1000.0
+        if (error != null) { errores++; log("ERROR karaoke: $error") }
+        else {
+            val f = SeparadorVoz.archivo(ctx, c.id)
+            val (voz, mus) = withContext(Dispatchers.IO) { energias(f) }
+            log("OK karaoke en %.1f s · archivo %d KB · energía voz %.4f · música %.4f".format(seg, f.length() / 1024, voz, mus))
+            if (voz <= 0.0 && mus <= 0.0) { errores++; log("ERROR karaoke: salió en silencio") }
+        }
+
+        // 3) reproducir la versión karaoke (4 canales) y mover las barras
+        if (error == null) {
+            val p = Reproductor.obtener(ctx)
+            p.volume = 0f
+            Reproductor.tocar(ctx, listOf(c), 0)
+            esperar { p.playbackState == Player.STATE_READY }
+            Reproductor.cambiarKaraoke(ctx, 0, c, SeparadorVoz.archivo(ctx, c.id))
+            esperar { p.playbackState == Player.STATE_READY && p.isPlaying }
+            delay(1500)
+            log("reproductor: estado=${p.playbackState} sonando=${p.isPlaying} canales=${Sonido.canalesEntrada} error=${p.playerError?.errorCodeName}")
+            if (Sonido.canalesEntrada != 4 || p.playerError != null) { errores++; log("ERROR karaoke: no sonó la versión de 4 canales") }
+            for ((v, m) in listOf(0f to 1f, 1f to 0f, 1.5f to 1.5f, .2f to 1f)) { Sonido.voz = v; Sonido.musica = m; delay(400) }
+            log("barras movidas: sin errores=${p.playerError == null}")
+            Reproductor.cambiarKaraoke(ctx, 0, c, null)
+            esperar { p.playbackState == Player.STATE_READY }
+            delay(800)
+            log("regreso a la original: canales=${Sonido.canalesEntrada}")
+            p.stop(); p.clearMediaItems(); p.volume = 1f
+        }
+        SeparadorVoz.borrar(ctx, c.id)
+
+        // 4) deja la app con canciones de ejemplo para que el «robot» de toques la recorra
+        vm.demo(DEMO, CARPETAS, DEMO[0], LETRA, 20_000, sonando = false)
+        vm.cambiarAjustes { it.copy(nombre = "Horacio", bienvenidaHecha = true, raiz = "content://demo") }
+        vm.pila.clear(); vm.pila += Pantalla.Inicio
+        log(if (errores == 0) "FIN TODO BIEN" else "FIN CON $errores ERRORES")
+    }
+
+    private suspend fun esperar(maxMs: Long = 8000, cond: () -> Boolean) {
+        val fin = SystemClock.elapsedRealtime() + maxMs
+        while (!cond() && SystemClock.elapsedRealtime() < fin) delay(100)
+    }
+
+    private fun escribirCancion(f: File, seg: Int) {
+        val fs = 44100; val n = fs * seg
+        val b = ByteBuffer.allocate(44 + n * 4).order(ByteOrder.LITTLE_ENDIAN)
+        b.put("RIFF".toByteArray()).putInt(36 + n * 4).put("WAVE".toByteArray()).put("fmt ".toByteArray())
+            .putInt(16).putShort(1).putShort(2).putInt(fs).putInt(fs * 4).putShort(4).putShort(16)
+            .put("data".toByteArray()).putInt(n * 4)
+        val rnd = java.util.Random(5)
+        var fase = 0.0
+        for (i in 0 until n) {
+            val t = i / fs.toDouble()
+            val nota = 220.0 * Math.pow(2.0, (listOf(0, 4, 7, 5, 9, 7, 4, 2)[(t * 1.5).toInt() % 8]) / 12.0) * (1 + .01 * sin(2 * PI * 5.5 * t))
+            fase += 2 * PI * nota / fs
+            val voz = .22 * (sin(fase) + .4 * sin(2 * fase) + .2 * sin(3 * fase)) * (if ((t * 1.5) % 1 < .85) 1.0 else .1)
+            val bajo = .18 * sin(2 * PI * 55 * t)
+            val golpe = if ((t * 2) % 1 < .04) .25 * (rnd.nextDouble() * 2 - 1) else 0.0
+            val l = (voz + bajo + golpe).coerceIn(-1.0, 1.0); val r = (voz + bajo * .8 - golpe).coerceIn(-1.0, 1.0)
+            b.putShort((l * 32000).toInt().toShort()).putShort((r * 32000).toInt().toShort())
+        }
+        f.writeBytes(b.array())
+    }
+
+    /** Energía promedio de la voz y de la música en el archivo de karaoke (4 canales). */
+    private fun energias(f: File): Pair<Double, Double> {
+        RandomAccessFile(f, "r").use { r ->
+            val bytes = ByteArray((r.length() - 44).toInt().coerceAtMost(44100 * 8 * 10)); r.seek(44); r.readFully(bytes)
+            val s = ByteBuffer.wrap(bytes).order(ByteOrder.LITTLE_ENDIAN).asShortBuffer()
+            var v = 0.0; var m = 0.0; val cuadros = s.remaining() / 4
+            for (i in 0 until cuadros) {
+                val a = s.get(i * 4) / 32768.0; val b = s.get(i * 4 + 2) / 32768.0
+                v += a * a; m += b * b
+            }
+            return sqrt(v / cuadros) to sqrt(m / cuadros)
+        }
+    }
+
+    private fun cancion(id: String, t: String, ar: String, dur: Long, video: Boolean, ms: Long, veces: Int, fav: Boolean) =
+        Cancion(id, t, "", "", "x.mp3", t, ar, duracionMs = dur, esVideo = video, vecesEscuchada = veces, msEscuchado = ms, favorita = fav)
+
+    private val DEMO = listOf(
+        cancion("1", "Te Metiste", "Ariel Camacho y Los Plebes Del Rancho", 217_000, true, 3_725_000, 14, true),
+        cancion("2", "Sonne", "Rammstein", 272_000, true, 2_150_000, 9, false),
+        cancion("3", "Ya Supérame", "Grupo Firme", 198_000, false, 1_480_000, 7, true),
+        cancion("4", "Te Hubieras Ido Antes", "Julión Álvarez y su Norteño Banda", 231_000, false, 960_000, 5, false),
+        cancion("5", "Amor Tumbado", "Natanael Cano", 174_000, false, 305_000, 2, false),
+    )
+    private val CARPETAS = listOf(
+        Carpeta("a", "Para el camino", 0xFF3D6FE0, "🚗", null, listOf("1", "3", "4"), 0),
+        Carpeta("b", "Corridos", 0xFF7A1F2B, "🤠", null, listOf("1", "5"), 1),
+    )
+    private val LETRA = Letra(
+        listOf("No hay un momento que no esté pensando en ti", "Y te metiste como el agua entre mis manos", "Para quedarte siempre, siempre junto a mí")
+            .mapIndexed { i, t -> LineaLetra(i * 6000L, t) },
+        sincronizada = true,
+    )
+}

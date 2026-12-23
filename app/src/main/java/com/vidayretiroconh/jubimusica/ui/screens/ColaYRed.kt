@@ -87,8 +87,11 @@ fun HojaCola(vm: AppViewModel) {
                         Text(e.cancion.titulo, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = Jc.Texto, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         Text(e.cancion.artista, fontSize = 12.sp, color = Jc.TextoSuave, maxLines = 1)
                     }
+                    // cada flecha tiene su lugar fijo (aunque no se muestre) para que todo quede alineado
                     if (k > 0) IconButton(onClick = { vibrar(Toque.LIGERO); vm.moverEnCola(e.indice, cola[k - 1].indice) }, modifier = Modifier.size(38.dp)) { Icon(Icons.Rounded.ArrowUpward, "Subir", tint = Jc.TextoSuave, modifier = Modifier.size(20.dp)) }
+                    else Spacer(Modifier.size(38.dp))
                     if (k < cola.size - 1) IconButton(onClick = { vibrar(Toque.LIGERO); vm.moverEnCola(e.indice, cola[k + 1].indice) }, modifier = Modifier.size(38.dp)) { Icon(Icons.Rounded.ArrowDownward, "Bajar", tint = Jc.TextoSuave, modifier = Modifier.size(20.dp)) }
+                    else Spacer(Modifier.size(38.dp))
                     IconButton(onClick = { vibrar(Toque.LIGERO); vm.quitarDeCola(e.indice) }, modifier = Modifier.size(38.dp)) { Icon(Icons.Rounded.Close, "Quitar de la cola", tint = Jc.TextoSuave, modifier = Modifier.size(20.dp)) }
                 }
             }
@@ -131,7 +134,7 @@ fun ParaTiEnLaRed(canciones: List<Cancion>) {
         LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp), contentPadding = PaddingValues(end = 8.dp)) {
             items(lista, key = { it.url }) { s ->
                 Column(
-                    Modifier.width(170.dp).height(118.dp).clip(RoundedCornerShape(20.dp))
+                    Modifier.width(186.dp).heightIn(min = 140.dp).clip(RoundedCornerShape(20.dp))
                         .background(Brush.linearGradient(listOf(s.color, s.color.copy(alpha = .35f), Jc.Tarjeta)))
                         .border(1.dp, Color.White.copy(alpha = .12f), RoundedCornerShape(20.dp))
                         .clickable { vibrar(Toque.CLIC); elegida = s }.padding(12.dp),
@@ -143,8 +146,9 @@ fun ParaTiEnLaRed(canciones: List<Cancion>) {
                         Icon(Icons.Rounded.OpenInNew, null, tint = Color.White.copy(alpha = .7f), modifier = Modifier.size(16.dp))
                     }
                     Column {
-                        Text(s.titulo, fontSize = 14.sp, lineHeight = 17.sp, fontWeight = FontWeight.Bold, color = Color.White, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                        Text(s.detalle, fontSize = 11.sp, color = Color.White.copy(alpha = .8f), maxLines = 1)
+                        Spacer(Modifier.height(8.dp))
+                        Text(s.titulo, fontSize = 14.sp, lineHeight = 17.sp, fontWeight = FontWeight.Bold, color = Color.White, maxLines = 3, overflow = TextOverflow.Ellipsis)
+                        Text(s.detalle, fontSize = 11.sp, lineHeight = 14.sp, color = Color.White.copy(alpha = .8f), maxLines = 2, overflow = TextOverflow.Ellipsis)
                     }
                 }
             }

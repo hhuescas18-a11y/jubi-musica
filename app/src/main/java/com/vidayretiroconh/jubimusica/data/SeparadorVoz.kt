@@ -51,8 +51,11 @@ object SeparadorVoz {
      */
     suspend fun preparar(ctx: Context, mediaUri: String, id: String, progreso: (String, Float) -> Unit): String? = withContext(Dispatchers.Default) {
         progreso("Leyendo la canción", 0f)
-        val pcm = decodificar(ctx, Uri.parse(mediaUri)) { f -> progreso("Leyendo la canción", f * .12f) }
-            ?: return@withContext "No pude leer el sonido de esta canción."
+        val pcm = try {
+            decodificar(ctx, Uri.parse(mediaUri)) { f -> progreso("Leyendo la canción", f * .12f) }
+        } catch (e: OutOfMemoryError) {
+            return@withContext "La canción es demasiado larga para separarla en este celular."
+        } ?: return@withContext "No pude leer el sonido de esta canción."
         if (pcm.size < 2 * 8192) return@withContext "La canción es demasiado corta."
         coroutineContext.ensureActive()
         progreso("Despertando la inteligencia artificial", .12f)

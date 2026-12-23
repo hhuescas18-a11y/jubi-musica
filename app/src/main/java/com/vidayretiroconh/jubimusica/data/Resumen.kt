@@ -119,7 +119,7 @@ object CalculoResumen {
         if (min >= 420) r += "${"%.1f".format(min / 420)} viajes en camión de Guadalajara a la Ciudad de México"
         if (min >= 120) r += "${(min / 120).toInt()} películas completas"
         if (min >= 90) r += "${(min / 90).toInt()} partidos de futbol"
-        r += "${(min * 120).toInt()} latidos de tu corazón al ritmo de la música"
+        r += "${"%,d".format(java.util.Locale("es", "MX"), (min * 120).toInt())} latidos de tu corazón al ritmo de la música"
         return r
     }
 

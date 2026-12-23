@@ -184,12 +184,12 @@ fun PanelSonido(a: Ajustes, vm: AppViewModel) {
         fontSize = 12.sp, lineHeight = 17.sp, color = Jc.TextoSuave, modifier = Modifier.padding(top = 6.dp),
     )
     Spacer(Modifier.height(16.dp))
-    BotonBorde("Efectos de tu Samsung (Dolby Atmos, Adapt Sound)", Icons.Rounded.SettingsInputComponent, Modifier.fillMaxWidth()) {
+    BotonBorde("Efectos de tu Samsung", Icons.Rounded.SettingsInputComponent, Modifier.fillMaxWidth()) {
         vibrar(Toque.CLIC)
         val act = ctx.buscarActivity()
         if (act == null || !vm.abrirEfectosDelSistema(act)) vm.aviso("Tu celular no tiene panel de efectos. En Samsung, Dolby Atmos se prende desde el panel rápido (desliza hacia abajo).")
     }
-    Text("Se suman a los de la app. Consejo: si usas Dolby Atmos, deja el ecualizador de la app en «Plano» o suave.", fontSize = 12.sp, lineHeight = 17.sp, color = Jc.TextoSuave, modifier = Modifier.padding(top = 6.dp))
+    Text("Dolby Atmos, Adapt Sound y los del celular. Se suman a los de la app. Consejo: si usas Dolby Atmos, deja el ecualizador de la app en «Plano» o suave.", fontSize = 12.sp, lineHeight = 17.sp, color = Jc.TextoSuave, modifier = Modifier.padding(top = 6.dp))
 }
 
 /** Dibujo pequeño de una ecualización (para los botones de presets). */

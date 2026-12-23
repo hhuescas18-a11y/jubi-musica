@@ -18,7 +18,9 @@ android {
         versionCode = (System.getenv("JUBI_VERSION_CODE") ?: "1").toInt()
         versionName = "7"
         // Solo celulares reales (todos usan procesador ARM): el instalable pesa mucho menos
-        ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
+        if (System.getenv("JUBI_TODAS_ABI") != "1") ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
+        // la autoprueba solo existe en el armado del celular virtual de GitHub
+        buildConfigField("Boolean", "AUTOPRUEBA", if (System.getenv("JUBI_AUTOPRUEBA") == "1") "true" else "false")
     }
 
     signingConfigs {

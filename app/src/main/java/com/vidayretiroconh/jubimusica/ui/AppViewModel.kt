@@ -183,12 +183,15 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     /** Tiempo escuchado aún no guardado (se declara antes del init: el reloj lo usa desde el arranque). */
     private val pendienteTiempo = mutableMapOf<String, Long>()
 
+    private var idSonando: String? = null
     private val oyente = object : Player.Listener {
         override fun onEvents(player: Player, events: Player.Events) = refrescar()
         override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
-            // al cambiar a la versión karaoke la lista se mueve, pero no es "otra escucha"
-            if (reason == Player.MEDIA_ITEM_TRANSITION_REASON_PLAYLIST_CHANGED) return
             val id = mediaItem?.mediaId ?: return
+            val antes = idSonando
+            idSonando = id
+            // al cambiar a la versión karaoke (o regresar) es la misma canción: no cuenta como «otra escucha»
+            if (reason == Player.MEDIA_ITEM_TRANSITION_REASON_PLAYLIST_CHANGED && id == antes) return
             viewModelScope.launch { biblio.sumarEscucha(id) }
             if (_karaokeEncendido.value) viewModelScope.launch { aplicarKaraoke() }
         }
@@ -709,7 +712,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         val t = ms.coerceIn(1000L, 60 * 60_000L)
         iniciarDormir(System.currentTimeMillis() + t, null)
         val min = t / 60_000; val seg = (t % 60_000) / 1000
-        aviso("La música se apagará en " + (if (min > 0) "$min min" else "") + (if (seg > 0) " $seg s" else "") + ".")
+        aviso("La música se apagará en " + listOfNotNull(min.takeIf { it > 0 }?.let { "$it min" }, seg.takeIf { it > 0 }?.let { "$it s" }).joinToString(" ") + ".")
     }
 
     fun dormirAlTerminar(canciones: Int) {
@@ -817,12 +820,14 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     // ───────────── canciones y carpetas ─────────────
     fun favorita(id: String) = viewModelScope.launch { biblio.alternarFavorita(id) }
     fun borrarCancion(id: String) = viewModelScope.launch {
-        if (_repro.value.cancion?.id == id) {
-            val p = player
-            val idx = (0 until p.mediaItemCount).firstOrNull { p.getMediaItemAt(it).mediaId == id }
-            if (idx != null) p.removeMediaItem(idx)
-        }
-        biblio.borrarCancion(id); aviso("Canción borrada de tu app.")
+        // se quita del reproductor y de la cola (todas las veces que aparezca)
+        val p = player
+        for (i in p.mediaItemCount - 1 downTo 0) if (p.getMediaItemAt(i).mediaId == id) p.removeMediaItem(i)
+        if (idEnKaraoke == id) idEnKaraoke = null
+        // y todo lo que se había preparado para ella: karaoke y traducción
+        withContext(Dispatchers.IO) { SeparadorVoz.borrar(getApplication(), id); archivoTraduccion(id).delete() }
+        _karaokeListos.value = _karaokeListos.value - id
+        biblio.borrarCancion(id); refrescar(); aviso("Canción borrada de tu app.")
     }
     fun editarDatos(id: String, t: String, a: String) = viewModelScope.launch { biblio.editarDatos(id, t, a); aviso("Datos actualizados.") }
 

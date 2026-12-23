@@ -155,7 +155,8 @@ fun PantallaResumen(vm: AppViewModel) {
                         // ── Tarjeta principal (es la que se comparte) ──
                         Column(
                             Modifier.fillMaxWidth()
-                                .drawWithContent { capa.record { this@drawWithContent.drawContent() }; drawLayer(capa) }
+                                // se dibuja normal y, aparte, se guarda una copia para «Compartir»
+                                .drawWithContent { drawContent(); if (!ModoCaptura.activo) runCatching { capa.record { this@drawWithContent.drawContent() } } }
                                 .clip(RoundedCornerShape(26.dp))
                                 .background(Brush.linearGradient(listOf(lerp(Jc.Oro, Color.Black, .25f), Jc.OroOscuro, Color(0xFF0B0B0E))))
                                 .padding(22.dp),
@@ -201,7 +202,7 @@ fun PantallaResumen(vm: AppViewModel) {
                         }
                     }
                     item {
-                        Tarjeta("Tus 10 canciones") {
+                        Tarjeta(if (res.canciones.size >= 10) "Tus 10 canciones" else if (res.canciones.size == 1) "Tu canción" else "Tus ${res.canciones.size} canciones") {
                             val max = res.canciones.firstOrNull()?.ms ?: 1
                             res.canciones.forEachIndexed { i, t ->
                                 Row(Modifier.padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -211,7 +212,7 @@ fun PantallaResumen(vm: AppViewModel) {
                                         Barra(t.ms.toFloat() / max)
                                     }
                                     Spacer(Modifier.width(10.dp))
-                                    Text(CalculoResumen.texto(t.ms), fontSize = 12.sp, color = Jc.TextoSuave)
+                                    Text(CalculoResumen.texto(t.ms), fontSize = 12.sp, color = Jc.TextoSuave, textAlign = TextAlign.End, modifier = Modifier.widthIn(min = 74.dp))
                                 }
                             }
                         }
@@ -223,11 +224,12 @@ fun PantallaResumen(vm: AppViewModel) {
                                 Row(Modifier.padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                                     Text("${i + 1}", fontFamily = Titulos, fontSize = 18.sp, fontWeight = FontWeight.Bold, color = if (i == 0) Jc.OroClaro else Jc.TextoSuave, modifier = Modifier.width(30.dp))
                                     Column(Modifier.weight(1f)) {
-                                        Text(ar.nombre, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = Jc.Texto, maxLines = 1)
+                                        Text(ar.nombre, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = Jc.Texto, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                        Text("${ar.canciones} ${if (ar.canciones == 1) "canción" else "canciones"}", fontSize = 12.sp, color = Jc.TextoSuave)
                                         Barra(ar.ms.toFloat() / max)
                                     }
                                     Spacer(Modifier.width(10.dp))
-                                    Text("${ar.canciones} canc. · ${CalculoResumen.texto(ar.ms)}", fontSize = 12.sp, color = Jc.TextoSuave)
+                                    Text(CalculoResumen.texto(ar.ms), fontSize = 12.sp, color = Jc.TextoSuave, textAlign = TextAlign.End, modifier = Modifier.widthIn(min = 74.dp))
                                 }
                             }
                         }

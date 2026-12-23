@@ -13,7 +13,7 @@ permissions:
 jobs:
   armar:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 80
     steps:
       - uses: actions/checkout@v4
 
@@ -104,14 +104,15 @@ jobs:
         if: github.ref_name != 'main'
         continue-on-error: true
         run: |
-          gradle --no-daemon testDebugUnitTest --tests '*CapturasTest*' --tests '*SeparadorTest*' > /tmp/pruebas.txt 2>&1 || true
+          gradle --no-daemon testDebugUnitTest --tests '*CapturasTest*' --tests '*SeparadorTest*' --tests '*RecorridoTest*' > /tmp/pruebas.txt 2>&1 || true
 
       - name: Subir fotos y registros a la rama capturas-${{ github.ref_name }}
         if: always() && github.ref_name != 'main'
         continue-on-error: true
         run: |
           rm -rf /tmp/cap && mkdir -p /tmp/cap
-          cp app/build/capturas/*.png /tmp/cap/ 2>/dev/null || true
+          cp app/build/capturas/*.png app/build/capturas/*.txt /tmp/cap/ 2>/dev/null || true
+          cp -r app/build/capturas/recorrido-* /tmp/cap/ 2>/dev/null || true
           cp /tmp/armado.txt /tmp/pruebas.txt /tmp/cap/ 2>/dev/null || true
           cp -r app/build/reports/tests /tmp/cap/reporte-pruebas 2>/dev/null || true
           git config user.name "Capturas Jubi"
@@ -123,3 +124,82 @@ jobs:
           git add -A
           git commit -qm "Capturas ${{ github.ref_name }} · armado ${{ github.run_number }}" || true
           git push -f origin HEAD:refs/heads/capturas-${{ github.ref_name }}
+
+  # ─────────────────────────────────────────────────────────────────────────────
+  # Prueba en un celular virtual con la versión real (código revuelto con R8 y firmada con la llave oficial).
+  # Solo en las ramas de prueba. Los resultados quedan en la rama «celular-<rama>».
+  celular-virtual:
+    if: github.ref_name != 'main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Permitir el celular virtual rápido (KVM)
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.11.1'
+
+      - name: Bajar el modelo de IA del karaoke (y revisar que sea el auténtico)
+        run: |
+          mkdir -p "$RUNNER_TEMP/modelo" app/src/main/assets/spleeter
+          curl -sSL --retry 3 -o "$RUNNER_TEMP/modelo/sp.tar.bz2" https://github.com/k2-fsa/sherpa-onnx/releases/download/source-separation-models/sherpa-onnx-spleeter-2stems-fp16.tar.bz2
+          echo "d54561979bd2e08a51e7dbd99ac36bb47564e089eefd403636dbca93e811bba2  $RUNNER_TEMP/modelo/sp.tar.bz2" | sha256sum -c -
+          tar xjf "$RUNNER_TEMP/modelo/sp.tar.bz2" -C "$RUNNER_TEMP/modelo"
+          cp "$RUNNER_TEMP/modelo/sherpa-onnx-spleeter-2stems-fp16/vocals.fp16.onnx" app/src/main/assets/spleeter/vocals.onnx
+          cp "$RUNNER_TEMP/modelo/sherpa-onnx-spleeter-2stems-fp16/accompaniment.fp16.onnx" app/src/main/assets/spleeter/accompaniment.onnx
+
+      - name: Armar la versión de prueba (igual a la real + autoprueba + todos los procesadores)
+        env:
+          LLAVE_B64: ${{ secrets.JUBI_KEYSTORE_BASE64 }}
+          JUBI_KEYSTORE_PASSWORD: ${{ secrets.JUBI_KEYSTORE_PASSWORD }}
+          JUBI_KEY_ALIAS: ${{ secrets.JUBI_KEY_ALIAS }}
+          JUBI_KEY_PASSWORD: ${{ secrets.JUBI_KEY_PASSWORD }}
+          JUBI_TODAS_ABI: '1'
+          JUBI_AUTOPRUEBA: '1'
+          JUBI_VERSION_CODE: ${{ github.run_number }}
+        run: |
+          set -o pipefail
+          echo "$LLAVE_B64" | base64 -d > "$RUNNER_TEMP/jubi.jks"
+          export JUBI_KEYSTORE_PATH="$RUNNER_TEMP/jubi.jks"
+          export JUBI_FIRMA_SHA256=$(keytool -list -v -keystore "$RUNNER_TEMP/jubi.jks" -storepass "$JUBI_KEYSTORE_PASSWORD" -alias "$JUBI_KEY_ALIAS" | grep -m1 "SHA256:" | sed 's/.*SHA256: *//' | tr -d ':' | tr 'A-F' 'a-f')
+          gradle --no-daemon assembleRelease 2>&1 | tail -30
+          cp app/build/outputs/apk/release/app-release.apk app-prueba.apk
+          rm -f "$RUNNER_TEMP/jubi.jks"
+
+      - name: Probar en el celular virtual (Android 14)
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_7
+          ram-size: 4096M
+          disable-animations: false
+          emulator-options: -no-window -gpu swiftshader_indirect -no-boot-anim -camera-back none -no-snapshot
+          script: bash .github/celular/prueba.sh
+
+      - name: Subir resultados a la rama celular-${{ github.ref_name }}
+        if: always()
+        continue-on-error: true
+        run: |
+          rm -rf /tmp/celu && mkdir -p /tmp/celu && cp -r celu/. /tmp/celu/ 2>/dev/null || true
+          git config user.name "Celular Jubi"
+          git config user.email "noreply@github.com"
+          git checkout --orphan celular-tmp
+          git rm -rf . -q
+          git clean -fdxq
+          cp -r /tmp/celu/. .
+          git add -A
+          git commit -qm "Celular virtual ${{ github.ref_name }} · armado ${{ github.run_number }}" || true
+          git push -f origin HEAD:refs/heads/celular-${{ github.ref_name }}
