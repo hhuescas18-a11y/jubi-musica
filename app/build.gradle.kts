@@ -16,7 +16,7 @@ android {
         minSdk = 29          // Android 10 en adelante
         targetSdk = 35
         versionCode = (System.getenv("JUBI_VERSION_CODE") ?: "1").toInt()
-        versionName = "2"
+        versionName = "3"
     }
 
     signingConfigs {
@@ -73,6 +73,8 @@ dependencies {
     implementation("androidx.media3:media3-exoplayer:1.5.1")
     implementation("androidx.media3:media3-session:1.5.1")
     implementation("androidx.media3:media3-ui:1.5.1")
+    implementation("androidx.media3:media3-transformer:1.5.1")
+    implementation("androidx.media3:media3-effect:1.5.1")
     implementation("io.coil-kt:coil-compose:2.7.0")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
 

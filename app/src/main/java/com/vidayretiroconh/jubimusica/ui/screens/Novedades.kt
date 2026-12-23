@@ -51,6 +51,24 @@ data class Version(val numero: Int, val nombre: String, val titulo: String, val 
 object Versiones {
     val lista = listOf(
         Version(
+            4, "3", "Efectos de obra de arte y carpetas vivas", "23 de diciembre de 2026",
+            listOf(
+                "9 efectos nuevos que escuchan la canción de verdad: Agua (cada golpe del bajo cae como gota y abre anillos con reflejos), Aurora, Seda, Halo, Polvo de estrellas, Lava, Cristal, Eclipse y Nebulosa.",
+                "Cada efecto se ve moviéndose en su propia tarjeta antes de elegirlo.",
+                "Intensidad visual de 10 % a 100 % y colores del efecto: tu color, dúo o arcoíris.",
+                "Resaltar la línea que se canta: sombra suave, cápsula de cristal o resplandor de tu color, con su fuerza ajustable. También en los subtítulos.",
+                "La línea que se canta queda siempre en medio: arriba la que ya pasó y abajo la que sigue.",
+                "«Video y letra» de pie llega hasta 90 % de video; con poco espacio la letra cambia sola a 3 líneas que caben siempre, y los controles se acomodan sobre el video para no taparlas.",
+                "«Solo video» y «Con subtítulo»: tamaño del video desde ajustado hasta 100 % de la pantalla, de pie y acostado.",
+                "Luz ambiental rehecha: lo negro alrededor del video se ilumina de verdad con sus colores, con intensidad de 0 a 100 % y vista previa.",
+                "Candado nuevo: mantén presionado 2.5 segundos y un anillo se llena para que sepas cuánto falta.",
+                "El aviso del zoom se esconde solo a los 2.5 segundos.",
+                "Velocidad de reproducción de 0.1× a 4× con botones − y +, atajos y tono natural o de disco.",
+                "Portadas vivas: cualquier carpeta (también Favoritas y las automáticas) puede llevar una foto o un video de hasta 8 segundos, de tu galería o de tus videos musicales.",
+                "Editor de portada: pellizca, arrastra, «Llenar» o «Completa», y elige el momento exacto del video en una tira de cuadros.",
+            ),
+        ),
+        Version(
             3, "2", "Rediseño premium y escenas", "23 de diciembre de 2026",
             listOf(
                 "Nuevo diseño: negro profundo, cristal, tipografías modernas (Outfit y Manrope) y color de acento a tu gusto con rueda de color.",

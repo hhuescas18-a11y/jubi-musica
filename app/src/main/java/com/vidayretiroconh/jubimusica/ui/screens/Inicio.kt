@@ -57,6 +57,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
+import com.vidayretiroconh.jubimusica.ui.components.MediaEncuadrada
 import com.vidayretiroconh.jubimusica.R
 import com.vidayretiroconh.jubimusica.data.Carpeta
 import com.vidayretiroconh.jubimusica.ui.AppViewModel
@@ -67,7 +68,7 @@ import com.vidayretiroconh.jubimusica.ui.components.BotonOro
 import com.vidayretiroconh.jubimusica.ui.theme.Jc
 import java.util.Calendar
 
-private data class Acceso(val id: String, val nombre: String, val emoji: String, val cuantas: Int, val color: Color)
+private data class Acceso(val id: String, val nombre: String, val emoji: String, val cuantas: Int, val color: Color, val apariencia: Carpeta? = null)
 
 @Composable
 fun PantallaInicio(vm: AppViewModel, espacioAbajo: Int) {
@@ -81,12 +82,12 @@ fun PantallaInicio(vm: AppViewModel, espacioAbajo: Int) {
 
     fun colorDe(id: String, def: Color) = a.coloresEspeciales[id]?.let { Color(it) } ?: def
     val accesos = buildList {
-        add(Acceso(Especial.TODAS, "Todas mis canciones", "🎶", e.canciones.size, colorDe(Especial.TODAS, Jc.OroFuerte)))
-        add(Acceso(Especial.FAVORITAS, "Favoritas", "❤️", e.canciones.count { it.favorita }, colorDe(Especial.FAVORITAS, Color(0xFFC2185B))))
-        add(Acceso(Especial.MAS, "Las que más escucho", "🔥", e.canciones.count { it.vecesEscuchada > 0 || it.msEscuchado > 0 }, colorDe(Especial.MAS, Color(0xFFB5532E))))
-        add(Acceso(Especial.RECIENTES, "Recién agregadas", "✨", minOf(50, e.canciones.size), colorDe(Especial.RECIENTES, Jc.Azul)))
+        add(Acceso(Especial.TODAS, "Todas mis canciones", "🎶", e.canciones.size, colorDe(Especial.TODAS, Jc.OroFuerte), e.especiales[Especial.TODAS]))
+        add(Acceso(Especial.FAVORITAS, "Favoritas", "❤️", e.canciones.count { it.favorita }, colorDe(Especial.FAVORITAS, Color(0xFFC2185B)), e.especiales[Especial.FAVORITAS]))
+        add(Acceso(Especial.MAS, "Las que más escucho", "🔥", e.canciones.count { it.vecesEscuchada > 0 || it.msEscuchado > 0 }, colorDe(Especial.MAS, Color(0xFFB5532E)), e.especiales[Especial.MAS]))
+        add(Acceso(Especial.RECIENTES, "Recién agregadas", "✨", minOf(50, e.canciones.size), colorDe(Especial.RECIENTES, Jc.Azul), e.especiales[Especial.RECIENTES]))
         val v = e.canciones.count { it.esVideo }
-        if (v > 0) add(Acceso(Especial.VIDEOS, "Videos", "🎬", v, colorDe(Especial.VIDEOS, Color(0xFF5B3A8C))))
+        if (v > 0) add(Acceso(Especial.VIDEOS, "Videos", "🎬", v, colorDe(Especial.VIDEOS, Color(0xFF5B3A8C)), e.especiales[Especial.VIDEOS]))
     }
 
     LazyVerticalGrid(
@@ -192,17 +193,23 @@ private fun Vacio() {
 
 @Composable
 private fun TarjetaAcceso(a: Acceso, onClick: () -> Unit) {
-    Column(
+    Box(
         Modifier.width(150.dp).height(132.dp).clip(RoundedCornerShape(22.dp))
             .background(Brush.linearGradient(listOf(a.color.copy(alpha = .85f), a.color.copy(alpha = .25f), Jc.Tarjeta)))
             .border(1.dp, Color.White.copy(alpha = .12f), RoundedCornerShape(22.dp))
-            .clickable(onClick = onClick).padding(14.dp),
-        verticalArrangement = Arrangement.SpaceBetween,
+            .clickable(onClick = onClick),
     ) {
-        Text(a.emoji, fontSize = 30.sp)
-        Column {
-            Text(a.nombre, fontWeight = FontWeight.Bold, fontSize = 16.sp, lineHeight = 19.sp, color = Color.White, maxLines = 2)
-            Text("${a.cuantas}", fontSize = 14.sp, color = Color.White.copy(alpha = .8f))
+        val ap = a.apariencia
+        if (ap != null && ap.tienePortada) {
+            MediaEncuadrada(ap.portadaUri, ap.videoUri, ap.escala, ap.despX, ap.despY, Modifier.matchParentSize())
+            Box(Modifier.matchParentSize().background(Brush.verticalGradient(listOf(Color.Black.copy(alpha = .15f), Color.Black.copy(alpha = .78f)))))
+        }
+        Column(Modifier.matchParentSize().padding(14.dp), verticalArrangement = Arrangement.SpaceBetween) {
+            Text(a.emoji, fontSize = 30.sp)
+            Column {
+                Text(a.nombre, fontWeight = FontWeight.Bold, fontSize = 16.sp, lineHeight = 19.sp, color = Color.White, maxLines = 2)
+                Text("${a.cuantas}", fontSize = 14.sp, color = Color.White.copy(alpha = .8f))
+            }
         }
     }
 }
@@ -216,14 +223,14 @@ fun TarjetaCarpeta(c: Carpeta, onClick: () -> Unit) {
             .border(1.dp, Color.White.copy(alpha = .14f), forma)
             .clickable(onClick = onClick),
     ) {
-        if (c.portadaUri != null) {
-            AsyncImage(c.portadaUri, null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+        if (c.tienePortada) {
+            MediaEncuadrada(c.portadaUri, c.videoUri, c.escala, c.despX, c.despY, Modifier.fillMaxSize())
             Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = .85f)))))
         } else {
             Text(c.emoji, fontSize = 64.sp, modifier = Modifier.align(Alignment.Center).padding(bottom = 30.dp))
         }
         Column(Modifier.align(Alignment.BottomStart).padding(14.dp)) {
-            if (c.portadaUri != null) Text(c.emoji, fontSize = 22.sp)
+            if (c.tienePortada) Text(c.emoji, fontSize = 22.sp)
             Text(c.nombre, fontWeight = FontWeight.ExtraBold, fontSize = 19.sp, lineHeight = 22.sp, color = Color.White, maxLines = 2, overflow = TextOverflow.Ellipsis)
             Text(if (c.canciones.size == 1) "1 canción" else "${c.canciones.size} canciones", fontSize = 14.sp, color = Color.White.copy(alpha = .8f))
         }

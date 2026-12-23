@@ -11,8 +11,14 @@ enum class Escena { SOLO_VIDEO, SUBTITULO, VIDEO_LETRA, SOLO_LETRA }
 /** Cuándo puede la app usar internet (solo para buscar letras). */
 enum class Conexion { NUNCA, WIFI, TODAS }
 
-/** Efecto visual que reacciona a la música. */
-enum class Ondas { APAGADAS, ONDAS, BARRAS, AURA }
+/** Efecto visual que reacciona a la música (lee el sonido real, sin micrófono). */
+enum class Efecto { NINGUNO, AGUA, AURORA, SEDA, HALO, ESTRELLAS, LAVA, CRISTAL, ECLIPSE, BRUMA }
+
+/** De qué colores se pinta el efecto. */
+enum class ColorEfecto { ACENTO, DUO, ARCOIRIS }
+
+/** Cómo resalta la línea que se está cantando. */
+enum class Resalte { NINGUNO, SOMBRA, CAPSULA, RESPLANDOR }
 
 data class Ajustes(
     val raiz: String? = null,
@@ -32,14 +38,21 @@ data class Ajustes(
     val vibracion: Int = 2,                     // 0 apagada · 1 suave · 2 normal · 3 fuerte
     val escenaVertical: Escena = Escena.VIDEO_LETRA,
     val escenaHorizontal: Escena = Escena.SUBTITULO,
-    val videoVertical: Float = 0f,              // parte del alto para el video (0 = automático)
+    val videoVertical: Float = 0f,              // video y letra de pie: parte del alto para el video (0 = automático, hasta 0.9)
+    val videoSoloV: Float = 0f,                 // solo video / subtítulo de pie: parte de la pantalla (0 = ajustar, 1 = toda)
+    val videoSoloH: Float = 0f,                 // solo video / subtítulo acostado: parte de la pantalla (0 = ajustar, 1 = toda)
     val videoHorizontal: Float = .6f,           // parte del ancho para el video (0.4 a 0.75)
     val letraIzquierda: Boolean = false,        // en pantalla dividida, la letra a la izquierda
     val tocarLetraSalta: Boolean = true,
     val tiempoRestante: Boolean = false,
     // ── Efectos ──
-    val ondas: Ondas = Ondas.AURA,
-    val luzAmbiental: Boolean = true,
+    val efecto: Efecto = Efecto.AGUA,
+    val intensidadEfecto: Float = .7f,          // 0.1 a 1
+    val colorEfecto: ColorEfecto = ColorEfecto.ACENTO,
+    val luzIntensidad: Float = .8f,             // luz ambiental: 0 = apagada
+    val resalte: Resalte = Resalte.SOMBRA,
+    val resalteFuerza: Float = .6f,
+    val tonoNatural: Boolean = true,            // al cambiar la velocidad, la voz conserva su tono
     val gestosVideo: Boolean = true,
     val ventanaFlotante: Boolean = true,
     // ── Apariencia ──
@@ -49,6 +62,7 @@ data class Ajustes(
     val ultimaVersionVista: Int = 0,
 ) {
     val sinInternet get() = conexion == Conexion.NUNCA
+    val luzAmbiental get() = luzIntensidad > .01f
 }
 
 class Preferencias(context: Context) {
@@ -81,12 +95,22 @@ class Preferencias(context: Context) {
             escenaVertical = enumDe("escenaVertical", d.escenaVertical),
             escenaHorizontal = enumDe("escenaHorizontal", d.escenaHorizontal),
             videoVertical = sp.getFloat("videoVertical", d.videoVertical),
+            videoSoloV = sp.getFloat("videoSoloV", d.videoSoloV),
+            videoSoloH = sp.getFloat("videoSoloH", d.videoSoloH),
             videoHorizontal = sp.getFloat("videoHorizontal", d.videoHorizontal),
             letraIzquierda = sp.getBoolean("letraIzquierda", d.letraIzquierda),
             tocarLetraSalta = sp.getBoolean("tocarLetraSalta", d.tocarLetraSalta),
             tiempoRestante = sp.getBoolean("tiempoRestante", d.tiempoRestante),
-            ondas = enumDe("ondas", d.ondas),
-            luzAmbiental = sp.getBoolean("luzAmbiental", d.luzAmbiental),
+            efecto = if (sp.contains("efecto")) enumDe("efecto", d.efecto) else when (sp.getString("ondas", null)) {
+                "APAGADAS" -> Efecto.NINGUNO; "BARRAS" -> Efecto.CRISTAL; "AURA" -> Efecto.AURORA; else -> d.efecto
+            },
+            intensidadEfecto = sp.getFloat("intensidadEfecto", d.intensidadEfecto),
+            colorEfecto = enumDe("colorEfecto", d.colorEfecto),
+            luzIntensidad = if (sp.contains("luzIntensidad")) sp.getFloat("luzIntensidad", d.luzIntensidad)
+                else if (sp.getBoolean("luzAmbiental", true)) d.luzIntensidad else 0f,
+            resalte = enumDe("resalte", d.resalte),
+            resalteFuerza = sp.getFloat("resalteFuerza", d.resalteFuerza),
+            tonoNatural = sp.getBoolean("tonoNatural", d.tonoNatural),
             gestosVideo = sp.getBoolean("gestosVideo", d.gestosVideo),
             ventanaFlotante = sp.getBoolean("ventanaFlotante", d.ventanaFlotante),
             acento = sp.getLong("acento", d.acento),
@@ -119,12 +143,19 @@ class Preferencias(context: Context) {
             .putString("escenaVertical", n.escenaVertical.name)
             .putString("escenaHorizontal", n.escenaHorizontal.name)
             .putFloat("videoVertical", n.videoVertical)
+            .putFloat("videoSoloV", n.videoSoloV)
+            .putFloat("videoSoloH", n.videoSoloH)
             .putFloat("videoHorizontal", n.videoHorizontal)
             .putBoolean("letraIzquierda", n.letraIzquierda)
             .putBoolean("tocarLetraSalta", n.tocarLetraSalta)
             .putBoolean("tiempoRestante", n.tiempoRestante)
-            .putString("ondas", n.ondas.name)
-            .putBoolean("luzAmbiental", n.luzAmbiental)
+            .putString("efecto", n.efecto.name)
+            .putFloat("intensidadEfecto", n.intensidadEfecto)
+            .putString("colorEfecto", n.colorEfecto.name)
+            .putFloat("luzIntensidad", n.luzIntensidad)
+            .putString("resalte", n.resalte.name)
+            .putFloat("resalteFuerza", n.resalteFuerza)
+            .putBoolean("tonoNatural", n.tonoNatural)
             .putBoolean("gestosVideo", n.gestosVideo)
             .putBoolean("ventanaFlotante", n.ventanaFlotante)
             .putLong("acento", n.acento)

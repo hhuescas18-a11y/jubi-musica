@@ -70,6 +70,7 @@ import com.vidayretiroconh.jubimusica.ui.screens.PantallaCarpeta
 import com.vidayretiroconh.jubimusica.ui.screens.PantallaInicio
 import com.vidayretiroconh.jubimusica.ui.screens.PantallaReproductor
 import com.vidayretiroconh.jubimusica.ui.screens.PantallaSincronizar
+import com.vidayretiroconh.jubimusica.ui.screens.PantallaPortada
 import com.vidayretiroconh.jubimusica.ui.theme.Jc
 import com.vidayretiroconh.jubimusica.ui.theme.TemaJubi
 
@@ -218,6 +219,7 @@ private fun Raiz(vm: AppViewModel) {
                 is Pantalla.Sincronizar -> PantallaSincronizar(vm, p.cancionId)
                 Pantalla.Ajustes -> PantallaAjustes(vm)
                 Pantalla.Novedades -> PantallaNovedades(vm)
+                is Pantalla.EditarPortada -> PantallaPortada(vm, p.carpetaId, p.uri, p.esVideo)
             }
         }
         if (conMini) MiniReproductor(vm, Modifier.align(Alignment.BottomCenter))

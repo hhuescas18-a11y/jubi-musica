@@ -20,6 +20,7 @@ import com.vidayretiroconh.jubimusica.playback.Reproductor
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
+import com.vidayretiroconh.jubimusica.data.RecortarVideo
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -37,6 +38,8 @@ sealed class Pantalla {
     data class Sincronizar(val cancionId: String) : Pantalla()
     data object Ajustes : Pantalla()
     data object Novedades : Pantalla()
+    /** Acomodar la portada de una carpeta (foto o video nuevos, o la que ya tiene). */
+    data class EditarPortada(val carpetaId: String, val uri: String, val esVideo: Boolean) : Pantalla()
 }
 
 /** Carpetas automáticas (no se pueden borrar). */
@@ -93,12 +96,32 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     private val player get() = Reproductor.obtener(getApplication())
 
+    /** Velocidad de reproducción (0.1× a 4×). Vuelve a 1× cada vez que se abre la app. */
+    private val _velocidad = MutableStateFlow(1f)
+    val velocidad: StateFlow<Float> = _velocidad.asStateFlow()
+    fun cambiarVelocidad(v: Float) {
+        _velocidad.value = (Math.round(v * 100f) / 100f).coerceIn(.1f, 4f)
+        aplicarVelocidad()
+    }
+    fun cambiarTono(natural: Boolean) {
+        prefs.cambiar { it.copy(tonoNatural = natural) }
+        aplicarVelocidad()
+    }
+    private fun aplicarVelocidad() {
+        if (demoActivo) return
+        val v = _velocidad.value
+        player.playbackParameters = androidx.media3.common.PlaybackParameters(v, if (prefs.ajustes.value.tonoNatural) 1f else v)
+    }
+
     /** Solo para las fotos automáticas de revisión. */
     private var demoLetra: Letra? = null
     private var demoActivo = false
-    fun demo(canciones: List<Cancion>, carpetas: List<Carpeta>, actual: Cancion?, letra: Letra?, posMs: Long, sonando: Boolean) {
+    fun demo(
+        canciones: List<Cancion>, carpetas: List<Carpeta>, actual: Cancion?, letra: Letra?, posMs: Long, sonando: Boolean,
+        especiales: Map<String, Carpeta> = emptyMap(),
+    ) {
         demoActivo = true
-        biblio.demo(canciones, carpetas)
+        biblio.demo(canciones, carpetas, especiales)
         demoLetra = letra
         _letra.value = letra
         _repro.value = EstadoReproduccion(
@@ -416,6 +439,29 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     }
     fun editarCarpeta(id: String, n: String, color: Long, emoji: String) = viewModelScope.launch { biblio.editarCarpeta(id, n, color, emoji) }
     fun portadaCarpeta(id: String, uri: Uri?) = viewModelScope.launch { biblio.portadaCarpeta(id, uri) }
+
+    // ───────────── portadas vivas de las carpetas ─────────────
+    private val _preparandoVideo = MutableStateFlow<Float?>(null)
+    /** Avance (0 a 1) mientras el celular recorta el video de una portada; null si no está trabajando. */
+    val preparandoVideo: StateFlow<Float?> = _preparandoVideo.asStateFlow()
+
+    fun fotoCarpeta(id: String, uri: Uri, escala: Float, x: Float, y: Float) = viewModelScope.launch {
+        biblio.portadaCarpeta(id, uri, escala, x, y); aviso("Portada lista.")
+    }
+    fun encuadreCarpeta(id: String, escala: Float, x: Float, y: Float) = viewModelScope.launch { biblio.encuadreCarpeta(id, escala, x, y) }
+    fun quitarPortada(id: String) = viewModelScope.launch { biblio.portadaCarpeta(id, null) }
+    fun videoCarpeta(id: String, uri: Uri, inicioMs: Long, finMs: Long, escala: Float, x: Float, y: Float, alTerminar: (Boolean) -> Unit) =
+        viewModelScope.launch {
+            _preparandoVideo.value = 0f
+            val archivo = RecortarVideo.cortar(getApplication(), uri, inicioMs, finMs) { _preparandoVideo.value = it }
+            if (archivo != null) {
+                biblio.videoCarpeta(id, archivo, escala, x, y)
+                archivo.delete()
+                aviso("¡Tu carpeta cobró vida!")
+            } else aviso("No se pudo preparar ese video. Prueba con otro momento u otro video.")
+            _preparandoVideo.value = null
+            alTerminar(archivo != null)
+        }
     fun borrarCarpeta(id: String) = viewModelScope.launch {
         biblio.borrarCarpeta(id); regresar(); aviso("Carpeta borrada. Tus canciones siguen en «Todas mis canciones».")
     }

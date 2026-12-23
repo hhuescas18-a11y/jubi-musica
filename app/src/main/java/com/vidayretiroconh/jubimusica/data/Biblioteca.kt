@@ -26,7 +26,12 @@ data class EstadoBiblioteca(
     val canciones: List<Cancion> = emptyList(),
     val carpetas: List<Carpeta> = emptyList(),
     val lista: Boolean = false,
-)
+    /** Portadas (foto o video y su encuadre) de las carpetas automáticas: Favoritas, Las que más escucho… */
+    val especiales: Map<String, Carpeta> = emptyMap(),
+) {
+    /** La apariencia de cualquier carpeta, normal o automática. */
+    fun apariencia(id: String): Carpeta? = if (id.startsWith("@")) especiales[id] else carpetas.firstOrNull { it.id == id }
+}
 
 data class ResultadoImportacion(
     val agregadas: List<Cancion>,
@@ -56,8 +61,8 @@ class Biblioteca(private val ctx: Context, private val prefs: Preferencias) {
     private val tree: Uri? get() = prefs.ajustes.value.raiz?.let(Uri::parse)
 
     /** Solo para las fotos automáticas de revisión: llena la biblioteca con datos de ejemplo. */
-    fun demo(canciones: List<Cancion>, carpetas: List<Carpeta>) {
-        _estado.value = EstadoBiblioteca(canciones, carpetas, lista = true)
+    fun demo(canciones: List<Cancion>, carpetas: List<Carpeta>, especiales: Map<String, Carpeta> = emptyMap()) {
+        _estado.value = EstadoBiblioteca(canciones, carpetas, lista = true, especiales = especiales)
     }
 
     // ───────────────────────── arranque y restauración ─────────────────────────
@@ -111,22 +116,23 @@ class Biblioteca(private val ctx: Context, private val prefs: Preferencias) {
         val dirPortadas = Saf.carpeta(cr, t, raiz, PORTADAS)
         val portadas = Saf.hijos(cr, t, dirPortadas).associateBy { it.nombre }
         val ids = canciones.map { it.id }.toSet()
-        val carpetas = Saf.buscar(cr, t, raiz, BIBLIOTECA)?.let { Saf.leerTexto(cr, it.uri) }
-            ?.let { txt ->
-                runCatching {
-                    val arr = JSONObject(txt).optJSONArray("carpetas") ?: JSONArray()
-                    List(arr.length()) { i ->
-                        val o = arr.getJSONObject(i)
-                        val c = Carpeta.desde(o)
-                        val archivo = o.optStringONull("portadaArchivo")
-                        c.copy(
-                            canciones = c.canciones.filter { it in ids },
-                            portadaUri = archivo?.let { portadas[it]?.uri?.toString() },
-                        )
-                    }
-                }.getOrNull()
-            } ?: emptyList()
-        return EstadoBiblioteca(canciones.sortedByDescending { it.agregadaEn }, carpetas.sortedBy { it.orden })
+        val json = Saf.buscar(cr, t, raiz, BIBLIOTECA)?.let { Saf.leerTexto(cr, it.uri) }
+            ?.let { runCatching { JSONObject(it) }.getOrNull() }
+        fun leerLista(clave: String): List<Carpeta> = runCatching {
+            val arr = json?.optJSONArray(clave) ?: JSONArray()
+            List(arr.length()) { i ->
+                val o = arr.getJSONObject(i)
+                val c = Carpeta.desde(o)
+                c.copy(
+                    canciones = c.canciones.filter { it in ids },
+                    portadaUri = o.optStringONull("portadaArchivo")?.let { portadas[it]?.uri?.toString() },
+                    videoUri = o.optStringONull("videoArchivo")?.let { portadas[it]?.uri?.toString() },
+                )
+            }
+        }.getOrDefault(emptyList())
+        val carpetas = leerLista("carpetas")
+        val especiales = leerLista("especiales").associateBy { it.id }
+        return EstadoBiblioteca(canciones.sortedByDescending { it.agregadaEn }, carpetas.sortedBy { it.orden }, especiales = especiales)
     }
 
     private fun leerPaquete(t: Uri, dir: Saf.Hijo): Cancion? {
@@ -173,9 +179,11 @@ class Biblioteca(private val ctx: Context, private val prefs: Preferencias) {
         if (o.optString("raiz") != raiz) return null
         val c = o.getJSONArray("canciones")
         val f = o.getJSONArray("carpetas")
+        val esp = o.optJSONArray("especiales") ?: JSONArray()
         EstadoBiblioteca(
             canciones = List(c.length()) { Cancion.desdeIndice(c.getJSONObject(it)) },
             carpetas = List(f.length()) { Carpeta.desde(f.getJSONObject(it)) }.sortedBy { it.orden },
+            especiales = List(esp.length()) { Carpeta.desde(esp.getJSONObject(it)) }.associateBy { it.id },
         )
     }.getOrNull()
 
@@ -187,15 +195,18 @@ class Biblioteca(private val ctx: Context, private val prefs: Preferencias) {
             .put("raiz", t.toString())
             .put("canciones", JSONArray(e.canciones.map { it.indiceJson() }))
             .put("carpetas", JSONArray(e.carpetas.map { it.json() }))
+            .put("especiales", JSONArray(e.especiales.values.map { it.json() }))
         indiceLocal.writeText(o.toString())
         // 2) biblioteca.json en la carpeta del usuario (para restaurar algún día)
         runCatching {
-            val carp = JSONArray(e.carpetas.map { c ->
-                c.json().put("portadaArchivo", if (c.portadaUri != null) "${c.id}.jpg" else JSONObject.NULL)
-                    .put("portadaUri", JSONObject.NULL)
-            })
+            fun paraGuardar(c: Carpeta) = c.json()
+                .put("portadaArchivo", if (c.portadaUri != null) "${c.id}.jpg" else JSONObject.NULL)
+                .put("videoArchivo", if (c.videoUri != null) "${c.id}.mp4" else JSONObject.NULL)
+                .put("portadaUri", JSONObject.NULL).put("videoUri", JSONObject.NULL)
+            val carp = JSONArray(e.carpetas.map(::paraGuardar))
+            val esp = JSONArray(e.especiales.values.map(::paraGuardar))
             val b = JSONObject().put("version", 1).put("app", "Jubi Música")
-                .put("guardado", System.currentTimeMillis()).put("carpetas", carp)
+                .put("guardado", System.currentTimeMillis()).put("carpetas", carp).put("especiales", esp)
             Saf.escribir(cr, t, Saf.raiz(t), BIBLIOTECA, b.toString(2).toByteArray())
         }
     }
@@ -317,8 +328,7 @@ class Biblioteca(private val ctx: Context, private val prefs: Preferencias) {
         return aJpg(bmp)
     }
 
-    private fun aJpg(bmp: Bitmap): ByteArray {
-        val lado = 720
+    private fun aJpg(bmp: Bitmap, lado: Int = 720): ByteArray {
         val escala = minOf(1f, lado.toFloat() / maxOf(bmp.width, bmp.height))
         val b = if (escala < 1f) Bitmap.createScaledBitmap(bmp, (bmp.width * escala).toInt(), (bmp.height * escala).toInt(), true) else bmp
         return ByteArrayOutputStream().also { b.compress(Bitmap.CompressFormat.JPEG, 90, it) }.toByteArray()
@@ -505,21 +515,59 @@ class Biblioteca(private val ctx: Context, private val prefs: Preferencias) {
         }
     }
 
-    suspend fun portadaCarpeta(id: String, imagen: Uri?) = withContext(Dispatchers.IO) {
+    /** Foto nueva para la portada (borra el video si había) y encuadre de inicio. */
+    suspend fun portadaCarpeta(id: String, imagen: Uri?, escala: Float = 1f, x: Float = 0f, y: Float = 0f) = withContext(Dispatchers.IO) {
         mutex.withLock {
             val t = tree ?: return@withLock
             val dirP = Saf.carpeta(cr, t, Saf.raiz(t), PORTADAS)
+            Saf.buscar(cr, t, dirP, "$id.mp4")?.let { Saf.borrar(cr, it.uri) }
             if (imagen == null) {
                 Saf.buscar(cr, t, dirP, "$id.jpg")?.let { Saf.borrar(cr, it.uri) }
-                cambiarCarpeta(id) { it.copy(portadaUri = null) }
+                cambiarApariencia(id) { it.copy(portadaUri = null, videoUri = null, escala = 1f, despX = 0f, despY = 0f) }
             } else {
                 val bytes = cr.openInputStream(imagen)?.use { it.readBytes() } ?: return@withLock
-                val u = Saf.escribir(cr, t, dirP, "$id.jpg", reducirImagen(bytes))
+                val bmp = BitmapFactory.decodeByteArray(bytes, 0, bytes.size) ?: return@withLock
+                val u = Saf.escribir(cr, t, dirP, "$id.jpg", aJpg(bmp, 1440))
                 // se agrega una marca para que la imagen se refresque en pantalla
-                cambiarCarpeta(id) { it.copy(portadaUri = u.toString() + "#" + System.currentTimeMillis()) }
+                cambiarApariencia(id) { it.copy(portadaUri = u.toString() + "#" + System.currentTimeMillis(), videoUri = null, escala = escala, despX = x, despY = y) }
             }
             guardarSinCandado()
         }
+    }
+
+    /** Video corto ya recortado (mp4 sin sonido) + su primer cuadro como foto de respaldo. */
+    suspend fun videoCarpeta(id: String, mp4: java.io.File, escala: Float, x: Float, y: Float) = withContext(Dispatchers.IO) {
+        mutex.withLock {
+            val t = tree ?: return@withLock
+            val dirP = Saf.carpeta(cr, t, Saf.raiz(t), PORTADAS)
+            val poster = runCatching {
+                val r = android.media.MediaMetadataRetriever()
+                try { r.setDataSource(mp4.absolutePath); r.getFrameAtTime(0) } finally { r.release() }
+            }.getOrNull()
+            val uFoto = poster?.let { Saf.escribir(cr, t, dirP, "$id.jpg", aJpg(it, 1280)) }
+            val uVideo = Saf.escribir(cr, t, dirP, "$id.mp4", mp4.readBytes())
+            val marca = "#" + System.currentTimeMillis()
+            cambiarApariencia(id) {
+                it.copy(portadaUri = uFoto?.toString()?.plus(marca), videoUri = uVideo.toString() + marca, escala = escala, despX = x, despY = y)
+            }
+            guardarSinCandado()
+        }
+    }
+
+    suspend fun encuadreCarpeta(id: String, escala: Float, x: Float, y: Float) = withContext(Dispatchers.IO) {
+        mutex.withLock {
+            cambiarApariencia(id) { it.copy(escala = escala, despX = x, despY = y) }
+            guardarSinCandado()
+        }
+    }
+
+    private fun cambiarApariencia(id: String, f: (Carpeta) -> Carpeta) {
+        if (id.startsWith("@")) {
+            _estado.value = _estado.value.let { e ->
+                val actual = e.especiales[id] ?: Carpeta(id = id, nombre = "", color = 0)
+                e.copy(especiales = e.especiales + (id to f(actual)))
+            }
+        } else cambiarCarpeta(id, f)
     }
 
     suspend fun borrarCarpeta(id: String) = withContext(Dispatchers.IO) {
