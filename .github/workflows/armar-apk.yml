@@ -4,7 +4,7 @@ name: Armar Jubi Música
 
 on:
   push:
-    branches: [ main ]
+    branches: [ main, 'tanda-*' ]
   workflow_dispatch:
 
 permissions:
@@ -63,8 +63,11 @@ jobs:
       - name: Publicar para descargar desde el celular
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.${{ github.run_number }}
-          name: Jubi Música · versión ${{ github.run_number }}
+          # En main: versión oficial. En ramas tanda-*: versión de prueba para revisar antes de aprobar.
+          tag_name: ${{ github.ref_name == 'main' && format('v1.{0}', github.run_number) || format('prueba-{0}-{1}', github.ref_name, github.run_number) }}
+          name: ${{ github.ref_name == 'main' && format('Jubi Música · versión {0}', github.run_number) || format('PRUEBA {0} · armado {1}', github.ref_name, github.run_number) }}
+          prerelease: ${{ github.ref_name != 'main' }}
+          target_commitish: ${{ github.sha }}
           body: |
             Descarga el archivo .apk desde tu celular y ábrelo para instalar o actualizar.
             Tu música no se borra al actualizar.

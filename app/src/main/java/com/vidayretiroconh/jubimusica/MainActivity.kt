@@ -29,6 +29,7 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -50,7 +51,13 @@ import com.google.common.util.concurrent.ListenableFuture
 import com.vidayretiroconh.jubimusica.playback.PlaybackService
 import com.vidayretiroconh.jubimusica.ui.AppViewModel
 import com.vidayretiroconh.jubimusica.ui.Pantalla
+import com.vidayretiroconh.jubimusica.ui.components.Haptica
+import com.vidayretiroconh.jubimusica.ui.components.LocalVibrar
 import com.vidayretiroconh.jubimusica.ui.components.MiniReproductor
+import com.vidayretiroconh.jubimusica.ui.components.Toque
+import com.vidayretiroconh.jubimusica.ui.screens.DialogoQueHayDeNuevo
+import com.vidayretiroconh.jubimusica.ui.screens.PantallaNovedades
+import com.vidayretiroconh.jubimusica.ui.screens.Versiones
 import com.vidayretiroconh.jubimusica.ui.screens.PantallaAjustes
 import com.vidayretiroconh.jubimusica.ui.screens.PantallaBienvenida
 import com.vidayretiroconh.jubimusica.ui.screens.PantallaCarpeta
@@ -71,7 +78,12 @@ class MainActivity : ComponentActivity() {
         if (savedInstanceState == null) recibir(intent)
         setContent {
             val a by vm.ajustes.collectAsState()
-            TemaJubi(a.escalaLetra) { Raiz(vm) }
+            val ctx = this
+            val nivel = a.vibracion
+            val vibrar: (Toque) -> Unit = remember(nivel) { { t: Toque -> Haptica.vibrar(ctx, nivel, t) } }
+            TemaJubi(a.escalaLetra) {
+                CompositionLocalProvider(LocalVibrar provides vibrar) { Raiz(vm) }
+            }
         }
     }
 
@@ -119,6 +131,7 @@ private fun Raiz(vm: AppViewModel) {
     val mensaje by vm.mensaje.collectAsState()
     val avisos = remember { SnackbarHostState() }
     val ctx = androidx.compose.ui.platform.LocalContext.current
+    val ajustes by vm.ajustes.collectAsState()
 
     BackHandler(enabled = vm.pila.size > 1) { vm.regresar() }
 
@@ -161,9 +174,20 @@ private fun Raiz(vm: AppViewModel) {
                 Pantalla.Reproduciendo -> PantallaReproductor(vm)
                 is Pantalla.Sincronizar -> PantallaSincronizar(vm, p.cancionId)
                 Pantalla.Ajustes -> PantallaAjustes(vm)
+                Pantalla.Novedades -> PantallaNovedades(vm)
             }
         }
         if (conMini) MiniReproductor(vm, Modifier.align(Alignment.BottomCenter))
+        // «Qué hay de nuevo»: una sola vez por versión, ya con la app configurada
+        if (ajustes.bienvenidaHecha && pantalla == Pantalla.Inicio && ajustes.ultimaVersionVista < Versiones.actual.numero) {
+            DialogoQueHayDeNuevo(
+                alCerrar = { vm.cambiarAjustes { it.copy(ultimaVersionVista = Versiones.actual.numero) } },
+                alVerTodo = {
+                    vm.cambiarAjustes { it.copy(ultimaVersionVista = Versiones.actual.numero) }
+                    vm.ir(Pantalla.Novedades)
+                },
+            )
+        }
         SnackbarHost(avisos, Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(12.dp)) { datos ->
             Snackbar(
                 containerColor = Jc.Tarjeta2, contentColor = Jc.Texto,

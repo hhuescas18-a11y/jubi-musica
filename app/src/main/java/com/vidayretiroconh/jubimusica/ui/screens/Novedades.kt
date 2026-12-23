@@ -1,0 +1,162 @@
+package com.vidayretiroconh.jubimusica.ui.screens
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.ArrowBack
+import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.vidayretiroconh.jubimusica.ui.AppViewModel
+import com.vidayretiroconh.jubimusica.ui.components.BordeOro
+import com.vidayretiroconh.jubimusica.ui.theme.Jc
+
+data class Version(val numero: Int, val nombre: String, val titulo: String, val fecha: String, val cambios: List<String>)
+
+/** Historial de versiones. La primera de la lista es la actual. */
+object Versiones {
+    val lista = listOf(
+        Version(
+            2, "1.1", "Reproductor a tu medida", "23 de diciembre de 2026",
+            listOf(
+                "Pantalla completa de verdad, en vertical y en horizontal (sin barra de la hora ni botones de Android).",
+                "Los controles se esconden solos (de 1 a 10 segundos, o nunca) y vuelven con un toque o con la flechita.",
+                "Normal, Con letra y Karaoke ahora viven en el panel que aparece al tocar: la pantalla se ve limpia.",
+                "La letra donde tú quieras: debajo, encima como subtítulo, a la izquierda, a la derecha o sola en toda la pantalla.",
+                "En horizontal puedes dividir la pantalla 50/50, 60/40 o 40/60, y la app recuerda tu elección.",
+                "Botón para girar la pantalla aunque tengas apagado el giro automático.",
+                "Videos: «Completo» (se ve todo) o «Llenar pantalla» (sin franjas negras).",
+                "Doble toque a la izquierda o a la derecha del video para regresar o adelantar 10 segundos.",
+                "Tamaño de los controles de 70 % a 130 %, con vista previa.",
+                "Botones nuevos más finos, con brillo dorado y efecto de presionado; barra de avance nueva con burbuja de tiempo.",
+                "Toca el tiempo para ver cuánto falta en lugar de cuánto dura.",
+                "Vibración por tipo de botón: apagada, suave, normal o fuerte.",
+                "Nueva sección de Novedades y este aviso de «Qué hay de nuevo».",
+                "Arreglo: textos de botones que se partían en dos renglones.",
+            ),
+        ),
+        Version(
+            1, "1.0", "Fase 1: tu rocola personal", "22 de diciembre de 2026",
+            listOf(
+                "Reproductor de MP3 y video MP4, con la pantalla apagada y controles en la pantalla de bloqueo.",
+                "Agregar canciones con el botón o con «Compartir → Jubi Música».",
+                "Carpetas con colores, dibujos y foto propia, más carpetas automáticas.",
+                "Letra sincronizada que avanza sola; tocar un renglón lleva la canción a ese punto.",
+                "«Toca al ritmo» para sincronizar letras a mano.",
+                "Temporizador para dormir, modo sin datos y letra grande ajustable.",
+                "Tu música vive en una carpeta tuya: si cambias de celular, todo regresa.",
+            ),
+        ),
+    )
+    val actual get() = lista.first()
+}
+
+@Composable
+fun PantallaNovedades(vm: AppViewModel) {
+    LazyColumn(
+        Modifier.fillMaxSize().background(Jc.Fondo).statusBarsPadding().navigationBarsPadding(),
+        contentPadding = PaddingValues(bottom = 30.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp),
+    ) {
+        item {
+            Row(Modifier.padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                IconButton(onClick = { vm.regresar() }, modifier = Modifier.size(58.dp)) {
+                    Icon(Icons.Rounded.ArrowBack, "Regresar", tint = Jc.Texto, modifier = Modifier.size(32.dp))
+                }
+                Text("Novedades", style = MaterialTheme.typography.headlineMedium, color = Jc.Oro)
+            }
+        }
+        items(Versiones.lista, key = { it.numero }) { v -> TarjetaVersion(v, v == Versiones.actual) }
+    }
+}
+
+@Composable
+private fun TarjetaVersion(v: Version, esActual: Boolean) {
+    val forma = RoundedCornerShape(24.dp)
+    Column(
+        Modifier.padding(horizontal = 16.dp).fillMaxWidth().clip(forma)
+            .background(Brush.verticalGradient(listOf(Jc.Tarjeta2, Jc.Tarjeta)))
+            .then(if (esActual) Modifier.border(1.5.dp, BordeOro, forma) else Modifier)
+            .padding(18.dp),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(
+                Modifier.clip(RoundedCornerShape(12.dp)).background(if (esActual) Jc.Dorado else Brush.linearGradient(listOf(Jc.Tarjeta2, Jc.Tarjeta2)))
+                    .padding(horizontal = 12.dp, vertical = 4.dp),
+            ) { Text("v${v.nombre}", fontWeight = FontWeight.ExtraBold, fontSize = 17.sp, color = if (esActual) Jc.Fondo else Jc.Oro) }
+            Spacer(Modifier.width(10.dp))
+            Column(Modifier.weight(1f)) {
+                Text(v.titulo, fontWeight = FontWeight.Bold, fontSize = 19.sp, color = Jc.Texto)
+                Text(v.fecha + if (esActual) " · la que tienes" else "", fontSize = 14.sp, color = Jc.TextoSuave)
+            }
+        }
+        Spacer(Modifier.height(12.dp))
+        v.cambios.forEach { ListaPunto(it) }
+    }
+}
+
+@Composable
+private fun ListaPunto(t: String) {
+    Row(Modifier.padding(vertical = 4.dp)) {
+        Box(Modifier.padding(top = 9.dp).size(7.dp).clip(CircleShape).background(Jc.Oro))
+        Spacer(Modifier.width(10.dp))
+        Text(t, fontSize = 16.sp, lineHeight = 23.sp, color = Jc.Texto)
+    }
+}
+
+/** Aviso la primera vez que se abre una versión nueva. */
+@Composable
+fun DialogoQueHayDeNuevo(alCerrar: () -> Unit, alVerTodo: () -> Unit) {
+    val v = Versiones.actual
+    AlertDialog(
+        onDismissRequest = alCerrar,
+        containerColor = Jc.Fondo2,
+        icon = { Icon(Icons.Rounded.AutoAwesome, null, tint = Jc.Oro, modifier = Modifier.size(38.dp)) },
+        title = {
+            Text("¿Qué hay de nuevo en la v${v.nombre}?", fontSize = 22.sp, fontWeight = FontWeight.Bold, color = Jc.Oro, textAlign = TextAlign.Center)
+        },
+        text = {
+            Column(Modifier.heightIn(max = 420.dp).verticalScroll(rememberScrollState())) {
+                Text(v.titulo, fontSize = 18.sp, fontWeight = FontWeight.Bold, color = Jc.OroClaro)
+                Spacer(Modifier.height(8.dp))
+                v.cambios.forEach { ListaPunto(it) }
+            }
+        },
+        confirmButton = { TextButton(onClick = alCerrar) { Text("¡Entendido!", fontSize = 19.sp, fontWeight = FontWeight.Bold, color = Jc.Oro) } },
+        dismissButton = { TextButton(onClick = alVerTodo) { Text("Ver historial", fontSize = 17.sp, color = Jc.TextoSuave) } },
+    )
+}

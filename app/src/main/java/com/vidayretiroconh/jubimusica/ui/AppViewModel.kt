@@ -36,6 +36,7 @@ sealed class Pantalla {
     data object Reproduciendo : Pantalla()
     data class Sincronizar(val cancionId: String) : Pantalla()
     data object Ajustes : Pantalla()
+    data object Novedades : Pantalla()
 }
 
 /** Carpetas automáticas (no se pueden borrar). */
