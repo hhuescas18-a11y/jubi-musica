@@ -132,6 +132,10 @@ class CapturasTest {
         val v = vm(); escena(v, vertical = Escena.VIDEO_LETRA); v.cambiarAjustes { it.copy(videoVertical = .6f) }
         foto("p15_video_y_letra_60") { PantallaReproductor(v) }
     }
+    @Test @Config(qualifiers = DE_PIE) fun p16_video_chico() {
+        val v = vm(); escena(v, vertical = Escena.VIDEO_LETRA); v.cambiarAjustes { it.copy(videoVertical = .2f) }
+        foto("p16_video_chico") { PantallaReproductor(v) }
+    }
     @Test @Config(qualifiers = DE_PIE) fun p20_hoja_vista() { val v = vm(); foto("p20_hoja_vista") { HojaEscenas(v.ajustes.value, false, true, v) } }
     @Test @Config(qualifiers = LARGO) fun p30_ajustes_completo() { val v = vm(); foto("p30_ajustes") { PantallaAjustes(v) } }
 

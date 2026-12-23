@@ -127,6 +127,9 @@ import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.positionChange
@@ -307,7 +310,7 @@ fun PantallaReproductor(vm: AppViewModel) {
 
     // El video se crea una sola vez y se mueve entre escenas sin parpadear
     val alColor: (Color, Color) -> Unit = { arriba, abajo -> luzArriba = arriba; luzAbajo = abajo }
-    val video = remember { movableContentOf { m: Modifier, conLuz: Boolean -> VideoJubi(m, if (conLuz) alColor else null) } }
+    val video = remember { movableContentOf { m: Modifier, conLuz: Boolean, llenar: Boolean -> VideoJubi(m, if (conLuz) alColor else null, llenar) } }
 
     Box(
         Modifier.fillMaxSize()
@@ -371,12 +374,12 @@ fun PantallaReproductor(vm: AppViewModel) {
                     } while (ev.changes.any { it.pressed })
                 }
             }
-            val visual: @Composable (Modifier, Boolean) -> Unit = { m, grande ->
+            val visual: @Composable (Modifier, Boolean, Boolean) -> Unit = { m, grande, llenar ->
                 Box(m.clipToBounds().then(gestos), contentAlignment = Alignment.Center) {
                     if (c.esVideo) {
                         video(
                             Modifier.fillMaxSize().graphicsLayer { scaleX = zoom; scaleY = zoom; translationX = desX; translationY = desY },
-                            a.luzAmbiental,
+                            a.luzAmbiental, llenar,
                         )
                     } else {
                         PortadaConOndas(c, a.ondas, r.sonando, grande, horizontal)
@@ -396,15 +399,15 @@ fun PantallaReproductor(vm: AppViewModel) {
 
             // ── 1. La escena ──
             when (escena) {
-                Escena.SOLO_VIDEO -> visual(Modifier.fillMaxSize(), true)
+                Escena.SOLO_VIDEO -> visual(Modifier.fillMaxSize(), true, false)
                 Escena.SUBTITULO -> {
-                    visual(Modifier.fillMaxSize(), true)
+                    visual(Modifier.fillMaxSize(), true, false)
                     Subtitulo(letra, r.posicionMs, a.tamanoLetraCancion, padAbajo, Modifier.align(Alignment.BottomCenter))
                 }
                 Escena.SOLO_LETRA -> {
                     // de fondo, el video o la portada borrosos y oscurecidos
                     if (c.esVideo) {
-                        video(Modifier.fillMaxSize().blur(28.dp).graphicsLayer { alpha = .55f }, false)
+                        video(Modifier.fillMaxSize().blur(28.dp).graphicsLayer { alpha = .55f }, false, true)
                         Box(Modifier.matchParentSize().background(Color.Black.copy(alpha = .35f)))
                     } else PortadaDeFondo(c)
                     FondoMusical(a.ondas, r.sonando, Modifier.matchParentSize())
@@ -415,7 +418,7 @@ fun PantallaReproductor(vm: AppViewModel) {
                         val pv = a.videoHorizontal.coerceIn(.4f, .75f)
                         val ladoVideo: @Composable () -> Unit = {
                             Box(Modifier.weight(pv).fillMaxHeight()) {
-                                visual(Modifier.fillMaxSize(), false)
+                                visual(Modifier.fillMaxSize(), false, false)
                                 // En pantalla dividida, los controles viven solo sobre el video
                                 Paneles(
                                     vm, r, c, a, horizontal = true, mostrar = mostrar, dormirEn = dormirEn,
@@ -430,7 +433,7 @@ fun PantallaReproductor(vm: AppViewModel) {
                         val ladoLetra: @Composable () -> Unit = {
                             Box(Modifier.weight(1f - pv).fillMaxHeight().background(Color.Black.copy(alpha = .25f))) {
                                 FondoMusical(a.ondas, r.sonando, Modifier.matchParentSize())
-                                vistaLetra(Modifier.fillMaxSize(), false, 24.dp, 24.dp)
+                                vistaLetra(Modifier.fillMaxSize(), false, 8.dp, 8.dp)
                             }
                         }
                         if (a.letraIzquierda) { ladoLetra(); ladoVideo() } else { ladoVideo(); ladoLetra() }
@@ -439,12 +442,13 @@ fun PantallaReproductor(vm: AppViewModel) {
                     Column(Modifier.fillMaxSize()) {
                         val alturaVideo = if (a.videoVertical <= 0f) {
                             Modifier.fillMaxWidth().then(if (c.esVideo) Modifier.aspectRatio(16f / 9f) else Modifier.fillMaxHeight(.42f))
-                        } else Modifier.fillMaxWidth().fillMaxHeight(a.videoVertical.coerceIn(.3f, .75f))
+                        } else Modifier.fillMaxWidth().fillMaxHeight(a.videoVertical.coerceIn(.2f, .75f))
                         if (c.esVideo) Spacer(Modifier.height(if (a.videoVertical <= 0f) padArriba else 0.dp))
-                        visual(alturaVideo, false)
+                        // con más espacio que su tamaño natural, el video llena su caja recortando los lados (como TikTok)
+                        visual(alturaVideo, false, a.videoVertical >= .3f)
                         Box(Modifier.weight(1f).fillMaxWidth()) {
                             FondoMusical(a.ondas, r.sonando, Modifier.matchParentSize())
-                            vistaLetra(Modifier.fillMaxSize(), true, 14.dp, padAbajo)
+                            vistaLetra(Modifier.fillMaxSize(), true, 4.dp, padAbajo)
                         }
                     }
                 }
@@ -739,11 +743,11 @@ object ModoCaptura { @Volatile var activo = false }
 
 @androidx.annotation.OptIn(UnstableApi::class)
 @Composable
-private fun VideoJubi(modifier: Modifier, alColor: ((Color, Color) -> Unit)?) {
+private fun VideoJubi(modifier: Modifier, alColor: ((Color, Color) -> Unit)?, llenar: Boolean = false) {
     if (ModoCaptura.activo) {
         Box(modifier, contentAlignment = Alignment.Center) {
             Box(
-                Modifier.fillMaxWidth().aspectRatio(16f / 9f)
+                (if (llenar) Modifier.fillMaxSize() else Modifier.fillMaxWidth().aspectRatio(16f / 9f))
                     .background(Brush.linearGradient(listOf(Color(0xFF1C2A4A), Color(0xFF4A2C1C), Color(0xFF12301E)))),
                 contentAlignment = Alignment.Center,
             ) { Text("VIDEO 16:9", color = Color.White.copy(alpha = .6f), fontSize = 14.sp, fontWeight = FontWeight.Bold) }
@@ -760,6 +764,10 @@ private fun VideoJubi(modifier: Modifier, alColor: ((Color, Color) -> Unit)?) {
                 setBackgroundColor(android.graphics.Color.TRANSPARENT)
                 vista = this
             }
+        },
+        update = {
+            it.resizeMode = if (llenar) androidx.media3.ui.AspectRatioFrameLayout.RESIZE_MODE_ZOOM
+            else androidx.media3.ui.AspectRatioFrameLayout.RESIZE_MODE_FIT
         },
         onRelease = { it.player = null; vista = null },
     )
@@ -898,7 +906,18 @@ private fun VistaLetra(
         return
     }
 
-    BoxWithConstraints(modifier) {
+    BoxWithConstraints(
+        modifier.padding(top = padArriba, bottom = padAbajo)
+            // orillas que se desvanecen (arriba y abajo), como en los reproductores premium
+            .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
+            .drawWithContent {
+                drawContent()
+                drawRect(
+                    Brush.verticalGradient(0f to Color.Transparent, .09f to Color.Black, .86f to Color.Black, 1f to Color.Transparent),
+                    blendMode = BlendMode.DstIn,
+                )
+            },
+    ) {
         // tamaño automático según el ancho: una pantalla angosta usa letra más chica
         val auto = (maxWidth.value / 400f).coerceIn(.6f, 1f)
         val base = 23f * escala * auto
@@ -922,7 +941,7 @@ private fun VistaLetra(
         LazyColumn(
             state = estado,
             modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(start = 22.dp, end = 22.dp, top = padArriba + 10.dp, bottom = padAbajo + 160.dp),
+            contentPadding = PaddingValues(start = 22.dp, end = 22.dp, top = 18.dp, bottom = maxHeight * .55f),
             verticalArrangement = Arrangement.spacedBy((10 * auto).dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
@@ -1045,14 +1064,27 @@ fun OpcionesVideoLetra(a: Ajustes, horizontal: Boolean, vm: AppViewModel) {
             ChipElegir("Derecho", !a.letraIzquierda, Modifier.weight(1f)) { vibrar(Toque.LIGERO); vm.cambiarAjustes { it.copy(letraIzquierda = false) } }
         }
     } else {
-        TituloHoja(if (a.videoVertical <= 0f) "Tamaño del video: automático" else "Tamaño del video: ${(a.videoVertical * 100).roundToInt()} % de la pantalla")
-        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            listOf(0f to "Auto", .4f to "40 %", .5f to "50 %", .6f to "60 %", .7f to "70 %").forEach { (p, t) ->
+        TituloHoja(
+            when {
+                a.videoVertical <= 0f -> "Tamaño del video: automático"
+                a.videoVertical < .3f -> "Tamaño del video: chico (más letra)"
+                else -> "Tamaño del video: ${(a.videoVertical * 100).roundToInt()} % de la pantalla"
+            },
+        )
+        Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+            listOf(.2f to "Chico", 0f to "Auto", .4f to "40 %", .5f to "50 %", .6f to "60 %", .7f to "70 %").forEach { (p, t) ->
                 ChipElegir(t, abs(a.videoVertical - p) < .01f, Modifier.weight(1f)) { vibrar(Toque.LIGERO); vm.cambiarAjustes { it.copy(videoVertical = p) } }
             }
         }
-        if (a.videoVertical > 0f) DeslizadorOro(a.videoVertical, .3f..0.75f, pasos = 9) { v -> vm.cambiarAjustes { it.copy(videoVertical = v) } }
-        else Text("«Auto» usa el ancho completo del video y deja el resto para la letra. Elige un porcentaje para ajustarlo a mano.", fontSize = 12.sp, lineHeight = 17.sp, color = Jc.TextoSuave, modifier = Modifier.padding(top = 8.dp))
+        if (a.videoVertical > 0f) DeslizadorOro(a.videoVertical, .2f..0.75f, pasos = 11) { v -> vm.cambiarAjustes { it.copy(videoVertical = v) } }
+        Text(
+            when {
+                a.videoVertical <= 0f -> "«Auto»: el video usa todo el ancho y el resto es para la letra."
+                a.videoVertical < .3f -> "«Chico»: el video se hace más pequeño para que veas más letra."
+                else -> "Con más espacio, el video llena su recuadro recortando un poco los lados (como TikTok)."
+            },
+            fontSize = 12.sp, lineHeight = 17.sp, color = Jc.TextoSuave, modifier = Modifier.padding(top = 6.dp),
+        )
     }
 }
 
