@@ -88,6 +88,8 @@ class MainActivity : ComponentActivity() {
         // El color de acento se aplica antes de dibujar y cada vez que cambia
         Jc.ponerAcento(Color(vm.ajustes.value.acento))
         lifecycleScope.launch { vm.ajustes.collect { Jc.ponerAcento(Color(it.acento)) } }
+        // el temporizador pidió «pausar y cerrar la app»
+        lifecycleScope.launch { vm.cerrarApp.collect { if (it) { vm.cierreAtendido(); finishAndRemoveTask() } } }
         setContent {
             val a by vm.ajustes.collectAsState()
             val ctx = this

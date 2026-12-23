@@ -89,6 +89,7 @@ import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.Shuffle
 import androidx.compose.material.icons.rounded.Speed
+import androidx.compose.material.icons.rounded.GraphicEq
 import androidx.compose.material.icons.rounded.Subtitles
 import androidx.compose.material.icons.rounded.SkipNext
 import androidx.compose.material.icons.rounded.SkipPrevious
@@ -225,6 +226,8 @@ fun PantallaReproductor(vm: AppViewModel) {
     val traduciendo by vm.traduciendo.collectAsState()
     val estilo = estiloLetraDe(a, traduccion)
     var hojaLetra by remember { mutableStateOf(false) }
+    var hojaSonido by remember { mutableStateOf(false) }
+    var hojaDormir by remember { mutableStateOf(false) }
     var hojaVelocidad by remember { mutableStateOf(false) }
     val c = r.cancion?.let { rc -> e.canciones.firstOrNull { it.id == rc.id } ?: rc }
     val vibrar = LocalVibrar.current
@@ -590,13 +593,8 @@ fun PantallaReproductor(vm: AppViewModel) {
                 OpcionMenu(Icons.Rounded.Subtitles, "Letra: estilo, traducción y tiempos") { menu = false; hojaLetra = true }
                 OpcionMenu(Icons.Rounded.Speed, "Velocidad de reproducción · ${formatoVelocidad(velocidad)}") { menu = false; hojaVelocidad = true }
                 Spacer(Modifier.height(10.dp))
-                TituloHoja("Temporizador para dormir")
-                Text("En la Tanda 3 llega el temporizador completo que diseñamos.", fontSize = 13.sp, color = Jc.TextoSuave)
-                Spacer(Modifier.height(8.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    listOf(15, 30, 45, 60).forEach { m -> BotonBorde("$m min", null, Modifier.weight(1f)) { vm.dormir(m); menu = false } }
-                }
-                if (dormirEn != null) OpcionMenu(Icons.Rounded.Bedtime, "Apagar temporizador") { vm.dormir(null); menu = false }
+                OpcionMenu(Icons.Rounded.GraphicEq, "Sonido: ecualizador y efectos") { menu = false; hojaSonido = true }
+                OpcionMenu(Icons.Rounded.Bedtime, if (dormirEn != null) "Temporizador para dormir · activo" else "Temporizador para dormir") { menu = false; hojaDormir = true }
                 Spacer(Modifier.height(10.dp))
                 if (giroFijo) OpcionMenu(Icons.Rounded.ScreenLockRotation, "Volver al giro automático") {
                     actividad?.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED; giroFijo = false; menu = false
@@ -616,6 +614,15 @@ fun PantallaReproductor(vm: AppViewModel) {
         ModalBottomSheet(onDismissRequest = { hojaLetra = false; tocado() }, sheetState = hoja, containerColor = Jc.Fondo2) {
             HojaLetra(a, vm, c, letra, idiomaLetra, traduccion != null, traduciendo)
         }
+    }
+    // ── Hojas: Sonido y Temporizador ──
+    if (hojaSonido) {
+        val hoja = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+        ModalBottomSheet(onDismissRequest = { hojaSonido = false; tocado() }, sheetState = hoja, containerColor = Jc.Fondo2) { HojaSonido(a, vm) }
+    }
+    if (hojaDormir) {
+        val hoja = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+        ModalBottomSheet(onDismissRequest = { hojaDormir = false; tocado() }, sheetState = hoja, containerColor = Jc.Fondo2) { HojaTemporizador(a, vm) }
     }
     // ── Hoja: Velocidad ──
     if (hojaVelocidad) {
@@ -668,7 +675,11 @@ private fun BoxScope.Paneles(
                 )
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     if (c.artista.isNotBlank()) Text(c.artista, fontSize = 13.sp, color = Jc.Oro, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
-                    if (dormirEn != null) { Spacer(Modifier.width(6.dp)); Pildora("🌙", Jc.OroClaro) }
+                    if (dormirEn != null) {
+                        Spacer(Modifier.width(6.dp))
+                        val falta = ((dormirEn - System.currentTimeMillis()) / 60_000).coerceAtLeast(0)
+                        Pildora("🌙 ${if (falta < 1) "<1" else "$falta"} min", Jc.OroClaro)
+                    }
                     if (velocidad != 1f) {
                         Spacer(Modifier.width(6.dp))
                         Pildora(formatoVelocidad(velocidad), Jc.OroClaro, Modifier.clip(RoundedCornerShape(50)).clickable { vibrar(Toque.CLIC); alVelocidad() })

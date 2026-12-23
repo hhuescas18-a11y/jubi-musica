@@ -226,6 +226,16 @@ class CapturasTest {
     }
     @Test @Config(qualifiers = DE_PIE) fun p31_toca_al_ritmo() { val v = vm(); foto("p31_toca_al_ritmo") { com.vidayretiroconh.jubimusica.ui.screens.PantallaSincronizar(v, "1") } }
 
+    // ── v5: sonido ──
+    @Test @Config(qualifiers = LARGO) fun p32_sonido() {
+        val v = vm(); v.cambiarAjustes { it.copy(eqBandas = com.vidayretiroconh.jubimusica.data.Presets.lista[1].second, refuerzoGraves = .4f, transicionSeg = 6) }
+        foto("p32_sonido") { com.vidayretiroconh.jubimusica.ui.screens.HojaSonido(v.ajustes.value, v) }
+    }
+    @Test @Config(qualifiers = LARGO) fun p33_temporizador() {
+        val v = vm(); v.dormirPor(23 * 60_000L)
+        foto("p33_temporizador") { com.vidayretiroconh.jubimusica.ui.screens.HojaTemporizador(v.ajustes.value, v) }
+    }
+
     // ── Acostado ──
     @Test @Config(qualifiers = ACOSTADO) fun h10_dividida_60() { val v = vm(); escena(v, horizontal = Escena.VIDEO_LETRA); foto("h10_dividida_60") { PantallaReproductor(v) } }
     @Test @Config(qualifiers = ACOSTADO) fun h11_dividida_70_izquierda() {

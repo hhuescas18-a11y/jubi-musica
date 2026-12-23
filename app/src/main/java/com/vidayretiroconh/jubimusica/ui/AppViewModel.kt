@@ -24,6 +24,7 @@ import com.vidayretiroconh.jubimusica.data.RecortarVideo
 import com.vidayretiroconh.jubimusica.data.Traductor
 import com.vidayretiroconh.jubimusica.data.BuscadorLetras
 import com.vidayretiroconh.jubimusica.data.Conexion
+import com.vidayretiroconh.jubimusica.data.AlTerminar
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.flow.StateFlow
@@ -107,6 +108,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     private val _dormirEn = MutableStateFlow<Long?>(null) // hora (ms) en que se apaga
     val dormirEn: StateFlow<Long?> = _dormirEn.asStateFlow()
     private var trabajoDormir: Job? = null
+    @Volatile private var volTimer = 1f // se declara antes del init: el mezclador de volumen lo usa desde el arranque
 
     private val player get() = Reproductor.obtener(getApplication())
 
@@ -163,6 +165,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch { biblio.cargar() }
         player.addListener(oyente)
         refrescar()
+        mezclarVolumen()
         // Reloj de la posición (para que la letra avance) y medidor del tiempo escuchado
         viewModelScope.launch {
             var ultimo = android.os.SystemClock.elapsedRealtime()
@@ -442,6 +445,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun playPausa() {
+        if (trabajoDormir == null && volTimer < 1f) volTimer = 1f // se quita el «seguir bajito»
         val p = player
         if (p.mediaItemCount == 0) return
         if (p.playbackState == Player.STATE_ENDED) p.seekTo(0, 0)
@@ -479,20 +483,122 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     }
     fun pausar() = player.pause()
 
-    fun dormir(minutos: Int?) {
+    // ───────────── temporizador para dormir ─────────────
+    private val _dormirCanciones = MutableStateFlow<Int?>(null)
+    /** Si el temporizador es por canciones: cuántas faltan (contando la que suena). */
+    val dormirCanciones: StateFlow<Int?> = _dormirCanciones.asStateFlow()
+    private val _cerrarApp = MutableStateFlow(false)
+    val cerrarApp: StateFlow<Boolean> = _cerrarApp.asStateFlow()
+    /** Compatibilidad: minutos enteros (null = apagar). */
+    fun dormir(minutos: Int?) = if (minutos == null) apagarDormir() else dormirPor(minutos * 60_000L)
+
+    fun dormirPor(ms: Long) {
+        val t = ms.coerceIn(1000L, 60 * 60_000L)
+        iniciarDormir(System.currentTimeMillis() + t, null)
+        val min = t / 60_000; val seg = (t % 60_000) / 1000
+        aviso("La música se apagará en " + (if (min > 0) "$min min" else "") + (if (seg > 0) " $seg s" else "") + ".")
+    }
+
+    fun dormirAlTerminar(canciones: Int) {
+        iniciarDormir(null, canciones.coerceIn(1, 10))
+        aviso(if (canciones == 1) "Se apagará al terminar esta canción." else "Se apagará al terminar $canciones canciones.")
+    }
+
+    fun sumarDormir(ms: Long) {
+        val fin = _dormirEn.value ?: return
+        if (_dormirCanciones.value != null) return
+        iniciarDormir(minOf(fin + ms, System.currentTimeMillis() + 60 * 60_000L), null)
+    }
+
+    fun apagarDormir() {
+        trabajoDormir?.cancel(); trabajoDormir = null
+        _dormirEn.value = null; _dormirCanciones.value = null
+        volTimer = 1f
+        player.pauseAtEndOfMediaItems = false
+        aviso("Temporizador apagado.")
+    }
+
+    fun cierreAtendido() { _cerrarApp.value = false }
+
+    private fun iniciarDormir(finFijo: Long?, canciones: Int?) {
         trabajoDormir?.cancel()
-        if (minutos == null) { _dormirEn.value = null; aviso("Temporizador apagado."); return }
-        val fin = System.currentTimeMillis() + minutos * 60_000L
-        _dormirEn.value = fin
-        aviso("La música se apagará en $minutos minutos.")
+        volTimer = 1f
+        val p0 = player
+        p0.pauseAtEndOfMediaItems = false
+        _dormirCanciones.value = canciones
         trabajoDormir = viewModelScope.launch {
-            while (System.currentTimeMillis() < fin) delay(1000)
-            // se baja el volumen poco a poco para no despertar
-            val p = player
-            for (k in 10 downTo 1) { p.volume = k / 10f; delay(400) }
-            p.pause(); p.volume = 1f
-            _dormirEn.value = null
+            var restantes = canciones ?: 0
+            var idAnterior = p0.currentMediaItem?.mediaId
+            while (isActive) {
+                val p = player
+                val a = prefs.ajustes.value
+                val ahora = System.currentTimeMillis()
+                val restanteMs: Long = if (finFijo != null) finFijo - ahora else {
+                    val id = p.currentMediaItem?.mediaId
+                    if (id != idAnterior) { idAnterior = id; restantes--; _dormirCanciones.value = restantes.coerceAtLeast(0) }
+                    // en la última canción, el reproductor se detiene solo al terminarla
+                    p.pauseAtEndOfMediaItems = restantes <= 1
+                    if (restantes <= 0) 0L else {
+                        val vel = p.playbackParameters.speed.coerceAtLeast(.1f)
+                        var r = ((p.duration.coerceAtLeast(0) - p.currentPosition) / vel).toLong().coerceAtLeast(0)
+                        for (k in 1 until restantes) {
+                            val idx = p.currentMediaItemIndex + k
+                            if (idx >= p.mediaItemCount) break
+                            val mid = p.getMediaItemAt(idx).mediaId
+                            r += ((biblio.estado.value.canciones.firstOrNull { it.id == mid }?.duracionMs ?: 0L) / vel).toLong()
+                        }
+                        // ya terminó la última (quedó en pausa al final)
+                        if (restantes == 1 && !p.isPlaying && p.duration > 0 && p.duration - p.currentPosition < 600) 0L else r
+                    }
+                }
+                _dormirEn.value = ahora + restanteMs.coerceAtLeast(0)
+                val fade = a.desvanecerSeg * 1000L
+                volTimer = if (a.desvanecer && restanteMs < fade && fade > 0) {
+                    val f = (restanteMs.toFloat() / fade).coerceIn(0f, 1f)
+                    a.volumenFinal + (1f - a.volumenFinal) * f * f // baja suave, más despacio al final
+                } else 1f
+                if (restanteMs <= 0) {
+                    when (a.alTerminar) {
+                        AlTerminar.PAUSAR -> { p.pause(); volTimer = 1f }
+                        AlTerminar.CERRAR -> { p.pause(); volTimer = 1f; _cerrarApp.value = true }
+                        AlTerminar.BAJITO -> volTimer = a.volumenFinal.coerceAtLeast(.05f)
+                    }
+                    p.pauseAtEndOfMediaItems = false
+                    _dormirEn.value = null; _dormirCanciones.value = null
+                    trabajoDormir = null
+                    break
+                }
+                delay(200)
+            }
         }
+    }
+
+    // ───────────── volumen: temporizador + transición suave entre canciones ─────────────
+    private fun mezclarVolumen() = viewModelScope.launch {
+        while (isActive) {
+            val p = player
+            val a = prefs.ajustes.value
+            var vt = 1f
+            if (a.transicionSeg > 0 && p.isPlaying) {
+                val t = a.transicionSeg * 1000L
+                val pos = p.currentPosition; val dur = p.duration
+                if (dur > 0 && p.hasNextMediaItem() && dur - pos < t) vt = ((dur - pos).toFloat() / t).coerceIn(0f, 1f)
+                if (pos < t / 2) vt = minOf(vt, (pos.toFloat() / (t / 2)).coerceIn(.05f, 1f))
+            }
+            val v = (volTimer * vt).coerceIn(0f, 1f)
+            if (kotlin.math.abs(p.volume - v) > .004f) p.volume = v
+            delay(90)
+        }
+    }
+
+    /** Abre el panel de efectos de sonido del celular (en Samsung: Dolby Atmos, ecualizador, Adapt Sound). */
+    @androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
+    fun abrirEfectosDelSistema(actividad: android.app.Activity): Boolean {
+        val i = android.content.Intent(android.media.audiofx.AudioEffect.ACTION_DISPLAY_AUDIO_EFFECT_CONTROL_PANEL)
+            .putExtra(android.media.audiofx.AudioEffect.EXTRA_AUDIO_SESSION, player.audioSessionId)
+            .putExtra(android.media.audiofx.AudioEffect.EXTRA_PACKAGE_NAME, actividad.packageName)
+            .putExtra(android.media.audiofx.AudioEffect.EXTRA_CONTENT_TYPE, android.media.audiofx.AudioEffect.CONTENT_TYPE_MUSIC)
+        return runCatching { actividad.startActivityForResult(i, 77); true }.getOrDefault(false)
     }
 
     // ───────────── canciones y carpetas ─────────────

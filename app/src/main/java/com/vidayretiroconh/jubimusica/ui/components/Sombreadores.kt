@@ -88,7 +88,7 @@ half4 main(float2 fc) {
     float r = length(p);
     float3 luz = c1 * (0.10 + 0.28 * graves + 0.10 * golpe) * ex(-r * r * 2.2);
     luz += mix(c1, c2, clamp(p.y + 0.5, 0.0, 1.0)) * pw(pend / 3.0, 1.4) * 1.1;
-    luz += float3(1.0, 0.96, 0.88) * brillo * 1.4;
+    luz += float3(1.0, 0.96, 0.88) * brillo * 0.85;
     luz *= 1.0 - smoothstep(0.55, 1.25, r) * 0.6;
     float sombra = 0.25 + 0.2 * smoothstep(0.3, 1.2, r);
     return salida(luz, sombra);

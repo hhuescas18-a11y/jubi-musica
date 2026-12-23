@@ -16,7 +16,7 @@ android {
         minSdk = 29          // Android 10 en adelante
         targetSdk = 35
         versionCode = (System.getenv("JUBI_VERSION_CODE") ?: "1").toInt()
-        versionName = "4"
+        versionName = "5"
     }
 
     signingConfigs {

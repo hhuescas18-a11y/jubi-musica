@@ -26,6 +26,9 @@ enum class FuenteLetra { MODERNA, SUAVE, CLASICA, MANUSCRITA }
 /** Cómo se ve la traducción de la letra. */
 enum class Traduccion { ORIGINAL, TRADUCIDA, AMBAS, AMBAS_INVERTIDA }
 
+/** Qué pasa cuando termina el temporizador. */
+enum class AlTerminar { PAUSAR, CERRAR, BAJITO }
+
 /** Cómo resalta la línea que se está cantando. */
 enum class Resalte { NINGUNO, SOMBRA, CAPSULA, RESPLANDOR }
 
@@ -70,6 +73,19 @@ data class Ajustes(
     val opacidadOtras: Float = .68f,            // qué tan visibles son las líneas que no se cantan
     val modoTraduccion: Traduccion = Traduccion.AMBAS,
     val traducirSolo: Boolean = true,           // traduce sola la letra en otro idioma
+    // ── Sonido (v5) ──
+    val eqEncendido: Boolean = true,
+    val eqBandas: List<Float> = List(10) { 0f }, // dB por banda (31 Hz … 16 kHz)
+    val refuerzoGraves: Float = 0f,
+    val espacio: Float = 0f,
+    val volumenParejo: Boolean = false,
+    val transicionSeg: Int = 0,                 // fundido entre canciones (0 = apagado)
+    val misSonidos: Map<String, List<Float>> = emptyMap(),
+    // ── Temporizador (v5) ──
+    val desvanecer: Boolean = true,
+    val desvanecerSeg: Int = 30,                // cuánto antes de terminar empieza a bajar
+    val volumenFinal: Float = 0f,               // a qué volumen llega
+    val alTerminar: AlTerminar = AlTerminar.PAUSAR,
     val gestosVideo: Boolean = true,
     val ventanaFlotante: Boolean = true,
     // ── Apariencia ──
@@ -135,6 +151,20 @@ class Preferencias(context: Context) {
             opacidadOtras = sp.getFloat("opacidadOtras", d.opacidadOtras),
             modoTraduccion = enumDe("modoTraduccion", d.modoTraduccion),
             traducirSolo = sp.getBoolean("traducirSolo", d.traducirSolo),
+            eqEncendido = sp.getBoolean("eqEncendido", d.eqEncendido),
+            eqBandas = (sp.getString("eqBandas", "") ?: "").split(',').mapNotNull { it.toFloatOrNull() }.takeIf { it.size == 10 } ?: d.eqBandas,
+            refuerzoGraves = sp.getFloat("refuerzoGraves", d.refuerzoGraves),
+            espacio = sp.getFloat("espacio", d.espacio),
+            volumenParejo = sp.getBoolean("volumenParejo", d.volumenParejo),
+            transicionSeg = sp.getInt("transicionSeg", d.transicionSeg),
+            misSonidos = (sp.getString("misSonidos", "") ?: "").split(';').mapNotNull { par ->
+                val k = par.substringBefore('=', ""); val v = par.substringAfter('=', "").split(',').mapNotNull { it.toFloatOrNull() }
+                if (k.isNotBlank() && v.size == 10) k to v else null
+            }.toMap(),
+            desvanecer = sp.getBoolean("desvanecer", d.desvanecer),
+            desvanecerSeg = sp.getInt("desvanecerSeg", d.desvanecerSeg),
+            volumenFinal = sp.getFloat("volumenFinal", d.volumenFinal),
+            alTerminar = enumDe("alTerminar", d.alTerminar),
             gestosVideo = sp.getBoolean("gestosVideo", d.gestosVideo),
             ventanaFlotante = sp.getBoolean("ventanaFlotante", d.ventanaFlotante),
             acento = sp.getLong("acento", d.acento),
@@ -187,6 +217,17 @@ class Preferencias(context: Context) {
             .putFloat("opacidadOtras", n.opacidadOtras)
             .putString("modoTraduccion", n.modoTraduccion.name)
             .putBoolean("traducirSolo", n.traducirSolo)
+            .putBoolean("eqEncendido", n.eqEncendido)
+            .putString("eqBandas", n.eqBandas.joinToString(","))
+            .putFloat("refuerzoGraves", n.refuerzoGraves)
+            .putFloat("espacio", n.espacio)
+            .putBoolean("volumenParejo", n.volumenParejo)
+            .putInt("transicionSeg", n.transicionSeg)
+            .putString("misSonidos", n.misSonidos.entries.joinToString(";") { "${it.key.replace(";", "").replace("=", "")}=${it.value.joinToString(",")}" })
+            .putBoolean("desvanecer", n.desvanecer)
+            .putInt("desvanecerSeg", n.desvanecerSeg)
+            .putFloat("volumenFinal", n.volumenFinal)
+            .putString("alTerminar", n.alTerminar.name)
             .putBoolean("gestosVideo", n.gestosVideo)
             .putBoolean("ventanaFlotante", n.ventanaFlotante)
             .putLong("acento", n.acento)
@@ -199,4 +240,29 @@ class Preferencias(context: Context) {
 
     /** Guarda un color recién usado (para ofrecerlo rápido después). */
     fun recordarColor(c: Long) = cambiar { a -> a.copy(coloresRecientes = (listOf(c) + a.coloresRecientes.filter { it != c }).take(12)) }
+}
+
+/** Ecualizaciones listas (dB en 31, 62, 125, 250, 500 Hz, 1, 2, 4, 8 y 16 kHz). */
+object Presets {
+    val lista: List<Pair<String, List<Float>>> = listOf(
+        "Plano" to listOf(0f, 0f, 0f, 0f, 0f, 0f, 0f, 0f, 0f, 0f),
+        "Banda sinaloense" to listOf(4f, 5f, 3f, 0f, -1f, 1f, 3f, 3f, 2f, 1f),
+        "Norteño" to listOf(2f, 3f, 2f, 1f, 0f, 2f, 3f, 2f, 1f, 0f),
+        "Corridos tumbados" to listOf(5f, 4f, 2f, -1f, -1f, 1f, 2f, 3f, 3f, 2f),
+        "Mariachi" to listOf(0f, 1f, 1f, 0f, 1f, 2f, 3f, 3f, 2f, 1f),
+        "Baladas" to listOf(1f, 1f, 0f, 0f, 1f, 2f, 2f, 1f, 1f, 0f),
+        "Urbano y reggaetón" to listOf(6f, 5f, 3f, 0f, -2f, -1f, 1f, 2f, 2f, 2f),
+        "Pop" to listOf(-1f, 1f, 2f, 3f, 2f, 0f, -1f, 1f, 2f, 2f),
+        "Rock" to listOf(4f, 3f, 1f, -1f, -2f, 0f, 2f, 3f, 4f, 4f),
+        "Electrónica" to listOf(6f, 5f, 2f, 0f, -1f, 0f, 1f, 2f, 4f, 5f),
+        "Voz clara" to listOf(-2f, -2f, -1f, 0f, 2f, 4f, 4f, 3f, 1f, 0f),
+        "Graves potentes" to listOf(8f, 7f, 5f, 2f, 0f, 0f, 0f, 0f, 0f, 0f),
+        "De noche (volumen bajo)" to listOf(5f, 4f, 2f, 0f, 0f, 0f, 1f, 2f, 3f, 3f),
+        "Audífonos" to listOf(2f, 2f, 1f, 0f, 0f, 0f, 1f, 2f, 2f, 1f),
+        "Bocina del celular" to listOf(-4f, -2f, 0f, 2f, 2f, 1f, 1f, 2f, 1f, 0f),
+    )
+
+    fun nombreDe(b: List<Float>, mios: Map<String, List<Float>>): String =
+        (mios.entries.map { it.key to it.value } + lista).firstOrNull { (_, v) -> v.zip(b).all { (x, y) -> kotlin.math.abs(x - y) < .05f } }?.first
+            ?: "Personalizado"
 }

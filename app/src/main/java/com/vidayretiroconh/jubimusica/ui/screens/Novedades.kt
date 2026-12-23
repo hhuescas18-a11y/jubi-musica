@@ -51,6 +51,20 @@ data class Version(val numero: Int, val nombre: String, val titulo: String, val 
 object Versiones {
     val lista = listOf(
         Version(
+            6, "5", "Sonido pro y temporizador completo", "23 de diciembre de 2026",
+            listOf(
+                "Ecualizador de 10 bandas que se mueve con el dedo, con el sonido en vivo detrás y curva suave.",
+                "15 ecualizaciones listas: Banda sinaloense, Norteño, Corridos tumbados, Mariachi, Baladas, Urbano, Pop, Rock, Electrónica, Voz clara, Graves potentes, De noche, Audífonos y Bocina del celular. Y puedes guardar las tuyas («Mi sonido»).",
+                "Refuerzo de graves y Espacio (sonido más amplio), sin distorsión: la app protege para que nunca truene.",
+                "Volumen parejo: las canciones muy bajitas o muy fuertes suenan al mismo nivel.",
+                "Transición suave entre canciones (3 a 12 segundos).",
+                "Botón directo a los efectos de tu Samsung (Dolby Atmos, Adapt Sound).",
+                "Temporizador completo: 3, 10, 15, 30, 45, 50 o 60 minutos, a tu medida (minutos y segundos hasta 60:00) o al terminar de 1 a 10 canciones.",
+                "Bajada de volumen suave: eliges cuándo empieza, hasta qué volumen llega y qué pasa al final (pausar, pausar y cerrar, o seguir bajito). Te dice a qué hora se apaga y puedes sumar 5 minutos.",
+                "Las ondas de los efectos ahora reflejan el sonido ya ecualizado.",
+            ),
+        ),
+        Version(
             5, "4", "Letra de lujo y traductor", "23 de diciembre de 2026",
             listOf(
                 "Karaoke de verdad: el color llena la línea letra por letra al ritmo de la voz (Relleno), palabra por palabra con brillo (Palabra) o toda de una vez (Línea).",

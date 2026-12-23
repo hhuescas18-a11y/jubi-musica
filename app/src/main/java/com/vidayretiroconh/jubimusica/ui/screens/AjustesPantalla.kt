@@ -116,6 +116,11 @@ fun PantallaAjustes(vm: AppViewModel) {
             PanelLuz(a, vm)
         }
 
+        // ───────── Sonido ─────────
+        Seccion("Sonido", "Ecualizador de 10 bandas, graves, espacio y transiciones") {
+            PanelSonido(a, vm)
+        }
+
         // ───────── Letra de las canciones ─────────
         Seccion("Letra de las canciones", "Cómo avanza el color, tipografía y traducción") {
             PanelEstiloLetra(a, vm)

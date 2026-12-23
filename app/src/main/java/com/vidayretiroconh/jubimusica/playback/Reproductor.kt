@@ -31,7 +31,8 @@ object Reproductor {
             enableFloatOutput: Boolean,
             enableAudioTrackPlaybackParams: Boolean,
         ): AudioSink = DefaultAudioSink.Builder(context)
-            .setAudioProcessors(arrayOf(TeeAudioProcessor(AnalizadorAudio)))
+            // primero el ecualizador y los efectos; después el analizador (así las ondas ven lo que oyes)
+            .setAudioProcessors(arrayOf(ProcesadorSonido(), TeeAudioProcessor(AnalizadorAudio)))
             .setEnableFloatOutput(enableFloatOutput)
             .setEnableAudioTrackPlaybackParams(enableAudioTrackPlaybackParams)
             .build()
