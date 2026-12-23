@@ -93,6 +93,18 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     private val player get() = Reproductor.obtener(getApplication())
 
+    /** Solo para las fotos automáticas de revisión. */
+    private var demoLetra: Letra? = null
+    fun demo(canciones: List<Cancion>, carpetas: List<Carpeta>, actual: Cancion?, letra: Letra?, posMs: Long, sonando: Boolean) {
+        biblio.demo(canciones, carpetas)
+        demoLetra = letra
+        _letra.value = letra
+        _repro.value = EstadoReproduccion(
+            cancion = actual, sonando = sonando, posicionMs = posMs,
+            duracionMs = actual?.duracionMs ?: 0, haySiguiente = true, hayAnterior = true,
+        )
+    }
+
     /** Tiempo escuchado aún no guardado (se declara antes del init: el reloj lo usa desde el arranque). */
     private val pendienteTiempo = mutableMapOf<String, Long>()
 
@@ -141,7 +153,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             }.map { c -> c?.let { Triple(it.id, it.letraUri, it.estadoLetra) } to c }
                 .distinctUntilChanged { a, b -> a.first == b.first }
                 .collect { (_, c) ->
-                    _letra.value = c?.let { biblio.leerLetra(it) }
+                    _letra.value = demoLetra ?: c?.let { biblio.leerLetra(it) }
                     // Si la canción aún no tiene letra, se busca sola (si hay internet y está permitido)
                     if (c != null && c.estadoLetra == EstadoLetra.PENDIENTE && !prefs.ajustes.value.sinInternet) {
                         buscarLetra(c.id, silencioso = true)

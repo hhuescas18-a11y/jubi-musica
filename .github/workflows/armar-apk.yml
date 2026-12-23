@@ -51,11 +51,12 @@ jobs:
           JUBI_KEY_PASSWORD: ${{ secrets.JUBI_KEY_PASSWORD }}
           JUBI_VERSION_CODE: ${{ github.run_number }}
         run: |
+          set -o pipefail
           if [ "${{ steps.llave.outputs.firmado }}" = "si" ]; then
-            gradle --no-daemon assembleRelease
+            gradle --no-daemon assembleRelease 2>&1 | tee /tmp/armado.txt
             cp app/build/outputs/apk/release/app-release.apk "JubiMusica-v${{ steps.version.outputs.nombre }}-armado${{ github.run_number }}.apk"
           else
-            gradle --no-daemon assembleDebug
+            gradle --no-daemon assembleDebug 2>&1 | tee /tmp/armado.txt
             cp app/build/outputs/apk/debug/app-debug.apk "JubiMusica-prueba-v${{ github.run_number }}.apk"
           fi
 
@@ -76,3 +77,28 @@ jobs:
             Descarga el archivo .apk desde tu celular y ábrelo para instalar o actualizar.
             Tu música no se borra al actualizar.
           files: JubiMusica*.apk
+
+      # ── Para revisar antes de entregar (solo en ramas de prueba) ──
+      - name: Fotos de cada pantalla
+        if: github.ref_name != 'main'
+        continue-on-error: true
+        run: |
+          gradle --no-daemon testDebugUnitTest --tests '*CapturasTest*' > /tmp/pruebas.txt 2>&1 || true
+
+      - name: Subir fotos y registros a la rama capturas-${{ github.ref_name }}
+        if: always() && github.ref_name != 'main'
+        continue-on-error: true
+        run: |
+          rm -rf /tmp/cap && mkdir -p /tmp/cap
+          cp app/build/capturas/*.png /tmp/cap/ 2>/dev/null || true
+          cp /tmp/armado.txt /tmp/pruebas.txt /tmp/cap/ 2>/dev/null || true
+          cp -r app/build/reports/tests /tmp/cap/reporte-pruebas 2>/dev/null || true
+          git config user.name "Capturas Jubi"
+          git config user.email "noreply@github.com"
+          git checkout --orphan capturas-tmp
+          git rm -rf . -q
+          git clean -fdxq
+          cp -r /tmp/cap/. .
+          git add -A
+          git commit -qm "Capturas ${{ github.ref_name }} · armado ${{ github.run_number }}" || true
+          git push -f origin HEAD:refs/heads/capturas-${{ github.ref_name }}

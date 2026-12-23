@@ -55,6 +55,11 @@ class Biblioteca(private val ctx: Context, private val prefs: Preferencias) {
 
     private val tree: Uri? get() = prefs.ajustes.value.raiz?.let(Uri::parse)
 
+    /** Solo para las fotos automáticas de revisión: llena la biblioteca con datos de ejemplo. */
+    fun demo(canciones: List<Cancion>, carpetas: List<Carpeta>) {
+        _estado.value = EstadoBiblioteca(canciones, carpetas, lista = true)
+    }
+
     // ───────────────────────── arranque y restauración ─────────────────────────
 
     suspend fun cargar() = withContext(Dispatchers.IO) {
