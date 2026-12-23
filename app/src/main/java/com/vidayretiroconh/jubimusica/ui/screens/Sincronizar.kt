@@ -165,8 +165,8 @@ fun PantallaSincronizar(vm: AppViewModel, cancionId: String) {
                     contentAlignment = Alignment.Center,
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Rounded.TouchApp, null, tint = Jc.Fondo, modifier = Modifier.size(48.dp))
-                        Text("¡AHORA!", fontSize = 36.sp, fontWeight = FontWeight.Black, color = Jc.Fondo)
+                        Icon(Icons.Rounded.TouchApp, null, tint = Jc.sobre(Jc.Oro), modifier = Modifier.size(48.dp))
+                        Text("¡AHORA!", fontSize = 36.sp, fontWeight = FontWeight.Black, color = Jc.sobre(Jc.Oro))
                     }
                 }
                 Spacer(Modifier.height(12.dp))

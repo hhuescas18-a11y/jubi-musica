@@ -51,6 +51,30 @@ data class Version(val numero: Int, val nombre: String, val titulo: String, val 
 object Versiones {
     val lista = listOf(
         Version(
+            3, "2", "Rediseño premium y escenas", "23 de diciembre de 2026",
+            listOf(
+                "Nuevo diseño: negro profundo, cristal, tipografías modernas (Outfit y Manrope) y color de acento a tu gusto con rueda de color.",
+                "Escenas del reproductor: Solo video, Con subtítulo, Video y letra, y Solo letra; una elección para el celular de pie y otra acostado.",
+                "«Video y letra»: tú decides el espacio del video (de 40 % a 75 %; atajos 50/50, 60/40 y 70/30) y de qué lado va la letra.",
+                "En pantalla dividida los controles viven solo sobre el video: la letra queda libre.",
+                "La letra se ajusta sola al espacio; solo el texto responde al toque y tocar a los lados muestra los controles.",
+                "«Solo letra» con el video borroso moviéndose de fondo.",
+                "Efectos que reaccionan al sonido real: Aura, Ondas o Barras (sin micrófono ni permisos).",
+                "Luz ambiental: las franjas negras toman en vivo los colores del video.",
+                "Pellizca el video con dos dedos para acercarlo a tu medida.",
+                "Gestos: desliza en la derecha para el volumen y en la izquierda para el brillo.",
+                "Candado: bloquea los toques mientras ves un video (mantén presionado para quitarlo).",
+                "Ventana flotante: el video sigue en una ventanita si sales de la app.",
+                "Doble toque configurable de 1 a 60 segundos.",
+                "Controles desde 50 % de tamaño; letra de la app desde 80 % y de las canciones desde 50 %; deslizadores nuevos.",
+                "Internet claro: Nunca, Solo Wi-Fi o Wi-Fi y datos.",
+                "Color propio para cada carpeta, también Favoritas y las automáticas, con rueda de color.",
+                "«Las que más escucho»: ranking numerado con el tiempo real escuchado (horas, minutos y segundos).",
+                "La canción que suena se resalta en un recuadro de cristal con barritas al ritmo.",
+                "Arreglos: video que se cortaba o se encimaba con la letra, subtítulos encimados y paneles que chocaban en horizontal.",
+            ),
+        ),
+        Version(
             2, "1.1", "Reproductor a tu medida", "23 de diciembre de 2026",
             listOf(
                 "Pantalla completa de verdad, en vertical y en horizontal (sin barra de la hora ni botones de Android).",
@@ -117,7 +141,7 @@ private fun TarjetaVersion(v: Version, esActual: Boolean) {
             Box(
                 Modifier.clip(RoundedCornerShape(12.dp)).background(if (esActual) Jc.Dorado else Brush.linearGradient(listOf(Jc.Tarjeta2, Jc.Tarjeta2)))
                     .padding(horizontal = 12.dp, vertical = 4.dp),
-            ) { Text("v${v.nombre}", fontWeight = FontWeight.ExtraBold, fontSize = 17.sp, color = if (esActual) Jc.Fondo else Jc.Oro) }
+            ) { Text("v${v.nombre}", fontWeight = FontWeight.ExtraBold, fontSize = 17.sp, color = if (esActual) Jc.sobre(Jc.Oro) else Jc.Oro) }
             Spacer(Modifier.width(10.dp))
             Column(Modifier.weight(1f)) {
                 Text(v.titulo, fontWeight = FontWeight.Bold, fontSize = 19.sp, color = Jc.Texto)

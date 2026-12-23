@@ -48,8 +48,6 @@ object Especial {
     const val VIDEOS = "@videos"
 }
 
-enum class Vista { NORMAL, CON_LETRA }
-
 data class EstadoReproduccion(
     val cancion: Cancion? = null,
     val sonando: Boolean = false,
@@ -83,9 +81,6 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     private val _buscandoLetra = MutableStateFlow(false)
     val buscandoLetra: StateFlow<Boolean> = _buscandoLetra.asStateFlow()
 
-    private val _vista = MutableStateFlow(Vista.CON_LETRA)
-    val vista: StateFlow<Vista> = _vista.asStateFlow()
-
     private val _mensaje = MutableStateFlow<String?>(null)
     val mensaje: StateFlow<String?> = _mensaje.asStateFlow()
 
@@ -97,6 +92,9 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     private var trabajoDormir: Job? = null
 
     private val player get() = Reproductor.obtener(getApplication())
+
+    /** Tiempo escuchado aún no guardado (se declara antes del init: el reloj lo usa desde el arranque). */
+    private val pendienteTiempo = mutableMapOf<String, Long>()
 
     private val oyente = object : Player.Listener {
         override fun onEvents(player: Player, events: Player.Events) = refrescar()
@@ -111,13 +109,28 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch { biblio.cargar() }
         player.addListener(oyente)
         refrescar()
-        // Reloj de la posición (para que la letra avance)
+        // Reloj de la posición (para que la letra avance) y medidor del tiempo escuchado
         viewModelScope.launch {
+            var ultimo = android.os.SystemClock.elapsedRealtime()
+            var ultimoGuardado = ultimo
             while (isActive) {
-                if (player.isPlaying) _repro.value = _repro.value.copy(
-                    posicionMs = player.currentPosition,
-                    duracionMs = player.duration.takeIf { it > 0 } ?: _repro.value.duracionMs,
-                )
+                val ahora = android.os.SystemClock.elapsedRealtime()
+                val p = player
+                if (p.isPlaying) {
+                    _repro.value = _repro.value.copy(
+                        posicionMs = p.currentPosition,
+                        duracionMs = p.duration.takeIf { it > 0 } ?: _repro.value.duracionMs,
+                    )
+                    // se cuenta el tiempo real (si escuchas al doble de velocidad, cuenta el tiempo de tu vida)
+                    p.currentMediaItem?.mediaId?.let { id ->
+                        pendienteTiempo[id] = (pendienteTiempo[id] ?: 0L) + (ahora - ultimo).coerceIn(0, 2000)
+                    }
+                }
+                ultimo = ahora
+                if (ahora - ultimoGuardado > 20_000 || (!p.isPlaying && pendienteTiempo.isNotEmpty())) {
+                    ultimoGuardado = ahora
+                    guardarTiempo()
+                }
                 delay(120)
             }
         }
@@ -130,10 +143,22 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                 .collect { (_, c) ->
                     _letra.value = c?.let { biblio.leerLetra(it) }
                     // Si la canción aún no tiene letra, se busca sola (si hay internet y está permitido)
-                    if (c != null && c.estadoLetra == EstadoLetra.PENDIENTE && !prefs.ajustes.value.modoSinDatos) {
+                    if (c != null && c.estadoLetra == EstadoLetra.PENDIENTE && !prefs.ajustes.value.sinInternet) {
                         buscarLetra(c.id, silencioso = true)
                     }
                 }
+        }
+    }
+
+    // ───────────── tiempo escuchado ─────────────
+    private fun guardarTiempo() {
+        if (pendienteTiempo.isEmpty()) return
+        val copia = pendienteTiempo.toMap()
+        pendienteTiempo.clear()
+        val dia = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(java.util.Date())
+        viewModelScope.launch {
+            biblio.sumarTiempo(copia, dia)
+            copia.keys.forEach { biblio.guardarInfoDe(it) }
         }
     }
 
@@ -214,7 +239,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             aviso(partes.joinToString(" · ").ifBlank { "No se agregó nada." })
             // Letras: se buscan enseguida si hay internet y el usuario lo permite
             val a = prefs.ajustes.value
-            if (r.agregadas.isNotEmpty() && a.buscarLetrasAlAgregar && !a.modoSinDatos) {
+            if (r.agregadas.isNotEmpty() && a.buscarLetrasAlAgregar && !a.sinInternet) {
                 var encontradas = 0
                 r.agregadas.forEachIndexed { i, c ->
                     _importando.value = ProgresoImportacion(i, r.agregadas.size, c.titulo, "Buscando letras")
@@ -238,7 +263,11 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                 is ResultadoLetra.Sincronizada -> "¡Letra encontrada y sincronizada!"
                 is ResultadoLetra.Simple -> "Encontré la letra, pero sin tiempos. Puedes sincronizarla tú con «Toca al ritmo»."
                 ResultadoLetra.NoEncontrada -> "No encontré la letra. Puedes pegarla y sincronizarla con «Toca al ritmo»."
-                ResultadoLetra.SinInternet -> if (prefs.ajustes.value.modoSinDatos) "El modo sin datos está encendido." else "No hay internet en este momento."
+                ResultadoLetra.SinInternet -> when (prefs.ajustes.value.conexion) {
+                    com.vidayretiroconh.jubimusica.data.Conexion.NUNCA -> "Elegiste que Jubi nunca use internet. Cámbialo en Ajustes → Internet."
+                    com.vidayretiroconh.jubimusica.data.Conexion.WIFI -> "Elegiste buscar letras solo con Wi-Fi, y ahora no estás en Wi-Fi."
+                    else -> "No hay internet en este momento."
+                }
                 is ResultadoLetra.Error -> "No se pudo buscar la letra ahora. Intenta más tarde."
             },
         )
@@ -288,8 +317,6 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch { biblio.guardarLetra(c.id, nueva) }
     }
 
-    fun cambiarVista(v: Vista) { _vista.value = v }
-
     // ───────────── reproducción ─────────────
     fun cancionActual(): Cancion? = _repro.value.cancion?.let { c ->
         biblio.estado.value.canciones.firstOrNull { it.id == c.id } ?: c
@@ -324,6 +351,19 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
     fun posicionAhora(): Long = player.currentPosition
+
+    /** ¿Debe flotar el video al salir de la app? (ventana flotante) */
+    fun debeFlotar(): Boolean {
+        val c = _repro.value.cancion ?: return false
+        return prefs.ajustes.value.ventanaFlotante && c.esVideo && player.isPlaying && pila.lastOrNull() == Pantalla.Reproduciendo
+    }
+
+    fun recordarColor(c: Long) = prefs.recordarColor(c)
+
+    /** Color propio para una carpeta automática (Favoritas, Las que más escucho…). */
+    fun colorEspecial(id: String, c: Long?) = prefs.cambiar { a ->
+        a.copy(coloresEspeciales = if (c == null) a.coloresEspeciales - id else a.coloresEspeciales + (id to c))
+    }
     fun pausar() = player.pause()
 
     fun dormir(minutos: Int?) {
@@ -377,7 +417,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         return when (id) {
             Especial.TODAS -> todas.sortedBy { it.titulo.lowercase() }
             Especial.FAVORITAS -> todas.filter { it.favorita }.sortedBy { it.titulo.lowercase() }
-            Especial.MAS -> todas.filter { it.vecesEscuchada > 0 }.sortedByDescending { it.vecesEscuchada }.take(50)
+            Especial.MAS -> todas.filter { it.vecesEscuchada > 0 || it.msEscuchado > 0 }
+                .sortedWith(compareByDescending<Cancion> { it.msEscuchado }.thenByDescending { it.vecesEscuchada }).take(100)
             Especial.RECIENTES -> todas.sortedByDescending { it.agregadaEn }.take(50)
             Especial.VIDEOS -> todas.filter { it.esVideo }.sortedBy { it.titulo.lowercase() }
             else -> {
@@ -388,6 +429,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     override fun onCleared() {
+        guardarTiempo()
         player.removeListener(oyente)
         super.onCleared()
     }

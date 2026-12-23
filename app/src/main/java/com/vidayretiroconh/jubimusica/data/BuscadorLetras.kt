@@ -29,6 +29,17 @@ object BuscadorLetras {
     private const val BASE = "https://lrclib.net/api"
     private const val AGENTE = "JubiMusica/1.0 (app personal; https://vidayretiroconh.com)"
 
+    /** ¿Puede usarse internet ahora, según lo que eligió el usuario (nunca / solo Wi-Fi / siempre)? */
+    fun permitido(context: Context, conexion: Conexion): Boolean {
+        if (conexion == Conexion.NUNCA) return false
+        val cm = context.getSystemService(ConnectivityManager::class.java) ?: return false
+        val caps = cm.getNetworkCapabilities(cm.activeNetwork) ?: return false
+        if (!caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)) return false
+        return conexion == Conexion.TODAS ||
+            caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) ||
+            caps.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET)
+    }
+
     fun hayInternet(context: Context): Boolean {
         val cm = context.getSystemService(ConnectivityManager::class.java) ?: return false
         val caps = cm.getNetworkCapabilities(cm.activeNetwork) ?: return false

@@ -50,7 +50,10 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.vidayretiroconh.jubimusica.data.Carpeta
-import com.vidayretiroconh.jubimusica.data.ColoresCarpeta
+import androidx.compose.material.icons.rounded.Palette
+import com.vidayretiroconh.jubimusica.ui.components.ColoresPremium
+import com.vidayretiroconh.jubimusica.ui.components.DialogoColor
+import com.vidayretiroconh.jubimusica.ui.components.FilaMuestras
 import com.vidayretiroconh.jubimusica.data.EmojisCarpeta
 import com.vidayretiroconh.jubimusica.ui.theme.Jc
 
@@ -77,8 +80,10 @@ fun DialogoCarpeta(
     alGuardar: (nombre: String, color: Long, emoji: String) -> Unit,
 ) {
     var nombre by remember { mutableStateOf(inicial?.nombre ?: "") }
-    var color by remember { mutableLongStateOf(inicial?.color ?: ColoresCarpeta.first()) }
+    var color by remember { mutableLongStateOf(inicial?.color ?: ColoresPremium.first()) }
     var emoji by remember { mutableStateOf(inicial?.emoji ?: "🎵") }
+    var rueda by remember { mutableStateOf(false) }
+    if (rueda) DialogoColor("Color de la carpeta", color, emptyList(), { rueda = false }) { color = it }
     AlertDialog(
         onDismissRequest = alCerrar,
         containerColor = Jc.Fondo2,
@@ -100,17 +105,14 @@ fun DialogoCarpeta(
                 Spacer(Modifier.height(14.dp))
                 CampoTexto(nombre, { nombre = it.take(40) }, "Nombre de la carpeta")
                 Spacer(Modifier.height(14.dp))
-                Text("Color", color = Jc.OroClaro, fontWeight = FontWeight.Bold, fontSize = 17.sp)
+                Text("Color", color = Jc.OroClaro, fontWeight = FontWeight.Bold, fontSize = 15.sp)
                 Spacer(Modifier.height(8.dp))
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    ColoresCarpeta.forEach { c ->
-                        Box(
-                            Modifier.size(46.dp).clip(CircleShape).background(Color(c))
-                                .border(if (c == color) 3.dp else 1.dp, if (c == color) Color.White else Jc.Linea, CircleShape)
-                                .clickable { color = c },
-                            contentAlignment = Alignment.Center,
-                        ) { if (c == color) Icon(Icons.Rounded.Check, null, tint = Color.White) }
-                    }
+                FilaMuestras(ColoresPremium, color) { color = it }
+                Spacer(Modifier.height(8.dp))
+                TextButton(onClick = { rueda = true }) {
+                    Icon(Icons.Rounded.Palette, null, tint = Jc.Oro, modifier = Modifier.size(22.dp))
+                    Spacer(Modifier.width(8.dp))
+                    Text("Más colores: rueda de color", color = Jc.Oro, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
                 }
                 Spacer(Modifier.height(14.dp))
                 Text("Dibujo", color = Jc.OroClaro, fontWeight = FontWeight.Bold, fontSize = 17.sp)

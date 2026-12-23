@@ -7,6 +7,12 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.app.PictureInPictureParams
+import android.content.res.Configuration
+import android.util.Rational
+import androidx.compose.ui.graphics.Color
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.launch
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -70,19 +76,26 @@ import com.vidayretiroconh.jubimusica.ui.theme.TemaJubi
 class MainActivity : ComponentActivity() {
     private lateinit var vm: AppViewModel
     private var controlador: ListenableFuture<MediaController>? = null
+    /** true mientras el video está en la ventana flotante (picture-in-picture). */
+    private val enVentana = mutableStateOf(false)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         vm = ViewModelProvider(this)[AppViewModel::class.java]
         if (savedInstanceState == null) recibir(intent)
+        // El color de acento se aplica antes de dibujar y cada vez que cambia
+        Jc.ponerAcento(Color(vm.ajustes.value.acento))
+        lifecycleScope.launch { vm.ajustes.collect { Jc.ponerAcento(Color(it.acento)) } }
         setContent {
             val a by vm.ajustes.collectAsState()
             val ctx = this
             val nivel = a.vibracion
             val vibrar: (Toque) -> Unit = remember(nivel) { { t: Toque -> Haptica.vibrar(ctx, nivel, t) } }
             TemaJubi(a.escalaLetra) {
-                CompositionLocalProvider(LocalVibrar provides vibrar) { Raiz(vm) }
+                CompositionLocalProvider(LocalVibrar provides vibrar) {
+                    if (enVentana.value) VentanaFlotante() else Raiz(vm)
+                }
             }
         }
     }
@@ -100,6 +113,21 @@ class MainActivity : ComponentActivity() {
                 this, SessionToken(this, ComponentName(this, PlaybackService::class.java)),
             ).buildAsync()
         }
+    }
+
+    /** Al salir de la app con un video sonando, sigue en una ventanita flotante. */
+    override fun onUserLeaveHint() {
+        super.onUserLeaveHint()
+        if (vm.debeFlotar() && packageManager.hasSystemFeature(PackageManager.FEATURE_PICTURE_IN_PICTURE)) {
+            runCatching {
+                enterPictureInPictureMode(PictureInPictureParams.Builder().setAspectRatio(Rational(16, 9)).build())
+            }
+        }
+    }
+
+    override fun onPictureInPictureModeChanged(isInPictureInPictureMode: Boolean, newConfig: Configuration) {
+        super.onPictureInPictureModeChanged(isInPictureInPictureMode, newConfig)
+        enVentana.value = isInPictureInPictureMode
     }
 
     override fun onDestroy() {
@@ -122,6 +150,21 @@ class MainActivity : ComponentActivity() {
             i.action = Intent.ACTION_MAIN // para no agregarlas dos veces
         }
     }
+}
+
+/** Lo único que se ve en la ventana flotante: el video. */
+@androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
+@Composable
+private fun VentanaFlotante() {
+    androidx.compose.ui.viewinterop.AndroidView(
+        modifier = Modifier.fillMaxSize().background(androidx.compose.ui.graphics.Color.Black),
+        factory = { ctx ->
+            (android.view.LayoutInflater.from(ctx).inflate(R.layout.video_jubi, null) as androidx.media3.ui.PlayerView).apply {
+                player = com.vidayretiroconh.jubimusica.playback.Reproductor.obtener(ctx)
+            }
+        },
+        onRelease = { it.player = null },
+    )
 }
 
 @Composable

@@ -155,6 +155,7 @@ class Biblioteca(private val ctx: Context, private val prefs: Preferencias) {
             },
             agregadaEn = info?.optLong("agregadaEn") ?: System.currentTimeMillis(),
             vecesEscuchada = info?.optInt("vecesEscuchada") ?: 0,
+            msEscuchado = info?.optLong("msEscuchado") ?: 0,
             favorita = info?.optBoolean("favorita") ?: false,
         )
     }
@@ -358,7 +359,7 @@ class Biblioteca(private val ctx: Context, private val prefs: Preferencias) {
     /** Busca la letra en internet y la deja guardada en el paquete. */
     suspend fun buscarLetra(id: String): ResultadoLetra = withContext(Dispatchers.IO) {
         val c = _estado.value.canciones.firstOrNull { it.id == id } ?: return@withContext ResultadoLetra.NoEncontrada
-        if (prefs.ajustes.value.modoSinDatos) return@withContext ResultadoLetra.SinInternet
+        if (!BuscadorLetras.permitido(ctx, prefs.ajustes.value.conexion)) return@withContext ResultadoLetra.SinInternet
         val r = BuscadorLetras.buscar(ctx, c.titulo, c.artista, c.duracionMs)
         mutex.withLock {
             val t = tree ?: return@withLock
@@ -398,6 +399,46 @@ class Biblioteca(private val ctx: Context, private val prefs: Preferencias) {
             }
             guardarSinCandado()
         }
+    }
+
+    // ───────────────────────── tiempo escuchado ─────────────────────────
+
+    private val archivoStats = File(ctx.filesDir, "estadisticas.json")
+
+    /**
+     * Suma el tiempo realmente escuchado (en milisegundos) por canción y por día.
+     * Se guarda en el índice de la app y en estadisticas.json dentro de la carpeta de música,
+     * para que «Tu Resumen» tenga datos reales y sobrevivan a un cambio de celular.
+     */
+    suspend fun sumarTiempo(deltas: Map<String, Long>, dia: String) = withContext(Dispatchers.IO) {
+        if (deltas.isEmpty()) return@withContext
+        mutex.withLock {
+            _estado.value = _estado.value.let { e ->
+                e.copy(canciones = e.canciones.map { c -> deltas[c.id]?.let { c.copy(msEscuchado = c.msEscuchado + it) } ?: c })
+            }
+            // estadísticas por día
+            val stats = runCatching { JSONObject(archivoStats.readText()) }.getOrNull() ?: JSONObject().put("version", 1)
+            val dias = stats.optJSONObject("dias") ?: JSONObject().also { stats.put("dias", it) }
+            val hoy = dias.optJSONObject(dia) ?: JSONObject().also { dias.put(dia, it) }
+            deltas.forEach { (id, ms) -> hoy.put(id, hoy.optLong(id) + ms) }
+            archivoStats.writeText(stats.toString())
+            val t = tree
+            if (t != null) runCatching { Saf.escribir(cr, t, Saf.raiz(t), ESTADISTICAS, stats.toString().toByteArray()) }
+            // índice rápido (sin reescribir biblioteca.json)
+            runCatching {
+                val e = _estado.value
+                indiceLocal.writeText(
+                    JSONObject().put("raiz", t.toString())
+                        .put("canciones", JSONArray(e.canciones.map { it.indiceJson() }))
+                        .put("carpetas", JSONArray(e.carpetas.map { it.json() })).toString(),
+                )
+            }
+        }
+    }
+
+    /** Guarda el info.json de una canción (para que su tiempo escuchado sobreviva a una restauración). */
+    suspend fun guardarInfoDe(id: String) = withContext(Dispatchers.IO) {
+        _estado.value.canciones.firstOrNull { it.id == id }?.let(::guardarInfo)
     }
 
     // ───────────────────────── canciones ─────────────────────────
@@ -533,5 +574,6 @@ class Biblioteca(private val ctx: Context, private val prefs: Preferencias) {
         const val LETRA_LRC = "letra.lrc"
         const val LETRA_TXT = "letra.txt"
         const val PORTADA = "portada.jpg"
+        const val ESTADISTICAS = "estadisticas.json"
     }
 }

@@ -67,9 +67,11 @@ import com.vidayretiroconh.jubimusica.data.Cancion
 import com.vidayretiroconh.jubimusica.ui.theme.Jc
 import kotlin.math.roundToInt
 
-/** Borde dorado con brillo (como luz que pega en metal). */
-val BordeOro = Brush.linearGradient(
-    listOf(Jc.OroClaro.copy(alpha = .95f), Jc.Oro.copy(alpha = .30f), Jc.OroFuerte.copy(alpha = .85f)),
+/** Borde del color de acento con brillo (como luz que pega en metal). Se recalcula si cambia el acento. */
+val BordeOro: Brush get() = bordeAcento()
+
+fun bordeAcento(): Brush = Brush.linearGradient(
+    listOf(Jc.OroClaro.copy(alpha = .95f), Jc.Oro.copy(alpha = .25f), Jc.OroFuerte.copy(alpha = .8f)),
 )
 
 /** Efecto de "se hunde un poquito" al presionar, con rebote suave al soltar. */
@@ -98,7 +100,7 @@ fun BotonOro(
     Row(
         modifier
             .efectoPresion(fuente)
-            .defaultMinSize(minHeight = 64.dp)
+            .defaultMinSize(minHeight = 58.dp)
             .shadow(if (habilitado) 12.dp else 0.dp, forma, ambientColor = Jc.OroFuerte, spotColor = Jc.OroFuerte)
             .clip(forma)
             .background(if (habilitado) Jc.Dorado else Brush.linearGradient(listOf(Jc.Tarjeta2, Jc.Tarjeta2)))
@@ -116,13 +118,13 @@ fun BotonOro(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.Center,
     ) {
-        val color = if (habilitado) Jc.Fondo else Jc.TextoSuave
+        val color = if (habilitado) Jc.sobre(Jc.Oro) else Jc.TextoSuave
         if (icono != null) {
-            Icon(icono, null, tint = color, modifier = Modifier.size(28.dp))
+            Icon(icono, null, tint = color, modifier = Modifier.size(26.dp))
             Spacer(Modifier.width(10.dp))
         }
         Text(
-            texto, color = color, fontWeight = FontWeight.ExtraBold, fontSize = 19.sp,
+            texto, color = color, fontWeight = FontWeight.Bold, fontSize = 17.sp,
             textAlign = TextAlign.Center, maxLines = 1, overflow = TextOverflow.Ellipsis,
         )
     }
@@ -143,10 +145,10 @@ fun BotonBorde(
     Row(
         modifier
             .efectoPresion(fuente)
-            .defaultMinSize(minHeight = 58.dp)
+            .defaultMinSize(minHeight = 52.dp)
             .clip(forma)
-            .background(Brush.verticalGradient(listOf(Jc.Tarjeta2, Jc.Tarjeta)))
-            .border(1.2.dp, if (activo) BordeOro else Brush.linearGradient(listOf(Jc.Linea, Jc.Linea)), forma)
+            .background(Jc.Cristal)
+            .border(1.dp, if (activo) bordeAcento() else Brush.linearGradient(listOf(Jc.BordeCristal, Jc.BordeCristal)), forma)
             .clickable(interactionSource = fuente, indication = LocalIndication.current, enabled = activo) {
                 vibrar(Toque.CLIC); onClick()
             }
@@ -155,12 +157,12 @@ fun BotonBorde(
         horizontalArrangement = Arrangement.Center,
     ) {
         if (icono != null) {
-            Icon(icono, null, tint = if (activo) Jc.Oro else Jc.TextoSuave.copy(alpha = .5f), modifier = Modifier.size(24.dp))
+            Icon(icono, null, tint = if (activo) Jc.Oro else Jc.TextoSuave.copy(alpha = .5f), modifier = Modifier.size(22.dp))
             Spacer(Modifier.width(8.dp))
         }
         Text(
             texto, color = if (activo) Jc.Texto else Jc.TextoSuave.copy(alpha = .5f),
-            fontWeight = FontWeight.Bold, fontSize = 17.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
+            fontWeight = FontWeight.SemiBold, fontSize = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
         )
     }
 }
@@ -188,7 +190,7 @@ fun BotonRedondo(
                 when {
                     principal -> Jc.Dorado
                     encendido -> Brush.radialGradient(listOf(Jc.Oro.copy(alpha = .35f), Jc.Tarjeta2))
-                    else -> Brush.verticalGradient(listOf(Color(0xFF38312A), Color(0xFF221E19)))
+                    else -> Brush.verticalGradient(listOf(Color(0x2EFFFFFF), Color(0x0FFFFFFF)))
                 },
             )
             .drawBehind {
@@ -213,7 +215,7 @@ fun BotonRedondo(
         Icon(
             icono, descripcion,
             tint = when {
-                principal -> Jc.Fondo
+                principal -> Jc.sobre(Jc.Oro)
                 encendido -> Jc.OroClaro
                 activo -> Jc.Texto
                 else -> Jc.TextoSuave.copy(alpha = .35f)
@@ -273,7 +275,7 @@ fun BarraProgreso(
             val xBurbuja = (mostrado * anchoPx).roundToInt()
             Text(
                 tiempo((mostrado * duracionMs).toLong()),
-                color = Jc.Fondo, fontWeight = FontWeight.ExtraBold, fontSize = 15.sp,
+                color = Jc.sobre(Jc.Oro), fontWeight = FontWeight.ExtraBold, fontSize = 15.sp,
                 modifier = Modifier
                     .offset { IntOffset((xBurbuja - 70).coerceIn(0, (anchoPx - 140).toInt().coerceAtLeast(0)), (-48 * escala * density).roundToInt()) }
                     .clip(RoundedCornerShape(12.dp)).background(Jc.Dorado)
@@ -282,6 +284,70 @@ fun BarraProgreso(
         }
     }
 }
+
+/**
+ * Deslizador propio (reemplaza al de Android): pista fina, relleno del acento y perilla con brillo.
+ * Devuelve el valor mientras se arrastra. [pasos] > 0 lo hace saltar en escalones (vibra en cada uno).
+ */
+@Composable
+fun DeslizadorOro(
+    valor: Float,
+    rango: ClosedFloatingPointRange<Float>,
+    modifier: Modifier = Modifier,
+    pasos: Int = 0,
+    alCambiar: (Float) -> Unit,
+) {
+    val vibrar = LocalVibrar.current
+    var arrastrando by remember { mutableStateOf(false) }
+    val cambiar by rememberUpdatedState(alCambiar)
+    val actual by rememberUpdatedState(valor)
+    fun aValor(f: Float): Float {
+        val v = rango.start + f.coerceIn(0f, 1f) * (rango.endInclusive - rango.start)
+        if (pasos <= 0) return v
+        val paso = (rango.endInclusive - rango.start) / pasos
+        return (rango.start + Math.round((v - rango.start) / paso) * paso).coerceIn(rango.start, rango.endInclusive)
+    }
+    fun mover(f: Float) {
+        val n = aValor(f)
+        if (n != actual) {
+            vibrar(if (n <= rango.start || n >= rango.endInclusive) Toque.TOPE else Toque.LIGERO)
+            cambiar(n)
+        }
+    }
+    val fr = ((valor - rango.start) / (rango.endInclusive - rango.start)).coerceIn(0f, 1f)
+    val radio by animateDpAsState(if (arrastrando) 13.dp else 10.dp, label = "perilla")
+    Canvas(
+        modifier.fillMaxWidth().height(44.dp)
+            .pointerTapYArrastre(
+                alTocar = { f -> mover(f) },
+                alEmpezar = { f -> arrastrando = true; mover(f) },
+                alMover = { f -> mover(f) },
+                alTerminar = { arrastrando = false },
+            ),
+    ) {
+        val y = size.height / 2f
+        val h = 6.dp.toPx()
+        val r = radio.toPx()
+        val x = (fr * size.width).coerceIn(r, size.width - r)
+        drawRoundRect(Color(0x26FFFFFF), Offset(0f, y - h / 2), Size(size.width, h), CornerRadius(h / 2))
+        if (pasos in 1..20) for (k in 0..pasos) {
+            val xx = (k.toFloat() / pasos * size.width).coerceIn(r, size.width - r)
+            drawCircle(Color(0x40FFFFFF), 2.dp.toPx(), Offset(xx, y))
+        }
+        drawRoundRect(
+            Brush.horizontalGradient(listOf(Jc.OroOscuro, Jc.Oro, Jc.OroClaro), endX = x.coerceAtLeast(1f)),
+            Offset(0f, y - h / 2), Size(x, h), CornerRadius(h / 2),
+        )
+        drawCircle(Jc.OroClaro.copy(alpha = if (arrastrando) .25f else .12f), r * 2f, Offset(x, y))
+        drawCircle(Brush.radialGradient(listOf(Color.White, Jc.OroClaro, Jc.Oro), Offset(x - r * .3f, y - r * .3f), r * 1.4f), r, Offset(x, y))
+    }
+}
+
+/** Superficie de cristal: fondo translúcido + borde de luz. */
+fun Modifier.cristal(forma: androidx.compose.ui.graphics.Shape = RoundedCornerShape(22.dp), activo: Boolean = false): Modifier =
+    this.clip(forma)
+        .background(Brush.verticalGradient(listOf(Color(0x1AFFFFFF), Color(0x0AFFFFFF))))
+        .border(1.dp, if (activo) bordeAcento() else Brush.linearGradient(listOf(Color(0x29FFFFFF), Color(0x0DFFFFFF))), forma)
 
 /** Tocar para saltar o arrastrar para buscar (devuelve fracciones 0..1). */
 @Composable

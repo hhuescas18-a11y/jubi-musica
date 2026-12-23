@@ -88,6 +88,13 @@ import com.vidayretiroconh.jubimusica.ui.components.Pildora
 import com.vidayretiroconh.jubimusica.ui.components.Portada
 import com.vidayretiroconh.jubimusica.ui.components.tiempo
 import com.vidayretiroconh.jubimusica.ui.theme.Jc
+import com.vidayretiroconh.jubimusica.ui.theme.Titulos
+import com.vidayretiroconh.jubimusica.ui.components.BarritasRitmo
+import com.vidayretiroconh.jubimusica.ui.components.DialogoColor
+import com.vidayretiroconh.jubimusica.ui.components.cristal
+import androidx.compose.material.icons.rounded.Palette
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.graphics.toArgb
 import java.text.Normalizer
 
 private fun sinAcentos(s: String) = Normalizer.normalize(s.lowercase(), Normalizer.Form.NFD).replace(Regex("""\p{M}"""), "")
@@ -111,7 +118,9 @@ fun PantallaCarpeta(vm: AppViewModel, id: String, espacioAbajo: Int) {
         Especial.TODAS -> "🎶"; Especial.FAVORITAS -> "❤️"; Especial.MAS -> "🔥"
         Especial.RECIENTES -> "✨"; Especial.VIDEOS -> "🎬"; else -> carpeta?.emoji ?: "🎵"
     }
-    val color = carpeta?.color?.let { Color(it) } ?: when (id) {
+    val ajustes by vm.ajustes.collectAsState()
+    var colorEspecial by remember { mutableStateOf(false) }
+    val color = carpeta?.color?.let { Color(it) } ?: ajustes.coloresEspeciales[id]?.let { Color(it) } ?: when (id) {
         Especial.FAVORITAS -> Color(0xFFC2185B); Especial.MAS -> Color(0xFFB5532E)
         Especial.RECIENTES -> Jc.Azul; Especial.VIDEOS -> Color(0xFF5B3A8C); else -> Jc.OroFuerte
     }
@@ -155,6 +164,11 @@ fun PantallaCarpeta(vm: AppViewModel, id: String, espacioAbajo: Int) {
                             Icon(Icons.Rounded.ArrowBack, "Regresar", tint = Color.White, modifier = Modifier.size(32.dp))
                         }
                         Spacer(Modifier.weight(1f))
+                        if (esEspecial) {
+                            IconButton(onClick = { colorEspecial = true }, modifier = Modifier.size(58.dp).clip(RoundedCornerShape(50)).background(Color.Black.copy(alpha = .3f))) {
+                                Icon(Icons.Rounded.Palette, "Color de la carpeta", tint = Color.White, modifier = Modifier.size(26.dp))
+                            }
+                        }
                         if (!esEspecial && carpeta != null) {
                             IconButton(onClick = { editar = true }, modifier = Modifier.size(58.dp).clip(RoundedCornerShape(50)).background(Color.Black.copy(alpha = .3f))) {
                                 Icon(Icons.Rounded.Edit, "Editar carpeta", tint = Color.White, modifier = Modifier.size(28.dp))
@@ -227,6 +241,7 @@ fun PantallaCarpeta(vm: AppViewModel, id: String, espacioAbajo: Int) {
         itemsIndexed(lista, key = { _, c -> c.id }) { i, c ->
             FilaCancion(
                 c = c, sonando = repro.cancion?.id == c.id, numero = i + 1,
+                ranking = id == Especial.MAS, reproduciendo = repro.sonando,
                 onClick = { vm.tocar(lista, i) },
                 onCorazon = { vm.favorita(c.id) },
                 onMenu = { menuDe = c },
@@ -274,6 +289,9 @@ fun PantallaCarpeta(vm: AppViewModel, id: String, espacioAbajo: Int) {
     crearCon?.let { ids ->
         DialogoCarpeta(null, { crearCon = null }) { n, col, em -> vm.crearCarpeta(n, col, em, ids) }
     }
+    if (colorEspecial) DialogoColor("Color de «$titulo»", ajustes.coloresEspeciales[id] ?: (color.toArgb().toLong() and 0xFFFFFFFF), ajustes.coloresRecientes, { colorEspecial = false }) { c ->
+        vm.colorEspecial(id, c); vm.recordarColor(c)
+    }
     if (editar && carpeta != null) {
         DialogoCarpeta(carpeta, { editar = false }, alBorrar = { editar = false; borrarCarpeta = true }) { n, col, em ->
             vm.editarCarpeta(carpeta.id, n, col, em)
@@ -309,43 +327,72 @@ private fun duracionLarga(ms: Long): String {
 }
 
 @Composable
-fun FilaCancion(c: Cancion, sonando: Boolean, numero: Int, onClick: () -> Unit, onCorazon: () -> Unit, onMenu: () -> Unit) {
+fun FilaCancion(
+    c: Cancion, sonando: Boolean, numero: Int, onClick: () -> Unit, onCorazon: () -> Unit, onMenu: () -> Unit,
+    ranking: Boolean = false, reproduciendo: Boolean = false,
+) {
+    val forma = RoundedCornerShape(20.dp)
     Row(
-        Modifier.fillMaxWidth().clickable(onClick = onClick)
-            .background(if (sonando) Jc.Oro.copy(alpha = .10f) else Color.Transparent)
-            .padding(horizontal = 14.dp, vertical = 10.dp),
+        Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 3.dp)
+            .then(if (sonando) Modifier.cristal(forma, activo = true) else Modifier.clip(forma))
+            .clickable(onClick = onClick)
+            .padding(horizontal = 8.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box {
-            Portada(c, Modifier.size(70.dp))
-            if (sonando) Box(Modifier.size(70.dp).clip(RoundedCornerShape(14.dp)).background(Color.Black.copy(alpha = .45f)), contentAlignment = Alignment.Center) {
-                Text("♪", fontSize = 34.sp, color = Jc.Oro)
+        if (ranking) {
+            Text(
+                "$numero", fontFamily = Titulos, fontSize = if (numero <= 3) 26.sp else 19.sp, fontWeight = FontWeight.Bold,
+                color = if (numero <= 3) Jc.Oro else Jc.TextoSuave, textAlign = TextAlign.Center, modifier = Modifier.width(38.dp),
+            )
+            Spacer(Modifier.width(6.dp))
+        }
+        Box(contentAlignment = Alignment.Center) {
+            Portada(c, Modifier.size(58.dp), 14.dp)
+            if (sonando) {
+                Box(Modifier.size(58.dp).clip(RoundedCornerShape(14.dp)).background(Color.Black.copy(alpha = .5f)))
+                BarritasRitmo(reproduciendo, Modifier.size(22.dp, 20.dp))
             }
         }
-        Spacer(Modifier.width(14.dp))
+        Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
             Text(
-                c.titulo, fontSize = 19.sp, fontWeight = FontWeight.Bold, color = if (sonando) Jc.Oro else Jc.Texto,
-                maxLines = 2, overflow = TextOverflow.Ellipsis, lineHeight = 23.sp,
+                c.titulo, fontFamily = Titulos, fontSize = 17.sp, fontWeight = FontWeight.SemiBold, color = if (sonando) Jc.OroClaro else Jc.Texto,
+                maxLines = 1, overflow = TextOverflow.Ellipsis,
             )
-            if (c.artista.isNotBlank()) Text(c.artista, fontSize = 16.sp, color = Jc.TextoSuave, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(top = 4.dp)) {
-                if (c.estadoLetra == EstadoLetra.SINCRONIZADA) Pildora("🎤 Letra")
+            if (c.artista.isNotBlank()) Text(c.artista, fontSize = 13.sp, color = Jc.TextoSuave, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            if (ranking) {
+                Text(
+                    tiempoLargo(c.msEscuchado) + " · " + (if (c.vecesEscuchada == 1) "1 vez" else "${c.vecesEscuchada} veces"),
+                    fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = Jc.Oro,
+                )
+            } else Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(top = 3.dp)) {
+                if (c.estadoLetra == EstadoLetra.SINCRONIZADA) Pildora("Letra")
                 if (c.estadoLetra == EstadoLetra.SIMPLE) Pildora("Letra sin tiempos", Jc.TextoSuave)
                 if (c.esVideo) Pildora("Video", Color(0xFFB39DDB))
-                if (c.duracionMs > 0) Text(tiempo(c.duracionMs), fontSize = 14.sp, color = Jc.TextoSuave)
+                if (c.duracionMs > 0) Text(tiempo(c.duracionMs), fontSize = 12.sp, color = Jc.TextoSuave)
             }
         }
-        IconButton(onClick = onCorazon, modifier = Modifier.size(52.dp)) {
+        IconButton(onClick = onCorazon, modifier = Modifier.size(44.dp)) {
             Icon(
                 if (c.favorita) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder,
                 if (c.favorita) "Quitar de favoritas" else "Agregar a favoritas",
-                tint = if (c.favorita) Color(0xFFFF6F91) else Jc.TextoSuave, modifier = Modifier.size(30.dp),
+                tint = if (c.favorita) Color(0xFFFF6F91) else Jc.TextoSuave, modifier = Modifier.size(24.dp),
             )
         }
-        IconButton(onClick = onMenu, modifier = Modifier.size(52.dp)) {
-            Icon(Icons.Rounded.MoreVert, "Más opciones", tint = Jc.Texto, modifier = Modifier.size(32.dp))
+        IconButton(onClick = onMenu, modifier = Modifier.size(44.dp)) {
+            Icon(Icons.Rounded.MoreVert, "Más opciones", tint = Jc.Texto, modifier = Modifier.size(24.dp))
         }
+    }
+}
+
+/** 2 h 13 min 05 s · tiempo real escuchado. */
+fun tiempoLargo(ms: Long): String {
+    val s = ms / 1000
+    val h = s / 3600; val m = (s % 3600) / 60; val ss = s % 60
+    return when {
+        h > 0 -> "%d h %02d min %02d s".format(h, m, ss)
+        m > 0 -> "%d min %02d s".format(m, ss)
+        else -> "$ss s"
     }
 }
 
@@ -386,7 +433,7 @@ fun DialogoElegirCanciones(todas: List<Cancion>, alCerrar: () -> Unit, alListo: 
                                 .padding(vertical = 6.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            Checkbox(marcada, { if (it) elegidas.add(c.id) else elegidas.remove(c.id) }, colors = CheckboxDefaults.colors(checkedColor = Jc.Oro, checkmarkColor = Jc.Fondo))
+                            Checkbox(marcada, { if (it) elegidas.add(c.id) else elegidas.remove(c.id) }, colors = CheckboxDefaults.colors(checkedColor = Jc.Oro, checkmarkColor = Jc.sobre(Jc.Oro)))
                             Portada(c, Modifier.size(46.dp), 10.dp)
                             Spacer(Modifier.width(10.dp))
                             Column(Modifier.weight(1f)) {
