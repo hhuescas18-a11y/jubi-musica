@@ -90,6 +90,7 @@ import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.Shuffle
 import androidx.compose.material.icons.rounded.Speed
 import androidx.compose.material.icons.rounded.GraphicEq
+import androidx.compose.material.icons.rounded.QueueMusic
 import androidx.compose.material.icons.rounded.Subtitles
 import androidx.compose.material.icons.rounded.SkipNext
 import androidx.compose.material.icons.rounded.SkipPrevious
@@ -228,6 +229,7 @@ fun PantallaReproductor(vm: AppViewModel) {
     var hojaLetra by remember { mutableStateOf(false) }
     var hojaSonido by remember { mutableStateOf(false) }
     var hojaDormir by remember { mutableStateOf(false) }
+    var hojaCola by remember { mutableStateOf(false) }
     var hojaVelocidad by remember { mutableStateOf(false) }
     val c = r.cancion?.let { rc -> e.canciones.firstOrNull { it.id == rc.id } ?: rc }
     val vibrar = LocalVibrar.current
@@ -593,6 +595,7 @@ fun PantallaReproductor(vm: AppViewModel) {
                 OpcionMenu(Icons.Rounded.Subtitles, "Letra: estilo, traducción y tiempos") { menu = false; hojaLetra = true }
                 OpcionMenu(Icons.Rounded.Speed, "Velocidad de reproducción · ${formatoVelocidad(velocidad)}") { menu = false; hojaVelocidad = true }
                 Spacer(Modifier.height(10.dp))
+                OpcionMenu(Icons.Rounded.QueueMusic, "Lo que sigue (cola)") { menu = false; hojaCola = true }
                 OpcionMenu(Icons.Rounded.GraphicEq, "Sonido: ecualizador y efectos") { menu = false; hojaSonido = true }
                 OpcionMenu(Icons.Rounded.Bedtime, if (dormirEn != null) "Temporizador para dormir · activo" else "Temporizador para dormir") { menu = false; hojaDormir = true }
                 Spacer(Modifier.height(10.dp))
@@ -614,6 +617,10 @@ fun PantallaReproductor(vm: AppViewModel) {
         ModalBottomSheet(onDismissRequest = { hojaLetra = false; tocado() }, sheetState = hoja, containerColor = Jc.Fondo2) {
             HojaLetra(a, vm, c, letra, idiomaLetra, traduccion != null, traduciendo)
         }
+    }
+    if (hojaCola) {
+        val hoja = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+        ModalBottomSheet(onDismissRequest = { hojaCola = false; tocado() }, sheetState = hoja, containerColor = Jc.Fondo2) { HojaCola(vm) }
     }
     // ── Hojas: Sonido y Temporizador ──
     if (hojaSonido) {

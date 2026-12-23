@@ -51,6 +51,19 @@ data class Version(val numero: Int, val nombre: String, val titulo: String, val 
 object Versiones {
     val lista = listOf(
         Version(
+            7, "6", "Tu mundo: Resumen, buscar por letra, cola y Para ti", "23 de diciembre de 2026",
+            listOf(
+                "«Tu Resumen» por semana, mes, año o desde siempre: tiempo total, tus 10 canciones y 5 artistas con barras, tu obsesión (la que más repetiste en un día), comparaciones divertidas, tu reloj de 24 horas con tu personalidad musical, tu día más musical, calendario de 12 semanas, rachas, la canción de cada mes, la que redescubriste y la que casi nunca terminas.",
+                "«Ver mi historia»: tu resumen en historias a pantalla completa, con tu canción número 1 sonando desde la mitad y los efectos de fondo.",
+                "Compartir tu resumen como imagen por WhatsApp.",
+                "Buscar por un pedazo de la letra: escribe lo que traes en la cabeza y la app encuentra la canción y empieza justo en esa parte.",
+                "Cola de reproducción: «Reproducir a continuación», «Agregar a la cola», y en el reproductor ⋮ › Lo que sigue para subir, bajar, quitar o saltar.",
+                "«Para ti en la red»: ideas según lo que más escuchas (lo más nuevo de tus artistas, en vivo, artistas parecidos, versiones). Se abren en YouTube con Brave, y antes te avisa si estás en Wi-Fi o gastando tus datos.",
+                "Botón de buscar en Inicio y la tarjeta de «Tu Resumen».",
+                "Arreglo: las portadas de Favoritas y las carpetas automáticas ya no se pierden después de escuchar música.",
+            ),
+        ),
+        Version(
             6, "5", "Sonido pro y temporizador completo", "23 de diciembre de 2026",
             listOf(
                 "Ecualizador de 10 bandas que se mueve con el dedo, con el sonido en vivo detrás y curva suave.",

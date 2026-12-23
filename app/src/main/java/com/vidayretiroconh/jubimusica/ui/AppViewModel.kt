@@ -44,6 +44,8 @@ sealed class Pantalla {
     data class Sincronizar(val cancionId: String) : Pantalla()
     data object Ajustes : Pantalla()
     data object Novedades : Pantalla()
+    data object Resumen : Pantalla()
+    data object Buscar : Pantalla()
     /** Acomodar la portada de una carpeta (foto o video nuevos, o la que ya tiene). */
     data class EditarPortada(val carpetaId: String, val uri: String, val esVideo: Boolean) : Pantalla()
 }
@@ -68,6 +70,12 @@ data class EstadoReproduccion(
     val haySiguiente: Boolean = false,
     val cargando: Boolean = false,
 )
+
+/** Una canción en la cola, con su lugar real en la lista del reproductor. */
+data class EntradaCola(val indice: Int, val cancion: Cancion)
+
+/** Resultado de buscar: por título/artista o por un pedazo de la letra (con el momento exacto). */
+data class Coincidencia(val cancion: Cancion, val linea: String?, val ms: Long)
 
 data class ProgresoImportacion(val hecho: Int, val total: Int, val nombre: String, val fase: String)
 
@@ -138,6 +146,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         traduccion: List<String>? = null, idioma: String? = null,
     ) {
         demoActivo = true
+        _cola.value = canciones.filter { it.id != actual?.id }.take(4).mapIndexed { i, c -> EntradaCola(i + 1, c) }
         _traduccion.value = traduccion
         _idiomaLetra.value = idioma
         biblio.demo(canciones, carpetas, especiales)
@@ -206,6 +215,109 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                     }
                 }
         }
+    }
+
+    // ───────────── cola de reproducción ─────────────
+    private val _cola = MutableStateFlow<List<EntradaCola>>(emptyList())
+    /** Lo que sigue después de la canción actual (en el orden real, también en aleatorio). */
+    val cola: StateFlow<List<EntradaCola>> = _cola.asStateFlow()
+
+    private fun calcularCola(p: Player): List<EntradaCola> {
+        val porId = biblio.estado.value.canciones.associateBy { it.id }
+        val tl = p.currentTimeline
+        if (tl.isEmpty) return emptyList()
+        val res = mutableListOf<EntradaCola>()
+        var i = p.currentMediaItemIndex
+        repeat(minOf(200, p.mediaItemCount)) {
+            i = tl.getNextWindowIndex(i, Player.REPEAT_MODE_OFF, p.shuffleModeEnabled)
+            if (i == androidx.media3.common.C.INDEX_UNSET) return res
+            porId[p.getMediaItemAt(i).mediaId]?.let { res += EntradaCola(i, it) }
+        }
+        return res
+    }
+
+    fun reproducirDespues(c: Cancion) {
+        val p = player
+        if (p.mediaItemCount == 0) { tocar(listOf(c), 0, abrir = false); return }
+        p.addMediaItem(p.currentMediaItemIndex + 1, Reproductor.item(c))
+        refrescar(); aviso("«${c.titulo}» suena a continuación.")
+    }
+
+    fun agregarACola(c: Cancion) {
+        val p = player
+        if (p.mediaItemCount == 0) { tocar(listOf(c), 0, abrir = false); return }
+        p.addMediaItem(Reproductor.item(c))
+        refrescar(); aviso("«${c.titulo}» agregada a la cola.")
+    }
+
+    fun quitarDeCola(indice: Int) { runCatching { player.removeMediaItem(indice) }; refrescar() }
+    fun moverEnCola(desde: Int, hacia: Int) { runCatching { player.moveMediaItem(desde, hacia) }; refrescar() }
+    fun saltarA(indice: Int) { runCatching { player.seekTo(indice, 0) }; refrescar() }
+
+    /** Empieza una canción en un momento exacto (para «buscar por letra» y las historias). */
+    fun tocarDesde(c: Cancion, ms: Long, abrir: Boolean = true) {
+        Reproductor.tocar(getApplication(), listOf(c), 0)
+        player.seekTo(0, ms.coerceAtLeast(0))
+        refrescar()
+        if (abrir && pila.lastOrNull() != Pantalla.Reproduciendo) ir(Pantalla.Reproduciendo)
+    }
+
+    // ───────────── Tu Resumen ─────────────
+    suspend fun resumen(periodo: com.vidayretiroconh.jubimusica.data.Periodo) =
+        com.vidayretiroconh.jubimusica.data.CalculoResumen.calcular(periodo, biblio.estado.value.canciones, biblio.estadisticas())
+
+    fun demoEstadisticas(o: org.json.JSONObject) { biblio.estadisticasDemo = o }
+
+    // ───────────── buscar por título, artista o un pedazo de la letra ─────────────
+    private val indiceLetras = HashMap<String, Pair<String, List<com.vidayretiroconh.jubimusica.data.LineaLetra>>>()
+    private var indiceCargado = false
+    private val archivoIndiceLetras get() = java.io.File(getApplication<Application>().filesDir, "indice-letras.json")
+
+    private fun normal(s: String) = java.text.Normalizer.normalize(s.lowercase(), java.text.Normalizer.Form.NFD)
+        .replace(Regex("""\p{M}"""), "").replace(Regex("""[^\p{L}\p{N} ]"""), " ").replace(Regex(" +"), " ").trim()
+
+    private suspend fun asegurarIndice() = withContext(Dispatchers.IO) {
+        if (!indiceCargado) {
+            runCatching {
+                val o = org.json.JSONObject(archivoIndiceLetras.readText())
+                for (id in o.keys()) {
+                    val e = o.getJSONObject(id); val arr = e.getJSONArray("l")
+                    indiceLetras[id] = e.getString("u") to List(arr.length()) { k ->
+                        val x = arr.getJSONArray(k); com.vidayretiroconh.jubimusica.data.LineaLetra(x.getLong(0), x.getString(1))
+                    }
+                }
+            }
+            indiceCargado = true
+        }
+        var cambio = false
+        for (c in biblio.estado.value.canciones) {
+            val u = c.letraUri ?: continue
+            if (indiceLetras[c.id]?.first == u) continue
+            val l = runCatching { biblio.leerLetra(c) }.getOrNull() ?: continue
+            indiceLetras[c.id] = u to l.lineas.filter { it.texto.isNotBlank() }
+            cambio = true
+        }
+        demoLetra?.let { l -> _repro.value.cancion?.let { indiceLetras[it.id] = "demo" to l.lineas } }
+        if (cambio) runCatching {
+            val o = org.json.JSONObject()
+            indiceLetras.forEach { (id, p) ->
+                o.put(id, org.json.JSONObject().put("u", p.first).put("l", org.json.JSONArray(p.second.map { org.json.JSONArray().put(it.tiempoMs).put(it.texto) })))
+            }
+            archivoIndiceLetras.writeText(o.toString())
+        }
+    }
+
+    suspend fun buscar(texto: String): List<Coincidencia> {
+        val q = normal(texto)
+        if (q.length < 2) return emptyList()
+        asegurarIndice()
+        val canciones = biblio.estado.value.canciones
+        val porNombre = canciones.filter { normal(it.titulo + " " + it.artista).contains(q) }.map { Coincidencia(it, null, 0) }
+        val porLetra = canciones.mapNotNull { c ->
+            val lineas = indiceLetras[c.id]?.second ?: return@mapNotNull null
+            lineas.firstOrNull { normal(it.texto).contains(q) }?.let { Coincidencia(c, it.texto, it.tiempoMs) }
+        }
+        return (porNombre + porLetra.filter { r -> porNombre.none { it.cancion.id == r.cancion.id } || r.linea != null }).take(60)
     }
 
     // ───────────── traducción ─────────────
@@ -279,6 +391,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     private fun refrescar() {
         if (demoActivo) return
         val p = player
+        _cola.value = calcularCola(p)
         val id = p.currentMediaItem?.mediaId
         val c = biblio.estado.value.canciones.firstOrNull { it.id == id }
         _repro.value = EstadoReproduccion(

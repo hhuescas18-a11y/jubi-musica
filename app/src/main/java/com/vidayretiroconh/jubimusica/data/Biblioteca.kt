@@ -420,6 +420,13 @@ class Biblioteca(private val ctx: Context, private val prefs: Preferencias) {
     // ───────────────────────── tiempo escuchado ─────────────────────────
 
     private val archivoStats = File(ctx.filesDir, "estadisticas.json")
+    /** Solo para las fotos de revisión. */
+    var estadisticasDemo: JSONObject? = null
+
+    /** Todo lo escuchado por día, por hora y por día de la semana (para «Tu Resumen»). */
+    suspend fun estadisticas(): JSONObject = withContext(Dispatchers.IO) {
+        estadisticasDemo ?: runCatching { JSONObject(archivoStats.readText()) }.getOrNull() ?: JSONObject()
+    }
 
     /**
      * Suma el tiempo realmente escuchado (en milisegundos) por canción y por día.
@@ -437,6 +444,15 @@ class Biblioteca(private val ctx: Context, private val prefs: Preferencias) {
             val dias = stats.optJSONObject("dias") ?: JSONObject().also { stats.put("dias", it) }
             val hoy = dias.optJSONObject(dia) ?: JSONObject().also { dias.put(dia, it) }
             deltas.forEach { (id, ms) -> hoy.put(id, hoy.optLong(id) + ms) }
+            // también por hora del día y día de la semana (para «Tu Resumen»)
+            val cal = java.util.Calendar.getInstance()
+            val total = deltas.values.sum()
+            val horas = stats.optJSONObject("horas") ?: JSONObject().also { stats.put("horas", it) }
+            val h = cal.get(java.util.Calendar.HOUR_OF_DAY).toString()
+            horas.put(h, horas.optLong(h) + total)
+            val semana = stats.optJSONObject("semana") ?: JSONObject().also { stats.put("semana", it) }
+            val d = cal.get(java.util.Calendar.DAY_OF_WEEK).toString()
+            semana.put(d, semana.optLong(d) + total)
             archivoStats.writeText(stats.toString())
             val t = tree
             if (t != null) runCatching { Saf.escribir(cr, t, Saf.raiz(t), ESTADISTICAS, stats.toString().toByteArray()) }
@@ -446,7 +462,8 @@ class Biblioteca(private val ctx: Context, private val prefs: Preferencias) {
                 indiceLocal.writeText(
                     JSONObject().put("raiz", t.toString())
                         .put("canciones", JSONArray(e.canciones.map { it.indiceJson() }))
-                        .put("carpetas", JSONArray(e.carpetas.map { it.json() })).toString(),
+                        .put("carpetas", JSONArray(e.carpetas.map { it.json() }))
+                        .put("especiales", JSONArray(e.especiales.values.map { it.json() })).toString(),
                 )
             }
         }

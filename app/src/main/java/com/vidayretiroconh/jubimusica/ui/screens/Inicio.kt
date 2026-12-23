@@ -30,6 +30,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.LibraryAdd
 import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
@@ -106,6 +107,9 @@ fun PantallaInicio(vm: AppViewModel, espacioAbajo: Int) {
                         Text("Jubi Música", style = MaterialTheme.typography.headlineMedium, color = Jc.Oro)
                         Text("Tu rocola personal", fontSize = 14.sp, color = Jc.TextoSuave)
                     }
+                    IconButton(onClick = { vm.ir(Pantalla.Buscar) }, modifier = Modifier.size(52.dp)) {
+                        Icon(Icons.Rounded.Search, "Buscar canción o un pedazo de la letra", tint = Jc.Oro, modifier = Modifier.size(30.dp))
+                    }
                     IconButton(onClick = { vm.ir(Pantalla.Ajustes) }, modifier = Modifier.size(58.dp)) {
                         Icon(Icons.Rounded.Settings, "Ajustes", tint = Jc.Oro, modifier = Modifier.size(34.dp))
                     }
@@ -137,6 +141,13 @@ fun PantallaInicio(vm: AppViewModel, espacioAbajo: Int) {
             }
         }
 
+        if (e.canciones.any { it.msEscuchado > 0 }) item(span = { GridItemSpan(maxLineSpan) }) {
+            TarjetaResumen(e.canciones) { vm.ir(Pantalla.Resumen) }
+        }
+        if (e.canciones.any { it.msEscuchado > 0 }) item(span = { GridItemSpan(maxLineSpan) }) {
+            com.vidayretiroconh.jubimusica.ui.screens.ParaTiEnLaRed(e.canciones)
+        }
+
         item(span = { GridItemSpan(maxLineSpan) }) {
             Text("Mis carpetas", style = MaterialTheme.typography.headlineSmall, color = Jc.Oro, modifier = Modifier.padding(top = 6.dp))
         }
@@ -147,6 +158,27 @@ fun PantallaInicio(vm: AppViewModel, espacioAbajo: Int) {
     }
 
     if (nueva) DialogoCarpeta(null, { nueva = false }) { n, col, em -> vm.crearCarpeta(n, col, em) }
+}
+
+/** Entrada a «Tu Resumen»: tiempo total escuchado y tu canción número 1. */
+@Composable
+private fun TarjetaResumen(canciones: List<com.vidayretiroconh.jubimusica.data.Cancion>, onClick: () -> Unit) {
+    val total = canciones.sumOf { it.msEscuchado }
+    val top = canciones.maxByOrNull { it.msEscuchado }
+    Row(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp))
+            .background(Brush.linearGradient(listOf(Jc.OroOscuro, Color(0xFF1A1410), Jc.Tarjeta)))
+            .border(1.dp, Jc.Linea, RoundedCornerShape(24.dp)).clickable(onClick = onClick).padding(16.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text("✨ Tu Resumen", fontWeight = FontWeight.Bold, fontSize = 18.sp, color = Jc.OroClaro)
+            Text(com.vidayretiroconh.jubimusica.data.CalculoResumen.texto(total) + " de música" + (top?.let { " · tu nº 1: ${it.titulo}" } ?: ""), fontSize = 13.sp, color = Jc.Texto, maxLines = 2)
+            Text("Tus canciones, artistas, tu hora, tus rachas y tu historia para compartir.", fontSize = 12.sp, color = Jc.TextoSuave, maxLines = 2)
+        }
+        Spacer(Modifier.width(10.dp))
+        if (top != null) com.vidayretiroconh.jubimusica.ui.components.Portada(top, Modifier.size(64.dp), 14.dp)
+    }
 }
 
 private fun saludo(): String = when (Calendar.getInstance().get(Calendar.HOUR_OF_DAY)) {

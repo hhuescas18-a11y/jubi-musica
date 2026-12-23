@@ -71,6 +71,8 @@ import com.vidayretiroconh.jubimusica.ui.screens.PantallaInicio
 import com.vidayretiroconh.jubimusica.ui.screens.PantallaReproductor
 import com.vidayretiroconh.jubimusica.ui.screens.PantallaSincronizar
 import com.vidayretiroconh.jubimusica.ui.screens.PantallaPortada
+import com.vidayretiroconh.jubimusica.ui.screens.PantallaResumen
+import com.vidayretiroconh.jubimusica.ui.screens.PantallaBuscar
 import com.vidayretiroconh.jubimusica.ui.theme.Jc
 import com.vidayretiroconh.jubimusica.ui.theme.TemaJubi
 
@@ -222,6 +224,8 @@ private fun Raiz(vm: AppViewModel) {
                 Pantalla.Ajustes -> PantallaAjustes(vm)
                 Pantalla.Novedades -> PantallaNovedades(vm)
                 is Pantalla.EditarPortada -> PantallaPortada(vm, p.carpetaId, p.uri, p.esVideo)
+                Pantalla.Resumen -> PantallaResumen(vm)
+                Pantalla.Buscar -> PantallaBuscar(vm)
             }
         }
         if (conMini) MiniReproductor(vm, Modifier.align(Alignment.BottomCenter))

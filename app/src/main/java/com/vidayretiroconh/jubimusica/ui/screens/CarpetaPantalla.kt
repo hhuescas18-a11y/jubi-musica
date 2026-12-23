@@ -93,6 +93,8 @@ import com.vidayretiroconh.jubimusica.ui.components.BarritasRitmo
 import com.vidayretiroconh.jubimusica.ui.components.DialogoColor
 import com.vidayretiroconh.jubimusica.ui.components.cristal
 import androidx.compose.material.icons.rounded.Palette
+import androidx.compose.material.icons.rounded.QueuePlayNext
+import androidx.compose.material.icons.rounded.AddToQueue
 import androidx.compose.material.icons.rounded.Wallpaper
 import androidx.compose.material.icons.rounded.Movie
 import androidx.compose.material.icons.rounded.MusicVideo
@@ -329,6 +331,8 @@ fun PantallaCarpeta(vm: AppViewModel, id: String, espacioAbajo: Int) {
                 }
                 Spacer(Modifier.height(12.dp))
                 fun cerrar() { menuDe = null }
+                OpcionMenu(Icons.Rounded.QueuePlayNext, "Reproducir a continuación") { vm.reproducirDespues(c); cerrar() }
+                OpcionMenu(Icons.Rounded.AddToQueue, "Agregar a la cola") { vm.agregarACola(c); cerrar() }
                 OpcionMenu(Icons.Rounded.PlaylistAdd, "Agregar a una carpeta") { elegirCarpetaPara = listOf(c.id); cerrar() }
                 if (!esEspecial && carpeta != null) {
                     OpcionMenu(Icons.Rounded.ArrowUpward, "Subir en la lista") { vm.moverEnCarpeta(carpeta.id, c.id, -1) }

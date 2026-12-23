@@ -12,6 +12,14 @@
     <!-- Vibración de los botones (se puede apagar en Ajustes) -->
     <uses-permission android:name="android.permission.VIBRATE" />
 
+    <!-- Saber si Brave está instalado (para abrir YouTube sin anuncios) y el panel de efectos del celular -->
+    <queries>
+        <package android:name="com.brave.browser" />
+        <intent>
+            <action android:name="android.media.action.DISPLAY_AUDIO_EFFECT_CONTROL_PANEL" />
+        </intent>
+    </queries>
+
     <application
         android:name=".JubiApp"
         android:allowBackup="true"
@@ -66,6 +74,17 @@
                 <data android:scheme="content" android:mimeType="video/*" />
             </intent-filter>
         </activity>
+
+        <!-- Para compartir imágenes de «Tu Resumen» por WhatsApp -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.archivos"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/rutas_compartir" />
+        </provider>
 
         <service
             android:name=".playback.PlaybackService"

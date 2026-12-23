@@ -236,6 +236,30 @@ class CapturasTest {
         foto("p33_temporizador") { com.vidayretiroconh.jubimusica.ui.screens.HojaTemporizador(v.ajustes.value, v) }
     }
 
+    // ── v6: tu mundo ──
+    private fun estadisticas(): org.json.JSONObject {
+        val dias = org.json.JSONObject()
+        val fmt = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US)
+        val rnd = java.util.Random(3)
+        for (k in 0 until 80) {
+            if (k % 9 == 4) continue
+            val c = java.util.Calendar.getInstance().apply { add(java.util.Calendar.DAY_OF_YEAR, -k) }
+            val o = org.json.JSONObject()
+            canciones.forEachIndexed { i, cc -> if (rnd.nextInt(3) > 0) o.put(cc.id, (60_000L * (8 - i) * (1 + rnd.nextInt(4)))) }
+            dias.put(fmt.format(c.time), o)
+        }
+        val horas = org.json.JSONObject(); for (h in 0 until 24) horas.put(h.toString(), (if (h in 19..23) 9 else 2) * 600_000L + h * 10_000L)
+        val semana = org.json.JSONObject(); for (d in 1..7) semana.put(d.toString(), d * 1_000_000L + (if (d == 6) 9_000_000L else 0))
+        return org.json.JSONObject().put("dias", dias).put("horas", horas).put("semana", semana)
+    }
+    @Test @Config(qualifiers = LARGO) fun p34_resumen() {
+        val v = vm(); v.demoEstadisticas(estadisticas())
+        foto("p34_resumen") { com.vidayretiroconh.jubimusica.ui.screens.PantallaResumen(v) }
+    }
+    @Test @Config(qualifiers = DE_PIE) fun p35_buscar() { val v = vm(); foto("p35_buscar") { com.vidayretiroconh.jubimusica.ui.screens.PantallaBuscar(v, "enamoraste") } }
+    @Test @Config(qualifiers = DE_PIE) fun p36_cola() { val v = vm(); foto("p36_cola") { com.vidayretiroconh.jubimusica.ui.screens.HojaCola(v) } }
+    @Test @Config(qualifiers = LARGO) fun p37_inicio_completo() { val v = vm(); foto("p37_inicio_completo") { PantallaInicio(v, 110) } }
+
     // ── Acostado ──
     @Test @Config(qualifiers = ACOSTADO) fun h10_dividida_60() { val v = vm(); escena(v, horizontal = Escena.VIDEO_LETRA); foto("h10_dividida_60") { PantallaReproductor(v) } }
     @Test @Config(qualifiers = ACOSTADO) fun h11_dividida_70_izquierda() {
