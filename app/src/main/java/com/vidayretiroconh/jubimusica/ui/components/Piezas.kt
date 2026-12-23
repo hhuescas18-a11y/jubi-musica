@@ -124,8 +124,9 @@ fun BotonOro(
             Spacer(Modifier.width(10.dp))
         }
         Text(
-            texto, color = color, fontWeight = FontWeight.Bold, fontSize = 17.sp,
-            textAlign = TextAlign.Center, maxLines = 1, overflow = TextOverflow.Ellipsis,
+            // con letra grande el texto baja a un segundo renglón en vez de cortarse
+            texto, color = color, fontWeight = FontWeight.Bold, fontSize = 17.sp, lineHeight = 20.sp,
+            textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis,
         )
     }
 }
@@ -162,7 +163,8 @@ fun BotonBorde(
         }
         Text(
             texto, color = if (activo) Jc.Texto else Jc.TextoSuave.copy(alpha = .5f),
-            fontWeight = FontWeight.SemiBold, fontSize = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
+            fontWeight = FontWeight.SemiBold, fontSize = 15.sp, lineHeight = 18.sp, textAlign = TextAlign.Center,
+            maxLines = 2, overflow = TextOverflow.Ellipsis,
         )
     }
 }

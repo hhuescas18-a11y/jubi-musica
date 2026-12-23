@@ -185,7 +185,7 @@ fun PantallaResumen(vm: AppViewModel) {
                         }
                         Spacer(Modifier.height(10.dp))
                         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                            BotonOro("Ver mi historia", Icons.Rounded.AutoAwesome, Modifier.weight(1f)) { vibrar(Toque.CLIC); historias = true }
+                            BotonOro("Mi historia", Icons.Rounded.AutoAwesome, Modifier.weight(1f)) { vibrar(Toque.CLIC); historias = true }
                             BotonBorde("Compartir", Icons.Rounded.Share, Modifier.weight(1f)) {
                                 vibrar(Toque.CLIC)
                                 alcance.launch {

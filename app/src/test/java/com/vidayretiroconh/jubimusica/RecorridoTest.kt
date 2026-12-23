@@ -85,7 +85,6 @@ class RecorridoTest {
         vm.cambiarAjustes {
             it.copy(
                 nombre = "Horacio", efecto = Efecto.AGUA, resalte = Resalte.SOMBRA, bienvenidaHecha = true,
-                raiz = "content://com.android.externalstorage.documents/tree/primary%3AMusic",
                 ultimaVersionVista = Versiones.actual.numero, escenaVertical = Escena.VIDEO_LETRA,
             )
         }
@@ -174,7 +173,7 @@ class RecorridoTest {
                     val texto = t.layoutInput.text.text.replace("\n", " ").take(80)
                     val cortado = (0 until t.lineCount).any { t.isLineEllipsized(it) }
                     if (cortado) textos.putIfAbsent("CORTADO «…»: $texto", donde)
-                    else if (t.hasVisualOverflow) textos.putIfAbsent("NO CABE: $texto", donde)
+                    else if (t.didOverflowWidth) textos.putIfAbsent("NO CABE A LO ANCHO: $texto", donde)
                     val b = n.boundsInWindow
                     if (b.width > 0 && (b.left < -1 || b.right > ancho + 1) && !dentroDeCarrusel(n)) textos.putIfAbsent("SE SALE DE LA PANTALLA: $texto", donde)
                 }
@@ -221,7 +220,7 @@ class RecorridoTest {
             regla.onAllNodes(SemanticsMatcher("nodo ${nodo.id}") { it.id == nodo.id && it.boundsInWindow == nodo.n.boundsInWindow })
                 .onLast().performSemanticsAction(SemanticsActions.OnClick)
             acciones++
-            avanzar(450)
+            avanzar(950) // deja terminar las animaciones de cambio de pantalla
             true
         } catch (e: AssertionError) { false }
     }

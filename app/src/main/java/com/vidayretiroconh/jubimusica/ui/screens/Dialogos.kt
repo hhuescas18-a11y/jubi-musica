@@ -59,15 +59,20 @@ import com.vidayretiroconh.jubimusica.ui.theme.Jc
 
 @Composable
 fun CampoTexto(valor: String, cambio: (String) -> Unit, etiqueta: String, modifier: Modifier = Modifier) {
-    OutlinedTextField(
-        value = valor, onValueChange = cambio, singleLine = true,
-        label = { Text(etiqueta, fontSize = 16.sp) },
-        textStyle = TextStyle(fontSize = 20.sp, color = Jc.Texto),
-        keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
-        shape = RoundedCornerShape(16.dp),
-        colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = Jc.Oro, unfocusedBorderColor = Jc.Linea, cursorColor = Jc.Oro, focusedLabelColor = Jc.Oro),
-        modifier = modifier.fillMaxWidth(),
-    )
+    // La etiqueta va arriba como texto aparte (no flotando dentro del borde): dentro de las ventanas de diálogo
+    // la etiqueta flotante obligaba a medir y volver a medir sin parar.
+    Column(modifier.fillMaxWidth()) {
+        Text(etiqueta, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = Jc.OroClaro, modifier = Modifier.padding(start = 4.dp, bottom = 6.dp))
+        OutlinedTextField(
+            value = valor, onValueChange = cambio, singleLine = true,
+            placeholder = { Text(etiqueta, fontSize = 18.sp, color = Jc.TextoSuave.copy(alpha = .6f)) },
+            textStyle = TextStyle(fontSize = 20.sp, color = Jc.Texto),
+            keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
+            shape = RoundedCornerShape(16.dp),
+            colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = Jc.Oro, unfocusedBorderColor = Jc.Linea, cursorColor = Jc.Oro),
+            modifier = Modifier.fillMaxWidth(),
+        )
+    }
 }
 
 /** Crear o editar una carpeta: nombre, color y emoji. */
