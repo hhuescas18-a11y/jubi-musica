@@ -16,6 +16,8 @@ import androidx.compose.animation.SizeTransform
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -86,6 +88,7 @@ import androidx.compose.material.icons.rounded.ScreenRotation
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.Shuffle
+import androidx.compose.material.icons.rounded.Speed
 import androidx.compose.material.icons.rounded.SkipNext
 import androidx.compose.material.icons.rounded.SkipPrevious
 import androidx.compose.material.icons.rounded.TouchApp
@@ -130,6 +133,10 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.positionChange
@@ -160,7 +167,7 @@ import com.vidayretiroconh.jubimusica.data.Ajustes
 import com.vidayretiroconh.jubimusica.data.Cancion
 import com.vidayretiroconh.jubimusica.data.Escena
 import com.vidayretiroconh.jubimusica.data.Letra
-import com.vidayretiroconh.jubimusica.data.Ondas
+import com.vidayretiroconh.jubimusica.data.Resalte
 import com.vidayretiroconh.jubimusica.playback.Reproductor
 import com.vidayretiroconh.jubimusica.ui.AppViewModel
 import com.vidayretiroconh.jubimusica.ui.EstadoReproduccion
@@ -208,6 +215,8 @@ fun PantallaReproductor(vm: AppViewModel) {
     val a by vm.ajustes.collectAsState()
     val buscando by vm.buscandoLetra.collectAsState()
     val dormirEn by vm.dormirEn.collectAsState()
+    val velocidad by vm.velocidad.collectAsState()
+    var hojaVelocidad by remember { mutableStateOf(false) }
     val c = r.cancion?.let { rc -> e.canciones.firstOrNull { it.id == rc.id } ?: rc }
     val vibrar = LocalVibrar.current
     val ctx = LocalContext.current
@@ -277,12 +286,12 @@ fun PantallaReproductor(vm: AppViewModel) {
     var indicador by remember { mutableStateOf<Pair<Lado, Float>?>(null) }
     var indicadorMarca by remember { mutableLongStateOf(0L) }
     LaunchedEffect(indicadorMarca) { if (indicadorMarca > 0) { delay(900); indicador = null } }
+    LaunchedEffect(zoom) { if (zoom > 1.02f) { zoomVisible = true; delay(2500); zoomVisible = false } else zoomVisible = false }
 
-    // Luz ambiental: colores de las orillas del video
-    var luzArriba by remember { mutableStateOf(Jc.Fondo) }
-    var luzAbajo by remember { mutableStateOf(Jc.Fondo) }
-    val luzA by animateColorAsState(if (a.luzAmbiental && c?.esVideo == true) luzArriba else Jc.Fondo, tween(900), label = "la")
-    val luzB by animateColorAsState(if (a.luzAmbiental && c?.esVideo == true) luzAbajo else Jc.Fondo, tween(900), label = "lb")
+    // Luz ambiental: una imagen diminuta del video que se derrama, difuminada, alrededor
+    val luz = remember { LuzVideo() }
+    // El aviso del zoom se esconde solo a los 2.5 segundos
+    var zoomVisible by remember { mutableStateOf(false) }
 
     val audio = remember { ctx.getSystemService(AudioManager::class.java) }
     var volumenFr by remember { mutableFloatStateOf(0f) }
@@ -309,12 +318,12 @@ fun PantallaReproductor(vm: AppViewModel) {
     }
 
     // El video se crea una sola vez y se mueve entre escenas sin parpadear
-    val alColor: (Color, Color) -> Unit = { arriba, abajo -> luzArriba = arriba; luzAbajo = abajo }
-    val video = remember { movableContentOf { m: Modifier, conLuz: Boolean, llenar: Boolean -> VideoJubi(m, if (conLuz) alColor else null, llenar) } }
+    val video = remember { movableContentOf { m: Modifier, conLuz: Boolean, llenar: Boolean -> VideoJubi(m, if (conLuz) luz else null, llenar) } }
+    val aspecto = rememberAspectoVideo()
 
     Box(
         Modifier.fillMaxSize()
-            .background(Brush.verticalGradient(listOf(lerp(Jc.Fondo, luzA, .55f), Jc.Fondo, lerp(Jc.Fondo, luzB, .55f))))
+            .background(Jc.Fondo)
             .then(if (a.pantallaCompleta) Modifier else Modifier.windowInsetsPadding(WindowInsets.systemBars))
             .pointerInput(a.dobleToque, a.saltoSeg, mostrar, bloqueado) {
                 if (bloqueado) return@pointerInput
@@ -382,7 +391,7 @@ fun PantallaReproductor(vm: AppViewModel) {
                             a.luzAmbiental, llenar,
                         )
                     } else {
-                        PortadaConOndas(c, a.ondas, r.sonando, grande, horizontal)
+                        PortadaConOndas(c, a, r.sonando, grande, horizontal)
                     }
                 }
             }
@@ -390,19 +399,45 @@ fun PantallaReproductor(vm: AppViewModel) {
                 VistaLetra(
                     letra = letra, posMs = r.posicionMs, escala = a.tamanoLetraCancion,
                     buscando = buscando, sinDatos = a.sinInternet, padArriba = pa, padAbajo = pb,
-                    centrada = centrada, tocarSalta = a.tocarLetraSalta, modifier = m,
+                    centrada = centrada, tocarSalta = a.tocarLetraSalta, resalte = a.resalte, fuerza = a.resalteFuerza, modifier = m,
                     alTocarLinea = { vm.irA(it); vibrar(Toque.LIGERO) },
                     alBuscar = { vm.buscarLetra(c.id) },
                     alSincronizar = { vm.ir(Pantalla.Sincronizar(c.id)) },
                 )
             }
 
+            // ── 0. Luz ambiental ──
+            if (c.esVideo && a.luzAmbiental && escena != Escena.SOLO_LETRA) {
+                LuzAmbiental(luz, a.luzIntensidad, Modifier.matchParentSize())
+            }
+            // Solo video y Con subtítulo: del tamaño justo hasta cubrir el 100 % de la pantalla
+            val videoAjustable: @Composable () -> Unit = {
+                if (!c.esVideo) visual(Modifier.fillMaxSize(), true, false)
+                else BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    val ar = aspecto.coerceIn(.3f, 3f)
+                    val f = if (horizontal) a.videoSoloH else a.videoSoloV
+                    when {
+                        f <= 0f -> visual(Modifier.fillMaxSize(), true, false)
+                        horizontal -> {
+                            val natural = maxHeight * ar
+                            val ancho = maxOf(natural, maxWidth * f).coerceAtMost(maxWidth)
+                            visual(Modifier.width(ancho).fillMaxHeight(), true, ancho > natural + 1.dp)
+                        }
+                        else -> {
+                            val natural = maxWidth / ar
+                            val alto = maxOf(natural, maxHeight * f).coerceAtMost(maxHeight)
+                            visual(Modifier.fillMaxWidth().height(alto), true, alto > natural + 1.dp)
+                        }
+                    }
+                }
+            }
+
             // ── 1. La escena ──
             when (escena) {
-                Escena.SOLO_VIDEO -> visual(Modifier.fillMaxSize(), true, false)
+                Escena.SOLO_VIDEO -> videoAjustable()
                 Escena.SUBTITULO -> {
-                    visual(Modifier.fillMaxSize(), true, false)
-                    Subtitulo(letra, r.posicionMs, a.tamanoLetraCancion, padAbajo, Modifier.align(Alignment.BottomCenter))
+                    videoAjustable()
+                    Subtitulo(letra, r.posicionMs, a.tamanoLetraCancion, padAbajo, a.resalte, a.resalteFuerza, Modifier.align(Alignment.BottomCenter))
                 }
                 Escena.SOLO_LETRA -> {
                     // de fondo, el video o la portada borrosos y oscurecidos
@@ -410,7 +445,7 @@ fun PantallaReproductor(vm: AppViewModel) {
                         video(Modifier.fillMaxSize().blur(28.dp).graphicsLayer { alpha = .55f }, false, true)
                         Box(Modifier.matchParentSize().background(Color.Black.copy(alpha = .35f)))
                     } else PortadaDeFondo(c)
-                    FondoMusical(a.ondas, r.sonando, Modifier.matchParentSize())
+                    FondoMusical(a, r.sonando, Modifier.matchParentSize())
                     vistaLetra(Modifier.fillMaxSize(), true, padArriba, padAbajo)
                 }
                 Escena.VIDEO_LETRA -> if (horizontal) {
@@ -422,6 +457,7 @@ fun PantallaReproductor(vm: AppViewModel) {
                                 // En pantalla dividida, los controles viven solo sobre el video
                                 Paneles(
                                     vm, r, c, a, horizontal = true, mostrar = mostrar, dormirEn = dormirEn,
+                                    velocidad = velocidad, alVelocidad = { hojaVelocidad = true },
                                     alTocar = { tocado() }, alOcultar = { mostrar = false },
                                     alVista = { hojaVista = true }, alMenu = { menu = true },
                                     alGirar = { giroFijo = true; girar(actividad, horizontal) },
@@ -432,7 +468,7 @@ fun PantallaReproductor(vm: AppViewModel) {
                         }
                         val ladoLetra: @Composable () -> Unit = {
                             Box(Modifier.weight(1f - pv).fillMaxHeight().background(Color.Black.copy(alpha = .25f))) {
-                                FondoMusical(a.ondas, r.sonando, Modifier.matchParentSize())
+                                FondoMusical(a, r.sonando, Modifier.matchParentSize())
                                 vistaLetra(Modifier.fillMaxSize(), false, 8.dp, 8.dp)
                             }
                         }
@@ -442,12 +478,12 @@ fun PantallaReproductor(vm: AppViewModel) {
                     Column(Modifier.fillMaxSize()) {
                         val alturaVideo = if (a.videoVertical <= 0f) {
                             Modifier.fillMaxWidth().then(if (c.esVideo) Modifier.aspectRatio(16f / 9f) else Modifier.fillMaxHeight(.42f))
-                        } else Modifier.fillMaxWidth().fillMaxHeight(a.videoVertical.coerceIn(.2f, .75f))
+                        } else Modifier.fillMaxWidth().fillMaxHeight(a.videoVertical.coerceIn(.2f, .9f))
                         if (c.esVideo) Spacer(Modifier.height(if (a.videoVertical <= 0f) padArriba else 0.dp))
                         // con más espacio que su tamaño natural, el video llena su caja recortando los lados (como TikTok)
                         visual(alturaVideo, false, a.videoVertical >= .3f)
                         Box(Modifier.weight(1f).fillMaxWidth()) {
-                            FondoMusical(a.ondas, r.sonando, Modifier.matchParentSize())
+                            FondoMusical(a, r.sonando, Modifier.matchParentSize())
                             vistaLetra(Modifier.fillMaxSize(), true, 4.dp, padAbajo)
                         }
                     }
@@ -466,9 +502,12 @@ fun PantallaReproductor(vm: AppViewModel) {
             // Indicador de volumen o brillo
             indicador?.let { (lado, valor) -> IndicadorGesto(lado, valor, Modifier.align(Alignment.Center)) }
             // Zoom activo
-            if (zoom > 1.02f && c.esVideo) {
+            AnimatedVisibility(
+                (zoomVisible || mostrar) && zoom > 1.02f && c.esVideo && !bloqueado,
+                Modifier.align(Alignment.TopCenter), enter = fadeIn(tween(200)), exit = fadeOut(tween(450)),
+            ) {
                 Row(
-                    Modifier.align(Alignment.TopCenter).windowInsetsPadding(WindowInsets.displayCutout).padding(top = if (mostrar) 120.dp else 16.dp)
+                    Modifier.windowInsetsPadding(WindowInsets.displayCutout).padding(top = if (mostrar) 120.dp else 16.dp)
                         .cristal(RoundedCornerShape(50)).clickable { zoom = 1f; desX = 0f; desY = 0f; vibrar(Toque.LIGERO) }
                         .padding(horizontal = 14.dp, vertical = 6.dp),
                     verticalAlignment = Alignment.CenterVertically,
@@ -483,6 +522,7 @@ fun PantallaReproductor(vm: AppViewModel) {
             if (!dividida) {
                 Paneles(
                     vm, r, c, a, horizontal = horizontal, mostrar = mostrar, dormirEn = dormirEn,
+                    velocidad = velocidad, alVelocidad = { hojaVelocidad = true },
                     alTocar = { tocado() }, alOcultar = { mostrar = false },
                     alVista = { hojaVista = true }, alMenu = { menu = true },
                     alGirar = { giroFijo = true; girar(actividad, horizontal) },
@@ -503,29 +543,9 @@ fun PantallaReproductor(vm: AppViewModel) {
                 ) { Icon(Icons.Rounded.KeyboardArrowUp, "Mostrar controles", tint = Jc.OroClaro.copy(alpha = .8f), modifier = Modifier.size(28.dp)) }
             }
 
-            // ── 4. Candado ──
-            if (bloqueado) {
-                Box(
-                    Modifier.fillMaxSize().pointerInput(Unit) {
-                        detectTapGestures(
-                            onTap = { verCandado = System.currentTimeMillis() },
-                            onLongPress = { bloqueado = false; vibrar(Toque.EXITO); tocado() },
-                        )
-                    },
-                ) {
-                    var visibleCandado by remember { mutableStateOf(true) }
-                    LaunchedEffect(verCandado) { visibleCandado = true; delay(2500); visibleCandado = false }
-                    AnimatedVisibility(visibleCandado, Modifier.align(Alignment.TopCenter).padding(top = 30.dp), enter = fadeIn(), exit = fadeOut()) {
-                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            Box(Modifier.size(64.dp).cristal(CircleShape, activo = true), contentAlignment = Alignment.Center) {
-                                Icon(Icons.Rounded.Lock, null, tint = Jc.OroClaro, modifier = Modifier.size(30.dp))
-                            }
-                            Spacer(Modifier.height(8.dp))
-                            Text("Pantalla bloqueada · mantén presionado para desbloquear", fontSize = 13.sp, color = Jc.Texto,
-                                modifier = Modifier.cristal(RoundedCornerShape(50)).padding(horizontal = 12.dp, vertical = 5.dp))
-                        }
-                    }
-                }
+            // ── 4. Candado: se mantiene presionado 2.5 s; un anillo se llena para que sepas cuánto falta ──
+            if (bloqueado) Candado(verCandado, alTocar = { verCandado = System.currentTimeMillis() }) {
+                bloqueado = false; vibrar(Toque.EXITO); tocado()
             }
         }
     }
@@ -543,6 +563,8 @@ fun PantallaReproductor(vm: AppViewModel) {
         val hoja = rememberModalBottomSheetState(skipPartiallyExpanded = true)
         ModalBottomSheet(onDismissRequest = { menu = false; tocado() }, sheetState = hoja, containerColor = Jc.Fondo2) {
             Column(Modifier.verticalScroll(rememberScrollState()).navigationBarsPadding().padding(horizontal = 20.dp).padding(bottom = 18.dp)) {
+                OpcionMenu(Icons.Rounded.Speed, "Velocidad de reproducción · ${formatoVelocidad(velocidad)}") { menu = false; hojaVelocidad = true }
+                Spacer(Modifier.height(10.dp))
                 TituloHoja("Temporizador para dormir")
                 Text("En la Tanda 3 llega el temporizador completo que diseñamos.", fontSize = 13.sp, color = Jc.TextoSuave)
                 Spacer(Modifier.height(8.dp))
@@ -577,6 +599,13 @@ fun PantallaReproductor(vm: AppViewModel) {
             }
         }
     }
+    // ── Hoja: Velocidad ──
+    if (hojaVelocidad) {
+        val hoja = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+        ModalBottomSheet(onDismissRequest = { hojaVelocidad = false; tocado() }, sheetState = hoja, containerColor = Jc.Fondo2) {
+            PanelVelocidad(velocidad, a.tonoNatural, vm)
+        }
+    }
     if (aCarpeta && c != null) DialogoElegirCarpeta(
         e.carpetas, { aCarpeta = false }, { vm.agregarACarpeta(it, listOf(c.id)) }, { aCarpeta = false; crearCon = true },
     )
@@ -588,14 +617,13 @@ private fun girar(actividad: Activity?, horizontal: Boolean) {
         if (horizontal) ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT else ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
 }
 
-@Composable
-private fun TituloHoja(t: String) = Text(t, fontSize = 16.sp, fontWeight = FontWeight.Bold, color = Jc.OroClaro, modifier = Modifier.padding(bottom = 4.dp))
 
 // ───────────────────────── paneles (arriba y abajo) ─────────────────────────
 
 @Composable
 private fun BoxScope.Paneles(
     vm: AppViewModel, r: EstadoReproduccion, c: Cancion, a: Ajustes, horizontal: Boolean, mostrar: Boolean, dormirEn: Long?,
+    velocidad: Float, alVelocidad: () -> Unit,
     alTocar: () -> Unit, alOcultar: () -> Unit, alVista: () -> Unit, alMenu: () -> Unit, alGirar: () -> Unit, alBloquear: () -> Unit,
     alAltoArriba: (Int) -> Unit, alAltoAbajo: (Int) -> Unit,
 ) {
@@ -623,6 +651,10 @@ private fun BoxScope.Paneles(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     if (c.artista.isNotBlank()) Text(c.artista, fontSize = 13.sp, color = Jc.Oro, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
                     if (dormirEn != null) { Spacer(Modifier.width(6.dp)); Pildora("🌙", Jc.OroClaro) }
+                    if (velocidad != 1f) {
+                        Spacer(Modifier.width(6.dp))
+                        Pildora(formatoVelocidad(velocidad), Jc.OroClaro, Modifier.clip(RoundedCornerShape(50)).clickable { vibrar(Toque.CLIC); alVelocidad() })
+                    }
                 }
             }
             if (c.esVideo) BotonBarra(Icons.Rounded.LockOpen, "Bloquear la pantalla", 24.dp) { vibrar(Toque.CLIC); alBloquear() }
@@ -734,16 +766,109 @@ private fun Controles(vm: AppViewModel, r: EstadoReproduccion, c: Cancion, a: Aj
 
 // ───────────────────────── video, portada, letra ─────────────────────────
 
-/**
- * El video vive en un TextureView: se puede mover, achicar, difuminar y acercar sin fallas.
- * Si [alColor] no es nulo, cada medio segundo lee los colores de las orillas (luz ambiental).
- */
 /** Solo para las fotos automáticas de revisión (el simulador no puede dibujar video real). */
 object ModoCaptura { @Volatile var activo = false }
 
+/**
+ * Luz ambiental: una copia diminuta (32×18) del video que se actualiza 12 veces por segundo
+ * y se derrama, suave y difuminada, sobre lo negro alrededor del video.
+ */
+class LuzVideo {
+    val ancho = 32
+    val alto = 18
+    private val meta = FloatArray(ancho * alto * 3)
+    private val actual = FloatArray(ancho * alto * 3)
+    private val pix = IntArray(ancho * alto)
+    val imagen: Bitmap = Bitmap.createBitmap(ancho, alto, Bitmap.Config.ARGB_8888)
+    var hayImagen = false; private set
+
+    fun recibir(b: Bitmap) {
+        b.getPixels(pix, 0, ancho, 0, 0, ancho, alto)
+        for (i in pix.indices) {
+            val c = pix[i]
+            meta[i * 3] = ((c shr 16) and 255) / 255f
+            meta[i * 3 + 1] = ((c shr 8) and 255) / 255f
+            meta[i * 3 + 2] = (c and 255) / 255f
+        }
+        if (!hayImagen) { meta.copyInto(actual); hayImagen = true }
+    }
+
+    /** Se acerca poco a poco a la imagen nueva (así la luz cambia sin brincos). */
+    fun avanzar(dt: Float) {
+        if (!hayImagen) return
+        val k = (dt * 5f).coerceIn(0f, 1f)
+        for (i in actual.indices) actual[i] += (meta[i] - actual[i]) * k
+        for (i in pix.indices) {
+            val r = (actual[i * 3] * 255).toInt().coerceIn(0, 255)
+            val g = (actual[i * 3 + 1] * 255).toInt().coerceIn(0, 255)
+            val bb = (actual[i * 3 + 2] * 255).toInt().coerceIn(0, 255)
+            pix[i] = (0xFF shl 24) or (r shl 16) or (g shl 8) or bb
+        }
+        imagen.setPixels(pix, 0, ancho, 0, 0, ancho, alto)
+    }
+
+    /** Para las fotos de revisión: colores parecidos al video de muestra. */
+    fun muestra() {
+        val tmp = Bitmap.createBitmap(ancho, alto, Bitmap.Config.ARGB_8888)
+        for (x in 0 until ancho) for (y in 0 until alto) {
+            val f = x / (ancho - 1f)
+            val c = when {
+                f < .5f -> lerp(Color(0xFF2B4BD0), Color(0xFFD06A2B), f * 2f)
+                else -> lerp(Color(0xFFD06A2B), Color(0xFF1FB06A), (f - .5f) * 2f)
+            }
+            tmp.setPixel(x, y, c.toArgb())
+        }
+        recibir(tmp); avanzar(1f)
+    }
+}
+
+@Composable
+private fun LuzAmbiental(luz: LuzVideo, intensidad: Float, modifier: Modifier) {
+    var cuadro by remember { mutableIntStateOf(0) }
+    LaunchedEffect(luz) {
+        if (ModoCaptura.activo) luz.muestra()
+        var antes = 0L
+        while (true) withFrameNanos { n ->
+            val dt = if (antes == 0L) .016f else ((n - antes) / 1e9f).coerceIn(0f, .1f)
+            antes = n
+            luz.avanzar(dt); cuadro++
+        }
+    }
+    val k = intensidad.coerceIn(0f, 1f)
+    Canvas(modifier.then(if (android.os.Build.VERSION.SDK_INT >= 31) Modifier.blur(36.dp) else Modifier)) {
+        if (cuadro < 0 || !luz.hayImagen) return@Canvas
+        drawImage(
+            luz.imagen.asImageBitmap(), dstSize = androidx.compose.ui.unit.IntSize(size.width.toInt(), size.height.toInt()),
+            alpha = (.35f + .65f * k) * k, filterQuality = androidx.compose.ui.graphics.FilterQuality.High,
+        )
+        // orillas de la pantalla un poco más oscuras: la luz parece salir del video
+        drawRect(Brush.radialGradient(listOf(Color.Transparent, Color.Black.copy(alpha = .45f)), center, maxOf(size.width, size.height) * .75f))
+    }
+}
+
+/** Proporción real del video que suena (ancho / alto). */
+@Composable
+private fun rememberAspectoVideo(): Float {
+    val ctx = LocalContext.current
+    var ar by remember { mutableFloatStateOf(16f / 9f) }
+    if (!ModoCaptura.activo) DisposableEffect(Unit) {
+        val p = Reproductor.obtener(ctx)
+        fun leer(v: androidx.media3.common.VideoSize) { if (v.width > 0 && v.height > 0) ar = v.width * v.pixelWidthHeightRatio / v.height }
+        leer(p.videoSize)
+        val oyente = object : Player.Listener { override fun onVideoSizeChanged(videoSize: androidx.media3.common.VideoSize) = leer(videoSize) }
+        p.addListener(oyente)
+        onDispose { p.removeListener(oyente) }
+    }
+    return ar
+}
+
+/**
+ * El video vive en un TextureView: se puede mover, achicar, difuminar y acercar sin fallas.
+ * Si [luz] no es nulo, 12 veces por segundo copia una imagen diminuta del video (luz ambiental).
+ */
 @androidx.annotation.OptIn(UnstableApi::class)
 @Composable
-private fun VideoJubi(modifier: Modifier, alColor: ((Color, Color) -> Unit)?, llenar: Boolean = false) {
+private fun VideoJubi(modifier: Modifier, luz: LuzVideo?, llenar: Boolean = false) {
     if (ModoCaptura.activo) {
         Box(modifier, contentAlignment = Alignment.Center) {
             Box(
@@ -755,7 +880,6 @@ private fun VideoJubi(modifier: Modifier, alColor: ((Color, Color) -> Unit)?, ll
         return
     }
     var vista by remember { mutableStateOf<PlayerView?>(null) }
-    val color by rememberUpdatedState(alColor)
     AndroidView(
         modifier = modifier,
         factory = { ctx ->
@@ -771,33 +895,24 @@ private fun VideoJubi(modifier: Modifier, alColor: ((Color, Color) -> Unit)?, ll
         },
         onRelease = { it.player = null; vista = null },
     )
-    LaunchedEffect(vista, alColor != null) {
-        if (alColor == null) return@LaunchedEffect
+    LaunchedEffect(vista, luz) {
+        if (luz == null) return@LaunchedEffect
+        val copia = Bitmap.createBitmap(luz.ancho, luz.alto, Bitmap.Config.ARGB_8888)
         while (true) {
-            delay(500)
+            delay(83)
             val tv = vista?.videoSurfaceView as? TextureView ?: continue
             if (!tv.isAvailable) continue
-            val b: Bitmap = runCatching { tv.getBitmap(16, 9) }.getOrNull() ?: continue
-            fun prom(filas: IntRange): Color {
-                var rr = 0f; var gg = 0f; var bb = 0f; var n = 0
-                for (y in filas) for (x in 0 until b.width) {
-                    val p = b.getPixel(x, y)
-                    rr += android.graphics.Color.red(p); gg += android.graphics.Color.green(p); bb += android.graphics.Color.blue(p); n++
-                }
-                if (n == 0) return Jc.Fondo
-                return Color(rr / n / 255f, gg / n / 255f, bb / n / 255f)
-            }
-            color?.invoke(prom(0..1), prom(b.height - 2 until b.height))
-            b.recycle()
+            val b = runCatching { tv.getBitmap(copia) }.getOrNull() ?: continue
+            luz.recibir(b)
         }
     }
 }
 
 /** Portada para canciones sin video, con las ondas de la música detrás. */
 @Composable
-private fun BoxScope.PortadaConOndas(c: Cancion, ondas: Ondas, sonando: Boolean, grande: Boolean, horizontal: Boolean) {
+private fun BoxScope.PortadaConOndas(c: Cancion, a: Ajustes, sonando: Boolean, grande: Boolean, horizontal: Boolean) {
     PortadaDeFondo(c)
-    FondoMusical(ondas, sonando, Modifier.matchParentSize())
+    FondoMusical(a, sonando, Modifier.matchParentSize())
     val latido by animateFloatAsState(if (sonando) 1f else .94f, tween(600), label = "latido")
     if (grande) {
         if (horizontal) {
@@ -840,14 +955,15 @@ private fun BoxScope.PortadaDeFondo(c: Cancion) {
 
 /** Letra encima del video, estilo cine: el renglón actual y el siguiente, sin encimarse. */
 @Composable
-private fun Subtitulo(letra: Letra?, posMs: Long, escala: Float, padAbajo: Dp, modifier: Modifier) {
+private fun Subtitulo(letra: Letra?, posMs: Long, escala: Float, padAbajo: Dp, resalte: Resalte, fuerza: Float, modifier: Modifier) {
     val l = letra?.takeIf { it.sincronizada && it.lineas.isNotEmpty() } ?: return
     val i = l.indiceEn(posMs)
     val actual = l.lineas.getOrNull(i)?.texto.orEmpty()
     val siguiente = l.lineas.getOrNull(i + 1)?.texto.orEmpty()
     val sombra = Shadow(Color.Black, Offset(0f, 3f), 12f)
+    val acento = Jc.Oro
     Column(
-        modifier.fillMaxWidth().padding(bottom = padAbajo + 10.dp).padding(horizontal = 26.dp),
+        modifier.fillMaxWidth().padding(bottom = padAbajo + 10.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         AnimatedContent(
@@ -859,31 +975,45 @@ private fun Subtitulo(letra: Letra?, posMs: Long, escala: Float, padAbajo: Dp, m
             contentAlignment = Alignment.BottomCenter,
             label = "sub",
         ) { t ->
-            if (t.isNotBlank()) Text(
-                t, textAlign = TextAlign.Center, fontWeight = FontWeight.Bold, fontFamily = Titulos,
-                style = TextStyle(fontSize = (24 * escala).sp, lineHeight = (31 * escala).sp, color = Jc.OroClaro, shadow = sombra),
-                modifier = Modifier.clip(RoundedCornerShape(14.dp)).background(Color.Black.copy(alpha = .42f)).padding(horizontal = 14.dp, vertical = 6.dp),
-            ) else Spacer(Modifier.height(1.dp))
+            if (t.isNotBlank()) Box(
+                Modifier.fillMaxWidth().drawBehind {
+                    if (resalte == Resalte.SOMBRA || resalte == Resalte.RESPLANDOR) {
+                        val alto = size.height * .62f
+                        dibujarResalte(resalte, fuerza, Offset(size.width * .1f, (size.height - alto) / 2), Size(size.width * .8f, alto), acento)
+                    }
+                },
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    t, textAlign = TextAlign.Center, fontWeight = FontWeight.Bold, fontFamily = Titulos,
+                    style = TextStyle(fontSize = (24 * escala).sp, lineHeight = (31 * escala).sp, color = Jc.OroClaro, shadow = sombra),
+                    modifier = Modifier.padding(horizontal = 26.dp)
+                        .drawBehind { if (resalte == Resalte.CAPSULA) dibujarResalte(resalte, fuerza, Offset.Zero, size, acento) }
+                        .padding(horizontal = 14.dp, vertical = 6.dp),
+                )
+            } else Spacer(Modifier.height(1.dp))
         }
         if (siguiente.isNotBlank()) {
             Spacer(Modifier.height(6.dp))
             Text(
                 siguiente, textAlign = TextAlign.Center, fontWeight = FontWeight.Medium,
                 style = TextStyle(fontSize = (16 * escala).sp, color = Color.White.copy(alpha = .75f), shadow = sombra),
+                modifier = Modifier.padding(horizontal = 26.dp),
             )
         }
     }
 }
 
 /**
- * La letra que avanza sola: la línea actual se ilumina y crece.
+ * La letra que avanza sola. La línea que se canta queda SIEMPRE en medio: arriba la que ya pasó,
+ * abajo la que sigue. Si el espacio es muy chico (video muy grande), cambia a modo compacto:
+ * exactamente 3 líneas que se acomodan solas a la altura disponible.
  * Solo el texto responde al toque; tocar a los lados muestra los controles.
- * El tamaño se ajusta solo al ancho disponible (en pantalla dividida no "agandalla").
  */
 @Composable
 private fun VistaLetra(
     letra: Letra?, posMs: Long, escala: Float, buscando: Boolean, sinDatos: Boolean,
-    padArriba: Dp, padAbajo: Dp, centrada: Boolean, tocarSalta: Boolean, modifier: Modifier,
+    padArriba: Dp, padAbajo: Dp, centrada: Boolean, tocarSalta: Boolean, resalte: Resalte, fuerza: Float, modifier: Modifier,
     alTocarLinea: (Long) -> Unit, alBuscar: () -> Unit, alSincronizar: () -> Unit,
 ) {
     if (letra == null || letra.lineas.isEmpty()) {
@@ -906,42 +1036,63 @@ private fun VistaLetra(
         return
     }
 
-    BoxWithConstraints(
-        modifier.padding(top = padArriba, bottom = padAbajo)
+    BoxWithConstraints(modifier) {
+        val auto = (maxWidth.value / 400f).coerceIn(.6f, 1f)
+        val base = 23f * escala * auto
+        // ¿Cabe la lista normal? Si no caben ~5 líneas, modo compacto de 3 líneas.
+        val compacto = letra.sincronizada && maxHeight < (base * 1.35f * 5.6f).dp + 40.dp
+        // en modo compacto, si los controles taparían casi todo, la letra se queda en su lugar (los controles se esconden solos)
+        val pb = if (compacto && maxHeight - padArriba - padAbajo < 64.dp) 4.dp else padAbajo
+        val pa = if (compacto && maxHeight - padArriba - pb < 64.dp) 4.dp else padArriba
+        val marco = Modifier.fillMaxSize().padding(top = pa, bottom = pb)
             // orillas que se desvanecen (arriba y abajo), como en los reproductores premium
             .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
             .drawWithContent {
                 drawContent()
                 drawRect(
-                    Brush.verticalGradient(0f to Color.Transparent, .09f to Color.Black, .86f to Color.Black, 1f to Color.Transparent),
+                    Brush.verticalGradient(0f to Color.Transparent, (if (compacto) .04f else .09f) to Color.Black, (if (compacto) .96f else .88f) to Color.Black, 1f to Color.Transparent),
                     blendMode = BlendMode.DstIn,
                 )
-            },
-    ) {
-        // tamaño automático según el ancho: una pantalla angosta usa letra más chica
-        val auto = (maxWidth.value / 400f).coerceIn(.6f, 1f)
-        val base = 23f * escala * auto
+            }
+        if (compacto) LetraCompacta(letra, posMs, base, centrada, tocarSalta, resalte, fuerza, marco, alTocarLinea)
+        else LetraLista(letra, posMs, base, auto, centrada, tocarSalta, resalte, fuerza, marco, alTocarLinea, alSincronizar)
+    }
+}
+
+@Composable
+private fun LetraLista(
+    letra: Letra, posMs: Long, base: Float, auto: Float, centrada: Boolean, tocarSalta: Boolean,
+    resalte: Resalte, fuerza: Float, modifier: Modifier, alTocarLinea: (Long) -> Unit, alSincronizar: () -> Unit,
+) {
+    BoxWithConstraints(modifier) {
         val estado = rememberLazyListState()
         val actual = letra.indiceEn(posMs)
         var pausaHasta by remember { mutableLongStateOf(0L) }
         var autoMoviendo by remember { mutableStateOf(false) }
+        val mitad = maxHeight / 2
+        val densidad = LocalDensity.current
+        val acento = Jc.Oro
 
         LaunchedEffect(estado.isScrollInProgress) {
             if (estado.isScrollInProgress && !autoMoviendo) pausaHasta = System.currentTimeMillis() + 4000
         }
-        LaunchedEffect(actual, letra) {
-            if (!letra.sincronizada || actual < 0) return@LaunchedEffect
+        // La línea que se canta se lleva al centro exacto
+        LaunchedEffect(actual, letra, maxHeight) {
+            if (!letra.sincronizada) return@LaunchedEffect
             val espera = pausaHasta - System.currentTimeMillis()
             if (espera > 0) delay(espera)
             autoMoviendo = true
-            runCatching { estado.animateScrollToItem((actual - 2).coerceAtLeast(0)) }
+            val i = actual.coerceAtLeast(0) + (if (!letra.sincronizada) 1 else 0)
+            val altoItem = estado.layoutInfo.visibleItemsInfo.firstOrNull { it.index == i }?.size
+                ?: with(densidad) { (base * 1.16f * 1.28f).dp.roundToPx() + 6.dp.roundToPx() }
+            runCatching { estado.animateScrollToItem(i, altoItem / 2) }
             autoMoviendo = false
         }
 
         LazyColumn(
             state = estado,
             modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(start = 22.dp, end = 22.dp, top = 18.dp, bottom = maxHeight * .55f),
+            contentPadding = PaddingValues(start = 22.dp, end = 22.dp, top = if (letra.sincronizada) mitad else 18.dp, bottom = mitad),
             verticalArrangement = Arrangement.spacedBy((10 * auto).dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
@@ -960,9 +1111,14 @@ private fun VistaLetra(
                     tween(350), label = "c",
                 )
                 val tam by animateFloatAsState(if (esActual) 1.16f else 1f, tween(380), label = "t")
+                val luzResalte by animateFloatAsState(if (esActual) fuerza else 0f, tween(420), label = "r")
                 // la fila ocupa el ancho, pero solo el texto es tocable
                 Box(
-                    Modifier.widthIn(max = 640.dp).fillMaxWidth(),
+                    Modifier.widthIn(max = 640.dp).fillMaxWidth().drawBehind {
+                        if (luzResalte > .01f && (resalte == Resalte.SOMBRA || resalte == Resalte.RESPLANDOR)) {
+                            dibujarResalte(resalte, luzResalte, Offset(size.width * .04f, 0f), Size(size.width * .92f, size.height), acento)
+                        }
+                    },
                     contentAlignment = if (centrada) Alignment.Center else Alignment.CenterStart,
                 ) {
                     Text(
@@ -973,12 +1129,191 @@ private fun VistaLetra(
                         color = color,
                         textAlign = if (centrada) TextAlign.Center else TextAlign.Start,
                         style = TextStyle(shadow = Shadow(Color.Black.copy(alpha = .55f), Offset(0f, 2f), 10f)),
-                        modifier = Modifier.clip(RoundedCornerShape(10.dp))
+                        modifier = Modifier
+                            .drawBehind { if (luzResalte > .01f && resalte == Resalte.CAPSULA) dibujarResalte(resalte, luzResalte, Offset.Zero, size, acento) }
+                            .clip(RoundedCornerShape(12.dp))
                             .then(if (letra.sincronizada && tocarSalta) Modifier.clickable { alTocarLinea(l.tiempoMs) } else Modifier)
-                            .padding(vertical = 3.dp, horizontal = 6.dp),
+                            .padding(vertical = 4.dp, horizontal = 10.dp),
                     )
                 }
             }
+        }
+    }
+}
+
+/** Modo compacto: 3 líneas exactas (la que pasó, la que se canta en medio y la que sigue), del tamaño que quepa. */
+@Composable
+private fun LetraCompacta(
+    letra: Letra, posMs: Long, base: Float, centrada: Boolean, tocarSalta: Boolean,
+    resalte: Resalte, fuerza: Float, modifier: Modifier, alTocarLinea: (Long) -> Unit,
+) {
+    val actual = letra.indiceEn(posMs)
+    val acento = Jc.Oro
+    BoxWithConstraints(modifier.padding(horizontal = 16.dp)) {
+        // alto de cada renglón: la de en medio un poco más grande; cada una puede usar 2 renglones
+        val unidad = maxHeight.value / (1f + 1.25f + 1f)
+        val chica = minOf(base, unidad / (2f * 1.22f)).coerceAtLeast(8f)
+        val grande = minOf(base * 1.16f, unidad * 1.25f / (2f * 1.22f)).coerceAtLeast(9f)
+        AnimatedContent(
+            targetState = actual,
+            transitionSpec = {
+                (fadeIn(tween(300)) + slideInVertically(tween(360)) { it / 3 }) togetherWith
+                    (fadeOut(tween(200)) + slideOutVertically(tween(360)) { -it / 3 })
+            },
+            label = "compacta",
+        ) { i ->
+            Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.Center) {
+                listOf(i - 1, i, i + 1).forEachIndexed { k, idx ->
+                    val linea = letra.lineas.getOrNull(idx)
+                    val esActual = k == 1
+                    Box(
+                        Modifier.fillMaxWidth().weight(if (esActual) 1.25f else 1f).drawBehind {
+                            if (esActual && linea != null && (resalte == Resalte.SOMBRA || resalte == Resalte.RESPLANDOR)) {
+                                dibujarResalte(resalte, fuerza, Offset(size.width * .03f, size.height * .12f), Size(size.width * .94f, size.height * .76f), acento)
+                            }
+                        },
+                        contentAlignment = if (centrada) Alignment.Center else Alignment.CenterStart,
+                    ) {
+                        if (linea != null) Text(
+                            linea.texto.ifBlank { "♪" },
+                            fontFamily = Titulos,
+                            fontSize = (if (esActual) grande else chica).sp,
+                            lineHeight = ((if (esActual) grande else chica) * 1.2f).sp,
+                            fontWeight = if (esActual) FontWeight.Bold else FontWeight.Medium,
+                            color = when (k) { 0 -> Jc.Texto.copy(alpha = .38f); 1 -> Jc.OroClaro; else -> Jc.Texto.copy(alpha = .7f) },
+                            textAlign = if (centrada) TextAlign.Center else TextAlign.Start,
+                            maxLines = 2, overflow = TextOverflow.Ellipsis,
+                            style = TextStyle(shadow = Shadow(Color.Black.copy(alpha = .6f), Offset(0f, 2f), 8f)),
+                            modifier = Modifier
+                                .drawBehind { if (esActual && resalte == Resalte.CAPSULA) dibujarResalte(resalte, fuerza, Offset.Zero, size, acento) }
+                                .clip(RoundedCornerShape(10.dp))
+                                .then(if (tocarSalta) Modifier.clickable { alTocarLinea(linea.tiempoMs) } else Modifier)
+                                .padding(horizontal = 10.dp, vertical = 1.dp),
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+/**
+ * Pantalla bloqueada. Para desbloquear se mantiene presionado (en cualquier parte) 2.5 segundos:
+ * un anillo se va llenando y vibra suave a cada cuarto, así sabes cuánto falta.
+ */
+@Composable
+private fun Candado(verCandado: Long, alTocar: () -> Unit, alDesbloquear: () -> Unit) {
+    val vibrar = LocalVibrar.current
+    val progreso = remember { Animatable(0f) }
+    var presionado by remember { mutableStateOf(false) }
+    var visible by remember { mutableStateOf(true) }
+    LaunchedEffect(verCandado, presionado) {
+        visible = true
+        if (!presionado) { delay(2500); visible = false }
+    }
+    LaunchedEffect(presionado) {
+        if (presionado) {
+            var cuarto = 0
+            progreso.animateTo(1f, tween(((1f - progreso.value) * 2500).toInt().coerceAtLeast(1), easing = LinearEasing)) {
+                val q = (value * 4).toInt()
+                if (q > cuarto && q < 4) { cuarto = q; vibrar(Toque.LIGERO) }
+            }
+            if (progreso.value >= .999f) { progreso.snapTo(0f); alDesbloquear() }
+        } else progreso.animateTo(0f, tween(320))
+    }
+    val tocar by rememberUpdatedState(alTocar)
+    Box(
+        Modifier.fillMaxSize().pointerInput(Unit) {
+            awaitEachGesture {
+                awaitFirstDown(requireUnconsumed = false)
+                presionado = true; tocar()
+                do { val ev = awaitPointerEvent() } while (ev.changes.any { it.pressed })
+                presionado = false
+            }
+        },
+    ) {
+        AnimatedVisibility(visible || progreso.value > 0f, Modifier.align(Alignment.TopCenter).padding(top = 30.dp), enter = fadeIn(), exit = fadeOut()) {
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                val acento = Jc.Oro
+                val claro = Jc.OroClaro
+                Box(Modifier.size(78.dp), contentAlignment = Alignment.Center) {
+                    Canvas(Modifier.matchParentSize()) {
+                        val grueso = 5.dp.toPx()
+                        drawCircle(Color.Black.copy(alpha = .55f))
+                        drawCircle(Color.White.copy(alpha = .14f), radius = size.minDimension / 2 - grueso / 2, style = Stroke(grueso))
+                        drawArc(
+                            Brush.sweepGradient(listOf(acento, claro, Color.White, acento)), -90f, 360f * progreso.value, false,
+                            topLeft = Offset(grueso / 2, grueso / 2), size = Size(size.width - grueso, size.height - grueso),
+                            style = Stroke(grueso, cap = androidx.compose.ui.graphics.StrokeCap.Round),
+                        )
+                    }
+                    Icon(if (progreso.value > .97f) Icons.Rounded.LockOpen else Icons.Rounded.Lock, null, tint = claro, modifier = Modifier.size(30.dp))
+                }
+                Spacer(Modifier.height(10.dp))
+                val falta = 2.5f * (1f - progreso.value)
+                Text(
+                    if (progreso.value > 0f) "Sigue presionando… %.1f s".format(falta) else "Pantalla bloqueada · mantén presionado 2.5 s para desbloquear",
+                    fontSize = 13.sp, color = Jc.Texto,
+                    modifier = Modifier.cristal(RoundedCornerShape(50)).padding(horizontal = 14.dp, vertical = 6.dp),
+                )
+            }
+        }
+    }
+}
+
+fun formatoVelocidad(v: Float): String =
+    if (abs(v - Math.round(v)) < .001f) "${Math.round(v)}×" else "%.2f×".format(v).replace(".00", "").replace(Regex("0×$"), "×")
+
+/** Velocidad de reproducción: de 0.1× (cámara muy lenta) a 4×, con tono natural o tono de disco. */
+@Composable
+fun PanelVelocidad(v: Float, tonoNatural: Boolean, vm: AppViewModel) {
+    val vibrar = LocalVibrar.current
+    fun poner(x: Float) {
+        val n = (Math.round(x * 20f) / 20f).coerceIn(.1f, 4f).let { if (x in .1f..0.12f) .1f else it }
+        vibrar(if (n <= .1f || n >= 4f) Toque.TOPE else Toque.LIGERO)
+        vm.cambiarVelocidad(n)
+    }
+    Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 20.dp).padding(bottom = 22.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        Column(Modifier.widthIn(max = 620.dp)) {
+            Text("Velocidad", fontFamily = Titulos, fontSize = 24.sp, fontWeight = FontWeight.SemiBold, color = Jc.Texto)
+            Text("Para el video y la música. Vuelve a 1× al cerrar la app.", fontSize = 13.sp, color = Jc.TextoSuave)
+            Spacer(Modifier.height(14.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                BotonRedondo(Icons.Rounded.Remove, "Más lento", 54.dp, activo = v > .1f) { poner(v - .05f) }
+                Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text(formatoVelocidad(v), fontFamily = Titulos, fontSize = 44.sp, fontWeight = FontWeight.Bold, color = Jc.OroClaro)
+                    Text(
+                        when {
+                            v < .3f -> "Cámara súper lenta"; v < .8f -> "Cámara lenta"; v < .99f -> "Un poco más lento"
+                            v < 1.01f -> "Normal"; v < 1.6f -> "Un poco más rápido"; v < 2.6f -> "Rápido"; else -> "Muy rápido"
+                        },
+                        fontSize = 13.sp, color = Jc.TextoSuave,
+                    )
+                }
+                BotonRedondo(Icons.Rounded.Add, "Más rápido", 54.dp, activo = v < 4f) { poner(v + .05f) }
+            }
+            DeslizadorOro(v, .1f..4f, pasos = 78) { x -> vm.cambiarVelocidad(x) }
+            Row(Modifier.fillMaxWidth()) {
+                Text("0.1×", fontSize = 11.sp, color = Jc.TextoSuave, modifier = Modifier.weight(1f))
+                Text("4×", fontSize = 11.sp, color = Jc.TextoSuave)
+            }
+            Spacer(Modifier.height(10.dp))
+            listOf(listOf(.25f, .5f, .75f, 1f), listOf(1.25f, 1.5f, 2f, 3f)).forEach { fila ->
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(bottom = 8.dp)) {
+                    fila.forEach { x -> ChipElegir(formatoVelocidad(x), abs(v - x) < .01f, Modifier.weight(1f)) { vibrar(Toque.LIGERO); vm.cambiarVelocidad(x) } }
+                }
+            }
+            Spacer(Modifier.height(6.dp))
+            TituloHoja("Tono de la voz")
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                ChipElegir("Natural", tonoNatural, Modifier.weight(1f)) { vibrar(Toque.LIGERO); vm.cambiarTono(true) }
+                ChipElegir("De disco", !tonoNatural, Modifier.weight(1f)) { vibrar(Toque.LIGERO); vm.cambiarTono(false) }
+            }
+            Text(
+                if (tonoNatural) "Natural: la voz conserva su tono aunque vaya lenta o rápida."
+                else "De disco: como un tocadiscos, lento se oye grave y rápido se oye agudo (efecto ardilla).",
+                fontSize = 12.sp, lineHeight = 17.sp, color = Jc.TextoSuave, modifier = Modifier.padding(top = 6.dp),
+            )
         }
     }
 }
@@ -999,183 +1334,3 @@ private fun IndicadorGesto(lado: Lado, valor: Float, modifier: Modifier) {
     }
 }
 
-// ───────────────────────── hoja de escenas ─────────────────────────
-
-@Composable
-fun HojaEscenas(a: Ajustes, horizontal: Boolean, esVideo: Boolean, vm: AppViewModel) {
-    val vibrar = LocalVibrar.current
-    val elegida = if (horizontal) a.escenaHorizontal else a.escenaVertical
-    Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).navigationBarsPadding().padding(horizontal = 20.dp).padding(bottom = 22.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-      Column(Modifier.widthIn(max = 620.dp)) {
-        Text("Vista", fontFamily = Titulos, fontSize = 24.sp, fontWeight = FontWeight.SemiBold, color = Jc.Texto)
-        Text(
-            if (horizontal) "Se guarda para cuando tengas el celular acostado." else "Se guarda para cuando tengas el celular de pie.",
-            fontSize = 13.sp, color = Jc.TextoSuave,
-        )
-        Spacer(Modifier.height(14.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Escena.entries.forEach { esc ->
-                MiniaturaEscena(esc, horizontal, esc == elegida, a, esVideo, Modifier.weight(1f)) {
-                    vibrar(Toque.LIGERO)
-                    vm.cambiarAjustes { if (horizontal) it.copy(escenaHorizontal = esc) else it.copy(escenaVertical = esc) }
-                }
-            }
-        }
-        if (elegida == Escena.VIDEO_LETRA) {
-            Spacer(Modifier.height(18.dp))
-            OpcionesVideoLetra(a, horizontal, vm)
-        }
-        Spacer(Modifier.height(18.dp))
-        TituloHoja("Efecto con la música")
-        SelectorOndas(a.ondas) { o -> vibrar(Toque.LIGERO); vm.cambiarAjustes { it.copy(ondas = o) } }
-        if (esVideo) {
-            Spacer(Modifier.height(12.dp))
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
-                    Text("Luz ambiental", fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = Jc.Texto)
-                    Text("Las franjas negras toman los colores del video", fontSize = 12.sp, color = Jc.TextoSuave)
-                }
-                androidx.compose.material3.Switch(
-                    a.luzAmbiental, { v -> vibrar(Toque.LIGERO); vm.cambiarAjustes { it.copy(luzAmbiental = v) } },
-                    colors = androidx.compose.material3.SwitchDefaults.colors(checkedThumbColor = Jc.sobre(Jc.Oro), checkedTrackColor = Jc.Oro, uncheckedTrackColor = Jc.Tarjeta2),
-                )
-            }
-            Text("Tip: pellizca el video con dos dedos para acercarlo a tu gusto.", fontSize = 12.sp, color = Jc.Oro, modifier = Modifier.padding(top = 8.dp))
-        }
-      }
-    }
-}
-
-@Composable
-fun OpcionesVideoLetra(a: Ajustes, horizontal: Boolean, vm: AppViewModel) {
-    val vibrar = LocalVibrar.current
-    if (horizontal) {
-        TituloHoja("Espacio para el video: ${(a.videoHorizontal * 100).roundToInt()} %")
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            listOf(.5f to "50 / 50", .6f to "60 / 40", .7f to "70 / 30").forEach { (p, t) ->
-                ChipElegir(t, abs(a.videoHorizontal - p) < .01f, Modifier.weight(1f)) { vibrar(Toque.LIGERO); vm.cambiarAjustes { it.copy(videoHorizontal = p) } }
-            }
-        }
-        DeslizadorOro(a.videoHorizontal, .4f..0.75f, pasos = 7) { v -> vm.cambiarAjustes { it.copy(videoHorizontal = v) } }
-        Spacer(Modifier.height(6.dp))
-        TituloHoja("La letra va del lado…")
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            ChipElegir("Izquierdo", a.letraIzquierda, Modifier.weight(1f)) { vibrar(Toque.LIGERO); vm.cambiarAjustes { it.copy(letraIzquierda = true) } }
-            ChipElegir("Derecho", !a.letraIzquierda, Modifier.weight(1f)) { vibrar(Toque.LIGERO); vm.cambiarAjustes { it.copy(letraIzquierda = false) } }
-        }
-    } else {
-        TituloHoja(
-            when {
-                a.videoVertical <= 0f -> "Tamaño del video: automático"
-                a.videoVertical < .3f -> "Tamaño del video: chico (más letra)"
-                else -> "Tamaño del video: ${(a.videoVertical * 100).roundToInt()} % de la pantalla"
-            },
-        )
-        Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-            listOf(.2f to "Chico", 0f to "Auto", .4f to "40 %", .5f to "50 %", .6f to "60 %", .7f to "70 %").forEach { (p, t) ->
-                ChipElegir(t, abs(a.videoVertical - p) < .01f, Modifier.weight(1f)) { vibrar(Toque.LIGERO); vm.cambiarAjustes { it.copy(videoVertical = p) } }
-            }
-        }
-        if (a.videoVertical > 0f) DeslizadorOro(a.videoVertical, .2f..0.75f, pasos = 11) { v -> vm.cambiarAjustes { it.copy(videoVertical = v) } }
-        Text(
-            when {
-                a.videoVertical <= 0f -> "«Auto»: el video usa todo el ancho y el resto es para la letra."
-                a.videoVertical < .3f -> "«Chico»: el video se hace más pequeño para que veas más letra."
-                else -> "Con más espacio, el video llena su recuadro recortando un poco los lados (como TikTok)."
-            },
-            fontSize = 12.sp, lineHeight = 17.sp, color = Jc.TextoSuave, modifier = Modifier.padding(top = 6.dp),
-        )
-    }
-}
-
-@Composable
-fun SelectorOndas(actual: Ondas, alElegir: (Ondas) -> Unit) {
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        listOf(Ondas.APAGADAS to "Ninguno", Ondas.AURA to "Aura", Ondas.ONDAS to "Ondas", Ondas.BARRAS to "Barras").forEach { (o, t) ->
-            ChipElegir(t, actual == o, Modifier.weight(1f)) { alElegir(o) }
-        }
-    }
-}
-
-@Composable
-fun ChipElegir(texto: String, elegido: Boolean, modifier: Modifier, onClick: () -> Unit) {
-    val forma = RoundedCornerShape(14.dp)
-    Box(
-        modifier.heightIn(min = 44.dp).clip(forma)
-            .background(if (elegido) Jc.Dorado else Brush.linearGradient(listOf(Jc.Cristal, Jc.Cristal)))
-            .border(1.dp, if (elegido) Brush.linearGradient(listOf(Jc.OroClaro, Jc.Oro)) else Brush.linearGradient(listOf(Jc.BordeCristal, Jc.BordeCristal)), forma)
-            .clickable(onClick = onClick).padding(horizontal = 4.dp),
-        contentAlignment = Alignment.Center,
-    ) { Text(texto, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = if (elegido) Jc.sobre(Jc.Oro) else Jc.Texto, maxLines = 1, textAlign = TextAlign.Center) }
-}
-
-/** Dibujo pequeño de cada escena (cómo se verá). */
-@Composable
-fun MiniaturaEscena(esc: Escena, horizontal: Boolean, elegida: Boolean, a: Ajustes, esVideo: Boolean, modifier: Modifier, onClick: () -> Unit) {
-    val forma = RoundedCornerShape(16.dp)
-    val acento = Jc.Oro
-    val acentoClaro = Jc.OroClaro
-    Column(
-        modifier.clip(forma).background(if (elegida) Jc.Oro.copy(alpha = .14f) else Jc.Cristal)
-            .border(if (elegida) 1.5.dp else 1.dp, if (elegida) BordeOro else Brush.linearGradient(listOf(Jc.BordeCristal, Jc.BordeCristal)), forma)
-            .clickable(onClick = onClick).padding(8.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        Canvas(Modifier.fillMaxWidth().aspectRatio(if (horizontal) 1.7f else .56f)) {
-            dibujarEscena(esc, horizontal, a, acento, acentoClaro)
-        }
-        Spacer(Modifier.height(6.dp))
-        Text(nombreEscena(esc, esVideo), fontSize = 12.sp, lineHeight = 15.sp, fontWeight = FontWeight.SemiBold, color = if (elegida) Jc.OroClaro else Jc.Texto, textAlign = TextAlign.Center, maxLines = 2)
-    }
-}
-
-fun DrawScope.dibujarEscena(esc: Escena, horizontal: Boolean, a: Ajustes, acento: Color, acentoClaro: Color) {
-    val w = size.width; val h = size.height
-    val marco = CornerRadius(w * .08f)
-    drawRoundRect(Color(0xFF07070A), cornerRadius = marco)
-    drawRoundRect(acento.copy(alpha = .45f), cornerRadius = marco, style = Stroke(1.5f))
-    val videoColor = Color(0xFF3D6FE0).copy(alpha = .9f)
-    fun video(x: Float, y: Float, ww: Float, hh: Float) {
-        drawRoundRect(videoColor, Offset(x, y), Size(ww, hh), CornerRadius(5f))
-        val cx = x + ww / 2; val cy = y + hh / 2; val t = minOf(ww, hh) * .16f
-        val p = Path().apply { moveTo(cx - t * .6f, cy - t); lineTo(cx + t, cy); lineTo(cx - t * .6f, cy + t); close() }
-        drawPath(p, Color.White.copy(alpha = .85f))
-    }
-    fun lineas(x: Float, y: Float, ww: Float, hh: Float, n: Int = 6) {
-        val paso = hh / (n + 1)
-        for (k in 1..n) {
-            val largo = ww * listOf(.7f, .55f, .9f, .65f, .5f, .75f, .6f, .8f)[(k - 1) % 8]
-            val actual = k == (n + 1) / 2
-            drawRoundRect(
-                if (actual) acentoClaro else Color.White.copy(alpha = .38f),
-                Offset(x + (ww - largo) / 2, y + paso * k - (if (actual) 3f else 2f)), Size(largo, if (actual) 5.5f else 3.5f), CornerRadius(3f),
-            )
-        }
-    }
-    val m = w * .06f
-    when (esc) {
-        Escena.SOLO_VIDEO -> if (horizontal) video(m, m, w - 2 * m, h - 2 * m) else video(m, h * .34f, w - 2 * m, (w - 2 * m) * 9f / 16f)
-        Escena.SUBTITULO -> {
-            if (horizontal) video(m, m, w - 2 * m, h - 2 * m) else video(m, h * .34f, w - 2 * m, (w - 2 * m) * 9f / 16f)
-            drawRoundRect(Color.Black.copy(alpha = .65f), Offset(w * .16f, h * .78f), Size(w * .68f, h * .07f), CornerRadius(5f))
-            drawRoundRect(acentoClaro, Offset(w * .22f, h * .805f), Size(w * .56f, 4.5f), CornerRadius(3f))
-        }
-        Escena.SOLO_LETRA -> {
-            drawRoundRect(videoColor.copy(alpha = .18f), Offset(m, m), Size(w - 2 * m, h - 2 * m), CornerRadius(5f))
-            lineas(m * 2, m, w - 4 * m, h - 2 * m, if (horizontal) 5 else 9)
-        }
-        Escena.VIDEO_LETRA -> if (horizontal) {
-            val pv = a.videoHorizontal.coerceIn(.4f, .75f)
-            val vw = (w - 2 * m) * pv
-            if (a.letraIzquierda) {
-                lineas(m, m, w - 2 * m - vw - m / 2, h - 2 * m, 5); video(w - m - vw + m / 2, m, vw - m / 2, h - 2 * m)
-            } else {
-                video(m, m, vw - m / 2, h - 2 * m); lineas(m + vw + m / 2, m, w - 2 * m - vw - m / 2, h - 2 * m, 5)
-            }
-        } else {
-            val vh = if (a.videoVertical <= 0f) (w - 2 * m) * 9f / 16f else (h - 2 * m) * a.videoVertical
-            video(m, m, w - 2 * m, vh)
-            lineas(m, m + vh, w - 2 * m, h - 2 * m - vh, 7)
-        }
-    }
-}

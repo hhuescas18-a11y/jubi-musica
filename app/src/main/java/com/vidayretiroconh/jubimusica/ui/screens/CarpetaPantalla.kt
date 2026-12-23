@@ -93,19 +93,17 @@ import com.vidayretiroconh.jubimusica.ui.components.BarritasRitmo
 import com.vidayretiroconh.jubimusica.ui.components.DialogoColor
 import com.vidayretiroconh.jubimusica.ui.components.cristal
 import androidx.compose.material.icons.rounded.Palette
+import androidx.compose.material.icons.rounded.Wallpaper
+import androidx.compose.material.icons.rounded.Movie
+import androidx.compose.material.icons.rounded.MusicVideo
+import androidx.compose.material.icons.rounded.Crop
+import com.vidayretiroconh.jubimusica.ui.components.MediaEncuadrada
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.graphics.toArgb
 import java.text.Normalizer
 
-private fun sinAcentos(s: String) = Normalizer.normalize(s.lowercase(), Normalizer.Form.NFD).replace(Regex("""\p{M}"""), "")
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-fun PantallaCarpeta(vm: AppViewModel, id: String, espacioAbajo: Int) {
-    val e by vm.biblioteca.collectAsState()
-    val repro by vm.repro.collectAsState()
-    val carpeta = e.carpetas.firstOrNull { it.id == id }
-    val esEspecial = id.startsWith("@")
+/** Nombre, emoji y color de cualquier carpeta (las automáticas tienen los suyos). */
+fun datosCarpeta(id: String, carpeta: Carpeta?, a: com.vidayretiroconh.jubimusica.data.Ajustes): Triple<String, String, Color> {
     val titulo = when (id) {
         Especial.TODAS -> "Todas mis canciones"
         Especial.FAVORITAS -> "Favoritas"
@@ -118,12 +116,27 @@ fun PantallaCarpeta(vm: AppViewModel, id: String, espacioAbajo: Int) {
         Especial.TODAS -> "🎶"; Especial.FAVORITAS -> "❤️"; Especial.MAS -> "🔥"
         Especial.RECIENTES -> "✨"; Especial.VIDEOS -> "🎬"; else -> carpeta?.emoji ?: "🎵"
     }
-    val ajustes by vm.ajustes.collectAsState()
-    var colorEspecial by remember { mutableStateOf(false) }
-    val color = carpeta?.color?.let { Color(it) } ?: ajustes.coloresEspeciales[id]?.let { Color(it) } ?: when (id) {
+    val color = carpeta?.color?.let { Color(it) } ?: a.coloresEspeciales[id]?.let { Color(it) } ?: when (id) {
         Especial.FAVORITAS -> Color(0xFFC2185B); Especial.MAS -> Color(0xFFB5532E)
         Especial.RECIENTES -> Jc.Azul; Especial.VIDEOS -> Color(0xFF5B3A8C); else -> Jc.OroFuerte
     }
+    return Triple(titulo, emoji, color)
+}
+
+private fun sinAcentos(s: String) = Normalizer.normalize(s.lowercase(), Normalizer.Form.NFD).replace(Regex("""\p{M}"""), "")
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun PantallaCarpeta(vm: AppViewModel, id: String, espacioAbajo: Int) {
+    val e by vm.biblioteca.collectAsState()
+    val repro by vm.repro.collectAsState()
+    val carpeta = e.carpetas.firstOrNull { it.id == id }
+    val esEspecial = id.startsWith("@")
+    val ajustes by vm.ajustes.collectAsState()
+    val (titulo, emoji, color) = datosCarpeta(id, carpeta, ajustes)
+    val apariencia = e.apariencia(id)
+    var colorEspecial by remember { mutableStateOf(false) }
+    var hojaPortada by remember { mutableStateOf(false) }
     var busqueda by remember { mutableStateOf("") }
     val todas = vm.cancionesDe(id, e)
     val lista = if (busqueda.isBlank()) todas else todas.filter {
@@ -143,8 +156,12 @@ fun PantallaCarpeta(vm: AppViewModel, id: String, espacioAbajo: Int) {
         vm.agregar(uris, aCarpeta = id)
     }
     val elegirFoto = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
-        if (uri != null && carpeta != null) vm.portadaCarpeta(carpeta.id, uri)
+        if (uri != null) vm.ir(Pantalla.EditarPortada(id, uri.toString(), esVideo = false))
     }
+    val elegirVideo = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+        if (uri != null) vm.ir(Pantalla.EditarPortada(id, uri.toString(), esVideo = true))
+    }
+    var deMisVideos by remember { mutableStateOf(false) }
 
     LazyColumn(
         Modifier.fillMaxSize().background(Jc.Fondo),
@@ -154,9 +171,9 @@ fun PantallaCarpeta(vm: AppViewModel, id: String, espacioAbajo: Int) {
             // ── Encabezado con color o foto de la carpeta ──
             Box(Modifier.fillMaxWidth().heightIn(min = 250.dp)) {
                 Box(Modifier.matchParentSize().background(Brush.verticalGradient(listOf(color, color.copy(alpha = .35f), Jc.Fondo))))
-                carpeta?.portadaUri?.let {
-                    AsyncImage(it, null, contentScale = ContentScale.Crop, modifier = Modifier.matchParentSize())
-                    Box(Modifier.matchParentSize().background(Brush.verticalGradient(listOf(Color.Black.copy(alpha = .25f), Jc.Fondo))))
+                if (apariencia != null && apariencia.tienePortada) {
+                    MediaEncuadrada(apariencia.portadaUri, apariencia.videoUri, apariencia.escala, apariencia.despX, apariencia.despY, Modifier.matchParentSize())
+                    Box(Modifier.matchParentSize().background(Brush.verticalGradient(listOf(Color.Black.copy(alpha = .25f), Color.Transparent, Jc.Fondo))))
                 }
                 Column(Modifier.statusBarsPadding().padding(horizontal = 18.dp).padding(top = 8.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -164,6 +181,10 @@ fun PantallaCarpeta(vm: AppViewModel, id: String, espacioAbajo: Int) {
                             Icon(Icons.Rounded.ArrowBack, "Regresar", tint = Color.White, modifier = Modifier.size(32.dp))
                         }
                         Spacer(Modifier.weight(1f))
+                        IconButton(onClick = { hojaPortada = true }, modifier = Modifier.size(58.dp).clip(RoundedCornerShape(50)).background(Color.Black.copy(alpha = .3f))) {
+                            Icon(Icons.Rounded.Wallpaper, "Portada de la carpeta: foto o video", tint = Color.White, modifier = Modifier.size(26.dp))
+                        }
+                        Spacer(Modifier.width(8.dp))
                         if (esEspecial) {
                             IconButton(onClick = { colorEspecial = true }, modifier = Modifier.size(58.dp).clip(RoundedCornerShape(50)).background(Color.Black.copy(alpha = .3f))) {
                                 Icon(Icons.Rounded.Palette, "Color de la carpeta", tint = Color.White, modifier = Modifier.size(26.dp))
@@ -204,12 +225,7 @@ fun PantallaCarpeta(vm: AppViewModel, id: String, espacioAbajo: Int) {
             ) {
                 item { AccionChip(Icons.Rounded.PlaylistAdd, "Desde mi app") { deBiblioteca = true } }
                 item { AccionChip(Icons.Rounded.LibraryAdd, "Archivos") { agregarArchivos.launch(arrayOf("audio/*", "video/*")) } }
-                item {
-                    AccionChip(Icons.Rounded.Image, if (carpeta.portadaUri == null) "Foto" else "Cambiar foto") {
-                        elegirFoto.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
-                    }
-                }
-                if (carpeta.portadaUri != null) item { AccionChip(Icons.Rounded.HideImage, "Quitar foto") { vm.portadaCarpeta(carpeta.id, null) } }
+                item { AccionChip(Icons.Rounded.Wallpaper, "Portada") { hojaPortada = true } }
                 item { AccionChip(Icons.Rounded.ArrowUpward, "Subir") { vm.moverCarpeta(carpeta.id, -1) } }
                 item { AccionChip(Icons.Rounded.ArrowDownward, "Bajar") { vm.moverCarpeta(carpeta.id, 1) } }
             }
@@ -246,6 +262,55 @@ fun PantallaCarpeta(vm: AppViewModel, id: String, espacioAbajo: Int) {
                 onCorazon = { vm.favorita(c.id) },
                 onMenu = { menuDe = c },
             )
+        }
+    }
+
+    // ── Portada: foto, video, un momento de mis videos, acomodar o quitar ──
+    if (hojaPortada) {
+        val estadoHoja = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+        ModalBottomSheet(onDismissRequest = { hojaPortada = false }, sheetState = estadoHoja, containerColor = Jc.Fondo2) {
+            Column(Modifier.navigationBarsPadding().padding(horizontal = 18.dp).padding(bottom = 18.dp)) {
+                Text("Portada de «$titulo»", fontFamily = Titulos, fontSize = 22.sp, fontWeight = FontWeight.SemiBold, color = Jc.Texto)
+                Text("Una foto o un video de hasta 8 segundos que da vida a la carpeta. Después la acomodas a tu gusto.", fontSize = 13.sp, lineHeight = 18.sp, color = Jc.TextoSuave)
+                Spacer(Modifier.height(10.dp))
+                OpcionMenu(Icons.Rounded.Image, "Foto de tu galería") {
+                    hojaPortada = false; elegirFoto.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+                }
+                OpcionMenu(Icons.Rounded.Movie, "Video de tu galería (hasta 8 s)") {
+                    hojaPortada = false; elegirVideo.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.VideoOnly))
+                }
+                if (e.canciones.any { it.esVideo }) OpcionMenu(Icons.Rounded.MusicVideo, "Un momento de tus videos musicales") { hojaPortada = false; deMisVideos = true }
+                if (apariencia != null && apariencia.tienePortada) {
+                    OpcionMenu(Icons.Rounded.Crop, "Acomodar la portada actual") {
+                        hojaPortada = false
+                        val v = apariencia.videoUri
+                        vm.ir(Pantalla.EditarPortada(id, v ?: apariencia.portadaUri ?: "", esVideo = v != null))
+                    }
+                    OpcionMenu(Icons.Rounded.HideImage, "Quitar la portada") { hojaPortada = false; vm.quitarPortada(id) }
+                }
+            }
+        }
+    }
+    if (deMisVideos) {
+        val estadoHoja = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+        ModalBottomSheet(onDismissRequest = { deMisVideos = false }, sheetState = estadoHoja, containerColor = Jc.Fondo2) {
+            Text("Elige un video", fontFamily = Titulos, fontSize = 22.sp, fontWeight = FontWeight.SemiBold, color = Jc.Texto, modifier = Modifier.padding(horizontal = 18.dp))
+            LazyColumn(Modifier.navigationBarsPadding().padding(bottom = 12.dp)) {
+                items(e.canciones.filter { it.esVideo }, key = { it.id }) { c ->
+                    Row(
+                        Modifier.fillMaxWidth().clickable { deMisVideos = false; vm.ir(Pantalla.EditarPortada(id, c.mediaUri, esVideo = true)) }
+                            .padding(horizontal = 18.dp, vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Portada(c, Modifier.size(52.dp))
+                        Spacer(Modifier.width(12.dp))
+                        Column(Modifier.weight(1f)) {
+                            Text(c.titulo, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = Jc.Texto, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Text(c.artista, fontSize = 13.sp, color = Jc.Oro, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        }
+                    }
+                }
+            }
         }
     }
 

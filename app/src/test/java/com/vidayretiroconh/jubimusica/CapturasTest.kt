@@ -20,7 +20,11 @@ import com.vidayretiroconh.jubimusica.data.Escena
 import com.vidayretiroconh.jubimusica.data.EstadoLetra
 import com.vidayretiroconh.jubimusica.data.Letra
 import com.vidayretiroconh.jubimusica.data.LineaLetra
-import com.vidayretiroconh.jubimusica.data.Ondas
+import com.vidayretiroconh.jubimusica.data.Efecto
+import com.vidayretiroconh.jubimusica.data.Resalte
+import com.vidayretiroconh.jubimusica.ui.components.FondoMusical
+import com.vidayretiroconh.jubimusica.ui.screens.PanelVelocidad
+import com.vidayretiroconh.jubimusica.ui.screens.PantallaPortada
 import com.vidayretiroconh.jubimusica.ui.AppViewModel
 import com.vidayretiroconh.jubimusica.ui.Especial
 import com.vidayretiroconh.jubimusica.ui.components.LocalVibrar
@@ -91,7 +95,7 @@ class CapturasTest {
         Thread.sleep(400) // deja terminar la carga inicial (sin carpeta) antes de poner los datos de ejemplo
         regla.waitForIdle()
         v.demo(canciones, carpetas, actual, letra, 26_500, sonando = false)
-        v.cambiarAjustes { it.copy(nombre = "Horacio", ondas = Ondas.AURA) }
+        v.cambiarAjustes { it.copy(nombre = "Horacio", efecto = Efecto.AGUA, resalte = Resalte.SOMBRA) }
         return v
     }
 
@@ -106,6 +110,8 @@ class CapturasTest {
             }
         }
         regla.mainClock.advanceTimeBy(1600)
+        // un respiro para que terminen de cargar las imágenes
+        repeat(3) { Thread.sleep(150); regla.mainClock.advanceTimeBy(100) }
         var bmp: Bitmap? = null
         regla.runOnUiThread {
             val vista = regla.activity.window.decorView
@@ -139,6 +145,48 @@ class CapturasTest {
     @Test @Config(qualifiers = DE_PIE) fun p20_hoja_vista() { val v = vm(); foto("p20_hoja_vista") { HojaEscenas(v.ajustes.value, false, true, v) } }
     @Test @Config(qualifiers = LARGO) fun p30_ajustes_completo() { val v = vm(); foto("p30_ajustes") { PantallaAjustes(v) } }
 
+    // ── v3: tamaños de video, letra compacta, efectos, velocidad y portadas ──
+    @Test @Config(qualifiers = DE_PIE) fun p17_solo_video_100() {
+        val v = vm(); escena(v, vertical = Escena.SOLO_VIDEO); v.cambiarAjustes { it.copy(videoSoloV = 1f) }
+        foto("p17_solo_video_100") { PantallaReproductor(v) }
+    }
+    @Test @Config(qualifiers = DE_PIE) fun p18_video_letra_90() {
+        val v = vm(); escena(v, vertical = Escena.VIDEO_LETRA); v.cambiarAjustes { it.copy(videoVertical = .9f) }
+        foto("p18_video_letra_90") { PantallaReproductor(v) }
+    }
+    @Test @Config(qualifiers = DE_PIE) fun p19_video_letra_75_capsula() {
+        val v = vm(); escena(v, vertical = Escena.VIDEO_LETRA); v.cambiarAjustes { it.copy(videoVertical = .75f, resalte = Resalte.CAPSULA) }
+        foto("p19_video_letra_75_capsula") { PantallaReproductor(v) }
+    }
+    @Test @Config(qualifiers = DE_PIE) fun p21_solo_letra_resplandor() {
+        val v = vm(); escena(v, vertical = Escena.SOLO_LETRA); v.cambiarAjustes { it.copy(resalte = Resalte.RESPLANDOR, efecto = Efecto.AURORA) }
+        foto("p21_solo_letra_resplandor") { PantallaReproductor(v) }
+    }
+    @Test @Config(qualifiers = DE_PIE) fun p22_portada_con_halo() {
+        val v = vm(canciones[2]); escena(v, vertical = Escena.SOLO_VIDEO); v.cambiarAjustes { it.copy(efecto = Efecto.HALO) }
+        foto("p22_portada_con_halo") { PantallaReproductor(v) }
+    }
+    @Test @Config(qualifiers = DE_PIE) fun p23_velocidad() { val v = vm(); foto("p23_velocidad") { PanelVelocidad(1.5f, true, v) } }
+    @Test @Config(qualifiers = DE_PIE) fun p24_editor_portada() {
+        val v = vm(); foto("p24_editor_portada") { PantallaPortada(v, "a", "android.resource://com.vidayretiroconh.jubimusica/drawable/jubi_audifonos", false) }
+    }
+    @Test @Config(qualifiers = LARGO) fun p25_hoja_vista_completa() { val v = vm(); foto("p25_hoja_vista_completa") { HojaEscenas(v.ajustes.value, false, true, v) } }
+
+    private fun efecto(nombre: String, e: Efecto) = foto(nombre) {
+        Box(Modifier.fillMaxSize().background(androidx.compose.ui.graphics.Color.Black)) {
+            FondoMusical(e, true, Modifier.fillMaxSize(), intensidad = .85f, demo = true)
+        }
+    }
+    @Test @Config(qualifiers = DE_PIE) fun e01_agua() { vm(); efecto("e01_agua", Efecto.AGUA) }
+    @Test @Config(qualifiers = DE_PIE) fun e02_aurora() { vm(); efecto("e02_aurora", Efecto.AURORA) }
+    @Test @Config(qualifiers = DE_PIE) fun e03_seda() { vm(); efecto("e03_seda", Efecto.SEDA) }
+    @Test @Config(qualifiers = DE_PIE) fun e04_halo() { vm(); efecto("e04_halo", Efecto.HALO) }
+    @Test @Config(qualifiers = DE_PIE) fun e05_estrellas() { vm(); efecto("e05_estrellas", Efecto.ESTRELLAS) }
+    @Test @Config(qualifiers = DE_PIE) fun e06_lava() { vm(); efecto("e06_lava", Efecto.LAVA) }
+    @Test @Config(qualifiers = DE_PIE) fun e07_cristal() { vm(); efecto("e07_cristal", Efecto.CRISTAL) }
+    @Test @Config(qualifiers = DE_PIE) fun e08_eclipse() { vm(); efecto("e08_eclipse", Efecto.ECLIPSE) }
+    @Test @Config(qualifiers = DE_PIE) fun e09_nebulosa() { vm(); efecto("e09_nebulosa", Efecto.BRUMA) }
+
     // ── Acostado ──
     @Test @Config(qualifiers = ACOSTADO) fun h10_dividida_60() { val v = vm(); escena(v, horizontal = Escena.VIDEO_LETRA); foto("h10_dividida_60") { PantallaReproductor(v) } }
     @Test @Config(qualifiers = ACOSTADO) fun h11_dividida_70_izquierda() {
@@ -147,5 +195,13 @@ class CapturasTest {
     }
     @Test @Config(qualifiers = ACOSTADO) fun h12_subtitulo() { val v = vm(); escena(v, horizontal = Escena.SUBTITULO); foto("h12_subtitulo") { PantallaReproductor(v) } }
     @Test @Config(qualifiers = ACOSTADO) fun h13_solo_letra() { val v = vm(); escena(v, horizontal = Escena.SOLO_LETRA); foto("h13_solo_letra") { PantallaReproductor(v) } }
+    @Test @Config(qualifiers = ACOSTADO) fun h15_solo_video_100() {
+        val v = vm(); escena(v, horizontal = Escena.SOLO_VIDEO); v.cambiarAjustes { it.copy(videoSoloH = 1f) }
+        foto("h15_solo_video_100") { PantallaReproductor(v) }
+    }
+    @Test @Config(qualifiers = ACOSTADO) fun h16_subtitulo_luz() {
+        val v = vm(); escena(v, horizontal = Escena.SUBTITULO); v.cambiarAjustes { it.copy(luzIntensidad = 1f) }
+        foto("h16_subtitulo_luz") { PantallaReproductor(v) }
+    }
     @Test @Config(qualifiers = ACOSTADO) fun h14_hoja_vista() { val v = vm(); escena(v, horizontal = Escena.VIDEO_LETRA); foto("h14_hoja_vista") { HojaEscenas(v.ajustes.value, true, true, v) } }
 }

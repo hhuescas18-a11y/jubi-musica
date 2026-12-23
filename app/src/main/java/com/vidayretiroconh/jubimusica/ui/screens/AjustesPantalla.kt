@@ -109,14 +109,11 @@ fun PantallaAjustes(vm: AppViewModel) {
             Spacer(Modifier.height(10.dp))
             BotonBorde("Personalizar con la rueda de color", Icons.Rounded.Palette, Modifier.fillMaxWidth()) { rueda = true }
             Linea()
-            Titulo("Efecto con la música")
-            Text("Detrás de la letra y de la portada, reacciona al sonido real de la canción.", fontSize = 13.sp, color = Jc.TextoSuave)
-            Spacer(Modifier.height(8.dp))
-            SelectorOndas(a.ondas) { o -> vibrar(Toque.LIGERO); vm.cambiarAjustes { it.copy(ondas = o) } }
-            Spacer(Modifier.height(12.dp))
-            FilaInterruptor("Luz ambiental", "Las franjas negras de los videos toman los colores del video, en vivo.", a.luzAmbiental) { v ->
-                vibrar(Toque.LIGERO); vm.cambiarAjustes { it.copy(luzAmbiental = v) }
-            }
+            PanelEfectos(a, vm)
+            Linea()
+            PanelResalte(a, vm)
+            Linea()
+            PanelLuz(a, vm)
         }
 
         // ───────── Vista por defecto ─────────
@@ -130,6 +127,7 @@ fun PantallaAjustes(vm: AppViewModel) {
                 }
             }
             if (a.escenaVertical == Escena.VIDEO_LETRA) { Spacer(Modifier.height(10.dp)); OpcionesVideoLetra(a, false, vm) }
+            if (a.escenaVertical == Escena.SOLO_VIDEO || a.escenaVertical == Escena.SUBTITULO) { Spacer(Modifier.height(10.dp)); OpcionesTamanoVideo(a, false, vm) }
             Linea()
             Titulo("Celular acostado")
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -140,6 +138,7 @@ fun PantallaAjustes(vm: AppViewModel) {
                 }
             }
             if (a.escenaHorizontal == Escena.VIDEO_LETRA) { Spacer(Modifier.height(10.dp)); OpcionesVideoLetra(a, true, vm) }
+            if (a.escenaHorizontal == Escena.SOLO_VIDEO || a.escenaHorizontal == Escena.SUBTITULO) { Spacer(Modifier.height(10.dp)); OpcionesTamanoVideo(a, true, vm) }
         }
 
         // ───────── Reproductor ─────────

@@ -83,13 +83,21 @@ data class Carpeta(
     val nombre: String,
     val color: Long,                // ARGB
     val emoji: String = "🎵",
-    val portadaUri: String? = null, // foto propia (copiada a la biblioteca)
+    val portadaUri: String? = null, // foto propia (o el primer cuadro del video), copiada a la biblioteca
     val canciones: List<String> = emptyList(),
     val orden: Int = 0,
+    val videoUri: String? = null,   // video corto (hasta 8 s, sin sonido) que da vida a la portada
+    val escala: Float = 1f,         // encuadre: 1 = llena el recuadro; menos de 1 = se ve completa
+    val despX: Float = 0f,          // encuadre: movimiento horizontal (parte del ancho)
+    val despY: Float = 0f,          // encuadre: movimiento vertical (parte del alto)
 ) {
+    val tienePortada get() = portadaUri != null || videoUri != null
+
     fun json(): JSONObject = JSONObject()
         .put("id", id).put("nombre", nombre).put("color", color).put("emoji", emoji)
         .put("portadaUri", portadaUri ?: JSONObject.NULL)
+        .put("videoUri", videoUri ?: JSONObject.NULL)
+        .put("escala", escala.toDouble()).put("despX", despX.toDouble()).put("despY", despY.toDouble())
         .put("canciones", JSONArray(canciones))
         .put("orden", orden)
 
@@ -104,6 +112,10 @@ data class Carpeta(
                 portadaUri = o.optStringONull("portadaUri"),
                 canciones = List(arr.length()) { arr.getString(it) },
                 orden = o.optInt("orden"),
+                videoUri = o.optStringONull("videoUri"),
+                escala = o.optDouble("escala", 1.0).toFloat(),
+                despX = o.optDouble("despX", 0.0).toFloat(),
+                despY = o.optDouble("despY", 0.0).toFloat(),
             )
         }
     }
