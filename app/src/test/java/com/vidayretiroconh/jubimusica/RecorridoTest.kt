@@ -72,14 +72,15 @@ class RecorridoTest {
     private var fotos = 0
 
     // ───────────── preparar ─────────────
-    private fun arrancar(nombre: String, escalaSistema: Float, pantalla: Pantalla, conVideo: Boolean = true) {
+    private fun arrancar(nombre: String, escalaSistema: Float, pantalla: Pantalla, conVideo: Boolean = true, vacia: Boolean = false) {
         dir = File("build/capturas/recorrido-$nombre").apply { deleteRecursively(); mkdirs() }
         ModoCaptura.activo = true
         vm = AppViewModel(ApplicationProvider.getApplicationContext())
         Thread.sleep(400)
         regla.waitForIdle()
         val actual = if (conVideo) Demo.canciones[0] else Demo.canciones[2]
-        vm.demo(Demo.canciones, Demo.carpetas, actual, Demo.letra, 26_500, sonando = false)
+        if (vacia) vm.demo(emptyList(), emptyList(), null, null, 0, sonando = false)
+        else vm.demo(Demo.canciones, Demo.carpetas, actual, Demo.letra, 26_500, sonando = false)
         vm.cambiarAjustes {
             it.copy(
                 nombre = "Horacio", efecto = Efecto.AGUA, resalte = Resalte.SOMBRA, bienvenidaHecha = true,
@@ -364,5 +365,19 @@ class RecorridoTest {
         arrancar("audio", 1f, Pantalla.Reproduciendo, conVideo = false)
         explorar("audio", profundidad = 2, maxAcciones = 1200)
         terminar("audio")
+    }
+
+    @Test @Config(qualifiers = "w411dp-h891dp-port-xxhdpi")
+    fun r7_app_recien_instalada_sin_canciones() {
+        arrancar("sin-canciones", 1f, Pantalla.Inicio, vacia = true)
+        explorar("sin-canciones", profundidad = 3, maxAcciones = 1200)
+        terminar("sin-canciones")
+    }
+
+    @Test @Config(qualifiers = "w411dp-h891dp-port-xxhdpi")
+    fun r8_bienvenida() {
+        arrancar("bienvenida", 1f, Pantalla.Bienvenida, vacia = true)
+        explorar("bienvenida", profundidad = 3, maxAcciones = 600)
+        terminar("bienvenida")
     }
 }
