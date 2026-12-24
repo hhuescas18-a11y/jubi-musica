@@ -529,13 +529,19 @@ private class Confeti {
     private var antes = 0f
     private val azar = Random(5)
 
-    private fun lanzar(cx: Float, cy: Float, cuantos: Int, fuerza: Float, colores: Int) {
+    private fun lanzar(cx: Float, cy: Float, cuantos: Int, fuerza: Float, colores: Int, lluvia: Boolean = false) {
         repeat(cuantos) {
             val i = siguiente % n; siguiente++
-            val ang = (-90f + (azar.nextFloat() - .5f) * 110f) * PI.toFloat() / 180f
-            val v = (.55f + azar.nextFloat() * .8f) * fuerza
-            x[i] = cx; y[i] = cy
-            vx[i] = cos(ang) * v; vy[i] = sin(ang) * v
+            if (lluvia) {
+                // cae desde arriba, de todo el ancho
+                x[i] = azar.nextFloat(); y[i] = -.05f - azar.nextFloat() * .1f
+                vx[i] = (azar.nextFloat() - .5f) * .4f; vy[i] = azar.nextFloat() * .3f
+            } else {
+                val ang = (-90f + (azar.nextFloat() - .5f) * 100f) * PI.toFloat() / 180f
+                val v = (.9f + azar.nextFloat() * .6f) * fuerza
+                x[i] = cx; y[i] = cy
+                vx[i] = cos(ang) * v; vy[i] = sin(ang) * v
+            }
             giro[i] = azar.nextFloat() * 360f; vg[i] = (azar.nextFloat() - .5f) * 900f
             vida[i] = 2.6f + azar.nextFloat(); col[i] = azar.nextInt(colores); forma[i] = azar.nextInt(3)
         }
@@ -549,11 +555,11 @@ private class Confeti {
         if (m.cuentaGolpes != vistos) {
             vistos = m.cuentaGolpes
             val cx = w * (.2f + .6f * azar.nextFloat())
-            lanzar(cx / w, 1.05f, (18 + 30 * m.golpe * k).toInt(), 1.25f + .5f * m.golpe, paleta.size)
+            lanzar(cx / w, 1.05f, (18 + 30 * m.golpe * k).toInt(), 1.6f + .4f * m.golpe, paleta.size)
         }
         if (m.chasquido > .6f && m.t - vistosChas > .15f) {
             vistosChas = m.t
-            lanzar(azar.nextFloat(), 1.05f, (8 * k).toInt() + 4, .9f, paleta.size)
+            lanzar(0f, 0f, (10 * k).toInt() + 5, 1f, paleta.size, lluvia = true)
         }
         val esc = min(w, h)
         for (i in 0 until n) {

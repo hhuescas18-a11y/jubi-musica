@@ -168,7 +168,7 @@ fun TextoLetra(
 ) {
     Box(modifier) {
         if (est.contorno > .01f) {
-            val px = with(androidx.compose.ui.platform.LocalDensity.current) { (1.dp + 6.dp * est.contorno).toPx() }
+            val px = with(androidx.compose.ui.platform.LocalDensity.current) { (.8.dp + 3.dp * est.contorno).toPx() }
             val soloOrilla = remember(texto, est.colorContorno) {
                 AnnotatedString(texto.text, texto.spanStyles.map { r -> AnnotatedString.Range(r.item.copy(color = est.colorContorno, shadow = null), r.start, r.end) })
             }

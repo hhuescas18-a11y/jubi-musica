@@ -129,7 +129,7 @@ class MainActivity : ComponentActivity() {
         // el temporizador pidió «pausar y cerrar la app»
         lifecycleScope.launch { vm.cerrarApp.collect { if (it) { vm.cierreAtendido(); finishAndRemoveTask() } } }
         // la entrada animada sale solo al abrir la app desde cero (no al girar el celular ni en la prueba automática)
-        arranque.value = savedInstanceState == null && !BuildConfig.AUTOPRUEBA && vm.ajustes.value.bienvenidaHecha
+        arranque.value = savedInstanceState == null && !BuildConfig.AUTOPRUEBA && vm.ajustes.value.bienvenidaHecha && !vieneDeWidget
         setContent {
             val a by vm.ajustes.collectAsState()
             val ctx = this
@@ -147,6 +147,7 @@ class MainActivity : ComponentActivity() {
     }
 
     private val arranque = androidx.compose.runtime.mutableStateOf(false)
+    private var vieneDeWidget = false
     private var animacionAmbiente: kotlinx.coroutines.Job? = null
 
     /** Cambia de paleta con un fundido suave (no de golpe). */
@@ -209,6 +210,7 @@ class MainActivity : ComponentActivity() {
         i.getStringExtra(com.vidayretiroconh.jubimusica.widget.Widgets.EXTRA_DESTINO)?.let { d ->
             i.removeExtra(com.vidayretiroconh.jubimusica.widget.Widgets.EXTRA_DESTINO)
             arranque.value = false
+            vieneDeWidget = true
             vm.abrirDesdeWidget(d)
         }
         val uris: List<Uri> = when (i.action) {

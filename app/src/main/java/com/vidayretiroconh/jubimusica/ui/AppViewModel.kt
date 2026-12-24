@@ -568,6 +568,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             destino == "reproductor" -> if (hayCancion && pila.lastOrNull() != Pantalla.Reproduciendo) ir(Pantalla.Reproduciendo)
             destino == "karaoke" -> if (hayCancion) { if (pila.lastOrNull() != Pantalla.Reproduciendo) ir(Pantalla.Reproduciendo); _pedirKaraoke.value = true }
             destino.startsWith("carpeta:") -> ir(Pantalla.VerCarpeta(destino.removePrefix("carpeta:")))
+            destino == "ambiente" -> ir(Pantalla.Ambiente)
         }
     }
 

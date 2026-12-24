@@ -10,7 +10,7 @@ adb logcat -c
 
 echo "== 1. Autoprueba (karaoke con IA, reproductor de 4 canales, barras) =="
 adb shell am start -W -n $PKG/.MainActivity --ez autoprueba true
-for i in $(seq 1 150); do adb logcat -d -s JUBI_AUTOPRUEBA:W | grep -q "FIN" && break; sleep 2; done
+for i in $(seq 1 450); do adb logcat -d -s JUBI_AUTOPRUEBA:W | grep -q "FIN" && break; sleep 2; done
 adb logcat -d -s JUBI_AUTOPRUEBA:* > celu/autoprueba.txt
 cat celu/autoprueba.txt
 sleep 2
@@ -42,6 +42,17 @@ echo "CPU con la ventana «Nueva carpeta» abierta: $(cpu_app)%" | tee -a celu/t
 adb shell input text "Banda"; sleep 3
 adb exec-out screencap -p > celu/01d_escribiendo.png
 echo "CPU escribiendo en «Nueva carpeta»: $(cpu_app)%" | tee -a celu/texto.txt
+adb shell input keyevent 4; sleep 1; adb shell input keyevent 4; sleep 2
+
+echo "== 1c. Pantallas de verdad (como las abre el widget) =="
+adb shell am start -n $PKG/.MainActivity --es widget_destino reproductor > /dev/null 2>&1; sleep 4
+adb exec-out screencap -p > celu/04_reproductor.png
+adb shell input keyevent 4; sleep 2
+adb shell am start -n $PKG/.MainActivity --es widget_destino ambiente > /dev/null 2>&1; sleep 4
+adb exec-out screencap -p > celu/05_ambiente.png
+adb shell input keyevent 4; sleep 2
+adb shell am start -n $PKG/.MainActivity --es widget_destino karaoke > /dev/null 2>&1; sleep 4
+adb exec-out screencap -p > celu/06_karaoke.png
 adb shell input keyevent 4; sleep 1; adb shell input keyevent 4; sleep 2
 
 echo "== 2. Robot de miles de toques al azar (monkey) =="
