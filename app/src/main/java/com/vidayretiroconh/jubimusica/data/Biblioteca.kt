@@ -377,7 +377,7 @@ class Biblioteca(private val ctx: Context, private val prefs: Preferencias) {
      * de las que no se han medido ([yaMedidas]). Devuelve cuántas hizo.
      */
     suspend fun completarHuellas(yaMedidas: Set<String> = emptySet(), avance: (Int, Int) -> Unit = { _, _ -> }): Int = withContext(Dispatchers.IO) {
-        val faltan = _estado.value.canciones.filter { Huella.leer(ctx, it.id) == null || (it.id !in yaMedidas && it.id !in analisisNuevos) }
+        val faltan = _estado.value.canciones.filter { Huella.leer(ctx, it.id) == null || (it.id !in yaMedidas && !analisisNuevos.containsKey(it.id)) }
         faltan.forEachIndexed { i, c ->
             avance(i, faltan.size)
             runCatching {
