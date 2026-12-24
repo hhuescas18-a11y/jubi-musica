@@ -217,7 +217,7 @@ class TransmisionTest {
         T.demo(emptyList(), Transmision.Estado(aparato = Transmision.Aparato("t:1", "Tele", "x", Transmision.Tipo.TELE, true), sonando = true, volumen = .8f))
         try {
             T.atenuar(.5f); assertEquals(.4f, T.estado.value.volumen, .001f)
-            Thread.sleep(400)
+            org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idleFor(400, java.util.concurrent.TimeUnit.MILLISECONDS)
             T.atenuar(.25f); assertEquals(.2f, T.estado.value.volumen, .001f)
             // mientras baja, si subes el volumen se respeta como tu nuevo volumen
             T.ponerVolumen(.6f); assertEquals(.15f, T.estado.value.volumen, .001f)
