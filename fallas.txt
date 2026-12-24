@@ -1,0 +1,9 @@
+12-24 01:13:08.229   550  7520 E ActivityManager: ANR in com.vidayretiroconh.jubimusica (com.vidayretiroconh.jubimusica/.MainActivity)
+12-24 01:13:08.229   550  7520 E ActivityManager: PID: 3506
+12-24 01:13:08.229   550  7520 E ActivityManager: Reason: Input dispatching timed out (96ec061 com.vidayretiroconh.jubimusica/com.vidayretiroconh.jubimusica.MainActivity (server) is not responding. Waited 5026ms for FocusEvent(hasFocus=true))
+12-24 01:13:08.229   550  7520 E ActivityManager: Parent: com.vidayretiroconh.jubimusica/.MainActivity
+--
+12-24 01:13:08.251  7385  7399 W Monkey  : ANR in com.vidayretiroconh.jubimusica (com.vidayretiroconh.jubimusica/.MainActivity)
+12-24 01:13:08.251  7385  7399 W Monkey  : PID: 3506
+12-24 01:13:08.251  7385  7399 W Monkey  : Reason: Input dispatching timed out (96ec061 com.vidayretiroconh.jubimusica/com.vidayretiroconh.jubimusica.MainActivity (server) is not responding. Waited 5026ms for FocusEvent(hasFocus=true))
+12-24 01:13:08.251  7385  7399 W Monkey  : Parent: com.vidayretiroconh.jubimusica/.MainActivity

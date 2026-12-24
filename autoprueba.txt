@@ -1,0 +1,13 @@
+--------- beginning of main
+12-24 01:08:53.663  3506  3506 W JUBI_AUTOPRUEBA: INICIO
+12-24 01:08:58.863  3506  3671 W JUBI_AUTOPRUEBA: avance Leyendo la canción 0%
+12-24 01:09:26.741  3506  3671 W JUBI_AUTOPRUEBA: avance Separando la voz de la música 40%
+12-24 01:09:50.052  3506  3671 W JUBI_AUTOPRUEBA: avance ¡Listo! 100%
+12-24 01:09:52.387  3506  3506 W JUBI_AUTOPRUEBA: OK karaoke en 52.5 s · archivo 8613 KB · energía voz 0.1532 · música 0.1273
+12-24 01:09:56.445  3506  3506 W JUBI_AUTOPRUEBA: [canción] reproductor: estado=3 sonando=true sonido elegido=4ch audio/raw canales al procesador=4 error=null
+12-24 01:09:58.791  3506  3506 W JUBI_AUTOPRUEBA: [canción] barras movidas: sin errores=true
+12-24 01:10:00.630  3506  3506 W JUBI_AUTOPRUEBA: [canción] regreso a la original: canales=2
+12-24 01:10:04.458  3506  3506 W JUBI_AUTOPRUEBA: [video] reproductor: estado=3 sonando=true sonido elegido=4ch audio/raw canales al procesador=4 error=null
+12-24 01:10:06.641  3506  3506 W JUBI_AUTOPRUEBA: [video] barras movidas: sin errores=true
+12-24 01:10:08.507  3506  3506 W JUBI_AUTOPRUEBA: [video] regreso a la original: canales=2
+12-24 01:10:08.619  3506  3506 W JUBI_AUTOPRUEBA: FIN TODO BIEN

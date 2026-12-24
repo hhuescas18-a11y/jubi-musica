@@ -1,0 +1,14 @@
+Events injected: 600
+// NOT RESPONDING: com.android.systemui (pid 926)
+** Monkey aborted due to error.
+Events injected: 380
+// NOT RESPONDING: com.vidayretiroconh.jubimusica (pid 3506)
+** Monkey aborted due to error.
+Events injected: 157
+Events injected: 600
+Events injected: 600
+Events injected: 600
+Events injected: 600
+// NOT RESPONDING: system (pid 550)
+** Monkey aborted due to error.
+Events injected: 548
