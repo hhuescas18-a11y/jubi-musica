@@ -225,4 +225,46 @@ class TransmisionTest {
             anota("Temporizador en la tele: baja 0.8 → 0.4 → 0.2, respeta tu cambio de volumen y regresa a tu volumen al terminar ✔")
         } finally { T.demo(emptyList(), Transmision.Estado()) }
     }
+
+    @Test fun aparato_google_directo() = kotlinx.coroutines.runBlocking {
+        val C = com.vidayretiroconh.jubimusica.playback.CastDirecto
+        // el mensaje de Cast se arma y se lee igual
+        val b = C.codificar("sender-x", "receiver-0", "urn:x-cast:com.google.cast.media", "{\"type\":\"PLAY\",\"á\":1}")
+        assertEquals(listOf("sender-x", "receiver-0", "urn:x-cast:com.google.cast.media", "{\"type\":\"PLAY\",\"á\":1}"), C.decodificar(b))
+        // un Nest simulado
+        val vistos = Collections.synchronizedList(mutableListOf<String>())
+        val srv = ServerSocket(0, 5, InetAddress.getLoopbackAddress())
+        thread(isDaemon = true) {
+            val s = srv.accept()
+            val ent = java.io.DataInputStream(s.getInputStream()); val sal = java.io.DataOutputStream(s.getOutputStream())
+            fun manda(ns: String, j: String) { val m = C.codificar("web-5", "sender-cocoteando", ns, j); synchronized(sal) { sal.writeInt(m.size); sal.write(m); sal.flush() } }
+            while (true) {
+                val n = runCatching { ent.readInt() }.getOrNull() ?: break
+                val m = ByteArray(n); ent.readFully(m)
+                val (_, dst, ns, txt) = C.decodificar(m)
+                val j = org.json.JSONObject(txt); val tipo = j.optString("type"); val rid = j.optInt("requestId")
+                vistos += "$dst:$tipo"
+                when (tipo) {
+                    "GET_STATUS" -> if (ns.endsWith("receiver")) manda(ns, "{\"type\":\"RECEIVER_STATUS\",\"requestId\":$rid,\"status\":{\"applications\":[{\"appId\":\"CC1AD845\",\"transportId\":\"web-5\",\"sessionId\":\"s1\"}],\"volume\":{\"level\":0.35}}}")
+                        else manda(ns, "{\"type\":\"MEDIA_STATUS\",\"requestId\":$rid,\"status\":[{\"mediaSessionId\":3,\"playerState\":\"PLAYING\",\"currentTime\":12.5,\"playbackRate\":1.0,\"supportedMediaCommands\":12303}]}")
+                    "LOAD" -> manda(ns, "{\"type\":\"MEDIA_STATUS\",\"requestId\":$rid,\"status\":[{\"mediaSessionId\":3,\"playerState\":\"PAUSED\",\"currentTime\":${j.optDouble("currentTime")},\"media\":{\"duration\":195.0}}]}")
+                    "SET_PLAYBACK_RATE" -> manda(ns, "{\"type\":\"MEDIA_STATUS\",\"requestId\":$rid,\"status\":[{\"mediaSessionId\":3,\"playerState\":\"PLAYING\",\"currentTime\":13.0,\"playbackRate\":${j.optDouble("playbackRate")}}]}")
+                    "SET_VOLUME", "PLAY", "PAUSE", "SEEK", "STOP" -> manda(ns, "{\"type\":\"MEDIA_STATUS\",\"requestId\":$rid,\"status\":[]}")
+                }
+            }
+        }
+        val c = C("127.0.0.1", srv.localPort) { h, p -> Socket(h, p) }
+        assertTrue(c.conectar()); assertTrue(c.abrirReproductor())
+        assertTrue(c.cargar("http://192.168.1.5/m/k/a.mp3", "audio/mpeg", "Hecha Pa' Mí", "Grupo Frontera", null, 195_000, 4000))
+        assertEquals("PAUSED", c.ultimo?.estado); assertEquals(4000L, c.ultimo?.posMs); assertEquals(195_000L, c.ultimo?.duracionMs)
+        val e = c.consultar()!!
+        assertEquals("PLAYING", e.estado); assertEquals(12_500L, e.posMs); assertTrue(e.puedeVelocidad)
+        assertTrue(c.velocidad(1.0225))
+        assertEquals(.35f, c.volumenActual()!!, .001f)
+        c.tocar(); c.brincar(30_000); c.volumen(.5f); c.terminar()
+        val esperados = listOf("receiver-0:CONNECT", "receiver-0:GET_STATUS", "web-5:CONNECT", "web-5:LOAD", "web-5:GET_STATUS", "web-5:SET_PLAYBACK_RATE", "web-5:PLAY", "web-5:SEEK", "receiver-0:SET_VOLUME", "receiver-0:STOP")
+        esperados.forEach { assertTrue("faltó $it en ${vistos.toList()}", vistos.contains(it)) }
+        srv.close()
+        anota("Aparato de Google directo (simulado): conectar, abrir reproductor, cargar en pausa, leer posición 0:12.5, velocidad 1.0225, volumen, brincar y cerrar ✔")
+    }
 }

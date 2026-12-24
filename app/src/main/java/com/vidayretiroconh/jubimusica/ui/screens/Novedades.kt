@@ -54,6 +54,8 @@ object Versiones {
             10, "9", "A la tele y al Nest Hub", "24 de diciembre de 2026",
             listOf(
                 "«Mandar a…»: tu música suena en la tele, el Nest Hub, las bocinas Nest, un Chromecast o Google TV, y en teles Samsung, LG, Sony y más. Todo por tu mismo Wi-Fi, sin costo.",
+                "🎉 Fiesta en toda la casa: la misma canción en varios aparatos a la vez (Nest, Chromecast, Google TV, Samsung, Roku). Un solo reloj para toda la casa: cada aparato se revisa varias veces por segundo y se corrige solo, primero tocando un poquito más rápido o más lento (sin que se note) y, si hace falta, brincando al punto exacto según lo que ese aparato tarda (lo aprende solo).",
+                "Prueba de aplausos y «ajuste fino» por aparato para empatar las bocinas de oído; se guarda para la próxima fiesta. Volumen de cada aparato por separado.",
                 "La app encuentra sola los aparatos de la casa donde estés y te los muestra con su nombre. Escoges uno y listo.",
                 "Tu celular se vuelve el control: pausa, adelanta, cambia de canción y ve la letra; los botones de volumen del celular le suben o bajan a la tele.",
                 "Con el karaoke prendido, a la tele le llega la canción sin la voz. Los videos musicales se ven en la tele.",

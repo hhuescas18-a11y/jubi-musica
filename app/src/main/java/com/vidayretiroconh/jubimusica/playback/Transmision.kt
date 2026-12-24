@@ -49,7 +49,7 @@ import java.util.concurrent.ConcurrentHashMap
  */
 object Transmision {
 
-    enum class Tipo { GOOGLE, TELE, ROKU }
+    enum class Tipo { GOOGLE, TELE, ROKU, FIESTA }
 
     data class Aparato(
         val id: String,
@@ -59,6 +59,7 @@ object Transmision {
         val pantalla: Boolean,     // ¿tiene pantalla? (tele, Nest Hub) o solo bocina
     ) {
         val emoji: String get() = when {
+            tipo == Tipo.FIESTA -> "🎉"
             !pantalla -> "🔊"
             detalle.contains("hub", true) -> "🖼️"
             else -> "📺"
@@ -105,6 +106,8 @@ object Transmision {
     private var router: MediaRouter? = null
     private val teles = ConcurrentHashMap<String, Dlna.Tele>()
     private val rokus = ConcurrentHashMap<String, Roku.Tele>()
+    /** Dirección de cada aparato de Google (para la fiesta, que les habla directo). */
+    private val direcciones = ConcurrentHashMap<String, Pair<String, Int>>()
     private var trabajoBusqueda: Job? = null
     private var candado: WifiManager.MulticastLock? = null
 
@@ -134,6 +137,7 @@ object Transmision {
     private fun juntar() {
         val g = rutasGoogle().map { r ->
             val d = runCatching { CastDevice.getFromBundle(r.extras) }.getOrNull()
+            d?.inetAddress?.hostAddress?.let { h -> direcciones["g:" + r.id] = h to (d.servicePort.takeIf { it > 0 } ?: 8009) }
             Aparato(
                 id = "g:" + r.id, nombre = r.name,
                 detalle = d?.modelName ?: (r.description ?: "Google"),
@@ -210,6 +214,7 @@ object Transmision {
             Tipo.GOOGLE -> conectarGoogle(a)
             Tipo.TELE -> conectarTele(a)
             Tipo.ROKU -> conectarRoku(a)
+            Tipo.FIESTA -> {}
         }
         // mantiene vivo el celular (pantalla apagada) para que la tele pueda pedir cada canción
         if (activa) ServicioTele.iniciar(app)
@@ -233,6 +238,7 @@ object Transmision {
             Tipo.GOOGLE -> sesion?.let { cargarGoogle(it) }
             Tipo.TELE -> tocarTele(0, posMs)
             Tipo.ROKU -> tocarRoku(0)
+            Tipo.FIESTA -> tocarFiesta(0, posMs)
             null -> {}
         }
     }
@@ -250,8 +256,10 @@ object Transmision {
             }
             Tipo.TELE -> tele?.let { t -> alcance.launch(Dispatchers.IO) { runCatching { Dlna.detener(t) } } }
             Tipo.ROKU -> roku?.let { t -> alcance.launch(Dispatchers.IO) { runCatching { Roku.detener(t) } } }
+            Tipo.FIESTA -> { Fiesta.alTerminarCancion = null; alcance.launch(Dispatchers.IO) { runCatching { Fiesta.terminar() } } }
             null -> {}
         }
+        volFiesta = null; prueba = null
         sesion = null; tele = null; roku = null
         volUsuario = -1f; atenuacion = 1f
         ServidorLocal.apagar()
@@ -568,6 +576,107 @@ object Transmision {
         }
     }
 
+    // ───────────────────────── fiesta en toda la casa ─────────────────────────
+
+    /** Arma la fiesta con los aparatos escogidos y empieza en la primera canción. */
+    fun empezarFiesta(ctx: Context, escogidos: List<Aparato>, lista: List<Pista>, posMs: Long) {
+        app = ctx.applicationContext
+        if (lista.isEmpty() || escogidos.isEmpty()) return
+        if (ServidorLocal.miIp() == null) { _aviso.value = "Conéctate a tu Wi-Fi para hacer la fiesta."; return }
+        if (activa) desconectar(avisar = false)
+        val miembros = escogidos.mapNotNull { a ->
+            when (a.tipo) {
+                Tipo.GOOGLE -> direcciones[a.id]?.let { (h, pto) -> Fiesta.MiembroGoogle(a.id, a.nombre, a.emoji, h, pto) }
+                Tipo.TELE -> teles[a.id.removePrefix("t:")]?.let { Fiesta.MiembroDlna(it) }
+                Tipo.ROKU -> rokus[a.id.removePrefix("r:")]?.let { Fiesta.MiembroRoku(it) }
+                Tipo.FIESTA -> null
+            }
+        }
+        if (miembros.isEmpty()) { _aviso.value = "No encontré esos aparatos. Vuelve a buscar."; return }
+        pistas = lista; indice = 0; posInicial = posMs; urls.clear()
+        val fiesta = Aparato("fiesta", "Fiesta: ${miembros.size} aparatos", miembros.joinToString(" · ") { it.nombre }, Tipo.FIESTA, true)
+        _estado.value = Estado(aparato = fiesta, conectando = true, cancionId = lista[0].cancion.id, volumen = -1f)
+        Fiesta.alAvisar = { t -> _aviso.value = t }
+        Fiesta.alTerminarCancion = {
+            alcance.launch {
+                if (prueba != null) tocarAplausos()
+                else if (indice + 1 < pistas.size) tocarFiesta(indice + 1, 0)
+                else _estado.value = _estado.value.copy(sonando = false)
+            }
+        }
+        ServicioTele.iniciar(app)
+        alcance.launch {
+            val n = withContext(Dispatchers.IO) { Fiesta.empezar(app, miembros) }
+            if (n == 0) { cortado("Ningún aparato contestó. Revisa que estén prendidos y en tu mismo Wi-Fi."); return@launch }
+            if (n < miembros.size) _estado.value = _estado.value.copy(aparato = fiesta.copy(nombre = "Fiesta: $n aparatos"))
+            tocarFiesta(0, posInicial)
+            trabajoReloj?.cancel()
+            trabajoReloj = alcance.launch {
+                while (isActive && _estado.value.aparato?.tipo == Tipo.FIESTA) {
+                    _estado.value = _estado.value.copy(
+                        sonando = Fiesta.estaSonando(), posicionMs = Fiesta.posicion(),
+                        medidoEn = SystemClock.elapsedRealtime(),
+                        conectando = _estado.value.conectando && !Fiesta.estaSonando(),
+                    )
+                    delay(250)
+                }
+            }
+        }
+    }
+
+    private fun tocarFiesta(i: Int, posMs: Long) {
+        val p = pistas.getOrNull(i) ?: return
+        indice = i
+        _estado.value = _estado.value.copy(cancionId = p.cancion.id, posicionMs = posMs, duracionMs = p.cancion.duracionMs, conectando = true, medidoEn = SystemClock.elapsedRealtime())
+        alCambiarCancion?.invoke(p.cancion.id)
+        alcance.launch(Dispatchers.IO) {
+            val url = urlDe(p)
+            if (url == null) { _aviso.value = "No pude preparar «${p.cancion.titulo}»."; return@launch }
+            Fiesta.cancion({ url }, mimeDe(p), p.cancion.titulo, p.cancion.artista, portadaDe(p.cancion), p.cancion.duracionMs, posMs)
+            _estado.value = _estado.value.copy(conectando = false)
+        }
+    }
+
+    // ── prueba de aplausos: para empatar las bocinas de oído ──
+    private var prueba: Pair<Int, Long>? = null
+    private var urlAplausos: String? = null
+
+    fun pruebaAplausos(si: Boolean) {
+        if (_estado.value.aparato?.tipo != Tipo.FIESTA) return
+        if (si && prueba == null) {
+            prueba = indice to posicionAhora()
+            Fiesta.marcarPrueba(true)
+            alcance.launch { tocarAplausos() }
+        } else if (!si && prueba != null) {
+            val (i, pos) = prueba!!
+            prueba = null
+            Fiesta.marcarPrueba(false)
+            tocarFiesta(i, pos)
+        }
+    }
+
+    private suspend fun tocarAplausos() = withContext(Dispatchers.IO) {
+        val f = Fiesta.archivoAplausos(app)
+        val url = urlAplausos ?: ServidorLocal.publicar("aplausos.wav", ServidorLocal.Entrada("audio/wav", ServidorLocal.deArchivo(f)))?.also { urlAplausos = it } ?: return@withContext
+        Fiesta.cancion({ url }, "audio/wav", "Prueba de aplausos", "Cocoteando ATM", null, 40_000, 0)
+    }
+
+    private var volFiesta: Map<String, Float>? = null
+    private var ultimoFiesta = 0L
+
+    private fun atenuarFiesta(f: Float) {
+        val x = f.coerceIn(0f, 1f)
+        if (x >= 1f) {
+            volFiesta?.let { base -> Fiesta.volumenTodos(1f, base); base.forEach { (id, v) -> Fiesta.volumen(id, v) } }
+            volFiesta = null; return
+        }
+        val base = volFiesta ?: Fiesta.volumenes().also { volFiesta = it }
+        val ahora = SystemClock.elapsedRealtime()
+        if (ahora - ultimoFiesta < 400 && x > 0f) return
+        ultimoFiesta = ahora
+        Fiesta.volumenTodos(x, base)
+    }
+
     // ───────────────────────── controles ─────────────────────────
 
     /** Posición calculada al momento (entre una medición y otra avanza sola). */
@@ -591,6 +700,7 @@ object Transmision {
                 ordenPropiaHasta = SystemClock.elapsedRealtime() + 2500
                 alcance.launch(Dispatchers.IO) { runCatching { Roku.playPausa(t) } }
             }
+            Tipo.FIESTA -> alcance.launch { if (Fiesta.estaSonando()) Fiesta.pausar() else Fiesta.seguir() }
             null -> {}
         }
     }
@@ -603,6 +713,7 @@ object Transmision {
             Tipo.GOOGLE -> sesion?.remoteMediaClient?.queueNext(null)
             Tipo.TELE -> if (indice + 1 < pistas.size) tocarTele(indice + 1, 0)
             Tipo.ROKU -> if (indice + 1 < pistas.size) tocarRoku(indice + 1)
+            Tipo.FIESTA -> if (indice + 1 < pistas.size) tocarFiesta(indice + 1, 0)
             null -> {}
         }
     }
@@ -614,6 +725,7 @@ object Transmision {
             Tipo.GOOGLE -> sesion?.remoteMediaClient?.queuePrev(null)
             Tipo.TELE -> tocarTele((indice - 1).coerceAtLeast(0), 0)
             Tipo.ROKU -> tocarRoku((indice - 1).coerceAtLeast(0))
+            Tipo.FIESTA -> tocarFiesta((indice - 1).coerceAtLeast(0), 0)
             null -> {}
         }
     }
@@ -623,6 +735,10 @@ object Transmision {
         if (e.aparato?.tipo == Tipo.ROKU) {
             // la Roku no deja brincar a un segundo exacto: solo volver a empezar la canción
             if (ms < 1500) tocarRoku(indice) else _aviso.value = "En las teles Roku no se puede adelantar a un segundo exacto; sí puedes cambiar de canción."
+            return
+        }
+        if (e.aparato?.tipo == Tipo.FIESTA) {
+            alcance.launch { if (!Fiesta.irA(ms)) _aviso.value = "Con una tele Roku en la fiesta no se puede adelantar a un segundo exacto; sí puedes cambiar de canción." }
             return
         }
         _estado.value = e.copy(posicionMs = ms, medidoEn = SystemClock.elapsedRealtime())
@@ -647,6 +763,7 @@ object Transmision {
             }
             Tipo.TELE -> tocarTele(i, 0)
             Tipo.ROKU -> tocarRoku(i)
+            Tipo.FIESTA -> tocarFiesta(i, 0)
             null -> {}
         }
     }
@@ -667,6 +784,10 @@ object Transmision {
     }
 
     fun subirVolumen(paso: Float) {
+        if (_estado.value.aparato?.tipo == Tipo.FIESTA) {
+            Fiesta.volumenes().forEach { (id, v) -> Fiesta.volumen(id, v + paso) }
+            return
+        }
         if (_estado.value.aparato?.tipo == Tipo.ROKU) {
             roku?.let { t -> alcance.launch(Dispatchers.IO) { repeat(2) { runCatching { Roku.volumen(t, paso > 0) } } } }
             return
@@ -687,6 +808,7 @@ object Transmision {
      */
     fun atenuar(f: Float) {
         if (!activa || _estado.value.aparato?.tipo == Tipo.ROKU) return
+        if (_estado.value.aparato?.tipo == Tipo.FIESTA) { atenuarFiesta(f); return }
         val x = f.coerceIn(0f, 1f)
         if (x >= 1f) {
             if (atenuacion < 1f) { val base = volUsuario; atenuacion = 1f; volUsuario = -1f; if (base >= 0f) enviarVolumen(base) }

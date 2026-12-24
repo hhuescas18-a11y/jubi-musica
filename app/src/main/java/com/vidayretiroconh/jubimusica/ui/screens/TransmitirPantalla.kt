@@ -24,6 +24,7 @@ import androidx.compose.material.icons.rounded.Cast
 import androidx.compose.material.icons.rounded.CastConnected
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.material.icons.rounded.RadioButtonUnchecked
 import androidx.compose.material.icons.rounded.VolumeDown
 import androidx.compose.material.icons.rounded.VolumeUp
 import androidx.compose.material3.CircularProgressIndicator
@@ -65,6 +66,7 @@ fun HojaTransmitir(vm: AppViewModel, alCerrar: () -> Unit) {
     val aparatos by vm.aparatos.collectAsState()
     val buscando by vm.buscandoAparatos.collectAsState()
     val estado by vm.transmision.collectAsState()
+    val fiesta by vm.fiesta.collectAsState()
     val ctx = androidx.compose.ui.platform.LocalContext.current
     DisposableEffect(Unit) {
         vm.buscarAparatos()
@@ -80,6 +82,11 @@ fun HojaTransmitir(vm: AppViewModel, alCerrar: () -> Unit) {
             alBuscar = { vm.buscarAparatos() },
             alVolumen = { vm.ponerVolumenTele(it) },
             alBluetooth = { abrirBluetooth(ctx) },
+            fiesta = fiesta,
+            alFiesta = { vm.empezarFiesta(it) },
+            alFiestaVolumen = { id, v -> vm.fiestaVolumen(id, v) },
+            alFiestaAjuste = { id, ms -> vm.fiestaAjuste(id, ms) },
+            alAplausos = { vm.pruebaAplausos(it) },
         )
     }
 }
@@ -89,7 +96,20 @@ fun ContenidoTransmitir(
     aparatos: List<Transmision.Aparato>, buscando: Boolean, estado: Transmision.Estado, modifier: Modifier,
     alElegir: (Transmision.Aparato) -> Unit, alCelular: () -> Unit, alBuscar: () -> Unit, alVolumen: (Float) -> Unit,
     alBluetooth: () -> Unit = {},
+    fiesta: com.vidayretiroconh.jubimusica.playback.Fiesta.Estado = com.vidayretiroconh.jubimusica.playback.Fiesta.Estado(),
+    alFiesta: (List<Transmision.Aparato>) -> Unit = {},
+    alFiestaVolumen: (String, Float) -> Unit = { _, _ -> },
+    alFiestaAjuste: (String, Long) -> Unit = { _, _ -> },
+    alAplausos: (Boolean) -> Unit = {},
+    armandoInicial: Boolean = false,
+    escogidosIniciales: Set<String> = emptySet(),
 ) {
+    if (estado.aparato?.tipo == Transmision.Tipo.FIESTA) {
+        PanelFiesta(estado, fiesta, modifier, alCelular, alFiestaVolumen, alFiestaAjuste, alAplausos)
+        return
+    }
+    var armando by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(armandoInicial) }
+    var escogidos by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(escogidosIniciales) }
     Column(modifier.padding(horizontal = 18.dp).padding(bottom = 22.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(if (estado.aparato != null) Icons.Rounded.CastConnected else Icons.Rounded.Cast, null, tint = Jc.Oro, modifier = Modifier.size(30.dp))
@@ -112,14 +132,50 @@ fun ContenidoTransmitir(
             emoji = "📱", nombre = "Este celular", detalle = if (estado.aparato == null) "Aquí suena ahora" else "Regresar la música aquí",
             marca = null, elegido = estado.aparato == null, conectando = false, alTocar = alCelular,
         )
+        // ── fiesta en toda la casa ──
+        if (aparatos.size >= 2) {
+            val forma = RoundedCornerShape(20.dp)
+            Row(
+                Modifier.fillMaxWidth().padding(vertical = 6.dp).clip(forma)
+                    .background(Brush.linearGradient(listOf(Color(0xFFE040FB).copy(alpha = if (armando) .55f else .32f), Color(0xFFFFB300).copy(alpha = .25f), Jc.Tarjeta)))
+                    .border(1.dp, if (armando) Jc.Oro else Jc.BordeCristal, forma)
+                    .clickable { armando = !armando }.padding(14.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text("🎉", fontSize = 30.sp)
+                Spacer(Modifier.width(12.dp))
+                Column(Modifier.weight(1f)) {
+                    Text("Fiesta en toda la casa", fontSize = 17.sp, fontWeight = FontWeight.Bold, color = Jc.Texto)
+                    Text(if (armando) "Escoge los aparatos y empieza la fiesta" else "La misma canción en varios aparatos a la vez, sincronizados",
+                        fontSize = 13.sp, lineHeight = 17.sp, color = Jc.TextoSuave)
+                }
+            }
+        }
         aparatos.forEach { a ->
             val esEste = estado.aparato?.id == a.id
             FilaAparato(
                 emoji = a.emoji, nombre = a.nombre,
                 detalle = if (esEste) (if (estado.conectando) "Conectando…" else if (estado.sonando) "Sonando aquí" else "Conectado · en pausa") else a.detalle,
-                marca = when (a.tipo) { Transmision.Tipo.GOOGLE -> "Google"; Transmision.Tipo.ROKU -> "Roku"; Transmision.Tipo.TELE -> "Tele" },
-                elegido = esEste, conectando = esEste && estado.conectando, alTocar = { alElegir(a) },
+                marca = when (a.tipo) { Transmision.Tipo.GOOGLE -> "Google"; Transmision.Tipo.ROKU -> "Roku"; Transmision.Tipo.TELE -> "Tele"; Transmision.Tipo.FIESTA -> "Fiesta" },
+                elegido = if (armando) a.id in escogidos else esEste,
+                conectando = !armando && esEste && estado.conectando,
+                marcado = if (armando) a.id in escogidos else null,
+                alTocar = { if (armando) escogidos = if (a.id in escogidos) escogidos - a.id else escogidos + a.id else alElegir(a) },
             )
+        }
+        if (armando) {
+            val lista = aparatos.filter { it.id in escogidos }
+            if (lista.isNotEmpty() && lista.all { it.tipo == Transmision.Tipo.GOOGLE }) {
+                Text(
+                    "💡 Solo con aparatos de Google: si armas un grupo en la app Google Home, Google los sincroniza perfecto y el grupo sale en esta lista como un aparato más.",
+                    fontSize = 12.sp, lineHeight = 17.sp, color = Jc.TextoSuave, modifier = Modifier.padding(top = 6.dp),
+                )
+            }
+            Spacer(Modifier.height(10.dp))
+            com.vidayretiroconh.jubimusica.ui.components.BotonOro(
+                if (lista.size < 2) "Escoge 2 o más aparatos" else "🎉 Empezar la fiesta (${lista.size})", null, Modifier.fillMaxWidth(), habilitado = lista.size >= 2,
+            ) { alFiesta(lista); armando = false; escogidos = emptySet() }
+            Text("La Alexa (Echo) no puede entrar a la fiesta: solo funciona por Bluetooth.", fontSize = 12.sp, color = Jc.TextoSuave, modifier = Modifier.padding(top = 6.dp))
         }
 
         // ── Bluetooth: Alexa/Echo, bocinas y audífonos ──
@@ -187,7 +243,7 @@ fun ContenidoTransmitir(
 }
 
 @Composable
-private fun FilaAparato(emoji: String, nombre: String, detalle: String, marca: String?, elegido: Boolean, conectando: Boolean, alTocar: () -> Unit) {
+private fun FilaAparato(emoji: String, nombre: String, detalle: String, marca: String?, elegido: Boolean, conectando: Boolean, marcado: Boolean? = null, alTocar: () -> Unit) {
     val forma = RoundedCornerShape(20.dp)
     Row(
         Modifier.fillMaxWidth().padding(vertical = 4.dp).clip(forma)
@@ -210,6 +266,10 @@ private fun FilaAparato(emoji: String, nombre: String, detalle: String, marca: S
             }
         }
         when {
+            marcado != null -> Icon(
+                if (marcado) Icons.Rounded.CheckCircle else Icons.Rounded.RadioButtonUnchecked,
+                if (marcado) "En la fiesta" else "Fuera de la fiesta", tint = if (marcado) Jc.Oro else Jc.TextoSuave, modifier = Modifier.size(28.dp),
+            )
             conectando -> CircularProgressIndicator(Modifier.size(24.dp), color = Jc.Oro, strokeWidth = 3.dp)
             elegido -> Icon(Icons.Rounded.CheckCircle, "Aquí suena", tint = Jc.Oro, modifier = Modifier.size(28.dp))
         }
@@ -243,5 +303,89 @@ fun BarraTransmision(vm: AppViewModel, alAbrir: () -> Unit) {
 fun abrirBluetooth(ctx: android.content.Context) {
     runCatching {
         ctx.startActivity(android.content.Intent(android.provider.Settings.ACTION_BLUETOOTH_SETTINGS).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK))
+    }
+}
+
+/** La fiesta andando: cómo va cada aparato, su volumen, su ajuste fino y la prueba de aplausos. */
+@Composable
+private fun PanelFiesta(
+    estado: Transmision.Estado, fiesta: com.vidayretiroconh.jubimusica.playback.Fiesta.Estado, modifier: Modifier,
+    alTerminar: () -> Unit, alVolumen: (String, Float) -> Unit, alAjuste: (String, Long) -> Unit, alAplausos: (Boolean) -> Unit,
+) {
+    Column(modifier.padding(horizontal = 18.dp).padding(bottom = 22.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text("🎉", fontSize = 34.sp)
+            Spacer(Modifier.width(10.dp))
+            Column(Modifier.weight(1f)) {
+                Text("Fiesta en ${fiesta.miembros.size} aparatos", fontFamily = Titulos, fontSize = 24.sp, fontWeight = FontWeight.SemiBold, color = Jc.Texto)
+                Text(if (estado.conectando) "Preparando la canción en todos…" else "Un solo reloj para toda la casa: cada aparato se revisa y se corrige solo.",
+                    fontSize = 13.sp, lineHeight = 17.sp, color = Jc.TextoSuave)
+            }
+        }
+        if (estado.conectando) LinearProgressIndicator(Modifier.fillMaxWidth().padding(top = 8.dp).clip(RoundedCornerShape(50)), color = Jc.Oro, trackColor = Jc.Linea)
+        Spacer(Modifier.height(8.dp))
+        fiesta.miembros.forEach { m -> TarjetaMiembro(m, alVolumen, alAjuste) }
+
+        // ── prueba de aplausos ──
+        Column(Modifier.padding(top = 10.dp).fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(Jc.Cristal).padding(14.dp)) {
+            Text("👏 Empátalos de oído", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = Jc.Texto)
+            Text(
+                "Cada bocina tarda distinto en sacar el sonido. Pon la prueba: suena un golpe cada segundo en todas. " +
+                    "Si una se oye DESPUÉS, súbele su «ajuste fino»; si se oye ANTES, bájaselo, hasta que se oiga un solo golpe. Se guarda para la próxima fiesta.",
+                fontSize = 13.sp, lineHeight = 18.sp, color = Jc.TextoSuave, modifier = Modifier.padding(top = 4.dp, bottom = 10.dp),
+            )
+            if (fiesta.prueba) com.vidayretiroconh.jubimusica.ui.components.BotonOro("Terminar la prueba y volver a la música", null, Modifier.fillMaxWidth()) { alAplausos(false) }
+            else BotonBorde("👏 Poner la prueba de aplausos", null, Modifier.fillMaxWidth()) { alAplausos(true) }
+        }
+        Spacer(Modifier.height(12.dp))
+        BotonBorde("Terminar la fiesta (regresar al celular)", null, Modifier.fillMaxWidth()) { alTerminar() }
+        Text(
+            "🎚️ El ecualizador y los efectos de sonido se quedan en el celular. La Alexa (Echo) solo funciona por Bluetooth.",
+            fontSize = 12.sp, lineHeight = 17.sp, color = Jc.TextoSuave, modifier = Modifier.padding(top = 10.dp),
+        )
+    }
+}
+
+@Composable
+private fun TarjetaMiembro(
+    m: com.vidayretiroconh.jubimusica.playback.Fiesta.EstadoMiembro,
+    alVolumen: (String, Float) -> Unit, alAjuste: (String, Long) -> Unit,
+) {
+    val e = m.errorMs
+    val (texto, color) = when {
+        !m.vivo -> "⚠️ No contesta" to Jc.Rojo
+        m.lider -> "👑 Marca el ritmo: los demás la siguen" to Jc.Oro
+        e == null -> "⏳ Acomodándose…" to Jc.TextoSuave
+        kotlin.math.abs(e) <= 10 -> "✓ Juntos · ±${kotlin.math.abs(e)} ms" to Color(0xFF5BE38A)
+        else -> "↔ Emparejando · ${if (e > 0) "+" else ""}$e ms" + (if (m.velocidad != 1.0) " · suave" else "") to Color(0xFFFFC857)
+    }
+    val forma = RoundedCornerShape(20.dp)
+    Column(Modifier.fillMaxWidth().padding(vertical = 5.dp).clip(forma).background(Jc.Cristal).border(1.dp, Jc.BordeCristal, forma).padding(12.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.size(44.dp).clip(CircleShape).background(Jc.Tarjeta2), contentAlignment = Alignment.Center) { Text(m.emoji, fontSize = 22.sp) }
+            Spacer(Modifier.width(10.dp))
+            Column(Modifier.weight(1f)) {
+                Text(m.nombre, fontSize = 16.sp, fontWeight = FontWeight.Bold, color = Jc.Texto, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Text(texto, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = color, maxLines = 2)
+            }
+        }
+        if (!m.id.startsWith("r:")) Row(verticalAlignment = Alignment.CenterVertically) {
+            Icon(Icons.Rounded.VolumeDown, null, tint = Jc.TextoSuave, modifier = Modifier.size(20.dp))
+            Slider(m.volumen.coerceIn(0f, 1f), { alVolumen(m.id, it) }, Modifier.weight(1f),
+                colors = SliderDefaults.colors(thumbColor = Jc.Oro, activeTrackColor = Jc.Oro, inactiveTrackColor = Jc.Linea))
+            Text("${(m.volumen * 100).roundToInt()} %", fontSize = 12.sp, color = Jc.Texto, modifier = Modifier.width(40.dp))
+        } else Text("Volumen: con el control de la tele.", fontSize = 12.sp, color = Jc.TextoSuave, modifier = Modifier.padding(top = 4.dp))
+        Text(
+            "Ajuste fino: ${if (m.ajusteMs > 0) "+" else ""}${m.ajusteMs} ms" + when {
+                m.ajusteMs > 0 -> " (se adelanta)"; m.ajusteMs < 0 -> " (se atrasa)"; else -> ""
+            },
+            fontSize = 13.sp, color = Jc.Texto, modifier = Modifier.padding(top = 2.dp),
+        )
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text("−", fontSize = 22.sp, color = Jc.Oro, modifier = Modifier.clip(CircleShape).clickable { alAjuste(m.id, m.ajusteMs - 5) }.padding(horizontal = 12.dp))
+            Slider(m.ajusteMs.toFloat(), { alAjuste(m.id, (it / 5).roundToInt() * 5L) }, Modifier.weight(1f), valueRange = -500f..500f,
+                colors = SliderDefaults.colors(thumbColor = Jc.OroClaro, activeTrackColor = Jc.OroClaro.copy(alpha = .6f), inactiveTrackColor = Jc.Linea))
+            Text("+", fontSize = 22.sp, color = Jc.Oro, modifier = Modifier.clip(CircleShape).clickable { alAjuste(m.id, m.ajusteMs + 5) }.padding(horizontal = 12.dp))
+        }
     }
 }

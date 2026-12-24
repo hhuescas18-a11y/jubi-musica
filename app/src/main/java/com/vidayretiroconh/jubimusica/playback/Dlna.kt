@@ -140,10 +140,18 @@ object Dlna {
         return tr(t, "Play", "Speed" to "1") != null
     }
 
+    /** Solo deja la canción puesta (sin tocar), para arrancar a todos juntos. */
+    fun ponerUri(t: Tele, url: String, mime: String, titulo: String, artista: String, portada: String?, duracionMs: Long): Boolean =
+        tr(t, "SetAVTransportURI", "CurrentURI" to url, "CurrentURIMetaData" to didl(url, mime, titulo, artista, portada, duracionMs)) != null
+
     fun play(t: Tele) = tr(t, "Play", "Speed" to "1") != null
     fun pausa(t: Tele) = tr(t, "Pause") != null
     fun detener(t: Tele) = tr(t, "Stop") != null
-    fun irA(t: Tele, ms: Long) = tr(t, "Seek", "Unit" to "REL_TIME", "Target" to hhmmss(ms)) != null
+    fun irA(t: Tele, ms: Long, fino: Boolean = false): Boolean {
+        // con milésimas (H:MM:SS.mmm) si la tele las acepta; si no, en segundos
+        if (fino && tr(t, "Seek", "Unit" to "REL_TIME", "Target" to hhmmss(ms) + ".%03d".format(ms.coerceAtLeast(0) % 1000)) != null) return true
+        return tr(t, "Seek", "Unit" to "REL_TIME", "Target" to hhmmss(ms)) != null
+    }
 
     /** Estado de la tele: PLAYING, PAUSED_PLAYBACK, STOPPED, TRANSITIONING o NO_MEDIA_PRESENT. */
     fun estado(t: Tele): String? = tr(t, "GetTransportInfo")?.let { etiqueta(it, "CurrentTransportState") }

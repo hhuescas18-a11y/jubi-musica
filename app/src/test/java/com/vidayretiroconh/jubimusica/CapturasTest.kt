@@ -407,6 +407,28 @@ class CapturasTest {
         finally { com.vidayretiroconh.jubimusica.playback.Transmision.demo(emptyList(), com.vidayretiroconh.jubimusica.playback.Transmision.Estado()) }
     }
 
+    @Test @Config(qualifiers = LARGO) fun f01_armar_fiesta() {
+        val v = vm(); amb(v, "antro")
+        foto("f01_armar_fiesta") {
+            com.vidayretiroconh.jubimusica.ui.screens.ContenidoTransmitir(demoAparatos, false, com.vidayretiroconh.jubimusica.playback.Transmision.Estado(), Modifier, {}, {}, {}, {},
+                armandoInicial = true, escogidosIniciales = setOf("g:1", "g:3", "t:4"))
+        }
+    }
+    @Test @Config(qualifiers = LARGO) fun f02_fiesta_andando() {
+        val v = vm(); amb(v, "noche_neon")
+        val F = com.vidayretiroconh.jubimusica.playback.Fiesta
+        val e = F.Estado(true, listOf(
+            F.EstadoMiembro("g:1", "Oficina", "🖼️", 3, .6f, 0, false, true, 1.0),
+            F.EstadoMiembro("g:3", "Habitación principal 2", "🔊", -27, .45f, 40, false, true, 1.0125),
+            F.EstadoMiembro("r:9", "40\" HKPRO Roku TV", "📺", 0, .5f, -60, true, true, 1.0),
+            F.EstadoMiembro("t:4", "[TV] Samsung 7 Series (55)", "📺", null, .3f, 120, false, true, 1.0),
+        ))
+        val fiestaAparato = com.vidayretiroconh.jubimusica.playback.Transmision.Aparato("fiesta", "Fiesta: 4 aparatos", "", com.vidayretiroconh.jubimusica.playback.Transmision.Tipo.FIESTA, true)
+        foto("f02_fiesta_andando") {
+            com.vidayretiroconh.jubimusica.ui.screens.ContenidoTransmitir(emptyList(), false, com.vidayretiroconh.jubimusica.playback.Transmision.Estado(aparato = fiestaAparato, sonando = true), Modifier, {}, {}, {}, {}, fiesta = e)
+        }
+    }
+
     @Test @Config(qualifiers = DE_PIE) fun c04_dialogo_genero() { val v = vm(); amb(v, "noche_neon"); org(v); foto("c04_dialogo_genero") { com.vidayretiroconh.jubimusica.ui.screens.DialogoGenero(canciones[0], null, {}) { _, _ -> } } }
 
     @Test fun a20_ambiente_horas() {

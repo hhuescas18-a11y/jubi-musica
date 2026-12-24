@@ -650,6 +650,20 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         volverAlCelular(id, pos)
     }
 
+    /** «Fiesta en toda la casa»: la misma música en varios aparatos a la vez, sincronizados. */
+    fun empezarFiesta(escogidos: List<Transmision.Aparato>) {
+        if (demoActivo) return
+        val (lista, pos) = pistasDesdeActual()
+        if (lista.isEmpty()) { aviso("Primero pon una canción y luego armas la fiesta."); return }
+        espejo = true; player.pause(); espejo = false
+        Transmision.empezarFiesta(getApplication(), escogidos, lista, pos)
+        aviso("🎉 Armando la fiesta en ${escogidos.size} aparatos…")
+    }
+    val fiesta: StateFlow<com.vidayretiroconh.jubimusica.playback.Fiesta.Estado> = com.vidayretiroconh.jubimusica.playback.Fiesta.estado
+    fun fiestaVolumen(id: String, v: Float) = com.vidayretiroconh.jubimusica.playback.Fiesta.volumen(id, v)
+    fun fiestaAjuste(id: String, ms: Long) = com.vidayretiroconh.jubimusica.playback.Fiesta.ajuste(id, ms)
+    fun pruebaAplausos(si: Boolean) = Transmision.pruebaAplausos(si)
+
     fun volumenTele(paso: Float) = Transmision.subirVolumen(paso)
     fun ponerVolumenTele(v: Float) = Transmision.ponerVolumen(v)
 
