@@ -678,7 +678,7 @@ object Transmision {
     // ───────── temporizador para dormir: el volumen del aparato baja poco a poco ─────────
     private var volUsuario = -1f
     private var atenuacion = 1f
-    private var ultimoEnvioVol = 0L
+    private var ultimoEnvioVol = -1_000_000L
 
     /**
      * Baja (o regresa) el volumen del aparato: [f] = 1 es tu volumen normal, 0 es silencio.
@@ -702,6 +702,6 @@ object Transmision {
     // ───────────────────────── solo para las fotos de prueba ─────────────────────────
     internal fun demo(aparatos: List<Aparato>, estado: Estado, buscando: Boolean = false) {
         _aparatos.value = aparatos; _estado.value = estado; _buscando.value = buscando
-        volUsuario = -1f; atenuacion = 1f; ultimoEnvioVol = 0L
+        volUsuario = -1f; atenuacion = 1f; ultimoEnvioVol = -1_000_000L
     }
 }
