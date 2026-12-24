@@ -314,6 +314,20 @@ class CapturasTest {
     @Test @Config(qualifiers = DE_PIE) fun b06_confeti() { val v = vm(); amb(v, "rosa_fiesta"); escena(v, vertical = Escena.SOLO_LETRA); v.cambiarAjustes { it.copy(efecto = Efecto.CONFETI) }; foto("b06_confeti") { PantallaReproductor(v) } }
     @Test @Config(qualifiers = LARGO) fun b07_sonido_comparar() { val v = vm(); amb(v, "coco_loco"); foto("b07_sonido") { androidx.compose.foundation.layout.Column(Modifier.padding(16.dp)) { com.vidayretiroconh.jubimusica.ui.screens.PanelSonido(v.ajustes.value, v) } } }
 
+    // ── acomodo inteligente ──
+    private fun org(v: AppViewModel) {
+        val O = com.vidayretiroconh.jubimusica.data.Organizador
+        val r = java.util.Random(3)
+        v.demoOrganizacion(O.Memoria(
+            analisis = canciones.associate { it.id to com.vidayretiroconh.jubimusica.data.Analisis(90f + r.nextInt(70), r.nextFloat()) },
+            generoArtista = mapOf(O.clave("Julión Álvarez") to com.vidayretiroconh.jubimusica.data.Genero.BANDA),
+        ))
+    }
+    @Test @Config(qualifiers = LARGO) fun c01_inicio_acomodo() { val v = vm(); amb(v, "coco_loco"); org(v); foto("c01_inicio_acomodo") { PantallaInicio(v, 110) } }
+    @Test @Config(qualifiers = DE_PIE) fun c02_mezcla_pesas() { val v = vm(); amb(v, "troca"); org(v); foto("c02_mezcla_pesas") { PantallaCarpeta(v, Especial.MEZCLA + "PESAS", 0) } }
+    @Test @Config(qualifiers = DE_PIE) fun c03_artista() { val v = vm(); amb(v, "mariachi"); org(v); foto("c03_artista") { PantallaCarpeta(v, Especial.ARTISTA + "Ariel Camacho y Los Plebes Del Rancho", 0) } }
+    @Test @Config(qualifiers = DE_PIE) fun c04_dialogo_genero() { val v = vm(); amb(v, "noche_neon"); org(v); foto("c04_dialogo_genero") { com.vidayretiroconh.jubimusica.ui.screens.DialogoGenero(canciones[0], null, {}) { _, _ -> } } }
+
     @Test fun a20_ambiente_horas() {
         // la mañana, la tarde y la noche caen donde deben y la transición mezcla
         val a = com.vidayretiroconh.jubimusica.data.Ajustes()

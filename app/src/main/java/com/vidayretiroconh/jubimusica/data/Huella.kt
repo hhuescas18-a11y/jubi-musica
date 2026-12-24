@@ -48,16 +48,20 @@ object Huella {
     fun borrar(ctx: Context, id: String) { archivo(ctx, id).delete() }
 
     /** Calcula la huella de los primeros [SEGUNDOS] segundos del audio (de una canción o un video). */
-    fun calcular(ctx: Context, uri: Uri): IntArray? {
-        val (crudo, tasaOriginal) = decodificarMono(ctx, uri) ?: return null
-        if (crudo.size < tasaOriginal * 5) return null
+    fun calcular(ctx: Context, uri: Uri): IntArray? = calcularCon(ctx, uri).first
+
+    /** La huella y, de paso, el ritmo y la energía de la canción (para las mezclas automáticas). */
+    fun calcularCon(ctx: Context, uri: Uri): Pair<IntArray?, Analisis?> {
+        val (crudo, tasaOriginal) = decodificarMono(ctx, uri) ?: return null to null
+        if (crudo.size < tasaOriginal * 5) return null to null
         // se baja a ~5.5 kHz (con filtro, sin «ecos» falsos): ahí viven las bandas de 300 a 2000 Hz
         val d = max(1, Math.round(tasaOriginal / 5512.5).toInt())
         val pcm = diezmar(crudo, d)
         val tasa = tasaOriginal.toFloat() / d
+        val analisis = runCatching { Organizador.analizar(pcm, tasa) }.getOrNull()
         val salto = max(1, Math.round(tasa * .0116f))
         val cuadros = (pcm.size - N) / salto
-        if (cuadros < 300) return null
+        if (cuadros < 300) return null to analisis
         val ventana = FloatArray(N) { (.5 - .5 * cos(2 * PI * it / N)).toFloat() }
         // 34 bordes de banda entre 300 y 2000 Hz (escala logarítmica)
         val bordes = IntArray(BANDAS + 1) { b -> (300.0 * (2000.0 / 300.0).pow(b / BANDAS.toDouble()) * N / tasa).toInt().coerceIn(1, N / 2 - 1) }
@@ -81,7 +85,7 @@ object Huella {
             h[c] = bits
             System.arraycopy(ahora, 0, antes, 0, BANDAS)
         }
-        return if (h.size > 1) h.copyOfRange(1, h.size) else h
+        return (if (h.size > 1) h.copyOfRange(1, h.size) else h) to analisis
     }
 
     /** Filtro pasa-bajos (63 coeficientes) y se queda con una de cada [d] muestras. */

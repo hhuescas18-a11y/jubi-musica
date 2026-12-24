@@ -6,6 +6,8 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -26,6 +28,8 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.CreateNewFolder
+import androidx.compose.material.icons.rounded.Category
 import androidx.compose.material.icons.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.ArrowDownward
 import androidx.compose.material.icons.rounded.ArrowUpward
@@ -106,6 +110,17 @@ import java.text.Normalizer
 
 /** Nombre, emoji y color de cualquier carpeta (las automáticas tienen los suyos). */
 fun datosCarpeta(id: String, carpeta: Carpeta?, a: com.vidayretiroconh.jubimusica.data.Ajustes): Triple<String, String, Color> {
+    // carpetas que Jubi arma sola
+    val gen = if (id.startsWith(Especial.GENERO)) runCatching { com.vidayretiroconh.jubimusica.data.Genero.valueOf(id.removePrefix(Especial.GENERO)) }.getOrNull() else null
+    val mez = if (id.startsWith(Especial.MEZCLA)) runCatching { com.vidayretiroconh.jubimusica.data.Mezcla.valueOf(id.removePrefix(Especial.MEZCLA)) }.getOrNull() else null
+    val propio = a.coloresEspeciales[id]?.let { Color(it) }
+    when {
+        id == Especial.ACOMODAR -> return Triple("Por acomodar", "📥", propio ?: Color(0xFF00838F))
+        id == Especial.SIN_GENERO -> return Triple("Sin género", "❔", propio ?: Color(0xFF5A5A5A))
+        id.startsWith(Especial.ARTISTA) -> return Triple(id.removePrefix(Especial.ARTISTA), "🎤", propio ?: Color(0xFF6B3A8C))
+        gen != null -> return Triple(gen.nombre, gen.emoji, propio ?: Color(gen.color))
+        mez != null -> return Triple(mez.nombre, mez.emoji, propio ?: Color(mez.color))
+    }
     val titulo = when (id) {
         Especial.TODAS -> "Todas mis canciones"
         Especial.FAVORITAS -> "Favoritas"
@@ -140,7 +155,10 @@ fun PantallaCarpeta(vm: AppViewModel, id: String, espacioAbajo: Int) {
     var colorEspecial by remember { mutableStateOf(false) }
     var hojaPortada by remember { mutableStateOf(false) }
     var busqueda by remember { mutableStateOf("") }
-    val todas = vm.cancionesDe(id, e)
+    val org by vm.organizacion.collectAsState()
+    val todas = remember(id, e, org) { vm.cancionesDe(id, e) }
+    val automatica = id == Especial.ACOMODAR || id == Especial.SIN_GENERO || id.startsWith(Especial.ARTISTA) || id.startsWith(Especial.GENERO) || id.startsWith(Especial.MEZCLA)
+    var generoDe by remember { mutableStateOf<Cancion?>(null) }
     val lista = if (busqueda.isBlank()) todas else todas.filter {
         sinAcentos(it.titulo + " " + it.artista).contains(sinAcentos(busqueda.trim()))
     }
@@ -211,6 +229,24 @@ fun PantallaCarpeta(vm: AppViewModel, id: String, espacioAbajo: Int) {
                         BotonOro("Reproducir", Icons.Rounded.PlayArrow, Modifier.weight(1f), habilitado = lista.isNotEmpty()) { vm.tocar(lista, 0) }
                         BotonBorde("Al azar", Icons.Rounded.Shuffle, Modifier.weight(1f)) {
                             if (lista.isNotEmpty()) vm.tocar(lista, lista.indices.random(), aleatorio = true)
+                        }
+                    }
+                    if (automatica) {
+                        Spacer(Modifier.height(10.dp))
+                        Text(
+                            when {
+                                id == Especial.ACOMODAR -> "Aquí llega todo lo nuevo. Se va vaciando sola cuando acomodas cada canción en una carpeta tuya."
+                                id == Especial.SIN_GENERO -> "No supe su género. Toca ⋮ en una canción → Género, y se lo pongo a todas las de ese artista."
+                                id.startsWith(Especial.MEZCLA) -> "Jubi la arma sola escuchando el ritmo y la energía de tu música. Se actualiza con cada canción nueva."
+                                else -> "Jubi la arma sola y se actualiza con cada canción nueva."
+                            },
+                            fontSize = 13.sp, lineHeight = 18.sp, color = Color.White.copy(alpha = .85f),
+                        )
+                        if (id != Especial.ACOMODAR && id != Especial.SIN_GENERO && todas.isNotEmpty()) {
+                            Spacer(Modifier.height(10.dp))
+                            BotonBorde("Guardarla como mi carpeta", Icons.Rounded.CreateNewFolder, Modifier.fillMaxWidth()) {
+                                vm.guardarComoCarpeta(id, titulo, emoji, color.toArgb().toLong() and 0xFFFFFFFF)
+                            }
                         }
                     }
                     Spacer(Modifier.height(12.dp))
@@ -343,11 +379,16 @@ fun PantallaCarpeta(vm: AppViewModel, id: String, espacioAbajo: Int) {
                 OpcionMenu(Icons.Rounded.Search, "Buscar la letra en internet") { vm.buscarLetra(c.id); cerrar() }
                 OpcionMenu(Icons.Rounded.TouchApp, "Sincronizar letra: «Toca al ritmo»") { vm.ir(Pantalla.Sincronizar(c.id)); cerrar() }
                 OpcionMenu(Icons.Rounded.Edit, "Corregir nombre y artista") { datosDe = c; cerrar() }
+                val gActual = com.vidayretiroconh.jubimusica.data.Organizador.generoDe(c, org)
+                OpcionMenu(Icons.Rounded.Category, "Género: " + (gActual?.let { "${it.emoji} ${it.nombre}" } ?: "sin género") + " · cambiar") { generoDe = c; cerrar() }
                 OpcionMenu(Icons.Rounded.Delete, "Borrar de mi app", Jc.Rojo) { borrarCancion = c; cerrar() }
             }
         }
     }
 
+    generoDe?.let { c ->
+        DialogoGenero(c, com.vidayretiroconh.jubimusica.data.Organizador.generoDe(c, org), { generoDe = null }) { g, todo -> vm.ponerGenero(c, g, todo); generoDe = null }
+    }
     elegirCarpetaPara?.let { ids ->
         DialogoElegirCarpeta(
             carpetas = e.carpetas, alCerrar = { elegirCarpetaPara = null },
@@ -534,5 +575,41 @@ fun DialogoElegirCanciones(todas: List<Cancion>, alCerrar: () -> Unit, alListo: 
             }
         },
         dismissButton = { TextButton(onClick = alCerrar) { Text("Cancelar", fontSize = 18.sp, color = Jc.TextoSuave) } },
+    )
+}
+
+
+/** Elegir el género de una canción (y si se aplica a todas las de su artista). */
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+@Composable
+fun DialogoGenero(c: Cancion, actual: com.vidayretiroconh.jubimusica.data.Genero?, alCerrar: () -> Unit, alElegir: (com.vidayretiroconh.jubimusica.data.Genero?, Boolean) -> Unit) {
+    var todo by remember { mutableStateOf(true) }
+    val artista = com.vidayretiroconh.jubimusica.data.Organizador.artistasDe(c).firstOrNull()
+    AlertDialog(
+        onDismissRequest = alCerrar,
+        containerColor = Jc.Fondo2,
+        title = { Text("Género de «${c.titulo}»", fontSize = 20.sp, color = Jc.Texto) },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState())) {
+                androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    com.vidayretiroconh.jubimusica.data.Genero.entries.forEach { g ->
+                        val elegido = g == actual
+                        Box(
+                            Modifier.clip(RoundedCornerShape(14.dp))
+                                .background(if (elegido) Color(g.color) else Jc.Cristal)
+                                .border(1.dp, if (elegido) Color.White else Jc.BordeCristal, RoundedCornerShape(14.dp))
+                                .clickable { alElegir(g, todo && artista != null) }
+                                .padding(horizontal = 12.dp, vertical = 9.dp),
+                        ) { Text("${g.emoji} ${g.nombre}", fontSize = 15.sp, color = Jc.Texto) }
+                    }
+                }
+                if (artista != null) Row(Modifier.padding(top = 14.dp).clickable { todo = !todo }, verticalAlignment = Alignment.CenterVertically) {
+                    androidx.compose.material3.Checkbox(todo, { todo = it }, colors = androidx.compose.material3.CheckboxDefaults.colors(checkedColor = Jc.Oro))
+                    Text("Ponérselo a todas las de $artista", fontSize = 15.sp, color = Jc.Texto)
+                }
+            }
+        },
+        confirmButton = { TextButton(onClick = alCerrar) { Text("Cerrar", color = Jc.Oro, fontSize = 16.sp) } },
+        dismissButton = { if (actual != null) TextButton(onClick = { alElegir(null, false) }) { Text("Quitar el que puse", color = Jc.TextoSuave, fontSize = 14.sp) } },
     )
 }

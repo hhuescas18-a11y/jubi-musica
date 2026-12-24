@@ -265,7 +265,7 @@ class Biblioteca(private val ctx: Context, private val prefs: Preferencias) {
                     val meta = leerMetadatos(src, visible)
                     val existentes = _estado.value.canciones + agregadas
                     // huella de sonido: reconoce la misma grabación aunque se llame distinto
-                    val huella = runCatching { Huella.calcular(ctx, src) }.getOrNull()
+                    val (huella, analisis) = runCatching { Huella.calcularCon(ctx, src) }.getOrDefault(null to null)
                     if (!forzar) {
                         val igual = existentes.firstOrNull { esMisma(it, meta) }
                         val porSonido = if (huella == null) null else existentes.asSequence()
@@ -318,6 +318,7 @@ class Biblioteca(private val ctx: Context, private val prefs: Preferencias) {
                     )
                     Saf.escribir(cr, t, dir, INFO, c.infoJson().toString(2).toByteArray())
                     if (huella != null) Huella.guardar(ctx, c.id, huella)
+                    if (analisis != null) analisisNuevos[c.id] = analisis
                     agregadas += c
                 } catch (e: Exception) {
                     fallidas += visible
@@ -368,12 +369,22 @@ class Biblioteca(private val ctx: Context, private val prefs: Preferencias) {
         }
     }
 
-    /** Calcula (de una en una) las huellas de las canciones que todavía no tienen. Devuelve cuántas hizo. */
-    suspend fun completarHuellas(avance: (Int, Int) -> Unit = { _, _ -> }): Int = withContext(Dispatchers.IO) {
-        val faltan = _estado.value.canciones.filter { Huella.leer(ctx, it.id) == null }
+    /** Ritmo y energía recién medidos (el organizador los recoge y los guarda). */
+    val analisisNuevos = java.util.concurrent.ConcurrentHashMap<String, Analisis>()
+
+    /**
+     * Calcula (de una en una) las huellas de las canciones que todavía no tienen, y el ritmo y la energía
+     * de las que no se han medido ([yaMedidas]). Devuelve cuántas hizo.
+     */
+    suspend fun completarHuellas(yaMedidas: Set<String> = emptySet(), avance: (Int, Int) -> Unit = { _, _ -> }): Int = withContext(Dispatchers.IO) {
+        val faltan = _estado.value.canciones.filter { Huella.leer(ctx, it.id) == null || (it.id !in yaMedidas && it.id !in analisisNuevos) }
         faltan.forEachIndexed { i, c ->
             avance(i, faltan.size)
-            runCatching { Huella.calcular(ctx, Uri.parse(c.mediaUri))?.let { Huella.guardar(ctx, c.id, it) } }
+            runCatching {
+                val (h, a) = Huella.calcularCon(ctx, Uri.parse(c.mediaUri))
+                if (h != null) Huella.guardar(ctx, c.id, h)
+                if (a != null) analisisNuevos[c.id] = a
+            }
         }
         faltan.size
     }

@@ -1,5 +1,6 @@
 package com.vidayretiroconh.jubimusica.ui.screens
 
+import com.vidayretiroconh.jubimusica.data.plural
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import com.vidayretiroconh.jubimusica.ui.components.contornoNeon
@@ -83,7 +84,10 @@ fun PantallaInicio(vm: AppViewModel, espacioAbajo: Int) {
     }
 
     fun colorDe(id: String, def: Color) = a.coloresEspeciales[id]?.let { Color(it) } ?: def
+    val org by vm.organizacion.collectAsState()
+    val porAcomodar = remember(e) { vm.cancionesDe(Especial.ACOMODAR, e).size }
     val accesos = buildList {
+        if (porAcomodar > 0 && e.carpetas.isNotEmpty()) add(Acceso(Especial.ACOMODAR, "Por acomodar", "📥", porAcomodar, colorDe(Especial.ACOMODAR, Color(0xFF00838F)), e.especiales[Especial.ACOMODAR]))
         add(Acceso(Especial.TODAS, "Todas mis canciones", "🎶", e.canciones.size, colorDe(Especial.TODAS, Jc.OroFuerte), e.especiales[Especial.TODAS]))
         add(Acceso(Especial.FAVORITAS, "Favoritas", "❤️", e.canciones.count { it.favorita }, colorDe(Especial.FAVORITAS, Color(0xFFC2185B)), e.especiales[Especial.FAVORITAS]))
         add(Acceso(Especial.MAS, "Las que más escucho", "🔥", e.canciones.count { it.vecesEscuchada > 0 || it.msEscuchado > 0 }, colorDe(Especial.MAS, Color(0xFFB5532E)), e.especiales[Especial.MAS]))
@@ -166,6 +170,11 @@ fun PantallaInicio(vm: AppViewModel, espacioAbajo: Int) {
                     items(accesos, key = { it.id }) { ac -> TarjetaAcceso(ac) { vm.ir(Pantalla.VerCarpeta(ac.id)) } }
                 }
             }
+        }
+
+        // ── Acomodo inteligente: mezclas por ritmo y energía, artistas y géneros (se arman solos) ──
+        if (e.canciones.size >= 2) item(span = { GridItemSpan(maxLineSpan) }) {
+            AcomodoInteligente(vm, e, org)
         }
 
         if (e.canciones.any { it.msEscuchado > 0 }) item(span = { GridItemSpan(maxLineSpan) }) {
@@ -315,5 +324,94 @@ private fun TarjetaNueva(onClick: () -> Unit) {
             Icon(Icons.Rounded.Add, null, tint = Jc.Oro, modifier = Modifier.size(52.dp))
             Text("Nueva carpeta", fontWeight = FontWeight.Bold, fontSize = 18.sp, color = Jc.Oro)
         }
+    }
+}
+
+
+/**
+ * Lo que Jubi acomoda solo: mezclas para tu vida (por ritmo y energía), tus artistas (de 2 canciones
+ * para arriba) y tus géneros. Todo se actualiza con cada canción que agregas.
+ */
+@Composable
+private fun AcomodoInteligente(vm: AppViewModel, e: com.vidayretiroconh.jubimusica.data.EstadoBiblioteca, org: com.vidayretiroconh.jubimusica.data.Organizador.Memoria) {
+    val organizando by vm.organizando.collectAsState()
+    val mezclas = remember(e, org) {
+        com.vidayretiroconh.jubimusica.data.Mezcla.entries.map { it to vm.cancionesDe(Especial.MEZCLA + it.name, e).size }
+    }
+    val artistas = remember(e) {
+        e.canciones.flatMap { c -> com.vidayretiroconh.jubimusica.data.Organizador.artistasDe(c).map { it to c } }
+            .groupBy { com.vidayretiroconh.jubimusica.data.Organizador.clave(it.first) }
+            .filter { it.value.size >= 2 }
+            .map { (_, l) -> Triple(l.first().first, l.size, l.first().second) }
+            .sortedByDescending { it.second }
+    }
+    val generos = remember(e, org) {
+        e.canciones.groupBy { com.vidayretiroconh.jubimusica.data.Organizador.generoDe(it, org) }
+            .map { it.key to it.value.size }.sortedByDescending { it.second }
+    }
+    val medidas = org.analisis.size
+    Column {
+        Titulo("💪 Mezclas para tu vida", if (medidas < e.canciones.size) "Escuchando tu música para medir su ritmo y energía… ($medidas de ${e.canciones.size})" else "Se arman solas con el ritmo y la energía de cada canción")
+        LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp), contentPadding = PaddingValues(horizontal = 6.dp, vertical = 9.dp)) {
+            items(mezclas, key = { it.first.name }) { (mz, n) ->
+                TarjetaAuto(mz.emoji, mz.nombre, if (n == 0) mz.detalle else "${plural(n, "canción", "canciones")} · ${mz.detalle.lowercase()}", Color(mz.color)) {
+                    vm.ir(Pantalla.VerCarpeta(Especial.MEZCLA + mz.name))
+                }
+            }
+        }
+        if (artistas.isNotEmpty()) {
+            Titulo("🎤 Tus artistas", "Una carpeta por artista con 2 canciones o más")
+            LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp), contentPadding = PaddingValues(horizontal = 6.dp, vertical = 9.dp)) {
+                items(artistas, key = { com.vidayretiroconh.jubimusica.data.Organizador.clave(it.first) }) { (nombre, n, c) ->
+                    TarjetaArtista(nombre, n, c) { vm.ir(Pantalla.VerCarpeta(Especial.ARTISTA + nombre)) }
+                }
+            }
+        }
+        if (generos.any { it.first != null }) {
+            Titulo("🎺 Tus géneros", if (organizando) "Acomodando por género…" else "Si alguna está mal, cámbiala con un toque (⋮ → Género)")
+            LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp), contentPadding = PaddingValues(horizontal = 6.dp, vertical = 9.dp)) {
+                items(generos, key = { it.first?.name ?: "ninguno" }) { (g, n) ->
+                    if (g != null) TarjetaAuto(g.emoji, g.nombre, plural(n, "canción", "canciones"), Color(g.color)) { vm.ir(Pantalla.VerCarpeta(Especial.GENERO + g.name)) }
+                    else TarjetaAuto("❔", "Sin género", "${plural(n, "canción", "canciones")} · ponles uno", Color(0xFF5A5A5A)) { vm.ir(Pantalla.VerCarpeta(Especial.SIN_GENERO)) }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun Titulo(t: String, sub: String) {
+    Column(Modifier.padding(top = 4.dp)) {
+        Text(t, style = MaterialTheme.typography.headlineSmall, color = Jc.Oro)
+        Text(sub, fontSize = 13.sp, lineHeight = 17.sp, color = Jc.TextoSuave)
+    }
+}
+
+@Composable
+private fun TarjetaAuto(emoji: String, nombre: String, detalle: String, color: Color, onClick: () -> Unit) {
+    Box(
+        Modifier.width(156.dp).height(128.dp).contornoNeon(22.dp).clip(RoundedCornerShape(22.dp))
+            .background(Brush.linearGradient(listOf(color.copy(alpha = .9f), color.copy(alpha = .3f), Jc.Tarjeta)))
+            .clickable(onClick = onClick),
+    ) {
+        Column(Modifier.matchParentSize().padding(14.dp), verticalArrangement = Arrangement.SpaceBetween) {
+            Text(emoji, fontSize = 30.sp)
+            Column {
+                Text(nombre, fontWeight = FontWeight.Bold, fontSize = 16.sp, lineHeight = 19.sp, color = Color.White, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Text(detalle, fontSize = 12.sp, lineHeight = 15.sp, color = Color.White.copy(alpha = .85f), maxLines = 2, overflow = TextOverflow.Ellipsis)
+            }
+        }
+    }
+}
+
+@Composable
+private fun TarjetaArtista(nombre: String, n: Int, c: com.vidayretiroconh.jubimusica.data.Cancion, onClick: () -> Unit) {
+    Column(Modifier.width(120.dp).clickable(onClick = onClick), horizontalAlignment = Alignment.CenterHorizontally) {
+        Box(Modifier.size(108.dp).contornoNeon(54.dp).clip(androidx.compose.foundation.shape.CircleShape)) {
+            com.vidayretiroconh.jubimusica.ui.components.Portada(c, Modifier.matchParentSize(), 54.dp)
+        }
+        Spacer(Modifier.height(8.dp))
+        Text(nombre, fontWeight = FontWeight.Bold, fontSize = 14.sp, lineHeight = 17.sp, color = Jc.Texto, maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+        Text(plural(n, "canción", "canciones"), fontSize = 12.sp, color = Jc.TextoSuave)
     }
 }

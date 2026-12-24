@@ -1,5 +1,10 @@
 package com.vidayretiroconh.jubimusica.ui
 
+import kotlinx.coroutines.sync.withLock
+import com.vidayretiroconh.jubimusica.data.plural
+import com.vidayretiroconh.jubimusica.data.Mezcla
+import com.vidayretiroconh.jubimusica.data.Genero
+import com.vidayretiroconh.jubimusica.data.Organizador
 import kotlin.math.pow
 import android.app.Application
 import android.net.Uri
@@ -56,6 +61,12 @@ sealed class Pantalla {
 
 /** Carpetas automáticas (no se pueden borrar). */
 object Especial {
+    /** Lo que todavía no está en ninguna carpeta tuya (ahí llega todo lo nuevo). */
+    const val ACOMODAR = "@acomodar"
+    const val SIN_GENERO = "@sin_genero"
+    const val ARTISTA = "@art:"
+    const val GENERO = "@gen:"
+    const val MEZCLA = "@mix:"
     const val TODAS = "@todas"
     const val FAVORITAS = "@favoritas"
     const val MAS = "@mas"
@@ -118,6 +129,12 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     val mensaje: StateFlow<String?> = _mensaje.asStateFlow()
 
     private val _importando = MutableStateFlow<ProgresoImportacion?>(null)
+    // (acomodo inteligente: se declara antes del init porque se carga al arrancar)
+    private val _org = MutableStateFlow(Organizador.Memoria())
+    val organizacion: StateFlow<Organizador.Memoria> = _org.asStateFlow()
+    private val candadoOrg = kotlinx.coroutines.sync.Mutex()
+    private val _organizando = MutableStateFlow(false)
+    val organizando: StateFlow<Boolean> = _organizando.asStateFlow()
     val importando: StateFlow<ProgresoImportacion?> = _importando.asStateFlow()
 
     private val _dormirEn = MutableStateFlow<Long?>(null) // hora (ms) en que se apaga
@@ -210,6 +227,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     init {
         pila += if (prefs.ajustes.value.bienvenidaHecha && prefs.ajustes.value.raiz != null) Pantalla.Inicio else Pantalla.Bienvenida
+        viewModelScope.launch(Dispatchers.IO + seguro) { _org.value = Organizador.leer(getApplication()) }
         if (prefs.ajustes.value.raiz != null) huellasEnSegundoPlano()
         viewModelScope.launch(seguro) { biblio.cargar() }
         player.addListener(oyente)
@@ -597,6 +615,88 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         aviso("Biblioteca revisada: " + com.vidayretiroconh.jubimusica.data.plural(biblio.estado.value.canciones.size, "canción", "canciones") + ".")
     }
 
+    // ───────────── acomodo inteligente: artistas, géneros y mezclas ─────────────
+
+    private suspend fun cambiarOrg(f: (Organizador.Memoria) -> Organizador.Memoria) = candadoOrg.withLock {
+        val n = f(_org.value)
+        _org.value = n
+        withContext(Dispatchers.IO) { Organizador.guardar(getApplication(), n) }
+    }
+
+    /** Junta el ritmo y la energía recién medidos. */
+    private suspend fun recogerAnalisis() {
+        if (biblio.analisisNuevos.isEmpty()) return
+        val nuevos = HashMap(biblio.analisisNuevos)
+        cambiarOrg { it.copy(analisis = it.analisis + nuevos) }
+        nuevos.keys.forEach { biblio.analisisNuevos.remove(it) }
+    }
+
+    /**
+     * Acomoda la biblioteca: lee la etiqueta de género de cada archivo, pregunta (si se permite internet)
+     * el género de los artistas que no conoce, y mide el ritmo y la energía de las que faltan.
+     */
+    fun organizar(medir: Boolean = true) = viewModelScope.launch(seguro) {
+        if (_organizando.value) return@launch
+        _organizando.value = true
+        try {
+            val ctx = getApplication<android.app.Application>()
+            recogerAnalisis()
+            // 1) etiquetas de los archivos
+            val sinLeer = biblio.estado.value.canciones.filter { it.id !in _org.value.etiquetaLeida }
+            if (sinLeer.isNotEmpty()) {
+                val leidas = withContext(Dispatchers.IO) { sinLeer.associate { it.id to Organizador.generoDelArchivo(ctx, it) } }
+                cambiarOrg { m -> m.copy(generoCancion = m.generoCancion + leidas.filterValues { it != null }.mapValues { it.value!! }, etiquetaLeida = m.etiquetaLeida + leidas.keys) }
+            }
+            // 2) artistas que no se conocen: se pregunta a internet (si el usuario lo permite)
+            val a = prefs.ajustes.value
+            if (BuscadorLetras.permitido(ctx, a.conexion)) {
+                val m0 = _org.value
+                val porPreguntar = biblio.estado.value.canciones
+                    .filter { Organizador.generoDe(it, m0) == null }
+                    .flatMap { Organizador.artistasDe(it).take(1) }
+                    .distinctBy { Organizador.clave(it) }
+                    .filter { Organizador.clave(it) !in m0.artistaBuscado }
+                    .take(60)
+                for (art in porPreguntar) {
+                    val g = withContext(Dispatchers.IO) { Organizador.generoEnInternet(art) }
+                    cambiarOrg { m -> m.copy(generoArtista = if (g != null) m.generoArtista + (Organizador.clave(art) to g) else m.generoArtista, artistaBuscado = m.artistaBuscado + Organizador.clave(art)) }
+                    delay(350)
+                }
+            }
+            // 3) ritmo y energía de las que faltan (junto con su huella)
+            if (medir) {
+                biblio.completarHuellas(_org.value.analisis.keys)
+                recogerAnalisis()
+            }
+        } finally { _organizando.value = false }
+    }
+
+    /** Solo para las fotos de prueba. */
+    internal fun demoOrganizacion(m: Organizador.Memoria) { _org.value = m }
+
+    /** Tú eliges el género (de esta canción o de todas las de su artista). */
+    fun ponerGenero(c: Cancion, g: Genero?, todoElArtista: Boolean) = viewModelScope.launch(seguro) {
+        cambiarOrg { m ->
+            if (todoElArtista) {
+                val arts = Organizador.artistasDe(c).take(1).map { Organizador.clave(it) }
+                val ids = biblio.estado.value.canciones.filter { x -> Organizador.artistasDe(x).take(1).any { Organizador.clave(it) in arts } }.map { it.id }
+                m.copy(
+                    generoArtista = if (g != null) m.generoArtista + arts.associateWith { g } else m.generoArtista - arts.toSet(),
+                    generoPropio = if (g != null) m.generoPropio + ids.associateWith { g } else m.generoPropio - ids.toSet(),
+                )
+            } else m.copy(generoPropio = if (g != null) m.generoPropio + (c.id to g) else m.generoPropio - c.id)
+        }
+        aviso(if (g == null) "Listo." else "Listo: ${g.emoji} ${g.nombre}.")
+    }
+
+    /** Convierte una carpeta automática (artista, género o mezcla) en una carpeta tuya, para personalizarla. */
+    fun guardarComoCarpeta(id: String, nombre: String, emoji: String, color: Long) = viewModelScope.launch(seguro) {
+        val ids = cancionesDe(id, biblio.estado.value).map { it.id }
+        val c = biblio.crearCarpeta(nombre, color, emoji)
+        if (ids.isNotEmpty()) biblio.agregarACarpeta(c.id, ids)
+        aviso("Carpeta «${c.nombre}» creada con ${plural(ids.size, "canción", "canciones")}. Ya es tuya: agrégale o quítale lo que quieras.")
+    }
+
     // ───────────── canciones repetidas (huella de sonido) ─────────────
     private val _dudosas = MutableStateFlow<List<com.vidayretiroconh.jubimusica.data.Dudosa>>(emptyList())
     /** Canciones nuevas que suenan igual a otra que ya tienes: esperan tu decisión. */
@@ -669,7 +769,9 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             }
             if (halladas > 0) { aviso(if (halladas == 1) "Encontré 1 letra que faltaba." else "Encontré $halladas letras que faltaban."); recargarLetra() }
         }
-        biblio.completarHuellas()
+        organizar(medir = false).join()
+        biblio.completarHuellas(_org.value.analisis.keys)
+        recogerAnalisis()
         // revisa sola si hay repetidas y deja el aviso en Inicio (no interrumpe)
         val r = runCatching { biblio.buscarRepetidas() }.getOrDefault(emptyList())
         _repetidasEncontradas.value = r
@@ -706,6 +808,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                 if (r.fallidas.isNotEmpty()) add("${r.fallidas.size} no se pudieron leer")
             }
             aviso(partes.joinToString(" · ").ifBlank { "No se agregó nada." })
+            if (r.agregadas.isNotEmpty()) organizar(medir = false)
             // Letras: se buscan enseguida si hay internet y el usuario lo permite
             val a = prefs.ajustes.value
             if (r.agregadas.isNotEmpty() && a.buscarLetrasAlAgregar && !a.sinInternet) {
@@ -1059,6 +1162,26 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     /** Canciones de una carpeta (normal o automática). */
     fun cancionesDe(id: String, e: EstadoBiblioteca): List<Cancion> {
         val todas = e.canciones
+        val m = _org.value
+        when {
+            id == Especial.ACOMODAR -> {
+                val acomodadas = e.carpetas.flatMap { it.canciones }.toSet()
+                return todas.filter { it.id !in acomodadas }.sortedByDescending { it.agregadaEn }
+            }
+            id == Especial.SIN_GENERO -> return todas.filter { Organizador.generoDe(it, m) == null }.sortedBy { it.artista.lowercase() }
+            id.startsWith(Especial.ARTISTA) -> {
+                val k = Organizador.clave(id.removePrefix(Especial.ARTISTA))
+                return todas.filter { c -> Organizador.artistasDe(c).any { Organizador.clave(it) == k } }.sortedBy { it.titulo.lowercase() }
+            }
+            id.startsWith(Especial.GENERO) -> {
+                val g = runCatching { Genero.valueOf(id.removePrefix(Especial.GENERO)) }.getOrNull() ?: return emptyList()
+                return todas.filter { Organizador.generoDe(it, m) == g }.sortedBy { it.artista.lowercase() }
+            }
+            id.startsWith(Especial.MEZCLA) -> {
+                val x = runCatching { Mezcla.valueOf(id.removePrefix(Especial.MEZCLA)) }.getOrNull() ?: return emptyList()
+                return Organizador.mezcla(x, todas, m)
+            }
+        }
         return when (id) {
             Especial.TODAS -> todas.sortedBy { it.titulo.lowercase() }
             Especial.FAVORITAS -> todas.filter { it.favorita }.sortedBy { it.titulo.lowercase() }
