@@ -57,10 +57,10 @@ fun DrawScope.dibujarNeon(radioPx: Float, cols: List<Color>, grosorDp: Float, br
     // resplandor (de afuera hacia adentro)
     if (brillo > 0f) {
         for ((ancho, alfa) in listOf(5.2f to .08f, 3.4f to .14f, 2.1f to .26f)) {
-            drawRoundRect(brocha, Offset.Zero, tam, esquina, Stroke(grosor * ancho), alpha = (alfa * brillo * pulso).coerceIn(0f, 1f))
+            drawRoundRect(brocha, Offset.Zero, tam, esquina, alpha = (alfa * brillo * pulso).coerceIn(0f, 1f), style = Stroke(grosor * ancho))
         }
     }
     // el tubo de neón y su brillo blanco del centro
-    drawRoundRect(brocha, Offset.Zero, tam, esquina, Stroke(grosor), alpha = 1f)
-    drawRoundRect(Color.White, Offset.Zero, tam, esquina, Stroke(grosor * .32f), alpha = .55f * pulso)
+    drawRoundRect(brocha, Offset.Zero, tam, esquina, style = Stroke(grosor))
+    drawRoundRect(Color.White, Offset.Zero, tam, esquina, alpha = .55f * pulso, style = Stroke(grosor * .32f))
 }

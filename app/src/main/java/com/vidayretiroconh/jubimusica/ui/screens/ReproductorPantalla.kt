@@ -699,8 +699,15 @@ private fun BoxScope.Paneles(
                     if (c.artista.isNotBlank()) Text(c.artista, fontSize = 13.sp, color = Jc.Oro, maxLines = 1, modifier = Modifier.weight(1f, fill = false).basicMarquee(iterations = Int.MAX_VALUE, initialDelayMillis = 3500, repeatDelayMillis = 3000))
                     if (dormirEn != null) {
                         Spacer(Modifier.width(6.dp))
-                        val falta = ((dormirEn - System.currentTimeMillis()) / 60_000).coerceAtLeast(0)
-                        Pildora("🌙 ${if (falta < 1) "<1" else "$falta"} min", Jc.OroClaro)
+                        // cuenta regresiva que avanza cada segundo; con menos de 10 min muestra los segundos
+                        var ahora by remember { mutableStateOf(System.currentTimeMillis()) }
+                        LaunchedEffect(dormirEn) { while (true) { ahora = System.currentTimeMillis(); kotlinx.coroutines.delay(1000) } }
+                        val faltaS = ((dormirEn - ahora) / 1000).coerceAtLeast(0)
+                        val bajando = a.desvanecer && faltaS < a.desvanecerSeg
+                        Pildora(
+                            (if (bajando) "🌙↘ " else "🌙 ") + if (faltaS >= 600) "${faltaS / 60} min" else "%d:%02d".format(faltaS / 60, faltaS % 60),
+                            Jc.OroClaro,
+                        )
                     }
                     if (velocidad != 1f) {
                         Spacer(Modifier.width(6.dp))

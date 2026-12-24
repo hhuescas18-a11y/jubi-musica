@@ -1,5 +1,6 @@
 package com.vidayretiroconh.jubimusica.ui.screens
 
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -127,6 +128,8 @@ fun PanelSonido(a: Ajustes, vm: AppViewModel) {
         )
     }
     Spacer(Modifier.height(10.dp))
+    BotonComparar(a.eqEncendido)
+    Spacer(Modifier.height(10.dp))
     EditorEcualizador(
         bandas, encendido = a.eqEncendido,
         alMover = { nb ->
@@ -163,11 +166,11 @@ fun PanelSonido(a: Ajustes, vm: AppViewModel) {
     Spacer(Modifier.height(16.dp))
     TituloHoja("Refuerzo de graves: ${(a.refuerzoGraves * 100).roundToInt()} %")
     DeslizadorOro(a.refuerzoGraves, 0f..1f, pasos = 20) { v -> vm.cambiarAjustes { it.copy(refuerzoGraves = v) } }
-    Text("Más cuerpo en la tuba, el tololoche y el bajo. Sin distorsión: la app baja la entrada para que nunca truene.", fontSize = 12.sp, lineHeight = 17.sp, color = Jc.TextoSuave)
+    Text("Más cuerpo en la tuba, el tololoche y el bajo. Sin distorsión: un limitador profesional cuida cada pico.", fontSize = 12.sp, lineHeight = 17.sp, color = Jc.TextoSuave)
     Spacer(Modifier.height(12.dp))
     TituloHoja("Espacio: ${(a.espacio * 100).roundToInt()} %")
     DeslizadorOro(a.espacio, 0f..1f, pasos = 20) { v -> vm.cambiarAjustes { it.copy(espacio = v) } }
-    Text("Abre el sonido a los lados, como si la banda estuviera alrededor tuyo. Se nota más con audífonos.", fontSize = 12.sp, lineHeight = 17.sp, color = Jc.TextoSuave)
+    Text("Abre el sonido a los lados, como si la banda estuviera alrededor tuyo. Los graves se quedan firmes al centro. Se nota más con audífonos.", fontSize = 12.sp, lineHeight = 17.sp, color = Jc.TextoSuave)
     Spacer(Modifier.height(12.dp))
     FilaInterruptor("Volumen parejo", "Las canciones grabadas muy bajito o muy fuerte suenan al mismo nivel.", a.volumenParejo) { v ->
         vibrar(Toque.LIGERO); vm.cambiarAjustes { it.copy(volumenParejo = v) }
@@ -190,6 +193,38 @@ fun PanelSonido(a: Ajustes, vm: AppViewModel) {
         if (act == null || !vm.abrirEfectosDelSistema(act)) vm.aviso("Tu celular no tiene panel de efectos. En Samsung, Dolby Atmos se prende desde el panel rápido (desliza hacia abajo).")
     }
     Text("Dolby Atmos, Adapt Sound y los del celular. Se suman a los de la app. Consejo: si usas Dolby Atmos, deja el ecualizador de la app en «Plano» o suave.", fontSize = 12.sp, lineHeight = 17.sp, color = Jc.TextoSuave, modifier = Modifier.padding(top = 6.dp))
+}
+
+/** Mientras lo mantienes presionado suena el original, sin nada de la app: para comparar al instante. */
+@Composable
+private fun BotonComparar(encendido: Boolean) {
+    val vibrar = LocalVibrar.current
+    var presionado by remember { mutableStateOf(false) }
+    val forma = RoundedCornerShape(16.dp)
+    Row(
+        Modifier.fillMaxWidth().clip(forma)
+            .background(if (presionado) Jc.Oro.copy(alpha = .28f) else Jc.Cristal)
+            .border(1.dp, if (presionado) Jc.Oro else Jc.BordeCristal, forma)
+            .pointerInput(encendido) {
+                detectTapGestures(onPress = {
+                    presionado = true; vibrar(Toque.LIGERO)
+                    Sonido.encendido = false
+                    try { tryAwaitRelease() } finally {
+                        Sonido.encendido = encendido
+                        presionado = false
+                    }
+                })
+            }
+            .padding(horizontal = 14.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(if (presionado) "👂" else "🎧", fontSize = 22.sp)
+        Spacer(Modifier.width(10.dp))
+        Column(Modifier.weight(1f)) {
+            Text(if (presionado) "Escuchando el original…" else "Comparar", fontSize = 15.sp, fontWeight = FontWeight.Bold, color = Jc.Texto)
+            Text(if (presionado) "Suelta para volver a tu sonido" else "Mantén presionado para oír la canción sin ajustes", fontSize = 12.sp, color = Jc.TextoSuave)
+        }
+    }
 }
 
 /** Dibujo pequeño de una ecualización (para los botones de presets). */

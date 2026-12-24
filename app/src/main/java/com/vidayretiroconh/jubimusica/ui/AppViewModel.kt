@@ -1,5 +1,6 @@
 package com.vidayretiroconh.jubimusica.ui
 
+import kotlin.math.pow
 import android.app.Application
 import android.net.Uri
 import androidx.compose.runtime.mutableStateListOf
@@ -798,10 +799,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                 }
                 _dormirEn.value = ahora + restanteMs.coerceAtLeast(0)
                 val fade = a.desvanecerSeg * 1000L
-                volTimer = if (a.desvanecer && restanteMs < fade && fade > 0) {
-                    val f = (restanteMs.toFloat() / fade).coerceIn(0f, 1f)
-                    a.volumenFinal + (1f - a.volumenFinal) * f * f // baja suave, más despacio al final
-                } else 1f
+                volTimer = if (a.desvanecer && restanteMs < fade && fade > 0) curvaDormir(restanteMs.toFloat() / fade, a.volumenFinal) else 1f
                 if (restanteMs <= 0) {
                     when (a.alTerminar) {
                         AlTerminar.PAUSAR -> { p.pause(); volTimer = 1f }
@@ -818,6 +816,19 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    /**
+     * Cómo baja el volumen al dormir. [f] = lo que falta del desvanecido (1 = empieza, 0 = termina).
+     * Baja en decibeles parejos de principio a fin: todo el tiempo que elegiste se oye bajar poquito a poquito,
+     * en lugar de casi no cambiar al principio y desplomarse al final.
+     */
+    internal fun curvaDormir(f: Float, volumenFinal: Float): Float {
+        val k = (1f - f.coerceIn(0f, 1f))
+        val finalDb = if (volumenFinal <= .001f) -58f else 20f * kotlin.math.log10(volumenFinal)
+        if (k >= 1f) return volumenFinal.coerceAtLeast(0f)
+        val db = finalDb * k
+        return 10f.pow(db / 20f)
+    }
+
     // ───────────── volumen: temporizador + transición suave entre canciones ─────────────
     private fun mezclarVolumen() = viewModelScope.launch(seguro) {
         while (isActive) {
@@ -827,12 +838,14 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             if (a.transicionSeg > 0 && p.isPlaying) {
                 val t = a.transicionSeg * 1000L
                 val pos = p.currentPosition; val dur = p.duration
-                if (dur > 0 && p.hasNextMediaItem() && dur - pos < t) vt = ((dur - pos).toFloat() / t).coerceIn(0f, 1f)
-                if (pos < t / 2) vt = minOf(vt, (pos.toFloat() / (t / 2)).coerceIn(.05f, 1f))
+                if (dur > 0 && p.hasNextMediaItem() && dur - pos < t) vt = curvaDormir(((dur - pos).toFloat() / t).coerceIn(0f, 1f), 0f)
+                if (pos < t / 2) vt = minOf(vt, curvaDormir((pos.toFloat() / (t / 2)).coerceIn(0f, 1f), .02f))
             }
             val v = (volTimer * vt).coerceIn(0f, 1f)
-            if (kotlin.math.abs(p.volume - v) > .004f) p.volume = v
-            delay(90)
+            // el oído mide en decibeles: el cambio se aplica cuando se nota (≥ 0.25 dB), no por pasos fijos
+            val antes = p.volume
+            if (v != antes && (v == 0f || antes == 0f || kotlin.math.abs(20 * kotlin.math.log10(v / antes)) > .25f)) p.volume = v
+            delay(if (volTimer < 1f || vt < 1f) 35 else 90)
         }
     }
 
