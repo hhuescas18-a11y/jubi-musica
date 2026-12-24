@@ -94,6 +94,7 @@ import androidx.compose.material.icons.rounded.Shuffle
 import androidx.compose.material.icons.rounded.Speed
 import androidx.compose.material.icons.rounded.GraphicEq
 import androidx.compose.material.icons.rounded.Mic
+import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.QueueMusic
 import androidx.compose.material.icons.rounded.Subtitles
 import androidx.compose.material.icons.rounded.SkipNext
@@ -177,6 +178,7 @@ import com.vidayretiroconh.jubimusica.data.Ajustes
 import com.vidayretiroconh.jubimusica.data.Cancion
 import com.vidayretiroconh.jubimusica.data.Escena
 import com.vidayretiroconh.jubimusica.data.Letra
+import com.vidayretiroconh.jubimusica.data.Presets
 import com.vidayretiroconh.jubimusica.data.Resalte
 import com.vidayretiroconh.jubimusica.playback.Reproductor
 import com.vidayretiroconh.jubimusica.ui.AppViewModel
@@ -602,25 +604,32 @@ fun PantallaReproductor(vm: AppViewModel) {
     // ── Menú de más opciones ──
     if (menu) {
         val hoja = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+        val listos by vm.karaokeListos.collectAsState()
+        val colaV by vm.cola.collectAsState()
         ModalBottomSheet(onDismissRequest = { menu = false; tocado() }, sheetState = hoja, containerColor = Jc.Fondo2) {
-            Column(Modifier.verticalScroll(rememberScrollState()).navigationBarsPadding().padding(horizontal = 20.dp).padding(bottom = 18.dp)) {
-                OpcionMenu(Icons.Rounded.Subtitles, "Letra: estilo, traducción y tiempos") { menu = false; hojaLetra = true }
-                OpcionMenu(Icons.Rounded.Speed, "Velocidad de reproducción · ${formatoVelocidad(velocidad)}") { menu = false; hojaVelocidad = true }
-                Spacer(Modifier.height(10.dp))
-                OpcionMenu(Icons.Rounded.QueueMusic, "Lo que sigue (cola)") { menu = false; hojaCola = true }
-                OpcionMenu(Icons.Rounded.GraphicEq, "Sonido: ecualizador y efectos") { menu = false; hojaSonido = true }
-                OpcionMenu(Icons.Rounded.Bedtime, if (dormirEn != null) "Temporizador para dormir · activo" else "Temporizador para dormir") { menu = false; hojaDormir = true }
-                Spacer(Modifier.height(10.dp))
-                if (giroFijo) OpcionMenu(Icons.Rounded.ScreenLockRotation, "Volver al giro automático") {
-                    actividad?.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED; giroFijo = false; menu = false
-                }
-                c?.let { cc ->
-                    OpcionMenu(Icons.Rounded.Search, "Buscar la letra en internet") { vm.buscarLetra(cc.id); menu = false }
-                    OpcionMenu(Icons.Rounded.TouchApp, "Sincronizar letra: «Toca al ritmo»") { menu = false; vm.ir(Pantalla.Sincronizar(cc.id)) }
-                }
-                OpcionMenu(Icons.Rounded.PlaylistAdd, "Agregar a una carpeta") { menu = false; aCarpeta = true }
-                OpcionMenu(Icons.Rounded.Settings, "Ajustes del reproductor") { menu = false; vm.ir(Pantalla.Ajustes) }
-            }
+            MenuReproductor(
+                vm = vm, c = c, a = a, letra = letra, velocidad = velocidad, dormirEn = dormirEn,
+                karaokeListo = c != null && c.id in listos, karaokeOn = karaokeOn, enCola = colaV.size,
+                carpetas = c?.let { cc -> e.carpetas.filter { cc.id in it.canciones }.map { it.emoji + " " + it.nombre } } ?: emptyList(),
+                giroFijo = giroFijo,
+                alElegir = { op ->
+                    menu = false
+                    when (op) {
+                        "letra" -> hojaLetra = true
+                        "karaoke" -> hojaKaraoke = true
+                        "sonido" -> hojaSonido = true
+                        "velocidad" -> hojaVelocidad = true
+                        "dormir" -> hojaDormir = true
+                        "cola" -> hojaCola = true
+                        "carpeta" -> aCarpeta = true
+                        "ambiente" -> vm.ir(Pantalla.Ambiente)
+                        "ajustes" -> vm.ir(Pantalla.Ajustes)
+                        "buscar" -> c?.let { vm.buscarLetra(it.id) }
+                        "sincronizar" -> c?.let { vm.ir(Pantalla.Sincronizar(it.id)) }
+                        "giro" -> { actividad?.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED; giroFijo = false }
+                    }
+                },
+            )
         }
     }
     // ── Hoja: Letra (estilo, traducción, desfase) ──
@@ -1053,11 +1062,11 @@ private fun Subtitulo(letra: Letra?, posMs: Long, escala: Float, padAbajo: Dp, e
                         .padding(horizontal = 14.dp, vertical = 6.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
-                    val texto = if (est.principalOriginal) textoCantado(l, k, posMs, est.karaoke, Color.White.copy(alpha = .92f), est.colorActual)
+                    val texto = if (est.principalOriginal) est.cantado(l, k, posMs, Color.White.copy(alpha = .92f))
                         else AnnotatedString(p0, SpanStyle(color = est.colorActual))
-                    Text(
-                        texto, textAlign = TextAlign.Center, fontWeight = FontWeight.Bold, fontFamily = est.fuente,
-                        style = TextStyle(fontSize = (24 * escala).sp, lineHeight = (31 * escala).sp, shadow = sombra),
+                    TextoLetra(
+                        texto, est,
+                        TextStyle(fontSize = (24 * escala).sp, lineHeight = (31 * escala).sp, shadow = est.sombraTexto ?: sombra, textAlign = TextAlign.Center, fontWeight = est.peso, fontFamily = est.fuente),
                     )
                     if (s0 != null) Text(
                         s0, textAlign = TextAlign.Center, fontStyle = FontStyle.Italic, fontWeight = FontWeight.Medium,
@@ -1208,16 +1217,15 @@ private fun LetraLista(
                             .padding(vertical = 4.dp, horizontal = 10.dp),
                         horizontalAlignment = if (centrada) Alignment.CenterHorizontally else Alignment.Start,
                     ) {
-                        val texto = if (esActual && est.principalOriginal) textoCantado(letra, i, posMs, est.karaoke, Jc.Texto.copy(alpha = .9f), est.colorActual)
+                        val texto = if (esActual && est.principalOriginal) est.cantado(letra, i, posMs, Jc.Texto.copy(alpha = .9f))
                             else AnnotatedString(principal.ifBlank { "♪" }, SpanStyle(color = color))
-                        Text(
-                            texto,
-                            fontFamily = est.fuente,
-                            fontSize = (base * tam).sp, lineHeight = (base * tam * 1.28f).sp,
-                            fontWeight = if (esActual) FontWeight.Bold else FontWeight.Medium,
+                        val estilo = TextStyle(
+                            fontFamily = est.fuente, fontSize = (base * tam).sp, lineHeight = (base * tam * 1.28f).sp,
+                            fontWeight = if (esActual) est.peso else est.pesoOtras,
                             textAlign = if (centrada) TextAlign.Center else TextAlign.Start,
-                            style = TextStyle(shadow = Shadow(Color.Black.copy(alpha = .55f), Offset(0f, 2f), 10f)),
+                            shadow = est.sombraTexto,
                         )
+                        if (esActual) TextoLetra(texto, est, estilo) else Text(texto, style = estilo)
                         if (secundario != null) Text(
                             secundario,
                             fontSize = (base * .64f).sp, lineHeight = (base * .82f).sp, fontStyle = FontStyle.Italic,
@@ -1268,17 +1276,19 @@ private fun LetraCompacta(
                         if (linea != null) {
                             val principal = est.textos(letra, idx).first.ifBlank { "♪" }
                             val colorBase = when (k) { 0 -> Jc.Texto.copy(alpha = est.opacidad * .55f); 1 -> est.colorActual; else -> Jc.Texto.copy(alpha = est.opacidad) }
-                            val texto = if (esActual && est.principalOriginal) textoCantado(letra, idx, posMs, est.karaoke, Jc.Texto.copy(alpha = .9f), est.colorActual)
+                            val texto = if (esActual && est.principalOriginal) est.cantado(letra, idx, posMs, Jc.Texto.copy(alpha = .9f))
                                 else AnnotatedString(principal, SpanStyle(color = colorBase))
-                            Text(
-                                texto,
-                                fontFamily = est.fuente,
-                                fontSize = (if (esActual) grande else chica).sp,
-                                lineHeight = ((if (esActual) grande else chica) * 1.2f).sp,
-                                fontWeight = if (esActual) FontWeight.Bold else FontWeight.Medium,
-                                textAlign = if (centrada) TextAlign.Center else TextAlign.Start,
+                            TextoLetra(
+                                texto, est,
+                                TextStyle(
+                                    fontFamily = est.fuente,
+                                    fontSize = (if (esActual) grande else chica).sp,
+                                    lineHeight = ((if (esActual) grande else chica) * 1.2f).sp,
+                                    fontWeight = if (esActual) est.peso else est.pesoOtras,
+                                    textAlign = if (centrada) TextAlign.Center else TextAlign.Start,
+                                    shadow = est.sombraTexto,
+                                ),
                                 maxLines = 2, overflow = TextOverflow.Ellipsis,
-                                style = TextStyle(shadow = Shadow(Color.Black.copy(alpha = .6f), Offset(0f, 2f), 8f)),
                                 modifier = Modifier
                                     .drawBehind { if (esActual && est.resalte == Resalte.CAPSULA) dibujarResalte(est.resalte, est.fuerza, Offset.Zero, size, acento) }
                                     .clip(RoundedCornerShape(10.dp))
@@ -1456,3 +1466,86 @@ private fun IndicadorGesto(lado: Lado, valor: Float, modifier: Modifier) {
     }
 }
 
+
+
+/**
+ * Menú del reproductor: una cuadrícula de mosaicos con el estado de cada cosa en vivo
+ * (qué sonido, cuánto falta para dormir, si el karaoke está listo, en qué carpetas está…).
+ */
+@Composable
+private fun MenuReproductor(
+    vm: AppViewModel, c: Cancion?, a: Ajustes, letra: Letra?, velocidad: Float, dormirEn: Long?,
+    karaokeListo: Boolean, karaokeOn: Boolean, enCola: Int, carpetas: List<String>, giroFijo: Boolean,
+    alElegir: (String) -> Unit,
+) {
+    val vibrar = LocalVibrar.current
+    Column(Modifier.verticalScroll(rememberScrollState()).navigationBarsPadding().padding(horizontal = 16.dp).padding(bottom = 18.dp)) {
+        // encabezado: la canción
+        if (c != null) Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(bottom = 14.dp)) {
+            com.vidayretiroconh.jubimusica.ui.components.Portada(c, Modifier.size(54.dp), 12.dp)
+            Spacer(Modifier.width(12.dp))
+            Column(Modifier.weight(1f)) {
+                Text(c.titulo, fontFamily = Titulos, fontSize = 18.sp, fontWeight = FontWeight.SemiBold, color = Jc.Texto, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                if (c.artista.isNotBlank()) Text(c.artista, fontSize = 13.sp, color = Jc.Oro, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+        }
+        val falta = dormirEn?.let { ((it - System.currentTimeMillis()) / 1000).coerceAtLeast(0) }
+        val mosaicos = listOf(
+            Mosaico("letra", Icons.Rounded.Subtitles, "Letra", when {
+                letra == null -> "Sin letra todavía"
+                !letra.sincronizada -> "Sin tiempos · ${nombreKaraoke(a.estiloKaraoke)}"
+                else -> "Sincronizada · ${nombreKaraoke(a.estiloKaraoke)}"
+            }, letra?.sincronizada == true),
+            Mosaico("karaoke", Icons.Rounded.Mic, "Karaoke", when {
+                karaokeOn -> "Encendido · voz ${(a.karaokeVoz * 100).roundToInt()} %"
+                karaokeListo -> "Listo para cantar"
+                else -> "Prepararlo con IA"
+            }, karaokeOn),
+            Mosaico("sonido", Icons.Rounded.GraphicEq, "Sonido", if (a.eqEncendido) Presets.nombreDe(a.eqBandas, a.misSonidos) + (if (a.refuerzoGraves > .01f) " · graves" else "") else "Apagado (original)", a.eqEncendido),
+            Mosaico("dormir", Icons.Rounded.Bedtime, "Dormir", if (falta == null) "Apagado" else if (falta >= 600) "Faltan ${falta / 60} min" else "Faltan %d:%02d".format(falta / 60, falta % 60), dormirEn != null),
+            Mosaico("velocidad", Icons.Rounded.Speed, "Velocidad", formatoVelocidad(velocidad), velocidad != 1f),
+            Mosaico("cola", Icons.Rounded.QueueMusic, "Lo que sigue", if (enCola == 0) "Nada en cola" else if (enCola == 1) "1 canción" else "$enCola canciones", enCola > 0),
+            Mosaico("carpeta", Icons.Rounded.PlaylistAdd, "Agregar a carpeta", if (carpetas.isEmpty()) "En ninguna carpeta" else "Está en: " + carpetas.joinToString(", "), carpetas.isNotEmpty()),
+            Mosaico("ambiente", Icons.Rounded.Palette, "Ambiente vivo", Jc.paleta.emoji + " " + Jc.paleta.nombre, true),
+        )
+        mosaicos.chunked(2).forEach { fila ->
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.padding(bottom = 10.dp)) {
+                fila.forEach { m -> TarjetaMosaico(m, Modifier.weight(1f)) { vibrar(Toque.CLIC); alElegir(m.id) } }
+                if (fila.size == 1) Spacer(Modifier.weight(1f))
+            }
+        }
+        Spacer(Modifier.height(4.dp))
+        if (giroFijo) OpcionMenu(Icons.Rounded.ScreenLockRotation, "Volver al giro automático") { alElegir("giro") }
+        if (c != null) {
+            OpcionMenu(Icons.Rounded.Search, "Buscar la letra en internet") { alElegir("buscar") }
+            OpcionMenu(Icons.Rounded.TouchApp, "Sincronizar letra: «Toca al ritmo»") { alElegir("sincronizar") }
+        }
+        OpcionMenu(Icons.Rounded.Settings, "Todos los ajustes") { alElegir("ajustes") }
+    }
+}
+
+private class Mosaico(val id: String, val icono: androidx.compose.ui.graphics.vector.ImageVector, val titulo: String, val estado: String, val activo: Boolean)
+
+@Composable
+private fun TarjetaMosaico(m: Mosaico, modifier: Modifier, onClick: () -> Unit) {
+    val forma = RoundedCornerShape(20.dp)
+    val p = Jc.paleta
+    Column(
+        modifier.heightIn(min = 112.dp).clip(forma)
+            .background(
+                if (m.activo) Brush.linearGradient(listOf(Color(p.cielo[1]).copy(alpha = .38f), Color(p.cielo[2]).copy(alpha = .14f), Jc.Tarjeta))
+                else Brush.linearGradient(listOf(Jc.Tarjeta2, Jc.Tarjeta)),
+            )
+            .border(1.dp, if (m.activo) Jc.Oro.copy(alpha = .55f) else Jc.BordeCristal, forma)
+            .clickable(onClick = onClick).padding(14.dp),
+    ) {
+        Box(
+            Modifier.size(42.dp).clip(CircleShape)
+                .background(if (m.activo) Jc.Dorado else Brush.linearGradient(listOf(Jc.Cristal, Jc.Cristal))),
+            contentAlignment = Alignment.Center,
+        ) { Icon(m.icono, null, tint = if (m.activo) Jc.sobre(Jc.Oro) else Jc.Oro, modifier = Modifier.size(24.dp)) }
+        Spacer(Modifier.height(10.dp))
+        Text(m.titulo, fontSize = 16.sp, fontWeight = FontWeight.Bold, color = Jc.Texto, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(m.estado, fontSize = 12.sp, lineHeight = 15.sp, color = if (m.activo) Jc.OroClaro else Jc.TextoSuave, maxLines = 2, overflow = TextOverflow.Ellipsis)
+    }
+}

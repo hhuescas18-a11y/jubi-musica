@@ -273,11 +273,11 @@ fun DrawScope.dibujarResalte(r: Resalte, fuerza: Float, pos: Offset, tam: Size, 
 fun PanelEfectos(a: Ajustes, vm: AppViewModel) {
     val vibrar = LocalVibrar.current
     TituloHoja("Efecto con la música")
-    Text("Cada uno escucha la canción de verdad. Toca para elegir; todos se mueven aquí mismo.", fontSize = 12.sp, color = Jc.TextoSuave, modifier = Modifier.padding(bottom = 10.dp))
+    Text("Cada uno escucha la canción de verdad y late justo con el bombo y la tarola, ya sincronizado con tu bocina o tus audífonos Bluetooth.", fontSize = 12.sp, color = Jc.TextoSuave, modifier = Modifier.padding(bottom = 10.dp))
     BoxWithConstraints(Modifier.fillMaxWidth()) {
         val columnas = if (maxWidth > 520.dp) 3 else 2
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Efecto.entries.chunked(columnas).forEach { fila ->
+            Efecto.disponibles.chunked(columnas).forEach { fila ->
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     fila.forEach { e ->
                         TarjetaEfecto(e, a, a.efecto == e, Modifier.weight(1f)) {

@@ -90,7 +90,7 @@ class CapturasTest {
         regla.setContent {
             TemaJubi(1f) {
                 CompositionLocalProvider(LocalVibrar provides {}) {
-                    Box(Modifier.fillMaxSize().background(Jc.Fondo)) { contenido() }
+                    Box(Modifier.fillMaxSize().background(Jc.FondoBrillo)) { contenido() }
                 }
             }
         }
@@ -277,6 +277,43 @@ class CapturasTest {
             }
         }
     }
+    /** Los widgets se arman igual que en la pantalla de inicio y se fotografían. */
+    private fun fotoWidget(nombre: String, lay: Int, wDp: Int, hDp: Int, id: String) {
+        val ctx = ApplicationProvider.getApplicationContext<android.content.Context>()
+        val p = com.vidayretiroconh.jubimusica.data.Ambiente.presets.first { it.id == id }
+        val rv = com.vidayretiroconh.jubimusica.widget.Widgets.demo(ctx, lay, wDp, hDp, p)
+        val d = ctx.resources.displayMetrics.density
+        val padre = android.widget.FrameLayout(ctx)
+        val v = rv.apply(ctx, padre)
+        val w = (wDp * d).toInt(); val h = (hDp * d).toInt()
+        v.measure(android.view.View.MeasureSpec.makeMeasureSpec(w, android.view.View.MeasureSpec.EXACTLY), android.view.View.MeasureSpec.makeMeasureSpec(h, android.view.View.MeasureSpec.EXACTLY))
+        v.layout(0, 0, w, h)
+        val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+        val lienzo = Canvas(bmp); lienzo.drawColor(0xFF2B2F38.toInt()); v.draw(lienzo)
+        val dir = File("build/capturas").apply { mkdirs() }
+        FileOutputStream(File(dir, "$nombre.png")).use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
+    }
+    @Test @Config(qualifiers = DE_PIE) fun w01_widget_chico() { fotoWidget("w01_widget_chico_rosa", com.vidayretiroconh.jubimusica.R.layout.widget_chico, 170, 170, "rosa_fiesta") }
+    @Test @Config(qualifiers = DE_PIE) fun w02_widget_mediano() { fotoWidget("w02_widget_mediano_atardecer", com.vidayretiroconh.jubimusica.R.layout.widget_mediano, 360, 180, "atardecer") }
+    @Test @Config(qualifiers = DE_PIE) fun w03_widget_grande() { fotoWidget("w03_widget_grande_noche", com.vidayretiroconh.jubimusica.R.layout.widget_grande, 360, 380, "noche_neon") }
+    @Test @Config(qualifiers = DE_PIE) fun w04_widget_mediano_troca() { fotoWidget("w04_widget_mediano_troca", com.vidayretiroconh.jubimusica.R.layout.widget_mediano, 360, 180, "troca") }
+
+    // ── nuevas pantallas v8 ──
+    @Test @Config(qualifiers = LARGO) fun b01_estilo_letra() {
+        val v = vm(); amb(v, "noche_neon"); v.cambiarAjustes { it.copy(contornoLetra = .5f, estiloKaraoke = com.vidayretiroconh.jubimusica.data.Karaoke.ARCOIRIS, grosorLetra = 800) }
+        foto("b01_estilo_letra") { androidx.compose.foundation.layout.Column(Modifier.padding(16.dp)) { com.vidayretiroconh.jubimusica.ui.screens.PanelEstiloLetra(v.ajustes.value, v) } }
+    }
+    @Test @Config(qualifiers = DE_PIE) fun b02_letra_contorno() {
+        val v = vm(); amb(v, "atardecer"); escena(v, vertical = Escena.VIDEO_LETRA)
+        v.cambiarAjustes { it.copy(contornoLetra = .6f, grosorLetra = 900, estiloKaraoke = com.vidayretiroconh.jubimusica.data.Karaoke.BRINCO, colorLetra = 0xFFFFE45C) }
+        foto("b02_letra_contorno") { PantallaReproductor(v) }
+    }
+    @Test @Config(qualifiers = LARGO) fun b03_efectos() { val v = vm(); amb(v, "antro"); v.cambiarAjustes { it.copy(efecto = Efecto.CONCIERTO) }; foto("b03_efectos") { androidx.compose.foundation.layout.Column(Modifier.padding(16.dp)) { com.vidayretiroconh.jubimusica.ui.screens.PanelEfectos(v.ajustes.value, v) } } }
+    @Test @Config(qualifiers = DE_PIE) fun b04_concierto() { val v = vm(); amb(v, "antro"); escena(v, vertical = Escena.SOLO_LETRA); v.cambiarAjustes { it.copy(efecto = Efecto.CONCIERTO) }; foto("b04_concierto") { PantallaReproductor(v) } }
+    @Test @Config(qualifiers = DE_PIE) fun b05_onda() { val v = vm(); amb(v, "noche_neon"); escena(v, vertical = Escena.SOLO_LETRA); v.cambiarAjustes { it.copy(efecto = Efecto.ONDA) }; foto("b05_onda") { PantallaReproductor(v) } }
+    @Test @Config(qualifiers = DE_PIE) fun b06_confeti() { val v = vm(); amb(v, "rosa_fiesta"); escena(v, vertical = Escena.SOLO_LETRA); v.cambiarAjustes { it.copy(efecto = Efecto.CONFETI) }; foto("b06_confeti") { PantallaReproductor(v) } }
+    @Test @Config(qualifiers = LARGO) fun b07_sonido_comparar() { val v = vm(); amb(v, "coco_loco"); foto("b07_sonido") { androidx.compose.foundation.layout.Column(Modifier.padding(16.dp)) { com.vidayretiroconh.jubimusica.ui.screens.PanelSonido(v.ajustes.value, v) } } }
+
     @Test fun a20_ambiente_horas() {
         // la mañana, la tarde y la noche caen donde deben y la transición mezcla
         val a = com.vidayretiroconh.jubimusica.data.Ajustes()

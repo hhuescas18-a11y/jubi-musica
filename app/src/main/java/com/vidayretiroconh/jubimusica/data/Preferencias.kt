@@ -12,16 +12,21 @@ enum class Escena { SOLO_VIDEO, SUBTITULO, VIDEO_LETRA, SOLO_LETRA }
 enum class Conexion { NUNCA, WIFI, TODAS }
 
 /** Efecto visual que reacciona a la música (lee el sonido real, sin micrófono). */
-enum class Efecto { NINGUNO, AGUA, AURORA, SEDA, HALO, ESTRELLAS, LAVA, CRISTAL, ECLIPSE, BRUMA }
+enum class Efecto { NINGUNO, AGUA, AURORA, SEDA, HALO, ESTRELLAS, LAVA, CRISTAL, ECLIPSE, BRUMA, ONDA, CONCIERTO, CONFETI;
+    companion object {
+        /** Los que se ofrecen (Lava y Nebulosa se retiraron: no reaccionaban bien al ritmo). */
+        val disponibles get() = listOf(NINGUNO, CONCIERTO, ONDA, CONFETI, AGUA, AURORA, SEDA, HALO, ESTRELLAS, CRISTAL, ECLIPSE)
+    }
+}
 
 /** De qué colores se pinta el efecto. */
 enum class ColorEfecto { ACENTO, DUO, ARCOIRIS }
 
 /** Cómo avanza el color dentro de la línea que se canta. */
-enum class Karaoke { LINEA, RELLENO, PALABRA }
+enum class Karaoke { LINEA, RELLENO, PALABRA, BRINCO, ARCOIRIS }
 
 /** Tipografía de la letra de las canciones. */
-enum class FuenteLetra { MODERNA, SUAVE, CLASICA, MANUSCRITA }
+enum class FuenteLetra { MODERNA, SUAVE, CLASICA, MANUSCRITA, FIESTA }
 
 /** Cómo se ve la traducción de la letra. */
 enum class Traduccion { ORIGINAL, TRADUCIDA, AMBAS, AMBAS_INVERTIDA }
@@ -69,6 +74,12 @@ data class Ajustes(
     val estiloKaraoke: Karaoke = Karaoke.RELLENO,
     val fuenteLetra: FuenteLetra = FuenteLetra.MODERNA,
     val colorLetra: Long = 0L,                  // 0 = el color de acento
+    val intensidadColor: Float = 1f,            // qué tan vivo es el color de la línea que se canta
+    val grosorLetra: Int = 700,                 // 400 normal … 900 extra gruesa
+    val contornoLetra: Float = 0f,              // 0 = sin contorno … 1 = contorno grueso
+    val colorContorno: Long = 0xFF000000,
+    val sombraLetra: Float = .55f,              // sombra debajo de las letras
+    val brilloLetra: Float = .55f,              // brillo de lo que ya se cantó
     val alinearIzquierda: Boolean = false,
     val opacidadOtras: Float = .68f,            // qué tan visibles son las líneas que no se cantan
     val modoTraduccion: Traduccion = Traduccion.AMBAS,
@@ -160,7 +171,7 @@ class Preferencias(context: Context) {
             tiempoRestante = sp.getBoolean("tiempoRestante", d.tiempoRestante),
             efecto = if (sp.contains("efecto")) enumDe("efecto", d.efecto) else when (sp.getString("ondas", null)) {
                 "APAGADAS" -> Efecto.NINGUNO; "BARRAS" -> Efecto.CRISTAL; "AURA" -> Efecto.AURORA; else -> d.efecto
-            },
+            }.let { when (it) { Efecto.LAVA -> Efecto.ONDA; Efecto.BRUMA -> Efecto.CONCIERTO; else -> it } },
             intensidadEfecto = sp.getFloat("intensidadEfecto", d.intensidadEfecto),
             colorEfecto = enumDe("colorEfecto", d.colorEfecto),
             luzIntensidad = if (sp.contains("luzIntensidad")) sp.getFloat("luzIntensidad", d.luzIntensidad)
@@ -171,6 +182,12 @@ class Preferencias(context: Context) {
             estiloKaraoke = enumDe("estiloKaraoke", d.estiloKaraoke),
             fuenteLetra = enumDe("fuenteLetra", d.fuenteLetra),
             colorLetra = sp.getLong("colorLetra", d.colorLetra),
+            intensidadColor = sp.getFloat("intensidadColor", d.intensidadColor),
+            grosorLetra = sp.getInt("grosorLetra", d.grosorLetra),
+            contornoLetra = sp.getFloat("contornoLetra", d.contornoLetra),
+            colorContorno = sp.getLong("colorContorno", d.colorContorno),
+            sombraLetra = sp.getFloat("sombraLetra", d.sombraLetra),
+            brilloLetra = sp.getFloat("brilloLetra", d.brilloLetra),
             alinearIzquierda = sp.getBoolean("alinearIzquierda", d.alinearIzquierda),
             opacidadOtras = sp.getFloat("opacidadOtras", d.opacidadOtras),
             modoTraduccion = enumDe("modoTraduccion", d.modoTraduccion),
@@ -258,6 +275,12 @@ class Preferencias(context: Context) {
             .putString("estiloKaraoke", n.estiloKaraoke.name)
             .putString("fuenteLetra", n.fuenteLetra.name)
             .putLong("colorLetra", n.colorLetra)
+            .putFloat("intensidadColor", n.intensidadColor)
+            .putInt("grosorLetra", n.grosorLetra)
+            .putFloat("contornoLetra", n.contornoLetra)
+            .putLong("colorContorno", n.colorContorno)
+            .putFloat("sombraLetra", n.sombraLetra)
+            .putFloat("brilloLetra", n.brilloLetra)
             .putBoolean("alinearIzquierda", n.alinearIzquierda)
             .putFloat("opacidadOtras", n.opacidadOtras)
             .putString("modoTraduccion", n.modoTraduccion.name)

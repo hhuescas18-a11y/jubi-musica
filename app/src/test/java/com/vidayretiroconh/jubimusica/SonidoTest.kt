@@ -121,7 +121,7 @@ class SonidoTest {
 
     @Test fun s5_volumen_parejo() {
         poner(FloatArray(10), parejo = true)
-        val bajito = procesar(tono(440.0, .03, 8.0)); val fuerte = procesar(tono(440.0, .6, 8.0))
+        val bajito = procesar(tono(440.0, .03, 14.0)); val fuerte = procesar(tono(440.0, .6, 14.0))
         val a = nivel(bajito, 440.0); val b = nivel(fuerte, 440.0)
         escribir("\nVolumen parejo: una canción bajita y una fuerte (26 dB de diferencia) quedan a %.1f dB una de otra".format(b - a))
         assertTrue(b - a < 14)

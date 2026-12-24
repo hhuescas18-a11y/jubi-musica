@@ -232,8 +232,8 @@ class ProcesadorSonido : BaseAudioProcessor() {
         val procesar = karaoke || (todo && (hayEq || conGraves || conEspacio || parejo))
         val ancho = Sonido.espacio * 1.3
         val kLado = 1 - exp(-2 * PI * 280.0 / fs)
-        val kEnergia = 1 - exp(-1.0 / (fs * 3.0))
-        val kGanancia = 1 - exp(-1.0 / (fs * 2.5))
+        val kEnergia = 1 - exp(-1.0 / (fs * 2.0))
+        val kGanancia = 1 - exp(-1.0 / (fs * 1.5))
         val techo = .955
         while (e.remaining() >= muestra * porCuadro) {
             if (karaoke) {

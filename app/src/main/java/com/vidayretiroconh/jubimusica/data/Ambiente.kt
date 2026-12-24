@@ -40,7 +40,7 @@ data class Paleta(
     }
 }
 
-enum class Momento(val nombre: String, val emoji: String) { MANANA("Mañana", "🌸"), TARDE("Tarde", "🌅"), NOCHE("Noche", "🌙") }
+enum class Momento(val nombre: String, val emoji: String) { MANANA("Mañana", "🌤️"), TARDE("Tarde", "🌇"), NOCHE("Noche", "🌃") }
 
 /** HORARIO: con las horas que tú pones. SOL: con la salida y puesta del sol. FIJO: un solo tema todo el día. */
 enum class ModoAmbiente { HORARIO, SOL, FIJO }

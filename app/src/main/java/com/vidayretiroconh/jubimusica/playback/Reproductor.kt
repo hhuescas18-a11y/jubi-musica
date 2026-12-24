@@ -30,12 +30,29 @@ object Reproductor {
             context: Context,
             enableFloatOutput: Boolean,
             enableAudioTrackPlaybackParams: Boolean,
-        ): AudioSink = DefaultAudioSink.Builder(context)
-            // primero el ecualizador y los efectos; después el analizador (así las ondas ven lo que oyes)
-            .setAudioProcessors(arrayOf(ProcesadorSonido(), TeeAudioProcessor(AnalizadorAudio)))
-            .setEnableFloatOutput(enableFloatOutput)
-            .setEnableAudioTrackPlaybackParams(enableAudioTrackPlaybackParams)
-            .build()
+        ): AudioSink {
+            val real = DefaultAudioSink.Builder(context)
+                // primero el ecualizador y los efectos; después el analizador (así las ondas ven lo que oyes)
+                .setAudioProcessors(arrayOf(ProcesadorSonido(), TeeAudioProcessor(AnalizadorAudio)))
+                .setEnableFloatOutput(enableFloatOutput)
+                .setEnableAudioTrackPlaybackParams(enableAudioTrackPlaybackParams)
+                .build()
+            // le avisa al analizador el tiempo de lo que entra y de lo que ya se oye,
+            // para que los efectos latan EXACTO con la música (la bocina y el Bluetooth tardan en sonar)
+            return object : androidx.media3.exoplayer.audio.ForwardingAudioSink(real) {
+                private var ultimaMarca = Long.MIN_VALUE
+                override fun handleBuffer(buffer: java.nio.ByteBuffer, presentationTimeUs: Long, encodedAccessUnitCount: Int): Boolean {
+                    if (presentationTimeUs != ultimaMarca) { ultimaMarca = presentationTimeUs; AnalizadorAudio.marcarEntrada(presentationTimeUs) }
+                    return super.handleBuffer(buffer, presentationTimeUs, encodedAccessUnitCount)
+                }
+                override fun getCurrentPositionUs(sourceEnded: Boolean): Long {
+                    val p = super.getCurrentPositionUs(sourceEnded)
+                    if (p != AudioSink.CURRENT_POSITION_NOT_SET) AnalizadorAudio.marcarOido(p)
+                    return p
+                }
+                override fun flush() { ultimaMarca = Long.MIN_VALUE; super.flush() }
+            }
+        }
     }
 
     /** El reproductor solo si ya existe (el widget no debe crearlo de la nada). */
