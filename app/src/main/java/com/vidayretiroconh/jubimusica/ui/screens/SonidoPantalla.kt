@@ -443,7 +443,7 @@ fun HojaTemporizador(a: Ajustes, vm: AppViewModel) {
                 when (a.alTerminar) {
                     AlTerminar.PAUSAR -> "La música se pausa y el volumen regresa a la normalidad para mañana."
                     AlTerminar.CERRAR -> "Se pausa y la app se cierra sola."
-                    AlTerminar.BAJITO -> "La música sigue, pero bajita (al volumen que elegiste). Se quita al pausar o tocar play."
+                    AlTerminar.BAJITO -> "La música sigue, pero bajita (al volumen que elegiste). Se quita al pausar o al volver a reproducir."
                 },
                 fontSize = 12.sp, lineHeight = 17.sp, color = Jc.TextoSuave, modifier = Modifier.padding(top = 6.dp),
             )

@@ -152,7 +152,7 @@ fun DialogoColor(
                     FilaMuestras(recientes, color.toArgb().toLong() and 0xFFFFFFFF) { poner(it) }
                 }
                 Spacer(Modifier.height(10.dp))
-                Text("Colores premium", fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = Jc.TextoSuave)
+                Text("Colores de lujo", fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = Jc.TextoSuave)
                 Spacer(Modifier.height(6.dp))
                 FilaMuestras(ColoresPremium, color.toArgb().toLong() and 0xFFFFFFFF) { poner(it) }
             }

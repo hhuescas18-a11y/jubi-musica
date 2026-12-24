@@ -223,7 +223,7 @@ object Widgets {
         Datos(
             "Te Metiste", "Ariel Camacho y Los Plebes Del Rancho", true, true,
             "Te metiste en mi cabeza", "y no te puedo sacar", 4, 420, "1:12 / 2:51", p,
-            listOf(Triple("a", "🎺 Banda MS", 0xFF1F6B4A), Triple("b", "🔥 Para el gym", 0xFFB8264A), Triple("c", "💃 Para bailar", 0xFF5B3A8C)),
+            listOf(Triple("a", "🎺 Banda MS", 0xFF1F6B4A), Triple("b", "🔥 Para el gimnasio", 0xFFB8264A), Triple("c", "💃 Para bailar", 0xFF5B3A8C)),
         ),
     )
 

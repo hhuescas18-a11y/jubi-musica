@@ -58,7 +58,7 @@ import kotlin.math.roundToInt
 
 /** Ideas listas para empezar: las tocas y ajustas lo que quieras. */
 private val plantillas = listOf(
-    MezclaPropia("", "Gym de corridos", "🏋️", 0xFF8C1C1C, setOf(Genero.CORRIDOS, Genero.BANDA, Genero.NORTENO, Genero.SIERRENO), 60f, 200f, .55f, 1f),
+    MezclaPropia("", "Gimnasio de corridos", "🏋️", 0xFF8C1C1C, setOf(Genero.CORRIDOS, Genero.BANDA, Genero.NORTENO, Genero.SIERRENO), 60f, 200f, .55f, 1f),
     MezclaPropia("", "Salsa cardio", "🏃", 0xFFC2263A, setOf(Genero.SALSA, Genero.MERENGUE, Genero.CUMBIA), 120f, 180f, .35f, 1f),
     MezclaPropia("", "Fiesta total", "🎉", 0xFFC2207E, setOf(Genero.BANDA, Genero.CUMBIA, Genero.URBANO, Genero.SALSA, Genero.BACHATA, Genero.MERENGUE), 95f, 200f, .45f, 1f),
     MezclaPropia("", "Para el carro", "🚗", 0xFF0077B6, emptySet(), 60f, 200f, .3f, .85f),
@@ -114,7 +114,7 @@ fun ContenidoEditorMezcla(vm: AppViewModel, inicial: MezclaPropia?, modifier: Mo
             Seccion("Nombre")
             OutlinedTextField(
                 value = p.nombre, onValueChange = { p = p.copy(nombre = it.take(40)) }, singleLine = true,
-                placeholder = { Text("Ej. «Gym de la mañana»", fontSize = 17.sp) },
+                placeholder = { Text("Ej. «Gimnasio de la mañana»", fontSize = 17.sp) },
                 textStyle = TextStyle(fontSize = 18.sp, color = Jc.Texto),
                 shape = RoundedCornerShape(16.dp),
                 colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = Jc.Oro, unfocusedBorderColor = Jc.Linea, cursorColor = Jc.Oro),

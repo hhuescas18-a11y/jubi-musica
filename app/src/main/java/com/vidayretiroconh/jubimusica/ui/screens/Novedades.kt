@@ -57,7 +57,7 @@ object Versiones {
                 "Ambiente vivo: los colores de toda la app cambian solos con la hora (rosa en la mañana, atardecer en la tarde, morado neón en la noche). Sin internet: solo con el reloj de tu celular. También «Según el sol» de tu ciudad o un solo tema todo el día.",
                 "29 ambientes en 5 grupos (Fiesteros, Suavecitos, Con carácter, Mexicanísimos y Clásicos) y tus propios temas con la rueda de color o con «Sorpréndeme».",
                 "Neón en las carpetas: uno o varios colores que giran, con grosor, resplandor y movimiento a tu gusto.",
-                "Widgets para tu pantalla de inicio (chico, mediano y grande) con los colores de la hora, la portada, la letra que se canta, controles, karaoke y tus carpetas.",
+                "Recuadros vivos para tu pantalla de inicio (chico, mediano y grande) con los colores de la hora, la portada, la letra que se canta, controles, karaoke y tus carpetas.",
                 "Karaoke calidad estudio con un modelo de inteligencia artificial mucho más fino: voz y música separadas limpias, sin sonido «encerrado». Opción de calidad máxima.",
                 "Sonido profesional: el ecualizador ahora da exactamente lo que marcan las barras, sin bajar el volumen y sin distorsión (limitador que ve los picos antes de que lleguen). Graves con más cuerpo, Espacio real y botón «Comparar» para oír el original.",
                 "Temporizador para dormir: el volumen baja parejito de principio a fin del tiempo que elegiste, y la luna muestra la cuenta regresiva.",
@@ -67,7 +67,7 @@ object Versiones {
                 "Acomodo inteligente: Jubi arma solo carpetas de tus artistas (de 2 canciones para arriba) y de tus géneros (banda, norteño, corridos, sierreño, salsa, bachata, reggaetón, rock…), y «Por acomodar» con lo nuevo. Una canción puede estar en varias carpetas sin ocupar el doble.",
                 "Mezclas para tu vida: Jubi escucha el ritmo y la energía de cada canción (dentro de tu celular) y arma Pesas, Cardio, Para bailar y Tranquilas. Guárdalas como tus carpetas con un toque.",
                 "Tú también mandas: en las mezclas y en las carpetas de artistas y géneros agregas o quitas canciones a mano, y Jubi respeta tus cambios aunque siga acomodando sola (puedes regresar las quitadas o dejarla como la arma Jubi).",
-                "Crea tus propias mezclas con tus reglas: géneros, ritmo y energía con barras, ideas listas (Gym de corridos, Salsa cardio, Fiesta total…) y vista en vivo de cuántas canciones entran.",
+                "Crea tus propias mezclas con tus reglas: géneros, ritmo y energía con barras, ideas listas (Gimnasio de corridos, Salsa cardio, Fiesta total…) y vista en vivo de cuántas canciones entran.",
                 "Canciones repetidas: al agregar, la app reconoce si ya tienes la misma grabación aunque se llame distinto. Las comparas escuchándolas y eliges cuál dejar. También revisa tu biblioteca.",
                 "Efectos que laten exacto con el bombo y la tarola (sincronizados con tu bocina o tu Bluetooth). Nuevos: Concierto, Onda de choque y Fiesta de confeti.",
                 "Menú del reproductor nuevo: mosaicos con el estado de cada cosa en vivo.",
@@ -150,7 +150,7 @@ object Versiones {
             ),
         ),
         Version(
-            3, "2", "Rediseño premium y escenas", "23 de diciembre de 2026",
+            3, "2", "Rediseño de lujo y escenas", "23 de diciembre de 2026",
             listOf(
                 "Nuevo diseño: negro profundo, cristal, tipografías modernas (Outfit y Manrope) y color de acento a tu gusto con rueda de color.",
                 "Escenas del reproductor: Solo video, Con subtítulo, Video y letra, y Solo letra; una elección para el celular de pie y otra acostado.",

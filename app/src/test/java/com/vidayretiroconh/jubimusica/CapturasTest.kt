@@ -335,7 +335,7 @@ class CapturasTest {
         return id
     }
     @Test @Config(qualifiers = DE_PIE) fun c05_mezcla_a_mano() { val v = vm(); amb(v, "troca"); org(v); val id = cambiosAMano(v); foto("c05_mezcla_a_mano") { PantallaCarpeta(v, id, 0) } }
-    private val gym = com.vidayretiroconh.jubimusica.data.MezclaPropia("gym", "Gym de corridos", "🏋️", 0xFF8C1C1C,
+    private val gym = com.vidayretiroconh.jubimusica.data.MezclaPropia("gym", "Gimnasio de corridos", "🏋️", 0xFF8C1C1C,
         setOf(com.vidayretiroconh.jubimusica.data.Genero.BANDA, com.vidayretiroconh.jubimusica.data.Genero.CORRIDOS, com.vidayretiroconh.jubimusica.data.Genero.SIERRENO), 60f, 200f, .3f, 1f)
     @Test @Config(qualifiers = LARGO) fun c06_editor_mezcla() {
         val v = vm(); amb(v, "noche_neon"); org(v)

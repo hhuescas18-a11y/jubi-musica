@@ -286,7 +286,7 @@ fun PantallaAmbiente(vm: AppViewModel) {
         // ───────── Neón de las carpetas ─────────
         Bloque("Neón de las carpetas", "Un contorno que brilla alrededor de cada carpeta.") {
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.padding(vertical = 8.dp, horizontal = 8.dp)) {
-                CarpetaMuestra("🔥", "Para el gym", Color(0xFFB8264A), Modifier.weight(1f))
+                CarpetaMuestra("🔥", "Para el gimnasio", Color(0xFFB8264A), Modifier.weight(1f))
                 CarpetaMuestra("🎺", "Banda MS", Color(0xFF1F6B4A), Modifier.weight(1f))
             }
             Spacer(Modifier.height(10.dp))
