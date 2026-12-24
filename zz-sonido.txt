@@ -1,0 +1,25 @@
+
+Respuesta medida de cada preset (dB relativos a 1 kHz):
+  Plano                     -0.0  -0.0  -0.0  +0.0  +0.0  +0.0  +0.0  -0.0  -0.0  -0.0   (error máx 0.00 dB)
+  Banda sinaloense          +3.0  +4.0  +2.0  -1.0  -2.0  +0.0  +2.0  +2.0  +1.0  -0.0   (error máx 0.00 dB)
+  Norteño                   +0.0  +1.0  -0.0  -1.0  -2.0  +0.0  +1.0  +0.0  -1.0  -2.0   (error máx 0.00 dB)
+  Corridos tumbados         +4.0  +3.0  +1.0  -2.0  -2.0  +0.0  +1.0  +2.0  +2.0  +1.0   (error máx 0.00 dB)
+  Mariachi                  -2.0  -1.0  -1.0  -2.0  -1.0  +0.0  +1.0  +1.0  +0.0  -1.0   (error máx 0.00 dB)
+  Baladas                   -1.0  -1.0  -2.0  -2.0  -1.0  +0.0  +0.0  -1.0  -1.0  -2.0   (error máx 0.00 dB)
+  Urbano y reggaetón        +7.0  +6.0  +4.0  +1.0  -1.0  +0.0  +2.0  +3.0  +3.0  +3.0   (error máx 0.00 dB)
+  Pop                       -1.0  +1.0  +2.0  +3.0  +2.0  +0.0  -1.0  +1.0  +2.0  +2.0   (error máx 0.00 dB)
+  Rock                      +4.0  +3.0  +1.0  -1.0  -2.0  +0.0  +2.0  +3.0  +4.0  +4.0   (error máx 0.00 dB)
+  Electrónica               +6.0  +5.0  +2.0  +0.0  -1.0  +0.0  +1.0  +2.0  +4.0  +5.0   (error máx 0.00 dB)
+  Voz clara                 -6.0  -6.0  -5.0  -4.0  -2.0  +0.0  -0.0  -1.0  -3.0  -4.0   (error máx 0.00 dB)
+  Graves potentes           +8.0  +7.0  +5.0  +2.0  -0.0  +0.0  -0.0  -0.0  -0.0  -0.0   (error máx 0.00 dB)
+  De noche (volumen bajo)   +5.0  +4.0  +2.0  -0.0  -0.0  +0.0  +1.0  +2.0  +3.0  +3.0   (error máx 0.00 dB)
+  Audífonos                 +2.0  +2.0  +1.0  -0.0  -0.0  +0.0  +1.0  +2.0  +2.0  +1.0   (error máx 0.00 dB)
+  Bocina del celular        -5.0  -3.0  -1.0  +1.0  +1.0  +0.0  +0.0  +1.0  +0.0  -1.0   (error máx 0.00 dB)
+
+Volumen parejo: una canción bajita y una fuerte (26 dB de diferencia) quedan a 11.6 dB una de otra
+
+Todo a +12 dB con un tono casi al máximo: pico 0.957, 2º armónico -92.7 dB, 3º -95.9 dB
+
+Graves al máximo: 60 Hz queda +8.5 dB sobre 1 kHz
+Espacio al máximo con sonido solo a la izquierda: der/izq = 0.44 (negativo = más abierto)
+Todo en cero y apagado: idéntico al original ✔

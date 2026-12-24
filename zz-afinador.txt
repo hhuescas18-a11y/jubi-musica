@@ -1,0 +1,1 @@
+Letra atrasada 520 ms → error de líneas después de afinar: 0 ms; peor palabra: 20 ms
