@@ -51,6 +51,19 @@ data class Version(val numero: Int, val nombre: String, val titulo: String, val 
 object Versiones {
     val lista = listOf(
         Version(
+            9, "8", "Cocoteando ATM: ambiente vivo", "24 de diciembre de 2026",
+            listOf(
+                "Nuevo nombre y nuevo logo: Cocoteando ATM, con Jubi y los cocos H y G de fiesta.",
+                "Ambiente vivo: los colores de toda la app cambian solos con la hora. Rosa en la mañana, naranja de atardecer en la tarde y morado neón en la noche. Sin internet: solo con el reloj de tu celular.",
+                "Según el sol: el cambio sigue la salida y la puesta del sol en tu ciudad, calculadas en tu celular.",
+                "29 ambientes listos en 5 grupos (Fiesteros, Suavecitos, Con carácter, Mexicanísimos y Clásicos), y puedes crear los tuyos con la rueda de color o con «Sorpréndeme».",
+                "Elige un tema para la mañana, otro para la tarde y otro para la noche, o uno solo para todo el día. Las horas las pones tú.",
+                "El cambio de un momento a otro es poco a poco (tú eliges cuánto tarda) y puedes ver tu día completo en 12 segundos.",
+                "Neón en las carpetas: uno o varios colores que giran, con grosor, resplandor y movimiento a tu gusto.",
+                "Entrada animada con Jubi y los cocos al abrir la app.",
+            ),
+        ),
+        Version(
             8, "7", "Karaoke con inteligencia artificial", "23 de diciembre de 2026",
             listOf(
                 "Karaoke de verdad: tu celular separa la voz del cantante de los instrumentos con inteligencia artificial, sin internet y sin mandar tu música a ningún lado.",

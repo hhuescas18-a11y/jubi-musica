@@ -3,6 +3,11 @@ package com.vidayretiroconh.jubimusica
 import android.Manifest
 import android.content.ComponentName
 import android.content.Intent
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.repeatOnLifecycle
+import kotlinx.coroutines.delay
+import com.vidayretiroconh.jubimusica.data.Ambiente
+import com.vidayretiroconh.jubimusica.data.Paleta
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
@@ -101,9 +106,30 @@ class MainActivity : ComponentActivity() {
         }
         // El color de acento se aplica antes de dibujar y cada vez que cambia
         Jc.ponerAcento(Color(vm.ajustes.value.acento))
-        lifecycleScope.launch { vm.ajustes.collect { Jc.ponerAcento(Color(it.acento)) } }
+        Jc.ponerPaleta(Ambiente.ahora(vm.ajustes.value))
+        Jc.ponerAjustesAmbiente(vm.ajustes.value)
+        lifecycleScope.launch {
+            vm.ajustes.collect {
+                Jc.ponerAcento(Color(it.acento))
+                animarAmbiente(Ambiente.ahora(it))
+                Jc.ponerAjustesAmbiente(it)
+            }
+        }
+        // Ambiente vivo: revisa la hora cada 20 segundos (solo con el reloj del celular, sin datos)
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                while (true) {
+                    val a = vm.ajustes.value
+                    animarAmbiente(Ambiente.ahora(a))
+                    Jc.ponerAjustesAmbiente(a)
+                    delay(20_000)
+                }
+            }
+        }
         // el temporizador pidió «pausar y cerrar la app»
         lifecycleScope.launch { vm.cerrarApp.collect { if (it) { vm.cierreAtendido(); finishAndRemoveTask() } } }
+        // la entrada animada sale solo al abrir la app desde cero (no al girar el celular ni en la prueba automática)
+        arranque.value = savedInstanceState == null && !BuildConfig.AUTOPRUEBA && vm.ajustes.value.bienvenidaHecha
         setContent {
             val a by vm.ajustes.collectAsState()
             val ctx = this
@@ -111,9 +137,31 @@ class MainActivity : ComponentActivity() {
             val vibrar: (Toque) -> Unit = remember(nivel) { { t: Toque -> Haptica.vibrar(ctx, nivel, t) } }
             TemaJubi(a.escalaLetra) {
                 CompositionLocalProvider(LocalVibrar provides vibrar) {
-                    if (enVentana.value) VentanaFlotante() else Raiz(vm)
+                    if (enVentana.value) VentanaFlotante() else Box(Modifier.fillMaxSize()) {
+                        Raiz(vm)
+                        if (arranque.value) com.vidayretiroconh.jubimusica.ui.components.PantallaArranque { arranque.value = false }
+                    }
                 }
             }
+        }
+    }
+
+    private val arranque = androidx.compose.runtime.mutableStateOf(false)
+    private var animacionAmbiente: kotlinx.coroutines.Job? = null
+
+    /** Cambia de paleta con un fundido suave (no de golpe). */
+    private fun animarAmbiente(destino: Paleta) {
+        val desde = Jc.paletaReal
+        if (desde == destino) return
+        animacionAmbiente?.cancel()
+        animacionAmbiente = lifecycleScope.launch {
+            val pasos = 24
+            for (i in 1..pasos) {
+                val t = i / pasos.toFloat()
+                Jc.ponerPaleta(Ambiente.mezclar(desde, destino, t * t * (3 - 2 * t)))
+                delay(28)
+            }
+            Jc.ponerPaleta(destino)
         }
     }
 
@@ -230,7 +278,7 @@ internal fun Raiz(vm: AppViewModel) {
         ) { p ->
             when (p) {
                 Pantalla.Bienvenida -> PantallaBienvenida(vm)
-                Pantalla.Inicio -> Box(Modifier.statusBarsPadding()) { PantallaInicio(vm, espacio) }
+                Pantalla.Inicio -> Box(Modifier.fillMaxSize().background(Jc.FondoBrillo).statusBarsPadding()) { PantallaInicio(vm, espacio) }
                 is Pantalla.VerCarpeta -> PantallaCarpeta(vm, p.id, espacio)
                 Pantalla.Reproduciendo -> PantallaReproductor(vm)
                 is Pantalla.Sincronizar -> PantallaSincronizar(vm, p.cancionId)
@@ -239,6 +287,7 @@ internal fun Raiz(vm: AppViewModel) {
                 is Pantalla.EditarPortada -> PantallaPortada(vm, p.carpetaId, p.uri, p.esVideo)
                 Pantalla.Resumen -> PantallaResumen(vm)
                 Pantalla.Buscar -> PantallaBuscar(vm)
+                Pantalla.Ambiente -> com.vidayretiroconh.jubimusica.ui.screens.PantallaAmbiente(vm)
             }
         }
         if (conMini) MiniReproductor(vm, Modifier.align(Alignment.BottomCenter))
@@ -269,7 +318,7 @@ private fun CopiaNoOficial() {
         contentAlignment = androidx.compose.ui.Alignment.Center,
     ) {
         androidx.compose.material3.Text(
-            "🔒 Esta copia de Jubi Música fue modificada por alguien más y no es la oficial.\n\nPor tu seguridad no se abrirá. Instala la versión original.",
+            "🔒 Esta copia de Cocoteando ATM fue modificada por alguien más y no es la oficial.\n\nPor tu seguridad no se abrirá. Instala la versión original.",
             color = androidx.compose.ui.graphics.Color.White, fontSize = 20.sp, lineHeight = 28.sp,
         )
     }

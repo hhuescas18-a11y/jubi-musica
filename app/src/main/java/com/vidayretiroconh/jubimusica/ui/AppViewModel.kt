@@ -47,6 +47,7 @@ sealed class Pantalla {
     data object Novedades : Pantalla()
     data object Resumen : Pantalla()
     data object Buscar : Pantalla()
+    data object Ambiente : Pantalla()
     /** Acomodar la portada de una carpeta (foto o video nuevos, o la que ya tiene). */
     data class EditarPortada(val carpetaId: String, val uri: String, val esVideo: Boolean) : Pantalla()
 }
@@ -549,6 +550,26 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun cambiarAjustes(f: (Ajustes) -> Ajustes) = prefs.cambiar(f)
+
+    /** Guarda un tema propio (nuevo o editado). */
+    fun guardarTema(p: com.vidayretiroconh.jubimusica.data.Paleta) = prefs.cambiar { a ->
+        val id = if (p.id == "nuevo" || p.id.isBlank()) "propio_" + System.currentTimeMillis() else p.id
+        val tema = p.copy(id = id, propia = true, grupo = "Mis temas")
+        val lista = if (a.temasPropios.any { it.id == id }) a.temasPropios.map { if (it.id == id) tema else it } else a.temasPropios + tema
+        a.copy(temasPropios = lista.take(40))
+    }
+
+    /** Borra un tema propio; si estaba en uso, vuelve a los de siempre. */
+    fun borrarTema(id: String) = prefs.cambiar { a ->
+        val d = Ajustes()
+        a.copy(
+            temasPropios = a.temasPropios.filter { it.id != id },
+            ambienteManana = if (a.ambienteManana == id) d.ambienteManana else a.ambienteManana,
+            ambienteTarde = if (a.ambienteTarde == id) d.ambienteTarde else a.ambienteTarde,
+            ambienteNoche = if (a.ambienteNoche == id) d.ambienteNoche else a.ambienteNoche,
+            ambienteFijo = if (a.ambienteFijo == id) d.ambienteFijo else a.ambienteFijo,
+        )
+    }
 
     fun reconstruir() = viewModelScope.launch(seguro) {
         biblio.reconstruir()

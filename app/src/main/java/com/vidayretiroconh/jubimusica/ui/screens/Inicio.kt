@@ -2,6 +2,7 @@ package com.vidayretiroconh.jubimusica.ui.screens
 
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import com.vidayretiroconh.jubimusica.ui.components.contornoNeon
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -93,7 +94,7 @@ fun PantallaInicio(vm: AppViewModel, espacioAbajo: Int) {
 
     LazyVerticalGrid(
         columns = GridCells.Fixed(2),
-        modifier = Modifier.fillMaxSize().background(Jc.FondoBrillo),
+        modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(start = 18.dp, end = 18.dp, top = 8.dp, bottom = (espacioAbajo + 24).dp),
         horizontalArrangement = Arrangement.spacedBy(14.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
@@ -101,28 +102,38 @@ fun PantallaInicio(vm: AppViewModel, espacioAbajo: Int) {
         item(span = { GridItemSpan(maxLineSpan) }) {
             Column {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Image(painterResource(R.drawable.jubi_audifonos), null, Modifier.size(58.dp))
-                    Spacer(Modifier.width(6.dp))
-                    Column(Modifier.weight(1f)) {
-                        Text("Jubi Música", style = MaterialTheme.typography.headlineMedium, color = Jc.Oro)
-                        Text("Tu rocola personal", fontSize = 14.sp, color = Jc.TextoSuave)
-                    }
+                    com.vidayretiroconh.jubimusica.ui.components.MarcaCocoteando(Modifier.weight(1f))
                     IconButton(onClick = { vm.ir(Pantalla.Buscar) }, modifier = Modifier.size(52.dp)) {
-                        Icon(Icons.Rounded.Search, "Buscar canción o un pedazo de la letra", tint = Jc.Oro, modifier = Modifier.size(30.dp))
+                        Icon(Icons.Rounded.Search, "Buscar canción o un pedazo de la letra", tint = Color.White, modifier = Modifier.size(30.dp))
                     }
                     IconButton(onClick = { vm.ir(Pantalla.Ajustes) }, modifier = Modifier.size(58.dp)) {
-                        Icon(Icons.Rounded.Settings, "Ajustes", tint = Jc.Oro, modifier = Modifier.size(34.dp))
+                        Icon(Icons.Rounded.Settings, "Ajustes", tint = Color.White, modifier = Modifier.size(34.dp))
                     }
                 }
                 Spacer(Modifier.height(14.dp))
-                Text(
-                    saludo() + (a.nombre.takeIf { it.isNotBlank() }?.let { ", $it" } ?: ""),
-                    style = MaterialTheme.typography.headlineSmall, color = Jc.Texto,
-                )
-                Text(
-                    if (e.canciones.isEmpty()) "Vamos a llenar tu rocola." else "${e.canciones.size} canciones guardadas en tu celular",
-                    fontSize = 16.sp, color = Jc.TextoSuave,
-                )
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text(
+                            saludo() + (a.nombre.takeIf { it.isNotBlank() }?.let { ", $it" } ?: ""),
+                            style = MaterialTheme.typography.headlineSmall, color = Jc.Texto,
+                        )
+                        Text(
+                            if (e.canciones.isEmpty()) "Vamos a llenar tu rocola." else "${e.canciones.size} ${if (e.canciones.size == 1) "canción guardada" else "canciones guardadas"} en tu celular",
+                            fontSize = 16.sp, color = Color.White.copy(alpha = .82f),
+                        )
+                    }
+                    // el ambiente de ahorita: toca para cambiarlo
+                    val pal = Jc.paleta
+                    Column(
+                        Modifier.padding(start = 8.dp).clip(RoundedCornerShape(16.dp)).background(Color.Black.copy(alpha = .28f))
+                            .border(1.dp, Color.White.copy(alpha = .22f), RoundedCornerShape(16.dp))
+                            .clickable { vm.ir(Pantalla.Ambiente) }.padding(horizontal = 10.dp, vertical = 6.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                    ) {
+                        Text(pal.emoji, fontSize = 20.sp)
+                        Text(pal.nombre, fontSize = 11.sp, lineHeight = 13.sp, fontWeight = FontWeight.Bold, color = Color.White, maxLines = 2, textAlign = androidx.compose.ui.text.style.TextAlign.Center, modifier = Modifier.width(84.dp))
+                    }
+                }
                 Spacer(Modifier.height(16.dp))
                 BotonOro("Agregar canciones", Icons.Rounded.LibraryAdd, Modifier.fillMaxWidth()) {
                     agregar.launch(arrayOf("audio/*", "video/*"))
@@ -135,7 +146,7 @@ fun PantallaInicio(vm: AppViewModel, espacioAbajo: Int) {
             item(span = { GridItemSpan(maxLineSpan) }) { Vacio() }
         } else {
             item(span = { GridItemSpan(maxLineSpan) }) {
-                LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp), contentPadding = PaddingValues(horizontal = 6.dp, vertical = 9.dp)) {
                     items(accesos, key = { it.id }) { ac -> TarjetaAcceso(ac) { vm.ir(Pantalla.VerCarpeta(ac.id)) } }
                 }
             }
@@ -217,7 +228,7 @@ private fun Vacio() {
             "Hay dos formas de agregar música:\n\n" +
                 "① Toca «Agregar canciones» y elige tus archivos MP3 o MP4.\n\n" +
                 "② Desde otra app (Mis archivos, WhatsApp, Drive) mantén presionada la canción, " +
-                "toca «Compartir» y elige «Jubi Música».",
+                "toca «Compartir» y elige «Cocoteando ATM».",
             fontSize = 17.sp, lineHeight = 25.sp, color = Jc.Texto,
         )
     }
@@ -226,9 +237,9 @@ private fun Vacio() {
 @Composable
 private fun TarjetaAcceso(a: Acceso, onClick: () -> Unit) {
     Box(
-        Modifier.width(150.dp).height(132.dp).clip(RoundedCornerShape(22.dp))
+        Modifier.width(150.dp).height(132.dp).contornoNeon(22.dp).clip(RoundedCornerShape(22.dp))
             .background(Brush.linearGradient(listOf(a.color.copy(alpha = .85f), a.color.copy(alpha = .25f), Jc.Tarjeta)))
-            .border(1.dp, Color.White.copy(alpha = .12f), RoundedCornerShape(22.dp))
+            .border(1.dp, if (Jc.Neon.isEmpty()) Color.White.copy(alpha = .12f) else Color.Transparent, RoundedCornerShape(22.dp))
             .clickable(onClick = onClick),
     ) {
         val ap = a.apariencia
@@ -250,9 +261,11 @@ private fun TarjetaAcceso(a: Acceso, onClick: () -> Unit) {
 fun TarjetaCarpeta(c: Carpeta, onClick: () -> Unit) {
     val forma = RoundedCornerShape(24.dp)
     Box(
-        Modifier.fillMaxWidth().aspectRatio(.92f).clip(forma)
+        Modifier.fillMaxWidth().aspectRatio(.92f)
+            .contornoNeon(24.dp)
+            .clip(forma)
             .background(Brush.linearGradient(listOf(Color(c.color), Color(c.color).copy(alpha = .4f), Jc.Fondo2)))
-            .border(1.dp, Color.White.copy(alpha = .14f), forma)
+            .border(1.dp, if (Jc.Neon.isEmpty()) Color.White.copy(alpha = .14f) else Color.Transparent, forma)
             .clickable(onClick = onClick),
     ) {
         if (c.tienePortada) {

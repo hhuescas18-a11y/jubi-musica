@@ -95,6 +95,26 @@ data class Ajustes(
     val acento: Long = 0xFFDFBE7A,
     val coloresRecientes: List<Long> = emptyList(),
     val coloresEspeciales: Map<String, Long> = emptyMap(),
+    // ── Ambiente vivo (colores según la hora, sin internet) ──
+    val ambienteModo: ModoAmbiente = ModoAmbiente.HORARIO,
+    val ambienteManana: String = "rosa_fiesta",
+    val ambienteTarde: String = "atardecer",
+    val ambienteNoche: String = "noche_neon",
+    val ambienteFijo: String = "coco_loco",
+    val horaManana: Int = 6 * 60,
+    val horaTarde: Int = 17 * 60,
+    val horaNoche: Int = 20 * 60,
+    val ciudadSol: String = "Guadalajara",
+    val transicionMin: Int = 40,
+    val intensidadAmbiente: Float = .85f,       // qué tan vivo se ve el cielo de arriba
+    val acentoAmbiente: Boolean = true,         // el acento cambia con el ambiente
+    val temasPropios: List<Paleta> = emptyList(),
+    // ── Neón de las carpetas ──
+    val neonModo: Neon = Neon.AMBIENTE,
+    val neonColores: List<Long> = listOf(0xFFFF3FD0, 0xFF3FF5FF, 0xFFFFE53F),
+    val neonGrosor: Float = 2.5f,               // en dp
+    val neonBrillo: Float = .8f,
+    val neonMovimiento: Boolean = true,
     val ultimaVersionVista: Int = 0,
 ) {
     val sinInternet get() = conexion == Conexion.NUNCA
@@ -178,6 +198,24 @@ class Preferencias(context: Context) {
             coloresEspeciales = (sp.getString("coloresEspeciales", "") ?: "").split(';')
                 .mapNotNull { par -> par.split('=').takeIf { it.size == 2 }?.let { (k, v) -> v.toLongOrNull()?.let { k to it } } }
                 .toMap(),
+            ambienteModo = enumDe("ambienteModo", d.ambienteModo),
+            ambienteManana = sp.getString("ambienteManana", d.ambienteManana) ?: d.ambienteManana,
+            ambienteTarde = sp.getString("ambienteTarde", d.ambienteTarde) ?: d.ambienteTarde,
+            ambienteNoche = sp.getString("ambienteNoche", d.ambienteNoche) ?: d.ambienteNoche,
+            ambienteFijo = sp.getString("ambienteFijo", d.ambienteFijo) ?: d.ambienteFijo,
+            horaManana = sp.getInt("horaManana", d.horaManana),
+            horaTarde = sp.getInt("horaTarde", d.horaTarde),
+            horaNoche = sp.getInt("horaNoche", d.horaNoche),
+            ciudadSol = sp.getString("ciudadSol", d.ciudadSol) ?: d.ciudadSol,
+            transicionMin = sp.getInt("transicionMin", d.transicionMin),
+            intensidadAmbiente = sp.getFloat("intensidadAmbiente", d.intensidadAmbiente),
+            acentoAmbiente = sp.getBoolean("acentoAmbiente", d.acentoAmbiente),
+            temasPropios = Ambiente.temasPropiosDeJson(sp.getString("temasPropios", "[]")),
+            neonModo = enumDe("neonModo", d.neonModo),
+            neonColores = (sp.getString("neonColores", null)?.split(',')?.mapNotNull { it.toLongOrNull() })?.takeIf { it.isNotEmpty() } ?: d.neonColores,
+            neonGrosor = sp.getFloat("neonGrosor", d.neonGrosor),
+            neonBrillo = sp.getFloat("neonBrillo", d.neonBrillo),
+            neonMovimiento = sp.getBoolean("neonMovimiento", d.neonMovimiento),
             ultimaVersionVista = sp.getInt("ultimaVersionVista", d.ultimaVersionVista),
         )
     }
@@ -240,6 +278,24 @@ class Preferencias(context: Context) {
             .putLong("acento", n.acento)
             .putString("coloresRecientes", n.coloresRecientes.take(12).joinToString(","))
             .putString("coloresEspeciales", n.coloresEspeciales.entries.joinToString(";") { "${it.key}=${it.value}" })
+            .putString("ambienteModo", n.ambienteModo.name)
+            .putString("ambienteManana", n.ambienteManana)
+            .putString("ambienteTarde", n.ambienteTarde)
+            .putString("ambienteNoche", n.ambienteNoche)
+            .putString("ambienteFijo", n.ambienteFijo)
+            .putInt("horaManana", n.horaManana)
+            .putInt("horaTarde", n.horaTarde)
+            .putInt("horaNoche", n.horaNoche)
+            .putString("ciudadSol", n.ciudadSol)
+            .putInt("transicionMin", n.transicionMin)
+            .putFloat("intensidadAmbiente", n.intensidadAmbiente)
+            .putBoolean("acentoAmbiente", n.acentoAmbiente)
+            .putString("temasPropios", Ambiente.temasPropiosAJson(n.temasPropios))
+            .putString("neonModo", n.neonModo.name)
+            .putString("neonColores", n.neonColores.joinToString(","))
+            .putFloat("neonGrosor", n.neonGrosor)
+            .putFloat("neonBrillo", n.neonBrillo)
+            .putBoolean("neonMovimiento", n.neonMovimiento)
             .putInt("ultimaVersionVista", n.ultimaVersionVista)
             .apply()
         _ajustes.value = n

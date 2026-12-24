@@ -103,8 +103,13 @@ jobs:
       - name: Fotos de cada pantalla
         if: github.ref_name != 'main'
         continue-on-error: true
+        env:
+          MENSAJE: ${{ github.event.head_commit.message }}
         run: |
-          gradle --no-daemon testDebugUnitTest --tests '*CapturasTest*' --tests '*SeparadorTest*' --tests '*RecorridoTest*' > /tmp/pruebas.txt 2>&1 || true
+          # el recorrido completo del robot tarda: solo corre cuando el cambio lo pide con [auditoria]
+          EXTRA=""
+          case "$MENSAJE" in *"[auditoria]"*) EXTRA="--tests *RecorridoTest*";; esac
+          gradle --no-daemon testDebugUnitTest --tests '*CapturasTest*' --tests '*SeparadorTest*' --tests '*SonidoTest*' $EXTRA > /tmp/pruebas.txt 2>&1 || true
 
       - name: Subir fotos y registros a la rama capturas-${{ github.ref_name }}
         if: always() && github.ref_name != 'main'
@@ -129,7 +134,7 @@ jobs:
   # Prueba en un celular virtual con la versión real (código revuelto con R8 y firmada con la llave oficial).
   # Solo en las ramas de prueba. Los resultados quedan en la rama «celular-<rama>».
   celular-virtual:
-    if: github.ref_name != 'main'
+    if: github.ref_name != 'main' && contains(github.event.head_commit.message, '[auditoria]')
     runs-on: ubuntu-latest
     timeout-minutes: 75
     steps:

@@ -63,7 +63,7 @@ object Lrc {
     fun escribir(letra: Letra, titulo: String, artista: String): String = buildString {
         appendLine("[ti:$titulo]")
         appendLine("[ar:$artista]")
-        appendLine("[by:Jubi Música]")
+        appendLine("[by:Cocoteando ATM]")
         for (l in letra.lineas) {
             if (l.palabras.isEmpty()) appendLine("[${formato(l.tiempoMs)}]${l.texto}")
             else appendLine("[${formato(l.tiempoMs)}]" + l.palabras.joinToString(" ") { "<${formato(it.ms)}>${it.texto}" })

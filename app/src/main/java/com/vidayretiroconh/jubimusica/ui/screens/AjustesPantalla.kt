@@ -29,6 +29,7 @@ import androidx.compose.material.icons.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.FolderOpen
 import androidx.compose.material.icons.rounded.Palette
+import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.DeleteOutline
@@ -105,8 +106,10 @@ fun PantallaAjustes(vm: AppViewModel) {
         }
 
         // ───────── Apariencia ─────────
-        Seccion("Apariencia", "Tu color en toda la app") {
-            Titulo("Color de acento")
+        Seccion("Apariencia", "Colores vivos, efectos y luz") {
+            TarjetaAmbiente { vm.ir(Pantalla.Ambiente) }
+            Spacer(Modifier.height(14.dp))
+            Titulo(if (a.acentoAmbiente) "Color de acento (cuando no sigue al ambiente)" else "Color de acento")
             FilaMuestras(ColoresPremium.take(12), a.acento) { c -> vibrar(Toque.LIGERO); vm.cambiarAjustes { it.copy(acento = c) } }
             Spacer(Modifier.height(10.dp))
             BotonBorde("Personalizar con la rueda de color", Icons.Rounded.Palette, Modifier.fillMaxWidth()) { rueda = true }
@@ -316,7 +319,7 @@ fun PantallaAjustes(vm: AppViewModel) {
                 }
                 Spacer(Modifier.width(10.dp))
                 Column {
-                    Text("Jubi Música", fontFamily = Titulos, fontSize = 18.sp, color = Jc.Texto, fontWeight = FontWeight.SemiBold)
+                    Text("Cocoteando ATM", fontFamily = Titulos, fontSize = 18.sp, color = Jc.Texto, fontWeight = FontWeight.SemiBold)
                     Text(v.titulo, fontSize = 13.sp, color = Jc.TextoSuave)
                 }
             }
@@ -404,6 +407,28 @@ private fun VistaPreviaControles(k: Float) {
             BotonRedondo(Icons.Rounded.SkipNext, "Siguiente", 58.dp * k) {}
             BotonRedondo(Icons.Rounded.Repeat, "Repetir", 46.dp * k, encendido = true) {}
         }
+    }
+}
+
+/** Entrada al Ambiente vivo: muestra el tema de ahorita. */
+@Composable
+private fun TarjetaAmbiente(onClick: () -> Unit) {
+    val p = Jc.paleta
+    val forma = RoundedCornerShape(22.dp)
+    Row(
+        Modifier.fillMaxWidth().clip(forma)
+            .background(Brush.linearGradient(listOf(Color(p.cielo[0]), Color(p.cielo[1]), Color(p.cielo[2]))))
+            .border(1.dp, Color.White.copy(alpha = .25f), forma)
+            .clickable(onClick = onClick).padding(16.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(p.emoji, fontSize = 34.sp)
+        Spacer(Modifier.width(12.dp))
+        Column(Modifier.weight(1f)) {
+            Text("Ambiente vivo ✨", fontSize = 18.sp, fontWeight = FontWeight.ExtraBold, color = Color.White)
+            Text("Ahorita: ${p.nombre}. Temas por hora, según el sol, los tuyos y el neón de las carpetas.", fontSize = 13.sp, lineHeight = 17.sp, color = Color.White.copy(alpha = .9f))
+        }
+        Icon(Icons.Rounded.ChevronRight, null, tint = Color.White, modifier = Modifier.size(28.dp))
     }
 }
 

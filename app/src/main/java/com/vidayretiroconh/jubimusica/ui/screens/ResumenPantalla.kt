@@ -182,7 +182,7 @@ fun PantallaResumen(vm: AppViewModel) {
                                 Text("Tu artista: ${ar.nombre} · ${CalculoResumen.texto(ar.ms)}", fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = Color.White)
                             }
                             Spacer(Modifier.height(12.dp))
-                            Text("Jubi Música", fontFamily = Titulos, fontSize = 12.sp, color = Color.White.copy(alpha = .6f))
+                            Text("Cocoteando ATM", fontFamily = Titulos, fontSize = 12.sp, color = Color.White.copy(alpha = .6f))
                         }
                         Spacer(Modifier.height(10.dp))
                         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -190,7 +190,7 @@ fun PantallaResumen(vm: AppViewModel) {
                             BotonBorde("Compartir", Icons.Rounded.Share, Modifier.weight(1f)) {
                                 vibrar(Toque.CLIC)
                                 alcance.launch {
-                                    runCatching { compartirImagen(ctx, capa.toImageBitmap().asAndroidBitmap(), "Mi música ${nombrePeriodo(periodo)} en Jubi Música 🎶") }
+                                    runCatching { compartirImagen(ctx, capa.toImageBitmap().asAndroidBitmap(), "Mi música ${nombrePeriodo(periodo)} en Cocoteando ATM 🥥🎶") }
                                 }
                             }
                         }

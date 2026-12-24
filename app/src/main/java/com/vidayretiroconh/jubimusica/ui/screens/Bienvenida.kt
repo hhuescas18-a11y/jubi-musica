@@ -55,7 +55,7 @@ fun JubiFlotando(tamano: Int = 200) {
     val y by t.animateFloat(0f, -14f, infiniteRepeatable(tween(1600), RepeatMode.Reverse), label = "y")
     val r by t.animateFloat(-3f, 3f, infiniteRepeatable(tween(2200), RepeatMode.Reverse), label = "r")
     Image(
-        painterResource(R.drawable.jubi_audifonos), contentDescription = "Jubi con audífonos",
+        painterResource(R.drawable.jubi_fiesta), contentDescription = "Jubi y los cocos de fiesta",
         modifier = Modifier.size(tamano.dp).graphicsLayer { translationY = y * density; rotationZ = r },
     )
 }
@@ -116,7 +116,7 @@ fun PantallaBienvenida(vm: AppViewModel) {
                 Spacer(Modifier.height(6.dp))
                 Text(
                     "1. Entra a la carpeta «Music» (Música).\n" +
-                        "2. Toca «Nueva carpeta» y ponle «Jubi Música».\n" +
+                        "2. Toca «Nueva carpeta» y ponle «Cocoteando ATM».\n" +
                         "3. Ábrela y toca «Usar esta carpeta» → «Permitir».",
                     color = Jc.Texto, fontSize = 17.sp, lineHeight = 26.sp,
                 )
@@ -125,7 +125,7 @@ fun PantallaBienvenida(vm: AppViewModel) {
             BotonOro("Elegir mi carpeta", Icons.Rounded.FolderOpen, Modifier.fillMaxWidth()) { elegir.launch(null) }
             Spacer(Modifier.height(12.dp))
             Text(
-                "Si ya usabas Jubi Música, elige la misma carpeta y recupero todo.",
+                "Si ya usabas la app (antes Jubi Música), elige la misma carpeta y recupero todo.",
                 color = Jc.TextoSuave, fontSize = 15.sp, textAlign = TextAlign.Center,
             )
         }

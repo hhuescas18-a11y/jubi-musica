@@ -4,6 +4,8 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
@@ -71,7 +73,15 @@ class CapturasTest {
         regla.waitForIdle()
         v.demo(canciones, carpetas, actual, l, pos, sonando = false, traduccion = trad, idioma = if (trad != null) "de" else null)
         v.cambiarAjustes { it.copy(nombre = "Horacio", efecto = Efecto.AGUA, resalte = Resalte.SOMBRA) }
+        amb(v, "dorado_jubi")
         return v
+    }
+
+    /** Pone un ambiente (como lo haría la app a esa hora). */
+    private fun amb(v: AppViewModel, id: String) {
+        Jc.vistaPrevia(null)
+        Jc.ponerPaleta(com.vidayretiroconh.jubimusica.data.Ambiente.paleta(v.ajustes.value, id))
+        Jc.ponerAjustesAmbiente(v.ajustes.value)
     }
 
     private fun foto(nombre: String, contenido: @Composable () -> Unit) {
@@ -234,6 +244,56 @@ class CapturasTest {
     @Test @Config(qualifiers = LARGO) fun p40_karaoke_preparando() {
         val v = vm(canciones[1]); v.demoKaraoke(com.vidayretiroconh.jubimusica.ui.EstadoKaraoke("2", "Separando la voz de la música", .64f, 3))
         foto("p40_karaoke_preparando") { com.vidayretiroconh.jubimusica.ui.screens.HojaKaraoke(v, canciones[1], v.ajustes.value) }
+    }
+
+    // ── Ambiente vivo ──
+    @Test @Config(qualifiers = DE_PIE) fun a01_inicio_rosa_fiesta() { val v = vm(); amb(v, "rosa_fiesta"); foto("a01_inicio_rosa_fiesta") { PantallaInicio(v, 110) } }
+    @Test @Config(qualifiers = DE_PIE) fun a02_inicio_atardecer() { val v = vm(); amb(v, "atardecer"); foto("a02_inicio_atardecer") { PantallaInicio(v, 110) } }
+    @Test @Config(qualifiers = DE_PIE) fun a03_inicio_noche_neon() { val v = vm(); amb(v, "noche_neon"); foto("a03_inicio_noche_neon") { PantallaInicio(v, 110) } }
+    @Test @Config(qualifiers = DE_PIE) fun a04_inicio_troca_negra() { val v = vm(); amb(v, "troca"); foto("a04_inicio_troca_negra") { PantallaInicio(v, 110) } }
+    @Test @Config(qualifiers = DE_PIE) fun a05_inicio_algodon() { val v = vm(); amb(v, "algodon"); foto("a05_inicio_algodon") { PantallaInicio(v, 110) } }
+    @Test @Config(qualifiers = DE_PIE) fun a06_inicio_mariachi() { val v = vm(); amb(v, "mariachi"); foto("a06_inicio_mariachi") { PantallaInicio(v, 110) } }
+    @Test @Config(qualifiers = DE_PIE) fun a07_inicio_coco_loco() { val v = vm(); amb(v, "coco_loco"); foto("a07_inicio_coco_loco") { PantallaInicio(v, 110) } }
+    @Test @Config(qualifiers = DE_PIE) fun a08_reproductor_noche() { val v = vm(); amb(v, "noche_neon"); escena(v, vertical = Escena.VIDEO_LETRA); foto("a08_reproductor_noche") { PantallaReproductor(v) } }
+    @Test @Config(qualifiers = LARGO) fun a10_ambiente() { val v = vm(); amb(v, "rosa_fiesta"); foto("a10_ambiente") { com.vidayretiroconh.jubimusica.ui.screens.PantallaAmbiente(v) } }
+    @Test @Config(qualifiers = LARGO) fun a11_ambiente_sol_neon_varios() {
+        val v = vm(); v.cambiarAjustes { it.copy(ambienteModo = com.vidayretiroconh.jubimusica.data.ModoAmbiente.SOL, neonModo = com.vidayretiroconh.jubimusica.data.Neon.VARIOS) }
+        amb(v, "antro"); foto("a11_ambiente_sol_neon_varios") { com.vidayretiroconh.jubimusica.ui.screens.PantallaAmbiente(v) }
+    }
+    @Test @Config(qualifiers = LARGO) fun a12_ambiente_un_tema() {
+        val v = vm(); v.cambiarAjustes { it.copy(ambienteModo = com.vidayretiroconh.jubimusica.data.ModoAmbiente.FIJO, neonModo = com.vidayretiroconh.jubimusica.data.Neon.UN_COLOR) }
+        amb(v, "coco_loco"); foto("a12_ambiente_un_tema") { com.vidayretiroconh.jubimusica.ui.screens.PantallaAmbiente(v) }
+    }
+    @Test @Config(qualifiers = DE_PIE) fun a13_ajustes_atardecer() { val v = vm(); amb(v, "atardecer"); foto("a13_ajustes_atardecer") { PantallaAjustes(v) } }
+    @Test @Config(qualifiers = LARGO) fun a14_galeria_temas() {
+        val v = vm(); amb(v, "noche_neon")
+        foto("a14_galeria_temas") {
+            androidx.compose.foundation.layout.Column(Modifier.background(Jc.Fondo2)) {
+                com.vidayretiroconh.jubimusica.data.Ambiente.presets.chunked(3).forEach { fila ->
+                    androidx.compose.foundation.layout.Row {
+                        fila.forEach { p -> com.vidayretiroconh.jubimusica.ui.screens.MiniaturaPaleta(p, false, Modifier.weight(1f).padding(6.dp)) {} }
+                    }
+                }
+            }
+        }
+    }
+    @Test fun a20_ambiente_horas() {
+        // la mañana, la tarde y la noche caen donde deben y la transición mezcla
+        val a = com.vidayretiroconh.jubimusica.data.Ajustes()
+        val A = com.vidayretiroconh.jubimusica.data.Ambiente
+        org.junit.Assert.assertEquals("rosa_fiesta", A.paletaEn(a, 10 * 60).id)
+        org.junit.Assert.assertEquals("atardecer", A.paletaEn(a, 18 * 60 + 30).id)
+        org.junit.Assert.assertEquals("noche_neon", A.paletaEn(a, 23 * 60).id)
+        org.junit.Assert.assertEquals("noche_neon", A.paletaEn(a, 3 * 60).id)
+        org.junit.Assert.assertEquals("mezcla", A.paletaEn(a, 17 * 60).id)
+        org.junit.Assert.assertEquals("mezcla", A.paletaEn(a, 6 * 60 + 5).id)
+        val cal = java.util.Calendar.getInstance(java.util.TimeZone.getTimeZone("America/Mexico_City")).apply { set(2026, 11, 24, 12, 0) }
+        val (sale, pone) = A.sol(A.ciudad("Guadalajara"), cal)
+        // Guadalajara en diciembre: el sol sale como a las 7:20 y se mete como a las 6:10 p. m.
+        org.junit.Assert.assertTrue("sale $sale", sale in 7 * 60..7 * 60 + 40)
+        org.junit.Assert.assertTrue("pone $pone", pone in 17 * 60 + 50..18 * 60 + 30)
+        java.io.File("build/capturas").mkdirs()
+        java.io.File("build/capturas/zz-sol.txt").writeText("Guadalajara 24 dic: sale ${A.hora(sale)}, se mete ${A.hora(pone)}\n")
     }
 
     // ── Acostado ──
