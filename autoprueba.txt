@@ -1,0 +1,16 @@
+--------- beginning of main
+12-24 16:53:17.602  3741  3741 W JUBI_AUTOPRUEBA: INICIO
+12-24 16:53:27.867  3741  3843 W JUBI_AUTOPRUEBA: avance Leyendo la canción 0%
+12-24 17:03:27.717  3741  3843 W JUBI_AUTOPRUEBA: avance Separando la voz de la música 80%
+12-24 17:04:35.640  3741  3843 W JUBI_AUTOPRUEBA: avance ¡Listo! 100%
+12-24 17:04:38.192  3741  3741 W JUBI_AUTOPRUEBA: karaoke normal (1 pasada): 670.3 s para 25 s de canción · error=null
+12-24 17:04:39.303  3741  3741 W JUBI_AUTOPRUEBA: OK karaoke en 670.3 s · archivo 8613 KB · energía voz 0.0006 · música 0.1995
+12-24 17:04:45.042  3741  3741 W JUBI_AUTOPRUEBA: [canción] reproductor: estado=3 sonando=true sonido elegido=4ch audio/raw canales al procesador=4 error=null
+12-24 17:04:47.857  3741  3741 W JUBI_AUTOPRUEBA: [canción] barras movidas: sin errores=true
+12-24 17:04:50.267  3741  3741 W JUBI_AUTOPRUEBA: [canción] regreso a la original: canales=2
+12-24 17:04:55.194  3741  3741 W JUBI_AUTOPRUEBA: [video] reproductor: estado=3 sonando=true sonido elegido=4ch audio/raw canales al procesador=4 error=null
+12-24 17:04:57.812  3741  3741 W JUBI_AUTOPRUEBA: [video] barras movidas: sin errores=true
+12-24 17:04:59.959  3741  3741 W JUBI_AUTOPRUEBA: [video] regreso a la original: canales=2
+12-24 17:05:00.346  3741  3741 W JUBI_AUTOPRUEBA: afinador: env=2500 cuadros · 1 ms · líneas 1000, 4333, 7666, 10999, 14332, 17665
+12-24 17:05:05.483  3741  3741 W JUBI_AUTOPRUEBA: huella: 2120 cuadros en 1491 ms · misma=1.0 · distinta=null
+12-24 17:05:05.485  3741  3741 W JUBI_AUTOPRUEBA: FIN TODO BIEN

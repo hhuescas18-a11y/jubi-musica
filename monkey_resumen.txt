@@ -1,0 +1,14 @@
+// NOT RESPONDING: com.android.systemui (pid 8493)
+** Monkey aborted due to error.
+Events injected: 356
+// NOT RESPONDING: com.google.android.apps.nexuslauncher (pid 1230)
+** Monkey aborted due to error.
+Events injected: 368
+Events injected: 600
+Events injected: 600
+Events injected: 600
+Events injected: 600
+Events injected: 600
+// NOT RESPONDING: system (pid 557)
+** Monkey aborted due to error.
+Events injected: 584
