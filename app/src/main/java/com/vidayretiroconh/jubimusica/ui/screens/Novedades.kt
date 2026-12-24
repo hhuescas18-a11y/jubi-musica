@@ -51,16 +51,22 @@ data class Version(val numero: Int, val nombre: String, val titulo: String, val 
 object Versiones {
     val lista = listOf(
         Version(
-            9, "8", "Cocoteando ATM: ambiente vivo", "24 de diciembre de 2026",
+            9, "8", "Cocoteando ATM", "24 de diciembre de 2026",
             listOf(
-                "Nuevo nombre y nuevo logo: Cocoteando ATM, con Jubi y los cocos H y G de fiesta.",
-                "Ambiente vivo: los colores de toda la app cambian solos con la hora. Rosa en la mañana, naranja de atardecer en la tarde y morado neón en la noche. Sin internet: solo con el reloj de tu celular.",
-                "Según el sol: el cambio sigue la salida y la puesta del sol en tu ciudad, calculadas en tu celular.",
-                "29 ambientes listos en 5 grupos (Fiesteros, Suavecitos, Con carácter, Mexicanísimos y Clásicos), y puedes crear los tuyos con la rueda de color o con «Sorpréndeme».",
-                "Elige un tema para la mañana, otro para la tarde y otro para la noche, o uno solo para todo el día. Las horas las pones tú.",
-                "El cambio de un momento a otro es poco a poco (tú eliges cuánto tarda) y puedes ver tu día completo en 12 segundos.",
+                "Nuevo nombre y nuevo logo: Cocoteando ATM, con Jubi y los cocos H y G de fiesta. Entrada animada al abrir.",
+                "Ambiente vivo: los colores de toda la app cambian solos con la hora (rosa en la mañana, atardecer en la tarde, morado neón en la noche). Sin internet: solo con el reloj de tu celular. También «Según el sol» de tu ciudad o un solo tema todo el día.",
+                "29 ambientes en 5 grupos (Fiesteros, Suavecitos, Con carácter, Mexicanísimos y Clásicos) y tus propios temas con la rueda de color o con «Sorpréndeme».",
                 "Neón en las carpetas: uno o varios colores que giran, con grosor, resplandor y movimiento a tu gusto.",
-                "Entrada animada con Jubi y los cocos al abrir la app.",
+                "Widgets para tu pantalla de inicio (chico, mediano y grande) con los colores de la hora, la portada, la letra que se canta, controles, karaoke y tus carpetas.",
+                "Karaoke calidad estudio con un modelo de inteligencia artificial mucho más fino: voz y música separadas limpias, sin sonido «encerrado». Opción de calidad máxima.",
+                "Sonido profesional: el ecualizador ahora da exactamente lo que marcan las barras, sin bajar el volumen y sin distorsión (limitador que ve los picos antes de que lleguen). Graves con más cuerpo, Espacio real y botón «Comparar» para oír el original.",
+                "Temporizador para dormir: el volumen baja parejito de principio a fin del tiempo que elegiste, y la luna muestra la cuenta regresiva.",
+                "Letra de lujo: contorno, grosor, sombra, brillo, intensidad, cualquier color con la rueda, la fuente «Fiesta» y dos animaciones nuevas: Brinco y Arcoíris.",
+                "Afinador de letra con IA: escucha la voz del cantante y pega cada línea y cada palabra justo cuando se canta. Si una letra viene sin tiempos, la sincroniza sola.",
+                "Letras para todas: buscador mucho más listo (artista principal, sin «feat», sin acentos ni apóstrofos), una segunda fuente y «Buscar con otro nombre».",
+                "Canciones repetidas: al agregar, la app reconoce si ya tienes la misma grabación aunque se llame distinto. Las comparas escuchándolas y eliges cuál dejar. También revisa tu biblioteca.",
+                "Efectos que laten exacto con el bombo y la tarola (sincronizados con tu bocina o tu Bluetooth). Nuevos: Concierto, Onda de choque y Fiesta de confeti.",
+                "Menú del reproductor nuevo: mosaicos con el estado de cada cosa en vivo.",
             ),
         ),
         Version(

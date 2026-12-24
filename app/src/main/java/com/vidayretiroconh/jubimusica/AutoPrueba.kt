@@ -86,7 +86,30 @@ object AutoPrueba {
                 p.stop(); p.clearMediaItems(); p.volume = 1f
             }
         }
+        // 3b) afinador: con la voz separada, una letra atrasada se corrige sola
+        if (error == null) runCatching {
+            val env = com.vidayretiroconh.jubimusica.data.AfinadorLetra.envolvente(SeparadorVoz.archivo(ctx, c.id))
+            val t0a = SystemClock.elapsedRealtime()
+            val l = com.vidayretiroconh.jubimusica.data.Letra((0 until 6).map { com.vidayretiroconh.jubimusica.data.LineaLetra(1000L + it * 3333, "la la la la la") }, true)
+            val af = if (env != null) com.vidayretiroconh.jubimusica.data.AfinadorLetra.afinar(l, env) else null
+            log("afinador: env=${env?.size} cuadros · ${SystemClock.elapsedRealtime() - t0a} ms · líneas ${af?.lineas?.joinToString { it.tiempoMs.toString() }}")
+        }.onFailure { errores++; log("ERROR afinador: $it") }
         SeparadorVoz.borrar(ctx, c.id)
+
+        // 3c) huella de sonido: el mismo archivo debe reconocerse; uno distinto, no
+        runCatching {
+            val t0h = SystemClock.elapsedRealtime()
+            val h1 = com.vidayretiroconh.jubimusica.data.Huella.calcular(ctx, Uri.fromFile(wav))
+            val ms = SystemClock.elapsedRealtime() - t0h
+            val otra = File(ctx.cacheDir, "autoprueba2.wav"); withContext(Dispatchers.IO) { escribirCancion(otra, 25, semilla = 99, tono = 330.0) }
+            val h2 = com.vidayretiroconh.jubimusica.data.Huella.calcular(ctx, Uri.fromFile(otra))
+            val igual = if (h1 != null) com.vidayretiroconh.jubimusica.data.Huella.comparar(h1, h1) else null
+            val distinta = if (h1 != null && h2 != null) com.vidayretiroconh.jubimusica.data.Huella.comparar(h2, h1) else null
+            log("huella: ${h1?.size} cuadros en $ms ms · misma=${igual?.parecido} · distinta=${distinta?.parecido}")
+            if (h1 == null || igual == null) { errores++; log("ERROR huella: no reconoció el mismo archivo") }
+            if (distinta != null) { errores++; log("ERROR huella: confundió dos canciones distintas") }
+            otra.delete()
+        }.onFailure { errores++; log("ERROR huella: $it") }
 
         // 4) deja la app con canciones de ejemplo para que el «robot» de toques la recorra
         vm.demo(DEMO, CARPETAS, DEMO[0], LETRA, 20_000, sonando = false)
@@ -101,17 +124,18 @@ object AutoPrueba {
         while (!cond() && SystemClock.elapsedRealtime() < fin) delay(100)
     }
 
-    private fun escribirCancion(f: File, seg: Int) {
+    private fun escribirCancion(f: File, seg: Int, semilla: Long = 5, tono: Double = 220.0) {
         val fs = 44100; val n = fs * seg
         val b = ByteBuffer.allocate(44 + n * 4).order(ByteOrder.LITTLE_ENDIAN)
         b.put("RIFF".toByteArray()).putInt(36 + n * 4).put("WAVE".toByteArray()).put("fmt ".toByteArray())
             .putInt(16).putShort(1).putShort(2).putInt(fs).putInt(fs * 4).putShort(4).putShort(16)
             .put("data".toByteArray()).putInt(n * 4)
-        val rnd = java.util.Random(5)
+        val rnd = java.util.Random(semilla)
+        val melodia = if (semilla == 5L) listOf(0, 4, 7, 5, 9, 7, 4, 2) else listOf(0, 2, 3, 5, 7, 8, 10, 12, 3, 7)
         var fase = 0.0
         for (i in 0 until n) {
             val t = i / fs.toDouble()
-            val nota = 220.0 * Math.pow(2.0, (listOf(0, 4, 7, 5, 9, 7, 4, 2)[(t * 1.5).toInt() % 8]) / 12.0) * (1 + .01 * sin(2 * PI * 5.5 * t))
+            val nota = tono * Math.pow(2.0, (melodia[(t * 1.5).toInt() % melodia.size]) / 12.0) * (1 + .01 * sin(2 * PI * 5.5 * t))
             fase += 2 * PI * nota / fs
             val voz = .22 * (sin(fase) + .4 * sin(2 * fase) + .2 * sin(3 * fase)) * (if ((t * 1.5) % 1 < .85) 1.0 else .1)
             val bajo = .18 * sin(2 * PI * 55 * t)

@@ -656,6 +656,18 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     private fun huellasEnSegundoPlano() = viewModelScope.launch(Dispatchers.IO + seguro) {
         delay(25_000)
         while (_importando.value != null || _karaoke.value.preparando != null) delay(10_000)
+        // con el buscador nuevo, se vuelven a buscar (calladito) las letras que no se habían encontrado
+        val a = prefs.ajustes.value
+        if (a.buscarLetrasAlAgregar && BuscadorLetras.permitido(getApplication(), a.conexion)) {
+            val faltan = biblio.estado.value.canciones.filter { it.estadoLetra == EstadoLetra.NINGUNA || it.estadoLetra == EstadoLetra.PENDIENTE }
+            var halladas = 0
+            for (c in faltan) {
+                val r = runCatching { biblio.buscarLetra(c.id) }.getOrNull()
+                if (r is ResultadoLetra.Sincronizada || (r is ResultadoLetra.Simple && c.estadoLetra != EstadoLetra.SIMPLE)) halladas++
+                if (r is ResultadoLetra.SinInternet) break
+            }
+            if (halladas > 0) { aviso(if (halladas == 1) "Encontré 1 letra que faltaba." else "Encontré $halladas letras que faltaban."); recargarLetra() }
+        }
         biblio.completarHuellas()
         // revisa sola si hay repetidas y deja el aviso en Inicio (no interrumpe)
         val r = runCatching { biblio.buscarRepetidas() }.getOrDefault(emptyList())
