@@ -1,0 +1,81 @@
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.11.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+> Task :app:preBuild UP-TO-DATE
+> Task :app:preReleaseBuild UP-TO-DATE
+> Task :app:mergeReleaseJniLibFolders
+> Task :app:buildKotlinToolingMetadata
+> Task :app:checkReleaseDuplicateClasses
+> Task :app:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :app:generateReleaseBuildConfig
+> Task :app:mergeReleaseNativeLibs
+> Task :app:checkReleaseAarMetadata
+> Task :app:generateReleaseResValues
+
+> Task :app:stripReleaseDebugSymbols
+Unable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so, liblanguage_id_l2c_jni.so, libonnxruntime.so, libonnxruntime4j_jni.so, libtranslate_jni.so.
+
+> Task :app:mapReleaseSourceSetPaths
+> Task :app:generateReleaseResources
+> Task :app:extractReleaseNativeSymbolTables
+> Task :app:mergeReleaseNativeDebugMetadata NO-SOURCE
+> Task :app:createReleaseCompatibleScreenManifests
+> Task :app:extractDeepLinksRelease
+> Task :app:processReleaseMainManifest
+> Task :app:processReleaseManifest
+> Task :app:processReleaseManifestForPackage
+> Task :app:javaPreCompileRelease
+> Task :app:mergeReleaseArtProfile
+> Task :app:extractProguardFiles
+> Task :app:mergeReleaseStartupProfile
+> Task :app:mergeReleaseShaders
+> Task :app:compileReleaseShaders NO-SOURCE
+> Task :app:generateReleaseAssets UP-TO-DATE
+> Task :app:mergeReleaseAssets
+> Task :app:compressReleaseAssets
+> Task :app:extractReleaseVersionControlInfo
+> Task :app:collectReleaseDependencies
+> Task :app:sdkReleaseDependencyData
+> Task :app:validateSigningRelease
+> Task :app:writeReleaseAppMetadata
+> Task :app:writeReleaseSigningConfigVersions
+> Task :app:mergeReleaseResources
+> Task :app:packageReleaseResources
+> Task :app:parseReleaseLocalResources
+> Task :app:processReleaseResources
+> Task :app:convertLinkedResourcesToProtoRelease
+> Task :app:compileReleaseKotlin
+w: file:///home/runner/work/jubi-musica/jubi-musica/app/src/main/java/com/vidayretiroconh/jubimusica/ui/screens/AjustesPantalla.kt:102:36 'val Icons.Rounded.ArrowBack: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Rounded.ArrowBack.
+w: file:///home/runner/work/jubi-musica/jubi-musica/app/src/main/java/com/vidayretiroconh/jubimusica/ui/screens/Bienvenida.kt:100:49 'val Icons.Rounded.ArrowForward: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Rounded.ArrowForward.
+w: file:///home/runner/work/jubi-musica/jubi-musica/app/src/main/java/com/vidayretiroconh/jubimusica/ui/screens/BuscarPantalla.kt:87:74 'val Icons.Rounded.ArrowBack: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Rounded.ArrowBack.
+w: file:///home/runner/work/jubi-musica/jubi-musica/app/src/main/java/com/vidayretiroconh/jubimusica/ui/screens/CarpetaPantalla.kt:183:48 'val Icons.Rounded.ArrowBack: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Rounded.ArrowBack.
+w: file:///home/runner/work/jubi-musica/jubi-musica/app/src/main/java/com/vidayretiroconh/jubimusica/ui/screens/CarpetaPantalla.kt:228:49 'val Icons.Rounded.PlaylistAdd: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Rounded.PlaylistAdd.
+w: file:///home/runner/work/jubi-musica/jubi-musica/app/src/main/java/com/vidayretiroconh/jubimusica/ui/screens/CarpetaPantalla.kt:336:42 'val Icons.Rounded.PlaylistAdd: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Rounded.PlaylistAdd.
+w: file:///home/runner/work/jubi-musica/jubi-musica/app/src/main/java/com/vidayretiroconh/jubimusica/ui/screens/ColaYRed.kt:146:44 'val Icons.Rounded.OpenInNew: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Rounded.OpenInNew.
+w: file:///home/runner/work/jubi-musica/jubi-musica/app/src/main/java/com/vidayretiroconh/jubimusica/ui/screens/KaraokePantalla.kt:154:93 'val Icons.Rounded.PlaylistAddCheck: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Rounded.PlaylistAddCheck.
+w: file:///home/runner/work/jubi-musica/jubi-musica/app/src/main/java/com/vidayretiroconh/jubimusica/ui/screens/Novedades.kt:198:40 'val Icons.Rounded.ArrowBack: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Rounded.ArrowBack.
+w: file:///home/runner/work/jubi-musica/jubi-musica/app/src/main/java/com/vidayretiroconh/jubimusica/ui/screens/ReproductorPantalla.kt:607:42 'val Icons.Rounded.QueueMusic: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Rounded.QueueMusic.
+w: file:///home/runner/work/jubi-musica/jubi-musica/app/src/main/java/com/vidayretiroconh/jubimusica/ui/screens/ReproductorPantalla.kt:618:42 'val Icons.Rounded.PlaylistAdd: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Rounded.PlaylistAdd.
+w: file:///home/runner/work/jubi-musica/jubi-musica/app/src/main/java/com/vidayretiroconh/jubimusica/ui/screens/ReproductorPantalla.kt:713:38 'val Icons.Rounded.ViewQuilt: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Rounded.ViewQuilt.
+w: file:///home/runner/work/jubi-musica/jubi-musica/app/src/main/java/com/vidayretiroconh/jubimusica/ui/screens/ReproductorPantalla.kt:1439:50 'val Icons.Rounded.VolumeUp: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Rounded.VolumeUp.
+w: file:///home/runner/work/jubi-musica/jubi-musica/app/src/main/java/com/vidayretiroconh/jubimusica/ui/screens/ResumenPantalla.kt:135:82 'val Icons.Rounded.ArrowBack: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Rounded.ArrowBack.
+w: file:///home/runner/work/jubi-musica/jubi-musica/app/src/main/java/com/vidayretiroconh/jubimusica/ui/screens/Sincronizar.kt:154:36 'val Icons.Rounded.ArrowBack: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Rounded.ArrowBack.
+w: file:///home/runner/work/jubi-musica/jubi-musica/app/src/main/java/com/vidayretiroconh/jubimusica/ui/screens/Sincronizar.kt:160:96 'val Icons.Rounded.HelpOutline: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Rounded.HelpOutline.
+w: file:///home/runner/work/jubi-musica/jubi-musica/app/src/main/java/com/vidayretiroconh/jubimusica/ui/screens/Sincronizar.kt:280:58 'val Icons.Rounded.Undo: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Rounded.Undo.
+
+> Task :app:compileReleaseJavaWithJavac
+> Task :app:mergeReleaseGeneratedProguardFiles
+> Task :app:processReleaseJavaRes
+> Task :app:expandReleaseArtProfileWildcards
+> Task :app:mergeReleaseJavaResource
+> Task :app:minifyReleaseWithR8
+> Task :app:compileReleaseArtProfile
+> Task :app:shrinkReleaseRes
+> Task :app:convertShrunkResourcesToBinaryRelease
+> Task :app:optimizeReleaseResources
+> Task :app:packageRelease
+> Task :app:createReleaseApkListingFileRedirect
+> Task :app:assembleRelease
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1798074128413.json
+
+BUILD SUCCESSFUL in 5m 48s
+47 actionable tasks: 47 executed

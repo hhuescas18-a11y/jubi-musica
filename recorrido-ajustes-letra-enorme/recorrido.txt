@@ -1,0 +1,2904 @@
+Recorrido «ajustes-letra-enorme»: 31 estados distintos, 1201 toques, 0 fallas, 330 caminos sin visitar
+
+[1] Ajustes
+     · Regresar
+     · (sin nombre)
+     · (sin nombre) #2
+     · (sin nombre) #3
+     · (sin nombre) #4
+     · (sin nombre) #5
+     · (sin nombre) #6
+     · (sin nombre) #7
+     · (sin nombre) #8
+     · (sin nombre) #9
+     · (sin nombre) #10
+     · (sin nombre) #11
+     · (sin nombre) #12
+     · Personalizar con la rueda de color
+     · Ninguno
+     · Agua
+     · Aurora
+     · Seda
+     · Halo
+     · Polvo de estrellas
+     · Lava
+     · Cristal
+     · Eclipse
+     · Nebulosa
+     · Tu color
+     · Dúo
+     · Arcoíris
+     · Ninguno #2
+     · Sombra
+     · Cápsula
+     · Resplandor
+     · Apagada
+     · Suave
+     · Viva
+     · Máxima
+     · (sin nombre) #13
+     · Plano
+     · Banda sinaloense
+     · Norteño
+     · (sin nombre) #14
+     · Sin
+     · 3 s
+     · 6 s
+     · 9 s
+     · 12 s
+     · Efectos de tu Samsung
+     · Te quiero Relleno
+     · Te quiero Palabra
+     · Te quiero Línea
+     · Aa Moderna
+     · Aa Suave
+     · Aa Clásica
+     · Aa A mano
+     · A
+     · (sin nombre) #15
+     · (sin nombre) #16
+     · (sin nombre) #17
+     · (sin nombre) #18
+     · (sin nombre) #19
+     · (sin nombre) #20
+     · (sin nombre) #21
+     · Al centro
+     · A la izquierda
+     · Original y abajo traducida
+     · Traducida y abajo original
+     · Solo traducida
+     · Solo original
+     · (sin nombre) #22
+     · Solo video
+     · Con subtítulo
+     · Video y letra
+     · Solo letra
+     · Chico
+     · Auto
+     · 40 %
+     · 60 %
+     · 75 %
+     · 90 %
+     · Solo video #2
+     · Con subtítulo #2
+     · Video y letra #2
+     · Solo letra #2
+     · Ajustar
+     · 50 %
+     · 75 % #2
+     · 100 %
+     · (sin nombre) #23
+     · Nunca
+     · 1 s
+     · 2 s
+     · 3 s #2
+     · 5 s
+     · 7 s
+     · 10 s
+     · (sin nombre) #24
+     · (sin nombre) #25
+     · 5 s #2
+     · 10 s #2
+     · 15 s
+     · 30 s
+     · Menos
+     · Más
+     · (sin nombre) #26
+     · (sin nombre) #27
+     · (sin nombre) #28
+     · Aleatorio
+     · Anterior
+     · Pausa
+     · Siguiente
+     · Repetir
+     · Apagada #2
+     · Suave #2
+     · Normal
+     · Fuerte
+     · Nunca #2
+     · Solo Wi-Fi
+     · Wi-Fi y datos
+     · (sin nombre) #29
+     · (sin nombre) #30
+     · Revisar mi carpeta otra vez
+     · Usar otra carpeta
+     · Novedades de cada versión
+     (foto 001)
+
+[2] Inicio › Regresar
+     · Buscar canción o un pedazo de la letra
+     · Ajustes
+     · Agregar canciones
+     · 🎶 Todas mis canciones 6
+     · ❤️ Favoritas 2
+     · 🔥 Las que más escucho 5
+     · ✨ Tu Resumen 2 h 23 min de música · tu nº 1: Te Metiste Tus canciones,
+     · 🆕 Lo más nuevo de Ariel Camacho y Los Plebes Del Rancho Lo último que
+     · 🎤 Ariel Camacho y Los Plebes Del Rancho en vivo Conciertos y presenta
+     · Te Metiste Ariel Camacho y Los Plebes Del Rancho
+     · Reproducir
+     · Siguiente
+     (foto 002)
+
+[3] Ajustes › Personalizar con la rueda de color
+     · (sin nombre)
+     · (sin nombre) #2
+     · (sin nombre) #3
+     · (sin nombre) #4
+     · (sin nombre) #5
+     · (sin nombre) #6
+     · (sin nombre) #7
+     · (sin nombre) #8
+     · (sin nombre) #9
+     · (sin nombre) #10
+     · (sin nombre) #11
+     · (sin nombre) #12
+     · (sin nombre) #13
+     · (sin nombre) #14
+     · (sin nombre) #15
+     · (sin nombre) #16
+     · (sin nombre) #17
+     · (sin nombre) #18
+     · (sin nombre) #19
+     · (sin nombre) #20
+     · (sin nombre) #21
+     · (sin nombre) #22
+     · (sin nombre) #23
+     · (sin nombre) #24
+     · Cancelar
+     · Usar este color
+     (foto 003)
+
+[4] Ajustes › Ninguno
+     · Regresar
+     · (sin nombre)
+     · (sin nombre) #2
+     · (sin nombre) #3
+     · (sin nombre) #4
+     · (sin nombre) #5
+     · (sin nombre) #6
+     · (sin nombre) #7
+     · (sin nombre) #8
+     · (sin nombre) #9
+     · (sin nombre) #10
+     · (sin nombre) #11
+     · (sin nombre) #12
+     · Personalizar con la rueda de color
+     · Ninguno
+     · Agua
+     · Aurora
+     · Seda
+     · Halo
+     · Polvo de estrellas
+     · Lava
+     · Cristal
+     · Eclipse
+     · Nebulosa
+     · Ninguno #2
+     · Sombra
+     · Cápsula
+     · Resplandor
+     · Apagada
+     · Suave
+     · Viva
+     · Máxima
+     · (sin nombre) #13
+     · Plano
+     · Banda sinaloense
+     · Norteño
+     · (sin nombre) #14
+     · Sin
+     · 3 s
+     · 6 s
+     · 9 s
+     · 12 s
+     · Efectos de tu Samsung
+     · Te quiero Relleno
+     · Te quiero Palabra
+     · Te quiero Línea
+     · Aa Moderna
+     · Aa Suave
+     · Aa Clásica
+     · Aa A mano
+     · A
+     · (sin nombre) #15
+     · (sin nombre) #16
+     · (sin nombre) #17
+     · (sin nombre) #18
+     · (sin nombre) #19
+     · (sin nombre) #20
+     · (sin nombre) #21
+     · Al centro
+     · A la izquierda
+     · Original y abajo traducida
+     · Traducida y abajo original
+     · Solo traducida
+     · Solo original
+     · (sin nombre) #22
+     · Solo video
+     · Con subtítulo
+     · Video y letra
+     · Solo letra
+     · Chico
+     · Auto
+     · 40 %
+     · 60 %
+     · 75 %
+     · 90 %
+     · Solo video #2
+     · Con subtítulo #2
+     · Video y letra #2
+     · Solo letra #2
+     · Ajustar
+     · 50 %
+     · 75 % #2
+     · 100 %
+     · (sin nombre) #23
+     · Nunca
+     · 1 s
+     · 2 s
+     · 3 s #2
+     · 5 s
+     · 7 s
+     · 10 s
+     · (sin nombre) #24
+     · (sin nombre) #25
+     · 5 s #2
+     · 10 s #2
+     · 15 s
+     · 30 s
+     · Menos
+     · Más
+     · (sin nombre) #26
+     · (sin nombre) #27
+     · (sin nombre) #28
+     · Aleatorio
+     · Anterior
+     · Pausa
+     · Siguiente
+     · Repetir
+     · Apagada #2
+     · Suave #2
+     · Normal
+     · Fuerte
+     · Nunca #2
+     · Solo Wi-Fi
+     · Wi-Fi y datos
+     · (sin nombre) #29
+     · (sin nombre) #30
+     · Revisar mi carpeta otra vez
+     · Usar otra carpeta
+     · Novedades de cada versión
+     (foto 004)
+
+[5] Ajustes › Solo video
+     · Regresar
+     · (sin nombre)
+     · (sin nombre) #2
+     · (sin nombre) #3
+     · (sin nombre) #4
+     · (sin nombre) #5
+     · (sin nombre) #6
+     · (sin nombre) #7
+     · (sin nombre) #8
+     · (sin nombre) #9
+     · (sin nombre) #10
+     · (sin nombre) #11
+     · (sin nombre) #12
+     · Personalizar con la rueda de color
+     · Ninguno
+     · Agua
+     · Aurora
+     · Seda
+     · Halo
+     · Polvo de estrellas
+     · Lava
+     · Cristal
+     · Eclipse
+     · Nebulosa
+     · Tu color
+     · Dúo
+     · Arcoíris
+     · Ninguno #2
+     · Sombra
+     · Cápsula
+     · Resplandor
+     · Apagada
+     · Suave
+     · Viva
+     · Máxima
+     · (sin nombre) #13
+     · Plano
+     · Banda sinaloense
+     · Norteño
+     · (sin nombre) #14
+     · Sin
+     · 3 s
+     · 6 s
+     · 9 s
+     · 12 s
+     · Efectos de tu Samsung
+     · Te quiero Relleno
+     · Te quiero Palabra
+     · Te quiero Línea
+     · Aa Moderna
+     · Aa Suave
+     · Aa Clásica
+     · Aa A mano
+     · A
+     · (sin nombre) #15
+     · (sin nombre) #16
+     · (sin nombre) #17
+     · (sin nombre) #18
+     · (sin nombre) #19
+     · (sin nombre) #20
+     · (sin nombre) #21
+     · Al centro
+     · A la izquierda
+     · Original y abajo traducida
+     · Traducida y abajo original
+     · Solo traducida
+     · Solo original
+     · (sin nombre) #22
+     · Solo video
+     · Con subtítulo
+     · Video y letra
+     · Solo letra
+     · Ajustar
+     · 50 %
+     · 75 %
+     · 100 %
+     · Solo video #2
+     · Con subtítulo #2
+     · Video y letra #2
+     · Solo letra #2
+     · Ajustar #2
+     · 50 % #2
+     · 75 % #2
+     · 100 % #2
+     · (sin nombre) #23
+     · Nunca
+     · 1 s
+     · 2 s
+     · 3 s #2
+     · 5 s
+     · 7 s
+     · 10 s
+     · (sin nombre) #24
+     · (sin nombre) #25
+     · 5 s #2
+     · 10 s #2
+     · 15 s
+     · 30 s
+     · Menos
+     · Más
+     · (sin nombre) #26
+     · (sin nombre) #27
+     · (sin nombre) #28
+     · Aleatorio
+     · Anterior
+     · Pausa
+     · Siguiente
+     · Repetir
+     · Apagada #2
+     · Suave #2
+     · Normal
+     · Fuerte
+     · Nunca #2
+     · Solo Wi-Fi
+     · Wi-Fi y datos
+     · (sin nombre) #29
+     · (sin nombre) #30
+     · Revisar mi carpeta otra vez
+     · Usar otra carpeta
+     · Novedades de cada versión
+     (foto 005)
+
+[6] Ajustes › Solo letra
+     · Regresar
+     · (sin nombre)
+     · (sin nombre) #2
+     · (sin nombre) #3
+     · (sin nombre) #4
+     · (sin nombre) #5
+     · (sin nombre) #6
+     · (sin nombre) #7
+     · (sin nombre) #8
+     · (sin nombre) #9
+     · (sin nombre) #10
+     · (sin nombre) #11
+     · (sin nombre) #12
+     · Personalizar con la rueda de color
+     · Ninguno
+     · Agua
+     · Aurora
+     · Seda
+     · Halo
+     · Polvo de estrellas
+     · Lava
+     · Cristal
+     · Eclipse
+     · Nebulosa
+     · Tu color
+     · Dúo
+     · Arcoíris
+     · Ninguno #2
+     · Sombra
+     · Cápsula
+     · Resplandor
+     · Apagada
+     · Suave
+     · Viva
+     · Máxima
+     · (sin nombre) #13
+     · Plano
+     · Banda sinaloense
+     · Norteño
+     · (sin nombre) #14
+     · Sin
+     · 3 s
+     · 6 s
+     · 9 s
+     · 12 s
+     · Efectos de tu Samsung
+     · Te quiero Relleno
+     · Te quiero Palabra
+     · Te quiero Línea
+     · Aa Moderna
+     · Aa Suave
+     · Aa Clásica
+     · Aa A mano
+     · A
+     · (sin nombre) #15
+     · (sin nombre) #16
+     · (sin nombre) #17
+     · (sin nombre) #18
+     · (sin nombre) #19
+     · (sin nombre) #20
+     · (sin nombre) #21
+     · Al centro
+     · A la izquierda
+     · Original y abajo traducida
+     · Traducida y abajo original
+     · Solo traducida
+     · Solo original
+     · (sin nombre) #22
+     · Solo video
+     · Con subtítulo
+     · Video y letra
+     · Solo letra
+     · Solo video #2
+     · Con subtítulo #2
+     · Video y letra #2
+     · Solo letra #2
+     · Ajustar
+     · 50 %
+     · 75 %
+     · 100 %
+     · (sin nombre) #23
+     · Nunca
+     · 1 s
+     · 2 s
+     · 3 s #2
+     · 5 s
+     · 7 s
+     · 10 s
+     · (sin nombre) #24
+     · (sin nombre) #25
+     · 5 s #2
+     · 10 s #2
+     · 15 s
+     · 30 s
+     · Menos
+     · Más
+     · (sin nombre) #26
+     · (sin nombre) #27
+     · (sin nombre) #28
+     · Aleatorio
+     · Anterior
+     · Pausa
+     · Siguiente
+     · Repetir
+     · Apagada #2
+     · Suave #2
+     · Normal
+     · Fuerte
+     · Nunca #2
+     · Solo Wi-Fi
+     · Wi-Fi y datos
+     · (sin nombre) #29
+     · (sin nombre) #30
+     · Revisar mi carpeta otra vez
+     · Usar otra carpeta
+     · Novedades de cada versión
+     (foto 006)
+
+[7] Ajustes › Video y letra #2
+     · Regresar
+     · (sin nombre)
+     · (sin nombre) #2
+     · (sin nombre) #3
+     · (sin nombre) #4
+     · (sin nombre) #5
+     · (sin nombre) #6
+     · (sin nombre) #7
+     · (sin nombre) #8
+     · (sin nombre) #9
+     · (sin nombre) #10
+     · (sin nombre) #11
+     · (sin nombre) #12
+     · Personalizar con la rueda de color
+     · Ninguno
+     · Agua
+     · Aurora
+     · Seda
+     · Halo
+     · Polvo de estrellas
+     · Lava
+     · Cristal
+     · Eclipse
+     · Nebulosa
+     · Tu color
+     · Dúo
+     · Arcoíris
+     · Ninguno #2
+     · Sombra
+     · Cápsula
+     · Resplandor
+     · Apagada
+     · Suave
+     · Viva
+     · Máxima
+     · (sin nombre) #13
+     · Plano
+     · Banda sinaloense
+     · Norteño
+     · (sin nombre) #14
+     · Sin
+     · 3 s
+     · 6 s
+     · 9 s
+     · 12 s
+     · Efectos de tu Samsung
+     · Te quiero Relleno
+     · Te quiero Palabra
+     · Te quiero Línea
+     · Aa Moderna
+     · Aa Suave
+     · Aa Clásica
+     · Aa A mano
+     · A
+     · (sin nombre) #15
+     · (sin nombre) #16
+     · (sin nombre) #17
+     · (sin nombre) #18
+     · (sin nombre) #19
+     · (sin nombre) #20
+     · (sin nombre) #21
+     · Al centro
+     · A la izquierda
+     · Original y abajo traducida
+     · Traducida y abajo original
+     · Solo traducida
+     · Solo original
+     · (sin nombre) #22
+     · Solo video
+     · Con subtítulo
+     · Video y letra
+     · Solo letra
+     · Chico
+     · Auto
+     · 40 %
+     · 60 %
+     · 75 %
+     · 90 %
+     · Solo video #2
+     · Con subtítulo #2
+     · Video y letra #2
+     · Solo letra #2
+     · 50 / 50
+     · 60 / 40
+     · 70 / 30
+     · Izquierdo
+     · Derecho
+     · (sin nombre) #23
+     · Nunca
+     · 1 s
+     · 2 s
+     · 3 s #2
+     · 5 s
+     · 7 s
+     · 10 s
+     · (sin nombre) #24
+     · (sin nombre) #25
+     · 5 s #2
+     · 10 s #2
+     · 15 s
+     · 30 s
+     · Menos
+     · Más
+     · (sin nombre) #26
+     · (sin nombre) #27
+     · (sin nombre) #28
+     · Aleatorio
+     · Anterior
+     · Pausa
+     · Siguiente
+     · Repetir
+     · Apagada #2
+     · Suave #2
+     · Normal
+     · Fuerte
+     · Nunca #2
+     · Solo Wi-Fi
+     · Wi-Fi y datos
+     · (sin nombre) #29
+     · (sin nombre) #30
+     · Revisar mi carpeta otra vez
+     · Usar otra carpeta
+     · Novedades de cada versión
+     (foto 007)
+
+[8] Ajustes › Solo letra #2
+     · Regresar
+     · (sin nombre)
+     · (sin nombre) #2
+     · (sin nombre) #3
+     · (sin nombre) #4
+     · (sin nombre) #5
+     · (sin nombre) #6
+     · (sin nombre) #7
+     · (sin nombre) #8
+     · (sin nombre) #9
+     · (sin nombre) #10
+     · (sin nombre) #11
+     · (sin nombre) #12
+     · Personalizar con la rueda de color
+     · Ninguno
+     · Agua
+     · Aurora
+     · Seda
+     · Halo
+     · Polvo de estrellas
+     · Lava
+     · Cristal
+     · Eclipse
+     · Nebulosa
+     · Tu color
+     · Dúo
+     · Arcoíris
+     · Ninguno #2
+     · Sombra
+     · Cápsula
+     · Resplandor
+     · Apagada
+     · Suave
+     · Viva
+     · Máxima
+     · (sin nombre) #13
+     · Plano
+     · Banda sinaloense
+     · Norteño
+     · (sin nombre) #14
+     · Sin
+     · 3 s
+     · 6 s
+     · 9 s
+     · 12 s
+     · Efectos de tu Samsung
+     · Te quiero Relleno
+     · Te quiero Palabra
+     · Te quiero Línea
+     · Aa Moderna
+     · Aa Suave
+     · Aa Clásica
+     · Aa A mano
+     · A
+     · (sin nombre) #15
+     · (sin nombre) #16
+     · (sin nombre) #17
+     · (sin nombre) #18
+     · (sin nombre) #19
+     · (sin nombre) #20
+     · (sin nombre) #21
+     · Al centro
+     · A la izquierda
+     · Original y abajo traducida
+     · Traducida y abajo original
+     · Solo traducida
+     · Solo original
+     · (sin nombre) #22
+     · Solo video
+     · Con subtítulo
+     · Video y letra
+     · Solo letra
+     · Chico
+     · Auto
+     · 40 %
+     · 60 %
+     · 75 %
+     · 90 %
+     · Solo video #2
+     · Con subtítulo #2
+     · Video y letra #2
+     · Solo letra #2
+     · (sin nombre) #23
+     · Nunca
+     · 1 s
+     · 2 s
+     · 3 s #2
+     · 5 s
+     · 7 s
+     · 10 s
+     · (sin nombre) #24
+     · (sin nombre) #25
+     · 5 s #2
+     · 10 s #2
+     · 15 s
+     · 30 s
+     · Menos
+     · Más
+     · (sin nombre) #26
+     · (sin nombre) #27
+     · (sin nombre) #28
+     · Aleatorio
+     · Anterior
+     · Pausa
+     · Siguiente
+     · Repetir
+     · Apagada #2
+     · Suave #2
+     · Normal
+     · Fuerte
+     · Nunca #2
+     · Solo Wi-Fi
+     · Wi-Fi y datos
+     · (sin nombre) #29
+     · (sin nombre) #30
+     · Revisar mi carpeta otra vez
+     · Usar otra carpeta
+     · Novedades de cada versión
+     (foto 008)
+
+[9] Ajustes › (sin nombre) #25
+     · Regresar
+     · (sin nombre)
+     · (sin nombre) #2
+     · (sin nombre) #3
+     · (sin nombre) #4
+     · (sin nombre) #5
+     · (sin nombre) #6
+     · (sin nombre) #7
+     · (sin nombre) #8
+     · (sin nombre) #9
+     · (sin nombre) #10
+     · (sin nombre) #11
+     · (sin nombre) #12
+     · Personalizar con la rueda de color
+     · Ninguno
+     · Agua
+     · Aurora
+     · Seda
+     · Halo
+     · Polvo de estrellas
+     · Lava
+     · Cristal
+     · Eclipse
+     · Nebulosa
+     · Tu color
+     · Dúo
+     · Arcoíris
+     · Ninguno #2
+     · Sombra
+     · Cápsula
+     · Resplandor
+     · Apagada
+     · Suave
+     · Viva
+     · Máxima
+     · (sin nombre) #13
+     · Plano
+     · Banda sinaloense
+     · Norteño
+     · (sin nombre) #14
+     · Sin
+     · 3 s
+     · 6 s
+     · 9 s
+     · 12 s
+     · Efectos de tu Samsung
+     · Te quiero Relleno
+     · Te quiero Palabra
+     · Te quiero Línea
+     · Aa Moderna
+     · Aa Suave
+     · Aa Clásica
+     · Aa A mano
+     · A
+     · (sin nombre) #15
+     · (sin nombre) #16
+     · (sin nombre) #17
+     · (sin nombre) #18
+     · (sin nombre) #19
+     · (sin nombre) #20
+     · (sin nombre) #21
+     · Al centro
+     · A la izquierda
+     · Original y abajo traducida
+     · Traducida y abajo original
+     · Solo traducida
+     · Solo original
+     · (sin nombre) #22
+     · Solo video
+     · Con subtítulo
+     · Video y letra
+     · Solo letra
+     · Chico
+     · Auto
+     · 40 %
+     · 60 %
+     · 75 %
+     · 90 %
+     · Solo video #2
+     · Con subtítulo #2
+     · Video y letra #2
+     · Solo letra #2
+     · Ajustar
+     · 50 %
+     · 75 % #2
+     · 100 %
+     · (sin nombre) #23
+     · Nunca
+     · 1 s
+     · 2 s
+     · 3 s #2
+     · 5 s
+     · 7 s
+     · 10 s
+     · (sin nombre) #24
+     · (sin nombre) #25
+     · (sin nombre) #26
+     · (sin nombre) #27
+     · (sin nombre) #28
+     · Aleatorio
+     · Anterior
+     · Pausa
+     · Siguiente
+     · Repetir
+     · Apagada #2
+     · Suave #2
+     · Normal
+     · Fuerte
+     · Nunca #2
+     · Solo Wi-Fi
+     · Wi-Fi y datos
+     · (sin nombre) #29
+     · (sin nombre) #30
+     · Revisar mi carpeta otra vez
+     · Usar otra carpeta
+     · Novedades de cada versión
+     (foto 009)
+
+[10] Ajustes › Nunca #2
+     · Regresar
+     · (sin nombre)
+     · (sin nombre) #2
+     · (sin nombre) #3
+     · (sin nombre) #4
+     · (sin nombre) #5
+     · (sin nombre) #6
+     · (sin nombre) #7
+     · (sin nombre) #8
+     · (sin nombre) #9
+     · (sin nombre) #10
+     · (sin nombre) #11
+     · (sin nombre) #12
+     · Personalizar con la rueda de color
+     · Ninguno
+     · Agua
+     · Aurora
+     · Seda
+     · Halo
+     · Polvo de estrellas
+     · Lava
+     · Cristal
+     · Eclipse
+     · Nebulosa
+     · Tu color
+     · Dúo
+     · Arcoíris
+     · Ninguno #2
+     · Sombra
+     · Cápsula
+     · Resplandor
+     · Apagada
+     · Suave
+     · Viva
+     · Máxima
+     · (sin nombre) #13
+     · Plano
+     · Banda sinaloense
+     · Norteño
+     · (sin nombre) #14
+     · Sin
+     · 3 s
+     · 6 s
+     · 9 s
+     · 12 s
+     · Efectos de tu Samsung
+     · Te quiero Relleno
+     · Te quiero Palabra
+     · Te quiero Línea
+     · Aa Moderna
+     · Aa Suave
+     · Aa Clásica
+     · Aa A mano
+     · A
+     · (sin nombre) #15
+     · (sin nombre) #16
+     · (sin nombre) #17
+     · (sin nombre) #18
+     · (sin nombre) #19
+     · (sin nombre) #20
+     · (sin nombre) #21
+     · Al centro
+     · A la izquierda
+     · Original y abajo traducida
+     · Traducida y abajo original
+     · Solo traducida
+     · Solo original
+     · (sin nombre) #22
+     · Solo video
+     · Con subtítulo
+     · Video y letra
+     · Solo letra
+     · Chico
+     · Auto
+     · 40 %
+     · 60 %
+     · 75 %
+     · 90 %
+     · Solo video #2
+     · Con subtítulo #2
+     · Video y letra #2
+     · Solo letra #2
+     · Ajustar
+     · 50 %
+     · 75 % #2
+     · 100 %
+     · (sin nombre) #23
+     · Nunca
+     · 1 s
+     · 2 s
+     · 3 s #2
+     · 5 s
+     · 7 s
+     · 10 s
+     · (sin nombre) #24
+     · (sin nombre) #25
+     · 5 s #2
+     · 10 s #2
+     · 15 s
+     · 30 s
+     · Menos
+     · Más
+     · (sin nombre) #26
+     · (sin nombre) #27
+     · (sin nombre) #28
+     · Aleatorio
+     · Anterior
+     · Pausa
+     · Siguiente
+     · Repetir
+     · Apagada #2
+     · Suave #2
+     · Normal
+     · Fuerte
+     · Nunca #2
+     · Solo Wi-Fi
+     · Wi-Fi y datos
+     · (sin nombre) #29
+     · Revisar mi carpeta otra vez
+     · Usar otra carpeta
+     · Novedades de cada versión
+     (foto 010)
+
+[11] Novedades › Novedades de cada versión
+     · Regresar
+     (foto 011)
+
+[12] Buscar › Regresar › Buscar canción o un pedazo de la letra
+     · Buscar canción o un pedazo de la letra
+     · Ajustes
+     · Agregar canciones
+     · 🎶 Todas mis canciones 6
+     · ❤️ Favoritas 2
+     · 🔥 Las que más escucho 5
+     · ✨ Tu Resumen 2 h 23 min de música · tu nº 1: Te Metiste Tus canciones,
+     · 🆕 Lo más nuevo de Ariel Camacho y Los Plebes Del Rancho Lo último que
+     · 🎤 Ariel Camacho y Los Plebes Del Rancho en vivo Conciertos y presenta
+     · Te Metiste Ariel Camacho y Los Plebes Del Rancho
+     · Reproducir
+     · Siguiente
+     (foto 012)
+
+[13] Ajustes › Regresar › Ajustes
+     · Buscar canción o un pedazo de la letra
+     · Ajustes
+     · Agregar canciones
+     · 🎶 Todas mis canciones 6
+     · ❤️ Favoritas 2
+     · 🔥 Las que más escucho 5
+     · ✨ Tu Resumen 2 h 23 min de música · tu nº 1: Te Metiste Tus canciones,
+     · 🆕 Lo más nuevo de Ariel Camacho y Los Plebes Del Rancho Lo último que
+     · 🎤 Ariel Camacho y Los Plebes Del Rancho en vivo Conciertos y presenta
+     · Te Metiste Ariel Camacho y Los Plebes Del Rancho
+     · Reproducir
+     · Siguiente
+     (foto 013)
+
+[14] VerCarpeta › Regresar › ❤️ Favoritas 2
+     · Buscar canción o un pedazo de la letra
+     · Ajustes
+     · Agregar canciones
+     · 🎶 Todas mis canciones 6
+     · ❤️ Favoritas 2
+     · 🔥 Las que más escucho 5
+     · ✨ Tu Resumen 2 h 23 min de música · tu nº 1: Te Metiste Tus canciones,
+     · 🆕 Lo más nuevo de Ariel Camacho y Los Plebes Del Rancho Lo último que
+     · 🎤 Ariel Camacho y Los Plebes Del Rancho en vivo Conciertos y presenta
+     · Te Metiste Ariel Camacho y Los Plebes Del Rancho
+     · Reproducir
+     · Siguiente
+     (foto 014)
+
+[15] Resumen › Regresar › ✨ Tu Resumen 2 h 23 min de música · tu nº 1: Te Metiste Tus canciones,
+     · Buscar canción o un pedazo de la letra
+     · Ajustes
+     · Agregar canciones
+     · 🎶 Todas mis canciones 6
+     · ❤️ Favoritas 2
+     · 🔥 Las que más escucho 5
+     · ✨ Tu Resumen 2 h 23 min de música · tu nº 1: Te Metiste Tus canciones,
+     · 🆕 Lo más nuevo de Ariel Camacho y Los Plebes Del Rancho Lo último que
+     · 🎤 Ariel Camacho y Los Plebes Del Rancho en vivo Conciertos y presenta
+     · Te Metiste Ariel Camacho y Los Plebes Del Rancho
+     · Reproducir
+     · Siguiente
+     (foto 015)
+
+[16] Reproduciendo › Regresar › Te Metiste Ariel Camacho y Los Plebes Del Rancho
+     · Buscar canción o un pedazo de la letra
+     · Ajustes
+     · Agregar canciones
+     · 🎶 Todas mis canciones 6
+     · ❤️ Favoritas 2
+     · 🔥 Las que más escucho 5
+     · ✨ Tu Resumen 2 h 23 min de música · tu nº 1: Te Metiste Tus canciones,
+     · 🆕 Lo más nuevo de Ariel Camacho y Los Plebes Del Rancho Lo último que
+     · 🎤 Ariel Camacho y Los Plebes Del Rancho en vivo Conciertos y presenta
+     · Te Metiste Ariel Camacho y Los Plebes Del Rancho
+     · Reproducir
+     · Siguiente
+     (foto 016)
+
+[17] Ajustes › Ninguno › Solo video
+     · Regresar
+     · (sin nombre)
+     · (sin nombre) #2
+     · (sin nombre) #3
+     · (sin nombre) #4
+     · (sin nombre) #5
+     · (sin nombre) #6
+     · (sin nombre) #7
+     · (sin nombre) #8
+     · (sin nombre) #9
+     · (sin nombre) #10
+     · (sin nombre) #11
+     · (sin nombre) #12
+     · Personalizar con la rueda de color
+     · Ninguno
+     · Agua
+     · Aurora
+     · Seda
+     · Halo
+     · Polvo de estrellas
+     · Lava
+     · Cristal
+     · Eclipse
+     · Nebulosa
+     · Ninguno #2
+     · Sombra
+     · Cápsula
+     · Resplandor
+     · Apagada
+     · Suave
+     · Viva
+     · Máxima
+     · (sin nombre) #13
+     · Plano
+     · Banda sinaloense
+     · Norteño
+     · (sin nombre) #14
+     · Sin
+     · 3 s
+     · 6 s
+     · 9 s
+     · 12 s
+     · Efectos de tu Samsung
+     · Te quiero Relleno
+     · Te quiero Palabra
+     · Te quiero Línea
+     · Aa Moderna
+     · Aa Suave
+     · Aa Clásica
+     · Aa A mano
+     · A
+     · (sin nombre) #15
+     · (sin nombre) #16
+     · (sin nombre) #17
+     · (sin nombre) #18
+     · (sin nombre) #19
+     · (sin nombre) #20
+     · (sin nombre) #21
+     · Al centro
+     · A la izquierda
+     · Original y abajo traducida
+     · Traducida y abajo original
+     · Solo traducida
+     · Solo original
+     · (sin nombre) #22
+     · Solo video
+     · Con subtítulo
+     · Video y letra
+     · Solo letra
+     · Ajustar
+     · 50 %
+     · 75 %
+     · 100 %
+     · Solo video #2
+     · Con subtítulo #2
+     · Video y letra #2
+     · Solo letra #2
+     · Ajustar #2
+     · 50 % #2
+     · 75 % #2
+     · 100 % #2
+     · (sin nombre) #23
+     · Nunca
+     · 1 s
+     · 2 s
+     · 3 s #2
+     · 5 s
+     · 7 s
+     · 10 s
+     · (sin nombre) #24
+     · (sin nombre) #25
+     · 5 s #2
+     · 10 s #2
+     · 15 s
+     · 30 s
+     · Menos
+     · Más
+     · (sin nombre) #26
+     · (sin nombre) #27
+     · (sin nombre) #28
+     · Aleatorio
+     · Anterior
+     · Pausa
+     · Siguiente
+     · Repetir
+     · Apagada #2
+     · Suave #2
+     · Normal
+     · Fuerte
+     · Nunca #2
+     · Solo Wi-Fi
+     · Wi-Fi y datos
+     · (sin nombre) #29
+     · (sin nombre) #30
+     · Revisar mi carpeta otra vez
+     · Usar otra carpeta
+     · Novedades de cada versión
+     (foto 017)
+
+[18] Ajustes › Ninguno › Solo letra
+     · Regresar
+     · (sin nombre)
+     · (sin nombre) #2
+     · (sin nombre) #3
+     · (sin nombre) #4
+     · (sin nombre) #5
+     · (sin nombre) #6
+     · (sin nombre) #7
+     · (sin nombre) #8
+     · (sin nombre) #9
+     · (sin nombre) #10
+     · (sin nombre) #11
+     · (sin nombre) #12
+     · Personalizar con la rueda de color
+     · Ninguno
+     · Agua
+     · Aurora
+     · Seda
+     · Halo
+     · Polvo de estrellas
+     · Lava
+     · Cristal
+     · Eclipse
+     · Nebulosa
+     · Ninguno #2
+     · Sombra
+     · Cápsula
+     · Resplandor
+     · Apagada
+     · Suave
+     · Viva
+     · Máxima
+     · (sin nombre) #13
+     · Plano
+     · Banda sinaloense
+     · Norteño
+     · (sin nombre) #14
+     · Sin
+     · 3 s
+     · 6 s
+     · 9 s
+     · 12 s
+     · Efectos de tu Samsung
+     · Te quiero Relleno
+     · Te quiero Palabra
+     · Te quiero Línea
+     · Aa Moderna
+     · Aa Suave
+     · Aa Clásica
+     · Aa A mano
+     · A
+     · (sin nombre) #15
+     · (sin nombre) #16
+     · (sin nombre) #17
+     · (sin nombre) #18
+     · (sin nombre) #19
+     · (sin nombre) #20
+     · (sin nombre) #21
+     · Al centro
+     · A la izquierda
+     · Original y abajo traducida
+     · Traducida y abajo original
+     · Solo traducida
+     · Solo original
+     · (sin nombre) #22
+     · Solo video
+     · Con subtítulo
+     · Video y letra
+     · Solo letra
+     · Solo video #2
+     · Con subtítulo #2
+     · Video y letra #2
+     · Solo letra #2
+     · Ajustar
+     · 50 %
+     · 75 %
+     · 100 %
+     · (sin nombre) #23
+     · Nunca
+     · 1 s
+     · 2 s
+     · 3 s #2
+     · 5 s
+     · 7 s
+     · 10 s
+     · (sin nombre) #24
+     · (sin nombre) #25
+     · 5 s #2
+     · 10 s #2
+     · 15 s
+     · 30 s
+     · Menos
+     · Más
+     · (sin nombre) #26
+     · (sin nombre) #27
+     · (sin nombre) #28
+     · Aleatorio
+     · Anterior
+     · Pausa
+     · Siguiente
+     · Repetir
+     · Apagada #2
+     · Suave #2
+     · Normal
+     · Fuerte
+     · Nunca #2
+     · Solo Wi-Fi
+     · Wi-Fi y datos
+     · (sin nombre) #29
+     · (sin nombre) #30
+     · Revisar mi carpeta otra vez
+     · Usar otra carpeta
+     · Novedades de cada versión
+     (foto 018)
+
+[19] Ajustes › Ninguno › Video y letra #2
+     · Regresar
+     · (sin nombre)
+     · (sin nombre) #2
+     · (sin nombre) #3
+     · (sin nombre) #4
+     · (sin nombre) #5
+     · (sin nombre) #6
+     · (sin nombre) #7
+     · (sin nombre) #8
+     · (sin nombre) #9
+     · (sin nombre) #10
+     · (sin nombre) #11
+     · (sin nombre) #12
+     · Personalizar con la rueda de color
+     · Ninguno
+     · Agua
+     · Aurora
+     · Seda
+     · Halo
+     · Polvo de estrellas
+     · Lava
+     · Cristal
+     · Eclipse
+     · Nebulosa
+     · Ninguno #2
+     · Sombra
+     · Cápsula
+     · Resplandor
+     · Apagada
+     · Suave
+     · Viva
+     · Máxima
+     · (sin nombre) #13
+     · Plano
+     · Banda sinaloense
+     · Norteño
+     · (sin nombre) #14
+     · Sin
+     · 3 s
+     · 6 s
+     · 9 s
+     · 12 s
+     · Efectos de tu Samsung
+     · Te quiero Relleno
+     · Te quiero Palabra
+     · Te quiero Línea
+     · Aa Moderna
+     · Aa Suave
+     · Aa Clásica
+     · Aa A mano
+     · A
+     · (sin nombre) #15
+     · (sin nombre) #16
+     · (sin nombre) #17
+     · (sin nombre) #18
+     · (sin nombre) #19
+     · (sin nombre) #20
+     · (sin nombre) #21
+     · Al centro
+     · A la izquierda
+     · Original y abajo traducida
+     · Traducida y abajo original
+     · Solo traducida
+     · Solo original
+     · (sin nombre) #22
+     · Solo video
+     · Con subtítulo
+     · Video y letra
+     · Solo letra
+     · Chico
+     · Auto
+     · 40 %
+     · 60 %
+     · 75 %
+     · 90 %
+     · Solo video #2
+     · Con subtítulo #2
+     · Video y letra #2
+     · Solo letra #2
+     · 50 / 50
+     · 60 / 40
+     · 70 / 30
+     · Izquierdo
+     · Derecho
+     · (sin nombre) #23
+     · Nunca
+     · 1 s
+     · 2 s
+     · 3 s #2
+     · 5 s
+     · 7 s
+     · 10 s
+     · (sin nombre) #24
+     · (sin nombre) #25
+     · 5 s #2
+     · 10 s #2
+     · 15 s
+     · 30 s
+     · Menos
+     · Más
+     · (sin nombre) #26
+     · (sin nombre) #27
+     · (sin nombre) #28
+     · Aleatorio
+     · Anterior
+     · Pausa
+     · Siguiente
+     · Repetir
+     · Apagada #2
+     · Suave #2
+     · Normal
+     · Fuerte
+     · Nunca #2
+     · Solo Wi-Fi
+     · Wi-Fi y datos
+     · (sin nombre) #29
+     · (sin nombre) #30
+     · Revisar mi carpeta otra vez
+     · Usar otra carpeta
+     · Novedades de cada versión
+     (foto 019)
+
+[20] Ajustes › Ninguno › Solo letra #2
+     · Regresar
+     · (sin nombre)
+     · (sin nombre) #2
+     · (sin nombre) #3
+     · (sin nombre) #4
+     · (sin nombre) #5
+     · (sin nombre) #6
+     · (sin nombre) #7
+     · (sin nombre) #8
+     · (sin nombre) #9
+     · (sin nombre) #10
+     · (sin nombre) #11
+     · (sin nombre) #12
+     · Personalizar con la rueda de color
+     · Ninguno
+     · Agua
+     · Aurora
+     · Seda
+     · Halo
+     · Polvo de estrellas
+     · Lava
+     · Cristal
+     · Eclipse
+     · Nebulosa
+     · Ninguno #2
+     · Sombra
+     · Cápsula
+     · Resplandor
+     · Apagada
+     · Suave
+     · Viva
+     · Máxima
+     · (sin nombre) #13
+     · Plano
+     · Banda sinaloense
+     · Norteño
+     · (sin nombre) #14
+     · Sin
+     · 3 s
+     · 6 s
+     · 9 s
+     · 12 s
+     · Efectos de tu Samsung
+     · Te quiero Relleno
+     · Te quiero Palabra
+     · Te quiero Línea
+     · Aa Moderna
+     · Aa Suave
+     · Aa Clásica
+     · Aa A mano
+     · A
+     · (sin nombre) #15
+     · (sin nombre) #16
+     · (sin nombre) #17
+     · (sin nombre) #18
+     · (sin nombre) #19
+     · (sin nombre) #20
+     · (sin nombre) #21
+     · Al centro
+     · A la izquierda
+     · Original y abajo traducida
+     · Traducida y abajo original
+     · Solo traducida
+     · Solo original
+     · (sin nombre) #22
+     · Solo video
+     · Con subtítulo
+     · Video y letra
+     · Solo letra
+     · Chico
+     · Auto
+     · 40 %
+     · 60 %
+     · 75 %
+     · 90 %
+     · Solo video #2
+     · Con subtítulo #2
+     · Video y letra #2
+     · Solo letra #2
+     · (sin nombre) #23
+     · Nunca
+     · 1 s
+     · 2 s
+     · 3 s #2
+     · 5 s
+     · 7 s
+     · 10 s
+     · (sin nombre) #24
+     · (sin nombre) #25
+     · 5 s #2
+     · 10 s #2
+     · 15 s
+     · 30 s
+     · Menos
+     · Más
+     · (sin nombre) #26
+     · (sin nombre) #27
+     · (sin nombre) #28
+     · Aleatorio
+     · Anterior
+     · Pausa
+     · Siguiente
+     · Repetir
+     · Apagada #2
+     · Suave #2
+     · Normal
+     · Fuerte
+     · Nunca #2
+     · Solo Wi-Fi
+     · Wi-Fi y datos
+     · (sin nombre) #29
+     · (sin nombre) #30
+     · Revisar mi carpeta otra vez
+     · Usar otra carpeta
+     · Novedades de cada versión
+     (foto 020)
+
+[21] Ajustes › Ninguno › (sin nombre) #25
+     · Regresar
+     · (sin nombre)
+     · (sin nombre) #2
+     · (sin nombre) #3
+     · (sin nombre) #4
+     · (sin nombre) #5
+     · (sin nombre) #6
+     · (sin nombre) #7
+     · (sin nombre) #8
+     · (sin nombre) #9
+     · (sin nombre) #10
+     · (sin nombre) #11
+     · (sin nombre) #12
+     · Personalizar con la rueda de color
+     · Ninguno
+     · Agua
+     · Aurora
+     · Seda
+     · Halo
+     · Polvo de estrellas
+     · Lava
+     · Cristal
+     · Eclipse
+     · Nebulosa
+     · Ninguno #2
+     · Sombra
+     · Cápsula
+     · Resplandor
+     · Apagada
+     · Suave
+     · Viva
+     · Máxima
+     · (sin nombre) #13
+     · Plano
+     · Banda sinaloense
+     · Norteño
+     · (sin nombre) #14
+     · Sin
+     · 3 s
+     · 6 s
+     · 9 s
+     · 12 s
+     · Efectos de tu Samsung
+     · Te quiero Relleno
+     · Te quiero Palabra
+     · Te quiero Línea
+     · Aa Moderna
+     · Aa Suave
+     · Aa Clásica
+     · Aa A mano
+     · A
+     · (sin nombre) #15
+     · (sin nombre) #16
+     · (sin nombre) #17
+     · (sin nombre) #18
+     · (sin nombre) #19
+     · (sin nombre) #20
+     · (sin nombre) #21
+     · Al centro
+     · A la izquierda
+     · Original y abajo traducida
+     · Traducida y abajo original
+     · Solo traducida
+     · Solo original
+     · (sin nombre) #22
+     · Solo video
+     · Con subtítulo
+     · Video y letra
+     · Solo letra
+     · Chico
+     · Auto
+     · 40 %
+     · 60 %
+     · 75 %
+     · 90 %
+     · Solo video #2
+     · Con subtítulo #2
+     · Video y letra #2
+     · Solo letra #2
+     · Ajustar
+     · 50 %
+     · 75 % #2
+     · 100 %
+     · (sin nombre) #23
+     · Nunca
+     · 1 s
+     · 2 s
+     · 3 s #2
+     · 5 s
+     · 7 s
+     · 10 s
+     · (sin nombre) #24
+     · (sin nombre) #25
+     · (sin nombre) #26
+     · (sin nombre) #27
+     · (sin nombre) #28
+     · Aleatorio
+     · Anterior
+     · Pausa
+     · Siguiente
+     · Repetir
+     · Apagada #2
+     · Suave #2
+     · Normal
+     · Fuerte
+     · Nunca #2
+     · Solo Wi-Fi
+     · Wi-Fi y datos
+     · (sin nombre) #29
+     · (sin nombre) #30
+     · Revisar mi carpeta otra vez
+     · Usar otra carpeta
+     · Novedades de cada versión
+     (foto 021)
+
+[22] Ajustes › Ninguno › Nunca #2
+     · Regresar
+     · (sin nombre)
+     · (sin nombre) #2
+     · (sin nombre) #3
+     · (sin nombre) #4
+     · (sin nombre) #5
+     · (sin nombre) #6
+     · (sin nombre) #7
+     · (sin nombre) #8
+     · (sin nombre) #9
+     · (sin nombre) #10
+     · (sin nombre) #11
+     · (sin nombre) #12
+     · Personalizar con la rueda de color
+     · Ninguno
+     · Agua
+     · Aurora
+     · Seda
+     · Halo
+     · Polvo de estrellas
+     · Lava
+     · Cristal
+     · Eclipse
+     · Nebulosa
+     · Ninguno #2
+     · Sombra
+     · Cápsula
+     · Resplandor
+     · Apagada
+     · Suave
+     · Viva
+     · Máxima
+     · (sin nombre) #13
+     · Plano
+     · Banda sinaloense
+     · Norteño
+     · (sin nombre) #14
+     · Sin
+     · 3 s
+     · 6 s
+     · 9 s
+     · 12 s
+     · Efectos de tu Samsung
+     · Te quiero Relleno
+     · Te quiero Palabra
+     · Te quiero Línea
+     · Aa Moderna
+     · Aa Suave
+     · Aa Clásica
+     · Aa A mano
+     · A
+     · (sin nombre) #15
+     · (sin nombre) #16
+     · (sin nombre) #17
+     · (sin nombre) #18
+     · (sin nombre) #19
+     · (sin nombre) #20
+     · (sin nombre) #21
+     · Al centro
+     · A la izquierda
+     · Original y abajo traducida
+     · Traducida y abajo original
+     · Solo traducida
+     · Solo original
+     · (sin nombre) #22
+     · Solo video
+     · Con subtítulo
+     · Video y letra
+     · Solo letra
+     · Chico
+     · Auto
+     · 40 %
+     · 60 %
+     · 75 %
+     · 90 %
+     · Solo video #2
+     · Con subtítulo #2
+     · Video y letra #2
+     · Solo letra #2
+     · Ajustar
+     · 50 %
+     · 75 % #2
+     · 100 %
+     · (sin nombre) #23
+     · Nunca
+     · 1 s
+     · 2 s
+     · 3 s #2
+     · 5 s
+     · 7 s
+     · 10 s
+     · (sin nombre) #24
+     · (sin nombre) #25
+     · 5 s #2
+     · 10 s #2
+     · 15 s
+     · 30 s
+     · Menos
+     · Más
+     · (sin nombre) #26
+     · (sin nombre) #27
+     · (sin nombre) #28
+     · Aleatorio
+     · Anterior
+     · Pausa
+     · Siguiente
+     · Repetir
+     · Apagada #2
+     · Suave #2
+     · Normal
+     · Fuerte
+     · Nunca #2
+     · Solo Wi-Fi
+     · Wi-Fi y datos
+     · (sin nombre) #29
+     · Revisar mi carpeta otra vez
+     · Usar otra carpeta
+     · Novedades de cada versión
+     (foto 022)
+
+[23] Ajustes › Solo video › Video y letra #2
+     · Regresar
+     · (sin nombre)
+     · (sin nombre) #2
+     · (sin nombre) #3
+     · (sin nombre) #4
+     · (sin nombre) #5
+     · (sin nombre) #6
+     · (sin nombre) #7
+     · (sin nombre) #8
+     · (sin nombre) #9
+     · (sin nombre) #10
+     · (sin nombre) #11
+     · (sin nombre) #12
+     · Personalizar con la rueda de color
+     · Ninguno
+     · Agua
+     · Aurora
+     · Seda
+     · Halo
+     · Polvo de estrellas
+     · Lava
+     · Cristal
+     · Eclipse
+     · Nebulosa
+     · Tu color
+     · Dúo
+     · Arcoíris
+     · Ninguno #2
+     · Sombra
+     · Cápsula
+     · Resplandor
+     · Apagada
+     · Suave
+     · Viva
+     · Máxima
+     · (sin nombre) #13
+     · Plano
+     · Banda sinaloense
+     · Norteño
+     · (sin nombre) #14
+     · Sin
+     · 3 s
+     · 6 s
+     · 9 s
+     · 12 s
+     · Efectos de tu Samsung
+     · Te quiero Relleno
+     · Te quiero Palabra
+     · Te quiero Línea
+     · Aa Moderna
+     · Aa Suave
+     · Aa Clásica
+     · Aa A mano
+     · A
+     · (sin nombre) #15
+     · (sin nombre) #16
+     · (sin nombre) #17
+     · (sin nombre) #18
+     · (sin nombre) #19
+     · (sin nombre) #20
+     · (sin nombre) #21
+     · Al centro
+     · A la izquierda
+     · Original y abajo traducida
+     · Traducida y abajo original
+     · Solo traducida
+     · Solo original
+     · (sin nombre) #22
+     · Solo video
+     · Con subtítulo
+     · Video y letra
+     · Solo letra
+     · Ajustar
+     · 50 %
+     · 75 %
+     · 100 %
+     · Solo video #2
+     · Con subtítulo #2
+     · Video y letra #2
+     · Solo letra #2
+     · 50 / 50
+     · 60 / 40
+     · 70 / 30
+     · Izquierdo
+     · Derecho
+     · (sin nombre) #23
+     · Nunca
+     · 1 s
+     · 2 s
+     · 3 s #2
+     · 5 s
+     · 7 s
+     · 10 s
+     · (sin nombre) #24
+     · (sin nombre) #25
+     · 5 s #2
+     · 10 s #2
+     · 15 s
+     · 30 s
+     · Menos
+     · Más
+     · (sin nombre) #26
+     · (sin nombre) #27
+     · (sin nombre) #28
+     · Aleatorio
+     · Anterior
+     · Pausa
+     · Siguiente
+     · Repetir
+     · Apagada #2
+     · Suave #2
+     · Normal
+     · Fuerte
+     · Nunca #2
+     · Solo Wi-Fi
+     · Wi-Fi y datos
+     · (sin nombre) #29
+     · (sin nombre) #30
+     · Revisar mi carpeta otra vez
+     · Usar otra carpeta
+     · Novedades de cada versión
+     (foto 023)
+
+[24] Ajustes › Solo video › (sin nombre) #25
+     · Regresar
+     · (sin nombre)
+     · (sin nombre) #2
+     · (sin nombre) #3
+     · (sin nombre) #4
+     · (sin nombre) #5
+     · (sin nombre) #6
+     · (sin nombre) #7
+     · (sin nombre) #8
+     · (sin nombre) #9
+     · (sin nombre) #10
+     · (sin nombre) #11
+     · (sin nombre) #12
+     · Personalizar con la rueda de color
+     · Ninguno
+     · Agua
+     · Aurora
+     · Seda
+     · Halo
+     · Polvo de estrellas
+     · Lava
+     · Cristal
+     · Eclipse
+     · Nebulosa
+     · Tu color
+     · Dúo
+     · Arcoíris
+     · Ninguno #2
+     · Sombra
+     · Cápsula
+     · Resplandor
+     · Apagada
+     · Suave
+     · Viva
+     · Máxima
+     · (sin nombre) #13
+     · Plano
+     · Banda sinaloense
+     · Norteño
+     · (sin nombre) #14
+     · Sin
+     · 3 s
+     · 6 s
+     · 9 s
+     · 12 s
+     · Efectos de tu Samsung
+     · Te quiero Relleno
+     · Te quiero Palabra
+     · Te quiero Línea
+     · Aa Moderna
+     · Aa Suave
+     · Aa Clásica
+     · Aa A mano
+     · A
+     · (sin nombre) #15
+     · (sin nombre) #16
+     · (sin nombre) #17
+     · (sin nombre) #18
+     · (sin nombre) #19
+     · (sin nombre) #20
+     · (sin nombre) #21
+     · Al centro
+     · A la izquierda
+     · Original y abajo traducida
+     · Traducida y abajo original
+     · Solo traducida
+     · Solo original
+     · (sin nombre) #22
+     · Solo video
+     · Con subtítulo
+     · Video y letra
+     · Solo letra
+     · Ajustar
+     · 50 %
+     · 75 %
+     · 100 %
+     · Solo video #2
+     · Con subtítulo #2
+     · Video y letra #2
+     · Solo letra #2
+     · Ajustar #2
+     · 50 % #2
+     · 75 % #2
+     · 100 % #2
+     · (sin nombre) #23
+     · Nunca
+     · 1 s
+     · 2 s
+     · 3 s #2
+     · 5 s
+     · 7 s
+     · 10 s
+     · (sin nombre) #24
+     · (sin nombre) #25
+     · (sin nombre) #26
+     · (sin nombre) #27
+     · (sin nombre) #28
+     · Aleatorio
+     · Anterior
+     · Pausa
+     · Siguiente
+     · Repetir
+     · Apagada #2
+     · Suave #2
+     · Normal
+     · Fuerte
+     · Nunca #2
+     · Solo Wi-Fi
+     · Wi-Fi y datos
+     · (sin nombre) #29
+     · (sin nombre) #30
+     · Revisar mi carpeta otra vez
+     · Usar otra carpeta
+     · Novedades de cada versión
+     (foto 024)
+
+[25] Ajustes › Solo video › Nunca #2
+     · Regresar
+     · (sin nombre)
+     · (sin nombre) #2
+     · (sin nombre) #3
+     · (sin nombre) #4
+     · (sin nombre) #5
+     · (sin nombre) #6
+     · (sin nombre) #7
+     · (sin nombre) #8
+     · (sin nombre) #9
+     · (sin nombre) #10
+     · (sin nombre) #11
+     · (sin nombre) #12
+     · Personalizar con la rueda de color
+     · Ninguno
+     · Agua
+     · Aurora
+     · Seda
+     · Halo
+     · Polvo de estrellas
+     · Lava
+     · Cristal
+     · Eclipse
+     · Nebulosa
+     · Tu color
+     · Dúo
+     · Arcoíris
+     · Ninguno #2
+     · Sombra
+     · Cápsula
+     · Resplandor
+     · Apagada
+     · Suave
+     · Viva
+     · Máxima
+     · (sin nombre) #13
+     · Plano
+     · Banda sinaloense
+     · Norteño
+     · (sin nombre) #14
+     · Sin
+     · 3 s
+     · 6 s
+     · 9 s
+     · 12 s
+     · Efectos de tu Samsung
+     · Te quiero Relleno
+     · Te quiero Palabra
+     · Te quiero Línea
+     · Aa Moderna
+     · Aa Suave
+     · Aa Clásica
+     · Aa A mano
+     · A
+     · (sin nombre) #15
+     · (sin nombre) #16
+     · (sin nombre) #17
+     · (sin nombre) #18
+     · (sin nombre) #19
+     · (sin nombre) #20
+     · (sin nombre) #21
+     · Al centro
+     · A la izquierda
+     · Original y abajo traducida
+     · Traducida y abajo original
+     · Solo traducida
+     · Solo original
+     · (sin nombre) #22
+     · Solo video
+     · Con subtítulo
+     · Video y letra
+     · Solo letra
+     · Ajustar
+     · 50 %
+     · 75 %
+     · 100 %
+     · Solo video #2
+     · Con subtítulo #2
+     · Video y letra #2
+     · Solo letra #2
+     · Ajustar #2
+     · 50 % #2
+     · 75 % #2
+     · 100 % #2
+     · (sin nombre) #23
+     · Nunca
+     · 1 s
+     · 2 s
+     · 3 s #2
+     · 5 s
+     · 7 s
+     · 10 s
+     · (sin nombre) #24
+     · (sin nombre) #25
+     · 5 s #2
+     · 10 s #2
+     · 15 s
+     · 30 s
+     · Menos
+     · Más
+     · (sin nombre) #26
+     · (sin nombre) #27
+     · (sin nombre) #28
+     · Aleatorio
+     · Anterior
+     · Pausa
+     · Siguiente
+     · Repetir
+     · Apagada #2
+     · Suave #2
+     · Normal
+     · Fuerte
+     · Nunca #2
+     · Solo Wi-Fi
+     · Wi-Fi y datos
+     · (sin nombre) #29
+     · Revisar mi carpeta otra vez
+     · Usar otra carpeta
+     · Novedades de cada versión
+     (foto 025)
+
+[26] Ajustes › Solo letra › Video y letra #2
+     · Regresar
+     · (sin nombre)
+     · (sin nombre) #2
+     · (sin nombre) #3
+     · (sin nombre) #4
+     · (sin nombre) #5
+     · (sin nombre) #6
+     · (sin nombre) #7
+     · (sin nombre) #8
+     · (sin nombre) #9
+     · (sin nombre) #10
+     · (sin nombre) #11
+     · (sin nombre) #12
+     · Personalizar con la rueda de color
+     · Ninguno
+     · Agua
+     · Aurora
+     · Seda
+     · Halo
+     · Polvo de estrellas
+     · Lava
+     · Cristal
+     · Eclipse
+     · Nebulosa
+     · Tu color
+     · Dúo
+     · Arcoíris
+     · Ninguno #2
+     · Sombra
+     · Cápsula
+     · Resplandor
+     · Apagada
+     · Suave
+     · Viva
+     · Máxima
+     · (sin nombre) #13
+     · Plano
+     · Banda sinaloense
+     · Norteño
+     · (sin nombre) #14
+     · Sin
+     · 3 s
+     · 6 s
+     · 9 s
+     · 12 s
+     · Efectos de tu Samsung
+     · Te quiero Relleno
+     · Te quiero Palabra
+     · Te quiero Línea
+     · Aa Moderna
+     · Aa Suave
+     · Aa Clásica
+     · Aa A mano
+     · A
+     · (sin nombre) #15
+     · (sin nombre) #16
+     · (sin nombre) #17
+     · (sin nombre) #18
+     · (sin nombre) #19
+     · (sin nombre) #20
+     · (sin nombre) #21
+     · Al centro
+     · A la izquierda
+     · Original y abajo traducida
+     · Traducida y abajo original
+     · Solo traducida
+     · Solo original
+     · (sin nombre) #22
+     · Solo video
+     · Con subtítulo
+     · Video y letra
+     · Solo letra
+     · Solo video #2
+     · Con subtítulo #2
+     · Video y letra #2
+     · Solo letra #2
+     · 50 / 50
+     · 60 / 40
+     · 70 / 30
+     · Izquierdo
+     · Derecho
+     · (sin nombre) #23
+     · Nunca
+     · 1 s
+     · 2 s
+     · 3 s #2
+     · 5 s
+     · 7 s
+     · 10 s
+     · (sin nombre) #24
+     · (sin nombre) #25
+     · 5 s #2
+     · 10 s #2
+     · 15 s
+     · 30 s
+     · Menos
+     · Más
+     · (sin nombre) #26
+     · (sin nombre) #27
+     · (sin nombre) #28
+     · Aleatorio
+     · Anterior
+     · Pausa
+     · Siguiente
+     · Repetir
+     · Apagada #2
+     · Suave #2
+     · Normal
+     · Fuerte
+     · Nunca #2
+     · Solo Wi-Fi
+     · Wi-Fi y datos
+     · (sin nombre) #29
+     · (sin nombre) #30
+     · Revisar mi carpeta otra vez
+     · Usar otra carpeta
+     · Novedades de cada versión
+     (foto 026)
+
+[27] Ajustes › Solo letra › Solo letra #2
+     · Regresar
+     · (sin nombre)
+     · (sin nombre) #2
+     · (sin nombre) #3
+     · (sin nombre) #4
+     · (sin nombre) #5
+     · (sin nombre) #6
+     · (sin nombre) #7
+     · (sin nombre) #8
+     · (sin nombre) #9
+     · (sin nombre) #10
+     · (sin nombre) #11
+     · (sin nombre) #12
+     · Personalizar con la rueda de color
+     · Ninguno
+     · Agua
+     · Aurora
+     · Seda
+     · Halo
+     · Polvo de estrellas
+     · Lava
+     · Cristal
+     · Eclipse
+     · Nebulosa
+     · Tu color
+     · Dúo
+     · Arcoíris
+     · Ninguno #2
+     · Sombra
+     · Cápsula
+     · Resplandor
+     · Apagada
+     · Suave
+     · Viva
+     · Máxima
+     · (sin nombre) #13
+     · Plano
+     · Banda sinaloense
+     · Norteño
+     · (sin nombre) #14
+     · Sin
+     · 3 s
+     · 6 s
+     · 9 s
+     · 12 s
+     · Efectos de tu Samsung
+     · Te quiero Relleno
+     · Te quiero Palabra
+     · Te quiero Línea
+     · Aa Moderna
+     · Aa Suave
+     · Aa Clásica
+     · Aa A mano
+     · A
+     · (sin nombre) #15
+     · (sin nombre) #16
+     · (sin nombre) #17
+     · (sin nombre) #18
+     · (sin nombre) #19
+     · (sin nombre) #20
+     · (sin nombre) #21
+     · Al centro
+     · A la izquierda
+     · Original y abajo traducida
+     · Traducida y abajo original
+     · Solo traducida
+     · Solo original
+     · (sin nombre) #22
+     · Solo video
+     · Con subtítulo
+     · Video y letra
+     · Solo letra
+     · Solo video #2
+     · Con subtítulo #2
+     · Video y letra #2
+     · Solo letra #2
+     · (sin nombre) #23
+     · Nunca
+     · 1 s
+     · 2 s
+     · 3 s #2
+     · 5 s
+     · 7 s
+     · 10 s
+     · (sin nombre) #24
+     · (sin nombre) #25
+     · 5 s #2
+     · 10 s #2
+     · 15 s
+     · 30 s
+     · Menos
+     · Más
+     · (sin nombre) #26
+     · (sin nombre) #27
+     · (sin nombre) #28
+     · Aleatorio
+     · Anterior
+     · Pausa
+     · Siguiente
+     · Repetir
+     · Apagada #2
+     · Suave #2
+     · Normal
+     · Fuerte
+     · Nunca #2
+     · Solo Wi-Fi
+     · Wi-Fi y datos
+     · (sin nombre) #29
+     · (sin nombre) #30
+     · Revisar mi carpeta otra vez
+     · Usar otra carpeta
+     · Novedades de cada versión
+     (foto 027)
+
+[28] Ajustes › Solo letra › (sin nombre) #25
+     · Regresar
+     · (sin nombre)
+     · (sin nombre) #2
+     · (sin nombre) #3
+     · (sin nombre) #4
+     · (sin nombre) #5
+     · (sin nombre) #6
+     · (sin nombre) #7
+     · (sin nombre) #8
+     · (sin nombre) #9
+     · (sin nombre) #10
+     · (sin nombre) #11
+     · (sin nombre) #12
+     · Personalizar con la rueda de color
+     · Ninguno
+     · Agua
+     · Aurora
+     · Seda
+     · Halo
+     · Polvo de estrellas
+     · Lava
+     · Cristal
+     · Eclipse
+     · Nebulosa
+     · Tu color
+     · Dúo
+     · Arcoíris
+     · Ninguno #2
+     · Sombra
+     · Cápsula
+     · Resplandor
+     · Apagada
+     · Suave
+     · Viva
+     · Máxima
+     · (sin nombre) #13
+     · Plano
+     · Banda sinaloense
+     · Norteño
+     · (sin nombre) #14
+     · Sin
+     · 3 s
+     · 6 s
+     · 9 s
+     · 12 s
+     · Efectos de tu Samsung
+     · Te quiero Relleno
+     · Te quiero Palabra
+     · Te quiero Línea
+     · Aa Moderna
+     · Aa Suave
+     · Aa Clásica
+     · Aa A mano
+     · A
+     · (sin nombre) #15
+     · (sin nombre) #16
+     · (sin nombre) #17
+     · (sin nombre) #18
+     · (sin nombre) #19
+     · (sin nombre) #20
+     · (sin nombre) #21
+     · Al centro
+     · A la izquierda
+     · Original y abajo traducida
+     · Traducida y abajo original
+     · Solo traducida
+     · Solo original
+     · (sin nombre) #22
+     · Solo video
+     · Con subtítulo
+     · Video y letra
+     · Solo letra
+     · Solo video #2
+     · Con subtítulo #2
+     · Video y letra #2
+     · Solo letra #2
+     · Ajustar
+     · 50 %
+     · 75 %
+     · 100 %
+     · (sin nombre) #23
+     · Nunca
+     · 1 s
+     · 2 s
+     · 3 s #2
+     · 5 s
+     · 7 s
+     · 10 s
+     · (sin nombre) #24
+     · (sin nombre) #25
+     · (sin nombre) #26
+     · (sin nombre) #27
+     · (sin nombre) #28
+     · Aleatorio
+     · Anterior
+     · Pausa
+     · Siguiente
+     · Repetir
+     · Apagada #2
+     · Suave #2
+     · Normal
+     · Fuerte
+     · Nunca #2
+     · Solo Wi-Fi
+     · Wi-Fi y datos
+     · (sin nombre) #29
+     · (sin nombre) #30
+     · Revisar mi carpeta otra vez
+     · Usar otra carpeta
+     · Novedades de cada versión
+     (foto 028)
+
+[29] Ajustes › Solo letra › Nunca #2
+     · Regresar
+     · (sin nombre)
+     · (sin nombre) #2
+     · (sin nombre) #3
+     · (sin nombre) #4
+     · (sin nombre) #5
+     · (sin nombre) #6
+     · (sin nombre) #7
+     · (sin nombre) #8
+     · (sin nombre) #9
+     · (sin nombre) #10
+     · (sin nombre) #11
+     · (sin nombre) #12
+     · Personalizar con la rueda de color
+     · Ninguno
+     · Agua
+     · Aurora
+     · Seda
+     · Halo
+     · Polvo de estrellas
+     · Lava
+     · Cristal
+     · Eclipse
+     · Nebulosa
+     · Tu color
+     · Dúo
+     · Arcoíris
+     · Ninguno #2
+     · Sombra
+     · Cápsula
+     · Resplandor
+     · Apagada
+     · Suave
+     · Viva
+     · Máxima
+     · (sin nombre) #13
+     · Plano
+     · Banda sinaloense
+     · Norteño
+     · (sin nombre) #14
+     · Sin
+     · 3 s
+     · 6 s
+     · 9 s
+     · 12 s
+     · Efectos de tu Samsung
+     · Te quiero Relleno
+     · Te quiero Palabra
+     · Te quiero Línea
+     · Aa Moderna
+     · Aa Suave
+     · Aa Clásica
+     · Aa A mano
+     · A
+     · (sin nombre) #15
+     · (sin nombre) #16
+     · (sin nombre) #17
+     · (sin nombre) #18
+     · (sin nombre) #19
+     · (sin nombre) #20
+     · (sin nombre) #21
+     · Al centro
+     · A la izquierda
+     · Original y abajo traducida
+     · Traducida y abajo original
+     · Solo traducida
+     · Solo original
+     · (sin nombre) #22
+     · Solo video
+     · Con subtítulo
+     · Video y letra
+     · Solo letra
+     · Solo video #2
+     · Con subtítulo #2
+     · Video y letra #2
+     · Solo letra #2
+     · Ajustar
+     · 50 %
+     · 75 %
+     · 100 %
+     · (sin nombre) #23
+     · Nunca
+     · 1 s
+     · 2 s
+     · 3 s #2
+     · 5 s
+     · 7 s
+     · 10 s
+     · (sin nombre) #24
+     · (sin nombre) #25
+     · 5 s #2
+     · 10 s #2
+     · 15 s
+     · 30 s
+     · Menos
+     · Más
+     · (sin nombre) #26
+     · (sin nombre) #27
+     · (sin nombre) #28
+     · Aleatorio
+     · Anterior
+     · Pausa
+     · Siguiente
+     · Repetir
+     · Apagada #2
+     · Suave #2
+     · Normal
+     · Fuerte
+     · Nunca #2
+     · Solo Wi-Fi
+     · Wi-Fi y datos
+     · (sin nombre) #29
+     · Revisar mi carpeta otra vez
+     · Usar otra carpeta
+     · Novedades de cada versión
+     (foto 029)
+
+[30] Ajustes › Video y letra #2 › (sin nombre) #25
+     · Regresar
+     · (sin nombre)
+     · (sin nombre) #2
+     · (sin nombre) #3
+     · (sin nombre) #4
+     · (sin nombre) #5
+     · (sin nombre) #6
+     · (sin nombre) #7
+     · (sin nombre) #8
+     · (sin nombre) #9
+     · (sin nombre) #10
+     · (sin nombre) #11
+     · (sin nombre) #12
+     · Personalizar con la rueda de color
+     · Ninguno
+     · Agua
+     · Aurora
+     · Seda
+     · Halo
+     · Polvo de estrellas
+     · Lava
+     · Cristal
+     · Eclipse
+     · Nebulosa
+     · Tu color
+     · Dúo
+     · Arcoíris
+     · Ninguno #2
+     · Sombra
+     · Cápsula
+     · Resplandor
+     · Apagada
+     · Suave
+     · Viva
+     · Máxima
+     · (sin nombre) #13
+     · Plano
+     · Banda sinaloense
+     · Norteño
+     · (sin nombre) #14
+     · Sin
+     · 3 s
+     · 6 s
+     · 9 s
+     · 12 s
+     · Efectos de tu Samsung
+     · Te quiero Relleno
+     · Te quiero Palabra
+     · Te quiero Línea
+     · Aa Moderna
+     · Aa Suave
+     · Aa Clásica
+     · Aa A mano
+     · A
+     · (sin nombre) #15
+     · (sin nombre) #16
+     · (sin nombre) #17
+     · (sin nombre) #18
+     · (sin nombre) #19
+     · (sin nombre) #20
+     · (sin nombre) #21
+     · Al centro
+     · A la izquierda
+     · Original y abajo traducida
+     · Traducida y abajo original
+     · Solo traducida
+     · Solo original
+     · (sin nombre) #22
+     · Solo video
+     · Con subtítulo
+     · Video y letra
+     · Solo letra
+     · Chico
+     · Auto
+     · 40 %
+     · 60 %
+     · 75 %
+     · 90 %
+     · Solo video #2
+     · Con subtítulo #2
+     · Video y letra #2
+     · Solo letra #2
+     · 50 / 50
+     · 60 / 40
+     · 70 / 30
+     · Izquierdo
+     · Derecho
+     · (sin nombre) #23
+     · Nunca
+     · 1 s
+     · 2 s
+     · 3 s #2
+     · 5 s
+     · 7 s
+     · 10 s
+     · (sin nombre) #24
+     · (sin nombre) #25
+     · (sin nombre) #26
+     · (sin nombre) #27
+     · (sin nombre) #28
+     · Aleatorio
+     · Anterior
+     · Pausa
+     · Siguiente
+     · Repetir
+     · Apagada #2
+     · Suave #2
+     · Normal
+     · Fuerte
+     · Nunca #2
+     · Solo Wi-Fi
+     · Wi-Fi y datos
+     · (sin nombre) #29
+     · (sin nombre) #30
+     · Revisar mi carpeta otra vez
+     · Usar otra carpeta
+     · Novedades de cada versión
+     (foto 030)
+
+[31] Ajustes › Video y letra #2 › Nunca #2
+     · Regresar
+     · (sin nombre)
+     · (sin nombre) #2
+     · (sin nombre) #3
+     · (sin nombre) #4
+     · (sin nombre) #5
+     · (sin nombre) #6
+     · (sin nombre) #7
+     · (sin nombre) #8
+     · (sin nombre) #9
+     · (sin nombre) #10
+     · (sin nombre) #11
+     · (sin nombre) #12
+     · Personalizar con la rueda de color
+     · Ninguno
+     · Agua
+     · Aurora
+     · Seda
+     · Halo
+     · Polvo de estrellas
+     · Lava
+     · Cristal
+     · Eclipse
+     · Nebulosa
+     · Tu color
+     · Dúo
+     · Arcoíris
+     · Ninguno #2
+     · Sombra
+     · Cápsula
+     · Resplandor
+     · Apagada
+     · Suave
+     · Viva
+     · Máxima
+     · (sin nombre) #13
+     · Plano
+     · Banda sinaloense
+     · Norteño
+     · (sin nombre) #14
+     · Sin
+     · 3 s
+     · 6 s
+     · 9 s
+     · 12 s
+     · Efectos de tu Samsung
+     · Te quiero Relleno
+     · Te quiero Palabra
+     · Te quiero Línea
+     · Aa Moderna
+     · Aa Suave
+     · Aa Clásica
+     · Aa A mano
+     · A
+     · (sin nombre) #15
+     · (sin nombre) #16
+     · (sin nombre) #17
+     · (sin nombre) #18
+     · (sin nombre) #19
+     · (sin nombre) #20
+     · (sin nombre) #21
+     · Al centro
+     · A la izquierda
+     · Original y abajo traducida
+     · Traducida y abajo original
+     · Solo traducida
+     · Solo original
+     · (sin nombre) #22
+     · Solo video
+     · Con subtítulo
+     · Video y letra
+     · Solo letra
+     · Chico
+     · Auto
+     · 40 %
+     · 60 %
+     · 75 %
+     · 90 %
+     · Solo video #2
+     · Con subtítulo #2
+     · Video y letra #2
+     · Solo letra #2
+     · 50 / 50
+     · 60 / 40
+     · 70 / 30
+     · Izquierdo
+     · Derecho
+     · (sin nombre) #23
+     · Nunca
+     · 1 s
+     · 2 s
+     · 3 s #2
+     · 5 s
+     · 7 s
+     · 10 s
+     · (sin nombre) #24
+     · (sin nombre) #25
+     · 5 s #2
+     · 10 s #2
+     · 15 s
+     · 30 s
+     · Menos
+     · Más
+     · (sin nombre) #26
+     · (sin nombre) #27
+     · (sin nombre) #28
+     · Aleatorio
+     · Anterior
+     · Pausa
+     · Siguiente
+     · Repetir
+     · Apagada #2
+     · Suave #2
+     · Normal
+     · Fuerte
+     · Nunca #2
+     · Solo Wi-Fi
+     · Wi-Fi y datos
+     · (sin nombre) #29
+     · Revisar mi carpeta otra vez
+     · Usar otra carpeta
+     · Novedades de cada versión
+     (foto 031)
+
+
+══════ TEXTOS QUE NO CABEN O SE CORTAN (3) ══════
+CORTADO «…»: Lo más nuevo de Ariel Camacho y Los Plebes Del Rancho
+      en: Inicio › Regresar
+CORTADO «…»: Ariel Camacho y Los Plebes Del Rancho en vivo
+      en: Inicio › Regresar
+CORTADO «…»: Ariel Camacho y Los Plebes Del Rancho
+      en: Inicio › Regresar
+
+══════ VENTANAS CON CAMPO DE TEXTO (se prueban en el celular virtual):  ══════
+
+══════ FALLAS (0) ══════
