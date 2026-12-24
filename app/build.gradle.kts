@@ -16,7 +16,7 @@ android {
         minSdk = 29          // Android 10 en adelante
         targetSdk = 35
         versionCode = (System.getenv("JUBI_VERSION_CODE") ?: "1").toInt()
-        versionName = "8"
+        versionName = "9"
         // Solo celulares reales (todos usan procesador ARM): el instalable pesa mucho menos
         if (System.getenv("JUBI_TODAS_ABI") != "1") ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
         // la autoprueba solo existe en el armado del celular virtual de GitHub
@@ -89,6 +89,9 @@ dependencies {
     implementation("androidx.media3:media3-ui:1.5.1")
     implementation("androidx.media3:media3-transformer:1.5.1")
     implementation("androidx.media3:media3-effect:1.5.1")
+    // «Mandar a…»: Nest Hub, bocinas Nest, Chromecast y Google TV (reproductor estándar de Google, sin costo)
+    implementation("com.google.android.gms:play-services-cast-framework:22.0.0")
+    implementation("androidx.mediarouter:mediarouter:1.7.0")
     // Traductor sin internet (los modelos de idioma se bajan una sola vez, gratis y sin anuncios)
     implementation("com.google.mlkit:translate:17.0.3")
     implementation("com.google.mlkit:language-id:17.0.6")

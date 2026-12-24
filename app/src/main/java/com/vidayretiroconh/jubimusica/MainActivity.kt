@@ -166,6 +166,20 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    /** Mientras suena en la tele, los botones de volumen del celular le suben o bajan a la tele. */
+    override fun dispatchKeyEvent(event: android.view.KeyEvent): Boolean {
+        val k = event.keyCode
+        if (com.vidayretiroconh.jubimusica.playback.Transmision.activa &&
+            (k == android.view.KeyEvent.KEYCODE_VOLUME_UP || k == android.view.KeyEvent.KEYCODE_VOLUME_DOWN)
+        ) {
+            if (event.action == android.view.KeyEvent.ACTION_DOWN) {
+                com.vidayretiroconh.jubimusica.playback.Transmision.subirVolumen(if (k == android.view.KeyEvent.KEYCODE_VOLUME_UP) .05f else -.05f)
+            }
+            return true
+        }
+        return super.dispatchKeyEvent(event)
+    }
+
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         if (::vm.isInitialized) recibir(intent)

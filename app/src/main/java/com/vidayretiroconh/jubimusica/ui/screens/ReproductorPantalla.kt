@@ -81,6 +81,8 @@ import androidx.compose.material.icons.rounded.KeyboardDoubleArrowDown
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.LockOpen
 import androidx.compose.material.icons.rounded.MoreVert
+import androidx.compose.material.icons.rounded.Cast
+import androidx.compose.material.icons.rounded.CastConnected
 import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.PlaylistAdd
@@ -238,6 +240,7 @@ fun PantallaReproductor(vm: AppViewModel) {
     var hojaLetra by remember { mutableStateOf(false) }
     var hojaSonido by remember { mutableStateOf(false) }
     var hojaDormir by remember { mutableStateOf(false) }
+    var hojaTele by remember { mutableStateOf(false) }
     var hojaCola by remember { mutableStateOf(false) }
     var hojaKaraoke by remember { mutableStateOf(false) }
     val karaokeOn by vm.karaokeEncendido.collectAsState()
@@ -577,6 +580,7 @@ fun PantallaReproductor(vm: AppViewModel) {
                     alBloquear = { bloqueado = true; verCandado = System.currentTimeMillis() },
                                     karaoke = karaokeOn, alKaraoke = { hojaKaraoke = true },
                     alAltoArriba = { altoArribaPx = it }, alAltoAbajo = { altoAbajoPx = it },
+                    alTele = { hojaTele = true },
                 )
             }
 
@@ -607,6 +611,9 @@ fun PantallaReproductor(vm: AppViewModel) {
         }
     }
 
+    // ── Mandar a la tele, el Nest Hub o las bocinas ──
+    if (hojaTele) HojaTransmitir(vm) { hojaTele = false; tocado() }
+
     // ── Menú de más opciones ──
     if (menu) {
         val hoja = rememberModalBottomSheetState(skipPartiallyExpanded = true)
@@ -629,6 +636,7 @@ fun PantallaReproductor(vm: AppViewModel) {
                         "cola" -> hojaCola = true
                         "carpeta" -> aCarpeta = true
                         "ambiente" -> vm.ir(Pantalla.Ambiente)
+                        "tele" -> hojaTele = true
                         "ajustes" -> vm.ir(Pantalla.Ajustes)
                         "buscar" -> c?.let { vm.buscarLetra(it.id) }
                         "sincronizar" -> c?.let { vm.ir(Pantalla.Sincronizar(it.id)) }
@@ -693,6 +701,7 @@ private fun BoxScope.Paneles(
     alTocar: () -> Unit, alOcultar: () -> Unit, alVista: () -> Unit, alMenu: () -> Unit, alGirar: () -> Unit, alBloquear: () -> Unit,
     alAltoArriba: (Int) -> Unit, alAltoAbajo: (Int) -> Unit,
     karaoke: Boolean = false, alKaraoke: () -> Unit = {},
+    alTele: () -> Unit = alMenu,
 ) {
     val vibrar = LocalVibrar.current
     AnimatedVisibility(
@@ -760,6 +769,7 @@ private fun BoxScope.Paneles(
             Box(
                 Modifier.clip(RoundedCornerShape(50)).clickable { vibrar(Toque.LIGERO); alOcultar() }.padding(horizontal = 22.dp),
             ) { Icon(Icons.Rounded.KeyboardDoubleArrowDown, "Esconder controles", tint = Jc.Oro.copy(alpha = .75f), modifier = Modifier.size(26.dp)) }
+            BarraTransmision(vm, alTele)
             Controles(vm, r, c, a, horizontal, alTocar)
         }
     }
@@ -1547,6 +1557,8 @@ private fun MenuReproductor(
             Mosaico("carpeta", Icons.Rounded.PlaylistAdd, "Agregar a carpeta", if (carpetas.isEmpty()) "En ninguna carpeta" else "Está en: " + carpetas.joinToString(", "), carpetas.isNotEmpty()),
             Mosaico("ambiente", Icons.Rounded.Palette, "Ambiente vivo", Jc.paleta.emoji + " " + Jc.paleta.nombre, true),
         )
+        val tele by vm.transmision.collectAsState()
+        TarjetaTele(tele) { vibrar(Toque.CLIC); alElegir("tele") }
         mosaicos.chunked(2).forEach { fila ->
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.padding(bottom = 10.dp)) {
                 fila.forEach { m -> TarjetaMosaico(m, Modifier.weight(1f)) { vibrar(Toque.CLIC); alElegir(m.id) } }
@@ -1560,6 +1572,28 @@ private fun MenuReproductor(
             OpcionMenu(Icons.Rounded.TouchApp, "Sincronizar letra: «Toca al ritmo»") { alElegir("sincronizar") }
         }
         OpcionMenu(Icons.Rounded.Settings, "Todos los ajustes") { alElegir("ajustes") }
+    }
+}
+
+/** Mosaico ancho: dónde está sonando (este celular, la tele, el Nest Hub…). */
+@Composable
+private fun TarjetaTele(e: com.vidayretiroconh.jubimusica.playback.Transmision.Estado, onClick: () -> Unit) {
+    val a = e.aparato
+    val forma = RoundedCornerShape(22.dp)
+    Row(
+        Modifier.fillMaxWidth().padding(bottom = 10.dp).clip(forma)
+            .background(Brush.linearGradient(listOf(Jc.Oro.copy(alpha = if (a != null) .55f else .28f), Jc.Tarjeta)))
+            .border(1.dp, if (a != null) Jc.Oro else Jc.BordeCristal, forma)
+            .clickable(onClick = onClick).padding(14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(a?.emoji ?: "📺", fontSize = 30.sp)
+        Spacer(Modifier.width(12.dp))
+        Column(Modifier.weight(1f)) {
+            Text(if (a != null) "Sonando en ${a.nombre}" else "Mandar a la tele o bocina", fontSize = 17.sp, fontWeight = FontWeight.Bold, color = Jc.Texto, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(if (a != null) "Toca para cambiar o regresarla al celular" else "Nest Hub, Chromecast, Google TV, teles Samsung, LG…", fontSize = 13.sp, lineHeight = 17.sp, color = Jc.TextoSuave, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        }
+        Icon(if (a != null) Icons.Rounded.CastConnected else Icons.Rounded.Cast, null, tint = Jc.OroClaro, modifier = Modifier.size(28.dp))
     }
 }
 

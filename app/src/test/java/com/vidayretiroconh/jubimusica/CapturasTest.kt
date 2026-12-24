@@ -377,6 +377,37 @@ class CapturasTest {
         check(mia.all { com.vidayretiroconh.jubimusica.data.Organizador.generoDe(it, m) in gym.generos }) { "se coló otro género" }
         println("A MANO: sugeridas=${sug.size} final=${r.size} propia=${mia.size}")
     }
+    // ── «Mandar a…» la tele ──
+    private val T = com.vidayretiroconh.jubimusica.playback.Transmision
+    private val demoAparatos = listOf(
+        T.Aparato("g:1", "Nest Hub de la cocina", "Google Nest Hub", T.Tipo.GOOGLE, true),
+        T.Aparato("g:2", "Tele de la sala", "Chromecast con Google TV", T.Tipo.GOOGLE, true),
+        T.Aparato("g:3", "Bocina del cuarto", "Google Nest Mini", T.Tipo.GOOGLE, false),
+        T.Aparato("t:4", "[TV] Samsung 7 Series (55)", "Samsung QN55Q70", T.Tipo.TELE, true),
+    )
+    @Test @Config(qualifiers = LARGO) fun t01_mandar_a() {
+        val v = vm(); amb(v, "noche_neon")
+        T.demo(demoAparatos, T.Estado(aparato = demoAparatos[1], sonando = true, volumen = .42f, cancionId = canciones[0].id))
+        try { foto("t01_mandar_a") { com.vidayretiroconh.jubimusica.ui.screens.ContenidoTransmitir(T.aparatos.value, false, T.estado.value, Modifier, {}, {}, {}, {}) } }
+        finally { T.demo(emptyList(), T.Estado()) }
+    }
+    @Test @Config(qualifiers = LARGO) fun t02_mandar_buscando() {
+        val v = vm(); amb(v, "atardecer")
+        T.demo(emptyList(), T.Estado(), buscando = true)
+        try { foto("t02_mandar_buscando") { com.vidayretiroconh.jubimusica.ui.screens.ContenidoTransmitir(emptyList(), true, T.Estado(), Modifier, {}, {}, {}, {}) } }
+        finally { T.demo(emptyList(), T.Estado()) }
+    }
+    @Test @Config(qualifiers = LARGO) fun t03_mandar_no_aparece() {
+        val v = vm(); amb(v, "rosa_fiesta")
+        foto("t03_mandar_no_aparece") { com.vidayretiroconh.jubimusica.ui.screens.ContenidoTransmitir(emptyList(), false, T.Estado(), Modifier, {}, {}, {}, {}) }
+    }
+    @Test @Config(qualifiers = DE_PIE) fun t04_reproductor_en_la_tele() {
+        val v = vm(); amb(v, "noche_neon"); escena(v, vertical = Escena.SOLO_LETRA)
+        T.demo(demoAparatos, T.Estado(aparato = demoAparatos[0], sonando = true, posicionMs = 30_000, duracionMs = 195_000, volumen = .5f, cancionId = canciones[0].id, medidoEn = android.os.SystemClock.elapsedRealtime()))
+        try { foto("t04_reproductor_en_la_tele") { PantallaReproductor(v) } }
+        finally { T.demo(emptyList(), T.Estado()) }
+    }
+
     @Test @Config(qualifiers = DE_PIE) fun c04_dialogo_genero() { val v = vm(); amb(v, "noche_neon"); org(v); foto("c04_dialogo_genero") { com.vidayretiroconh.jubimusica.ui.screens.DialogoGenero(canciones[0], null, {}) { _, _ -> } } }
 
     @Test fun a20_ambiente_horas() {

@@ -23,6 +23,7 @@ import com.vidayretiroconh.jubimusica.data.Letra
 import com.vidayretiroconh.jubimusica.data.Lrc
 import com.vidayretiroconh.jubimusica.data.ResultadoLetra
 import com.vidayretiroconh.jubimusica.playback.Reproductor
+import com.vidayretiroconh.jubimusica.playback.Transmision
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -218,8 +219,16 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     private var idSonando: String? = null
     private val oyente = object : Player.Listener {
         override fun onEvents(player: Player, events: Player.Events) = refrescar()
+        override fun onIsPlayingChanged(isPlaying: Boolean) {
+            // mientras suena en la tele, el celular no toca: el botón de la notificación o del widget manda a la tele
+            if (isPlaying && Transmision.activa && !espejo) {
+                player.pause()
+                if (!Transmision.estado.value.sonando) Transmision.playPausa()
+            }
+        }
         override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
             val id = mediaItem?.mediaId ?: return
+            if (Transmision.activa && !espejo && reason == Player.MEDIA_ITEM_TRANSITION_REASON_SEEK) Transmision.saltarA(id)
             val antes = idSonando
             idSonando = id
             // al cambiar a la versión karaoke (o regresar) es la misma canción: no cuenta como «otra escucha»
@@ -235,6 +244,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         if (prefs.ajustes.value.raiz != null) huellasEnSegundoPlano()
         viewModelScope.launch(seguro) { biblio.cargar() }
         player.addListener(oyente)
+        conectarTransmision()
         refrescar()
         mezclarVolumen()
         refrescarKaraokeListos()
@@ -245,7 +255,14 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             while (isActive) {
                 val ahora = android.os.SystemClock.elapsedRealtime()
                 val p = player
-                if (p.isPlaying) {
+                if (Transmision.activa) {
+                    val t = Transmision.estado.value
+                    _repro.value = _repro.value.copy(
+                        sonando = t.sonando, posicionMs = Transmision.posicionAhora(),
+                        duracionMs = t.duracionMs.takeIf { it > 0 } ?: _repro.value.duracionMs,
+                        cargando = t.conectando,
+                    )
+                } else if (p.isPlaying) {
                     _repro.value = _repro.value.copy(
                         posicionMs = p.currentPosition,
                         duracionMs = p.duration.takeIf { it > 0 } ?: _repro.value.duracionMs,
@@ -323,7 +340,11 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     fun alternarKaraoke(encender: Boolean) {
         _karaokeEncendido.value = encender
+        espejo = Transmision.activa
         aplicarKaraoke()
+        espejo = false
+        // en la tele: se vuelve a mandar con (o sin) la voz, en el mismo segundo
+        if (Transmision.activa) Transmision.recargar(pistasDesdeActual().first, Transmision.posicionAhora())
     }
 
     fun borrarKaraoke(id: String) {
@@ -391,12 +412,18 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     fun quitarDeCola(indice: Int) { runCatching { player.removeMediaItem(indice) }; refrescar() }
     fun moverEnCola(desde: Int, hacia: Int) { runCatching { player.moveMediaItem(desde, hacia) }; refrescar() }
-    fun saltarA(indice: Int) { runCatching { player.seekTo(indice, 0) }; refrescar() }
+    fun saltarA(indice: Int) {
+        if (Transmision.activa) { runCatching { player.getMediaItemAt(indice).mediaId }.getOrNull()?.let(Transmision::saltarA); return }
+        runCatching { player.seekTo(indice, 0) }; refrescar()
+    }
 
     /** Empieza una canción en un momento exacto (para «buscar por letra» y las historias). */
     fun tocarDesde(c: Cancion, ms: Long, abrir: Boolean = true) {
+        espejo = Transmision.activa
         Reproductor.tocar(getApplication(), listOf(c), 0)
         player.seekTo(0, ms.coerceAtLeast(0))
+        if (Transmision.activa) { player.pause(); espejo = false; Transmision.recargar(pistasDesdeActual().first, ms.coerceAtLeast(0)) }
+        espejo = false
         refrescar()
         if (abrir && pila.lastOrNull() != Pantalla.Reproduciendo) ir(Pantalla.Reproduciendo)
     }
@@ -544,7 +571,92 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             haySiguiente = p.hasNextMediaItem(),
             cargando = p.playbackState == Player.STATE_BUFFERING,
         )
+        if (Transmision.activa) {
+            val t = Transmision.estado.value
+            _repro.value = _repro.value.copy(
+                sonando = t.sonando, posicionMs = Transmision.posicionAhora(),
+                duracionMs = t.duracionMs.takeIf { it > 0 } ?: _repro.value.duracionMs, cargando = t.conectando,
+                hayAnterior = true,
+            )
+        }
     }
+
+    // ───────────── «Mandar a…» la tele, el Nest Hub o las bocinas ─────────────
+    val transmision: StateFlow<Transmision.Estado> = Transmision.estado
+    val aparatos: StateFlow<List<Transmision.Aparato>> = Transmision.aparatos
+    val buscandoAparatos: StateFlow<Boolean> = Transmision.buscando
+    /** true mientras la app mueve el reproductor del celular solo para seguir a la tele (no es una orden tuya). */
+    @Volatile private var espejo = false
+
+    private fun conectarTransmision() {
+        Transmision.alCambiarCancion = { id -> viewModelScope.launch(seguro) { espejar(id) } }
+        Transmision.alTerminar = { id, pos -> viewModelScope.launch(seguro) { volverAlCelular(id, pos) } }
+        viewModelScope.launch(seguro) { Transmision.aviso.collect { t -> if (t != null) { aviso(t); Transmision.avisoVisto() } } }
+        viewModelScope.launch(seguro) { Transmision.estado.collect { refrescar() } }
+    }
+
+    /** El celular sigue a la tele (callado y en pausa) para mostrar la letra de lo que suena allá. */
+    private fun espejar(id: String) {
+        val p = player
+        if (p.currentMediaItem?.mediaId == id) { refrescar(); return }
+        val i = (0 until p.mediaItemCount).firstOrNull { p.getMediaItemAt(it).mediaId == id } ?: return
+        espejo = true
+        runCatching { p.seekTo(i, 0); p.pause() }
+        espejo = false
+        refrescar()
+    }
+
+    private fun volverAlCelular(id: String?, pos: Long) {
+        val p = player
+        val i = id?.let { x -> (0 until p.mediaItemCount).firstOrNull { p.getMediaItemAt(it).mediaId == x } }
+        espejo = true
+        if (i != null) runCatching { p.seekTo(i, pos.coerceAtLeast(0)) }
+        espejo = false
+        refrescar()
+    }
+
+    /** La lista en el orden en que va a sonar, empezando por la actual (con karaoke si está prendido). */
+    private fun pistasDesdeActual(): Pair<List<Transmision.Pista>, Long> {
+        val p = player
+        val tl = p.currentTimeline
+        if (tl.isEmpty || p.mediaItemCount == 0) return emptyList<Transmision.Pista>() to 0L
+        val orden = mutableListOf(p.currentMediaItemIndex)
+        var i = p.currentMediaItemIndex
+        while (orden.size < 500) {
+            i = tl.getNextWindowIndex(i, Player.REPEAT_MODE_OFF, p.shuffleModeEnabled)
+            if (i == androidx.media3.common.C.INDEX_UNSET) break
+            orden += i
+        }
+        val porId = biblio.estado.value.canciones.associateBy { it.id }
+        val ctx = getApplication<Application>()
+        val karaoke = _karaokeEncendido.value
+        val lista = orden.mapNotNull { porId[p.getMediaItemAt(it).mediaId] }.distinctBy { it.id }.map { c ->
+            Transmision.Pista(c, if (karaoke && SeparadorVoz.listo(ctx, c.id)) SeparadorVoz.archivo(ctx, c.id) else null)
+        }
+        return lista to p.currentPosition
+    }
+
+    fun buscarAparatos() { if (!demoActivo) Transmision.buscar(getApplication()) }
+    fun dejarDeBuscarAparatos() { if (!demoActivo) Transmision.dejarDeBuscar() }
+
+    /** Manda lo que suena (y lo que sigue) al aparato que escogiste. */
+    fun transmitir(a: Transmision.Aparato) {
+        if (demoActivo) return
+        val (lista, pos) = pistasDesdeActual()
+        if (lista.isEmpty()) { aviso("Primero pon una canción y luego la mandas a ${a.nombre}."); return }
+        espejo = true; player.pause(); espejo = false
+        Transmision.conectar(getApplication(), a, lista, pos)
+        aviso("Conectando con ${a.nombre}…")
+    }
+
+    /** Regresa la música al celular (queda en pausa en el mismo segundo). */
+    fun dejarDeTransmitir() {
+        val (id, pos) = Transmision.desconectar()
+        volverAlCelular(id, pos)
+    }
+
+    fun volumenTele(paso: Float) = Transmision.subirVolumen(paso)
+    fun ponerVolumenTele(v: Float) = Transmision.ponerVolumen(v)
 
     // ───────────── navegación ─────────────
     fun ir(p: Pantalla) { pila += p }
@@ -1000,26 +1112,34 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun tocar(lista: List<Cancion>, i: Int, aleatorio: Boolean = false, abrir: Boolean = true) {
-        Reproductor.tocar(getApplication(), lista, i, aleatorio)
+        if (Transmision.activa) {
+            espejo = true
+            Reproductor.tocar(getApplication(), lista, i, aleatorio); player.pause()
+            espejo = false
+            val (pistas, _) = pistasDesdeActual()
+            Transmision.recargar(pistas, 0)
+        } else Reproductor.tocar(getApplication(), lista, i, aleatorio)
         refrescar()
         if (abrir && pila.lastOrNull() != Pantalla.Reproduciendo) ir(Pantalla.Reproduciendo)
     }
 
     fun playPausa() {
         if (trabajoDormir == null && volTimer < 1f) volTimer = 1f // se quita el «seguir bajito»
+        if (Transmision.activa) { Transmision.playPausa(); return }
         val p = player
         if (p.mediaItemCount == 0) return
         if (p.playbackState == Player.STATE_ENDED) p.seekTo(0, 0)
         if (p.isPlaying) p.pause() else { p.prepare(); p.play() }
     }
-    fun siguiente() = player.seekToNext()
-    fun anterior() = player.seekToPrevious()
+    fun siguiente() { if (Transmision.activa) Transmision.siguiente() else player.seekToNext() }
+    fun anterior() { if (Transmision.activa) Transmision.anterior() else player.seekToPrevious() }
     fun irA(ms: Long) {
+        if (Transmision.activa) { Transmision.irA(ms.coerceAtLeast(0)); _repro.value = _repro.value.copy(posicionMs = ms); return }
         player.seekTo(ms.coerceAtLeast(0))
         _repro.value = _repro.value.copy(posicionMs = ms)
         if (!player.isPlaying) { player.prepare(); player.play() }
     }
-    fun saltar(deltaMs: Long) = irA(player.currentPosition + deltaMs)
+    fun saltar(deltaMs: Long) = irA(posicionAhora() + deltaMs)
     fun alternarAleatorio() { player.shuffleModeEnabled = !player.shuffleModeEnabled }
     fun alternarRepetir() {
         player.repeatMode = when (player.repeatMode) {
@@ -1028,7 +1148,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             else -> Player.REPEAT_MODE_OFF
         }
     }
-    fun posicionAhora(): Long = player.currentPosition
+    fun posicionAhora(): Long = if (Transmision.activa) Transmision.posicionAhora() else player.currentPosition
 
     /** ¿Debe flotar el video al salir de la app? (ventana flotante) */
     fun debeFlotar(): Boolean {
@@ -1042,7 +1162,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     fun colorEspecial(id: String, c: Long?) = prefs.cambiar { a ->
         a.copy(coloresEspeciales = if (c == null) a.coloresEspeciales - id else a.coloresEspeciales + (id to c))
     }
-    fun pausar() = player.pause()
+    fun pausar() { if (Transmision.activa) Transmision.pausar() else player.pause() }
 
     // ───────────── temporizador para dormir ─────────────
     private val _dormirCanciones = MutableStateFlow<Int?>(null)
@@ -1282,6 +1402,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     override fun onCleared() {
+        Transmision.alCambiarCancion = null
+        Transmision.alTerminar = null
         guardarTiempo()
         player.removeListener(oyente)
         super.onCleared()

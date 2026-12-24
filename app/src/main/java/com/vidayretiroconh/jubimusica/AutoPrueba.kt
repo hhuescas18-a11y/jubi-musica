@@ -110,6 +110,33 @@ object AutoPrueba {
             otra.delete()
         }.onFailure { errores++; log("ERROR huella: $it") }
 
+        // 3d) «Mandar a…»: el servidor entrega la canción por el Wi-Fi (con rangos) y la búsqueda no truena
+        runCatching {
+            val S = com.vidayretiroconh.jubimusica.playback.ServidorLocal
+            val url = S.publicar("prueba.wav", S.Entrada("audio/wav", S.deUri(ctx, Uri.fromFile(wav).toString())))
+            if (url == null) { log("tele: sin Wi-Fi en el celular virtual (se omite el servidor)") }
+            else {
+                val u = java.net.URL(url)
+                val (codigo, bytes) = withContext(Dispatchers.IO) {
+                    java.net.Socket(u.host, u.port).use { sk ->
+                        sk.soTimeout = 5000
+                        sk.getOutputStream().write("GET ${u.path} HTTP/1.1\r\nHost: x\r\nRange: bytes=100-1099\r\n\r\n".toByteArray())
+                        val todo = sk.getInputStream().readBytes()
+                        val txt = String(todo, Charsets.ISO_8859_1)
+                        val cod = txt.substringAfter(' ').take(3).toIntOrNull() ?: 0
+                        cod to (todo.size - (txt.indexOf("\r\n\r\n") + 4))
+                    }
+                }
+                log("tele: servidor en ${u.host} respondió $codigo con $bytes bytes")
+                if (codigo != 206 || bytes != 1000) { errores++; log("ERROR tele: el servidor no entregó bien el pedazo") }
+            }
+            S.apagar()
+            val google = com.vidayretiroconh.jubimusica.playback.Transmision.googleDisponible(ctx)
+            var teles = 0
+            withContext(Dispatchers.IO) { com.vidayretiroconh.jubimusica.playback.Dlna.buscar(2000) { teles++ } }
+            log("tele: servicios de Google=${google} · teles DLNA encontradas=$teles")
+        }.onFailure { errores++; log("ERROR tele: $it") }
+
         // 4) deja la app con canciones de ejemplo para que el «robot» de toques la recorra
         vm.demo(DEMO, CARPETAS, DEMO[0], LETRA, 20_000, sonando = false)
         // sin efectos de fondo: el celular virtual no tiene tarjeta gráfica y los dibuja lentísimo

@@ -1,0 +1,173 @@
+package com.vidayretiroconh.jubimusica
+
+import com.vidayretiroconh.jubimusica.playback.Dlna
+import com.vidayretiroconh.jubimusica.playback.ServidorLocal
+import com.vidayretiroconh.jubimusica.playback.Transmision
+import org.junit.Assert.assertArrayEquals
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import java.io.BufferedInputStream
+import java.io.ByteArrayOutputStream
+import java.io.File
+import java.io.InputStream
+import java.net.InetAddress
+import java.net.ServerSocket
+import java.net.Socket
+import java.net.URL
+import java.nio.ByteBuffer
+import java.nio.ByteOrder
+import java.util.Collections
+import kotlin.concurrent.thread
+
+/** «Mandar a…»: el servidor de canciones, las órdenes a teles DLNA y el karaoke sin voz para la tele. */
+@RunWith(RobolectricTestRunner::class)
+class TransmisionTest {
+    private val log = StringBuilder()
+    private fun anota(t: String) { log.append(t).append('\n'); File("build/capturas").mkdirs(); File("build/capturas/zz-transmision.txt").appendText(t + "\n") }
+
+    private class Resp(val codigo: Int, val cab: Map<String, String>, val cuerpo: ByteArray)
+
+    private fun pedir(url: String, metodo: String = "GET", rango: String? = null): Resp {
+        val u = URL(url)
+        Socket(u.host, u.port).use { s ->
+            s.soTimeout = 5000
+            val pet = "$metodo ${u.path} HTTP/1.1\r\nHost: x\r\n" + (rango?.let { "Range: $it\r\n" } ?: "") + "\r\n"
+            s.getOutputStream().write(pet.toByteArray()); s.getOutputStream().flush()
+            val i = BufferedInputStream(s.getInputStream())
+            fun linea(): String { val b = StringBuilder(); while (true) { val c = i.read(); if (c < 0 || c == '\n'.code) break; b.append(c.toChar()) }; return b.toString().trimEnd('\r') }
+            val codigo = linea().split(" ")[1].toInt()
+            val cab = HashMap<String, String>()
+            while (true) { val l = linea(); if (l.isEmpty()) break; cab[l.substringBefore(':').lowercase()] = l.substringAfter(':').trim() }
+            return Resp(codigo, cab, i.readBytes())
+        }
+    }
+
+    @Test fun servidor_sirve_con_rangos_y_llave() {
+        val f = File.createTempFile("cancion", ".mp3")
+        val datos = ByteArray(100_000) { (it * 31 % 251).toByte() }
+        f.writeBytes(datos)
+        val url = ServidorLocal.publicar("Hecha Pa' Mí.mp3", ServidorLocal.Entrada("audio/mpeg", ServidorLocal.deArchivo(f)), InetAddress.getLoopbackAddress())
+        assertNotNull(url)
+        val todo = pedir(url!!)
+        assertEquals(200, todo.codigo); assertArrayEquals(datos, todo.cuerpo)
+        assertEquals("audio/mpeg", todo.cab["content-type"])
+        val r = pedir(url, rango = "bytes=1000-1999")
+        assertEquals(206, r.codigo); assertEquals("bytes 1000-1999/100000", r.cab["content-range"])
+        assertArrayEquals(datos.copyOfRange(1000, 2000), r.cuerpo)
+        val cola = pedir(url, rango = "bytes=99000-")
+        assertEquals(206, cola.codigo); assertEquals(1000, cola.cuerpo.size)
+        val h = pedir(url, "HEAD")
+        assertEquals(200, h.codigo); assertEquals(0, h.cuerpo.size); assertEquals("100000", h.cab["content-length"])
+        // sin la llave correcta no se sirve nada
+        val falsa = url.replace(Regex("/m/[0-9a-f]{32}/"), "/m/00000000000000000000000000000000/")
+        assertEquals(404, pedir(falsa).codigo)
+        assertEquals(404, pedir(url.substringBefore("/m/") + "/").codigo)
+        ServidorLocal.apagar()
+        anota("Servidor: completo 200 ✔, rango 206 ✔, final 206 ✔, HEAD ✔, llave falsa 404 ✔, apagado ✔")
+    }
+
+    @Test fun tele_dlna_recibe_las_ordenes() {
+        val acciones = Collections.synchronizedList(mutableListOf<String>())
+        val cuerpos = Collections.synchronizedList(mutableListOf<String>())
+        val srv = ServerSocket(0, 10, InetAddress.getLoopbackAddress())
+        val desc = """<?xml version="1.0"?><root xmlns="urn:schemas-upnp-org:device-1-0"><device>
+            <deviceType>urn:schemas-upnp-org:device:MediaRenderer:1</deviceType><friendlyName>Tele de la sala</friendlyName>
+            <manufacturer>Samsung</manufacturer><modelName>QN55</modelName><UDN>uuid:tele-1</UDN><serviceList>
+            <service><serviceType>urn:schemas-upnp-org:service:AVTransport:1</serviceType><controlURL>/upnp/control/AVTransport1</controlURL></service>
+            <service><serviceType>urn:schemas-upnp-org:service:RenderingControl:1</serviceType><controlURL>/upnp/control/RenderingControl1</controlURL></service>
+            </serviceList></device></root>"""
+        thread(isDaemon = true) {
+            while (!srv.isClosed) {
+                val c = runCatching { srv.accept() }.getOrNull() ?: break
+                c.use { s ->
+                    val i = BufferedInputStream(s.getInputStream())
+                    fun linea(inp: InputStream): String { val b = StringBuilder(); while (true) { val x = inp.read(); if (x < 0 || x == '\n'.code) break; b.append(x.toChar()) }; return b.toString().trimEnd('\r') }
+                    val primera = linea(i)
+                    val cab = HashMap<String, String>()
+                    while (true) { val l = linea(i); if (l.isEmpty()) break; cab[l.substringBefore(':').lowercase()] = l.substringAfter(':').trim() }
+                    val n = cab["content-length"]?.toInt() ?: 0
+                    val cuerpo = ByteArray(n); var h = 0; while (h < n) { val r = i.read(cuerpo, h, n - h); if (r <= 0) break; h += r }
+                    val texto = String(cuerpo)
+                    val res = if (primera.startsWith("GET")) desc else {
+                        val acc = cab["soapaction"]!!.substringAfter('#').trim('"'); acciones += acc; cuerpos += texto
+                        val dentro = when (acc) {
+                            "GetTransportInfo" -> "<CurrentTransportState>PLAYING</CurrentTransportState>"
+                            "GetPositionInfo" -> "<TrackDuration>0:03:30</TrackDuration><RelTime>0:01:05</RelTime>"
+                            "GetVolume" -> "<CurrentVolume>37</CurrentVolume>"
+                            else -> ""
+                        }
+                        "<s:Envelope xmlns:s=\"http://schemas.xmlsoap.org/soap/envelope/\"><s:Body><u:${acc}Response xmlns:u=\"x\">$dentro</u:${acc}Response></s:Body></s:Envelope>"
+                    }
+                    // la descripción llega en trozos (como en muchas teles)
+                    val o = s.getOutputStream()
+                    if (primera.startsWith("GET")) {
+                        o.write("HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\nContent-Type: text/xml\r\n\r\n".toByteArray())
+                        res.toByteArray().toList().chunked(100).forEach { ch -> o.write("%x\r\n".format(ch.size).toByteArray()); o.write(ch.toByteArray()); o.write("\r\n".toByteArray()) }
+                        o.write("0\r\n\r\n".toByteArray())
+                    } else {
+                        val b = res.toByteArray()
+                        o.write("HTTP/1.1 200 OK\r\nContent-Length: ${b.size}\r\nContent-Type: text/xml\r\n\r\n".toByteArray()); o.write(b)
+                    }
+                    o.flush()
+                }
+            }
+        }
+        val t = Dlna.describir("http://127.0.0.1:${srv.localPort}/description.xml")
+        assertNotNull(t); t!!
+        assertEquals("Tele de la sala", t.nombre); assertEquals("Samsung QN55", t.modelo)
+        assertEquals("http://127.0.0.1:${srv.localPort}/upnp/control/AVTransport1", t.transporte)
+        assertTrue(Dlna.tocar(t, "http://192.168.1.5:4000/m/abc/x.mp3", "audio/mpeg", "Hecha Pa' Mí", "Grupo Frontera & Grupo Firme", "http://192.168.1.5:4000/m/def/p.jpg", 195_000))
+        assertEquals(listOf("Stop", "SetAVTransportURI", "Play"), acciones.toList())
+        val set = cuerpos[1]
+        assertTrue("el nombre va escapado dos veces dentro del SOAP", set.contains("Hecha Pa&amp;apos; Mí"))
+        assertTrue(set.contains("Grupo Frontera &amp;amp; Grupo Firme"))
+        assertTrue(set.contains("&lt;upnp:class&gt;object.item.audioItem.musicTrack&lt;/upnp:class&gt;"))
+        assertTrue(set.contains("duration=&quot;0:03:15.000&quot;"))
+        assertEquals("PLAYING", Dlna.estado(t))
+        assertEquals(65_000L to 210_000L, Dlna.posicion(t))
+        assertEquals(37, Dlna.volumen(t))
+        assertTrue(Dlna.ponerVolumen(t, 50)); assertTrue(Dlna.irA(t, 125_000)); assertTrue(Dlna.pausa(t))
+        assertTrue(cuerpos.any { it.contains("<Target>0:02:05</Target>") })
+        assertTrue(cuerpos.any { it.contains("<DesiredVolume>50</DesiredVolume>") })
+        srv.close()
+        anota("Tele DLNA de prueba: descripción en trozos ✔, Stop→SetAVTransportURI→Play ✔, nombres con acentos y apóstrofo ✔, estado/posición/volumen ✔, adelantar a 2:05 ✔")
+    }
+
+    @Test fun ssdp_y_tiempos() {
+        val r = "HTTP/1.1 200 OK\r\nCACHE-CONTROL: max-age=1800\r\nLocation: http://192.168.1.20:9197/dmr\r\nST: urn:schemas-upnp-org:device:MediaRenderer:1\r\n\r\n"
+        assertEquals("http://192.168.1.20:9197/dmr", Dlna.ubicacion(r))
+        assertEquals(205_000L, Dlna.aMs("0:03:25"))
+        assertEquals(3_725_000L, Dlna.aMs("01:02:05.500"))
+        assertEquals(null, Dlna.aMs("NOT_IMPLEMENTED"))
+        assertEquals("0:01:05", Dlna.hhmmss(65_400))
+        // nunca se habla con aparatos fuera de casa
+        assertTrue(runCatching { Dlna.http("http://8.8.8.8/x", "GET", emptyMap(), null) }.isFailure)
+        anota("SSDP y tiempos ✔; se niega a hablar fuera de tu red ✔")
+    }
+
+    @Test fun karaoke_sin_voz_para_la_tele() {
+        // WAV de 4 canales: voz izq, voz der, música izq, música der
+        val n = 5000
+        val f = File.createTempFile("k4", ".wav")
+        val datos = ByteBuffer.allocate(n * 8).order(ByteOrder.LITTLE_ENDIAN)
+        for (i in 0 until n) { datos.putShort(1000); datos.putShort(2000); datos.putShort((i % 3000).toShort()); datos.putShort((-(i % 3000)).toShort()) }
+        val h = ByteBuffer.allocate(44).order(ByteOrder.LITTLE_ENDIAN)
+        h.put("RIFF".toByteArray()).putInt(36 + n * 8).put("WAVE".toByteArray()).put("fmt ".toByteArray()).putInt(16).putShort(1).putShort(4)
+            .putInt(44100).putInt(44100 * 8).putShort(8).putShort(16).put("data".toByteArray()).putInt(n * 8)
+        f.writeBytes(h.array() + datos.array())
+        val sal = File.createTempFile("k2", ".wav").also { it.delete() }
+        Transmision.soloMusica(f, "x", sal)
+        val b = ByteBuffer.wrap(sal.readBytes()).order(ByteOrder.LITTLE_ENDIAN)
+        assertEquals(44 + n * 4, sal.length().toInt())
+        assertEquals(2, b.getShort(22).toInt()); assertEquals(44100, b.getInt(24)); assertEquals(n * 4, b.getInt(40))
+        for (i in listOf(0, 1, 1234, n - 1)) {
+            assertEquals((i % 3000).toShort(), b.getShort(44 + i * 4))
+            assertEquals((-(i % 3000)).toShort(), b.getShort(44 + i * 4 + 2))
+        }
+        anota("Karaoke para la tele: 4 canales → 2 de solo música, sin la voz ✔")
+    }
+}

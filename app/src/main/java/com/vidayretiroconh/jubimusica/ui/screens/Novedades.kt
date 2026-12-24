@@ -51,6 +51,16 @@ data class Version(val numero: Int, val nombre: String, val titulo: String, val 
 object Versiones {
     val lista = listOf(
         Version(
+            10, "9", "A la tele y al Nest Hub", "24 de diciembre de 2026",
+            listOf(
+                "«Mandar a…»: tu música suena en la tele, el Nest Hub, las bocinas Nest, un Chromecast o Google TV, y en teles Samsung, LG, Sony y más. Todo por tu mismo Wi-Fi, sin costo.",
+                "La app encuentra sola los aparatos de la casa donde estés y te los muestra con su nombre. Escoges uno y listo.",
+                "Tu celular se vuelve el control: pausa, adelanta, cambia de canción y ve la letra; los botones de volumen del celular le suben o bajan a la tele.",
+                "Con el karaoke prendido, a la tele le llega la canción sin la voz. Los videos musicales se ven en la tele.",
+                "Seguridad: solo los aparatos de tu Wi-Fi pueden pedir la música, con una llave secreta para cada canción, y todo se apaga al regresar la música al celular.",
+            ),
+        ),
+        Version(
             9, "8", "Cocoteando ATM", "24 de diciembre de 2026",
             listOf(
                 "Nuevo nombre y nuevo logo: Cocoteando ATM, con Jubi y los cocos H y G de fiesta. Entrada animada al abrir.",

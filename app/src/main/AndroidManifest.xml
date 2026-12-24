@@ -5,6 +5,9 @@
     <!-- Internet solo se usa para buscar letras (se puede apagar con "Modo sin datos") -->
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <!-- «Mandar a…»: encontrar teles y bocinas en tu mismo Wi-Fi -->
+    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
+    <uses-permission android:name="android.permission.CHANGE_WIFI_MULTICAST_STATE" />
     <!-- Seguir sonando con la pantalla apagada y mostrar controles en la pantalla de bloqueo -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
@@ -91,6 +94,11 @@
                 android:name="android.support.FILE_PROVIDER_PATHS"
                 android:resource="@xml/rutas_compartir" />
         </provider>
+
+        <!-- «Mandar a…» aparatos de Google (reproductor estándar, sin registro) -->
+        <meta-data
+            android:name="com.google.android.gms.cast.framework.OPTIONS_PROVIDER_CLASS_NAME"
+            android:value="com.vidayretiroconh.jubimusica.playback.OpcionesCast" />
 
         <!-- Widget de la pantalla de inicio (colores del ambiente, letra en vivo, controles y carpetas) -->
         <receiver

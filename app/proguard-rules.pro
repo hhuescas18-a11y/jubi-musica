@@ -21,3 +21,6 @@
 
 # El motor de IA del karaoke llama a sus clases desde código nativo: no se renombran
 -keep class ai.onnxruntime.** { *; }
+
+# «Mandar a…»: Google busca esta clase por su nombre (está en el manifiesto)
+-keep class com.vidayretiroconh.jubimusica.playback.OpcionesCast { *; }
