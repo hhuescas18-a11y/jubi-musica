@@ -100,7 +100,7 @@ data class Ajustes(
     // ── Karaoke (v7) ──
     val karaokeVoz: Float = 0f,                 // 0 = sin voz; 1 = como el original; hasta 1.5
     val karaokeMusica: Float = 1f,
-    val karaokeMaxima: Boolean = true,          // segunda pasada que limpia el siseo (tarda el doble)
+    val karaokeMaxima: Boolean = false,         // segunda pasada que limpia el siseo (tarda el doble)
     val gestosVideo: Boolean = true,
     val ventanaFlotante: Boolean = true,
     // ── Apariencia ──

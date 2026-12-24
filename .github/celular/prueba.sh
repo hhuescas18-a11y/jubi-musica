@@ -30,7 +30,7 @@ PY
   if [ -s /tmp/coord.txt ]; then adb shell input tap $(cat /tmp/coord.txt); echo "tocado: $1"; else echo "no encontré: $1"; fi
 }
 cpu_app() { P=$(adb shell pidof $PKG | tr -d '\r'); [ -n "$P" ] && adb shell top -b -n 2 -d 3 -p $P | grep -E "^ *$P " | tail -1 | awk '{print $9}'; }
-sleep 3
+sleep 20   # que termine de acomodarse antes de medir
 adb exec-out screencap -p > celu/01b_inicio.png
 echo "CPU con la app quieta en Inicio: $(cpu_app)%" | tee -a celu/texto.txt
 tocar_texto "Nueva carpeta"
