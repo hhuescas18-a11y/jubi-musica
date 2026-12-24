@@ -253,7 +253,7 @@ class TransmisionTest {
                 }
             }
         }
-        val c = C("127.0.0.1", srv.localPort) { h, p -> Socket(h, p) }
+        val c = com.vidayretiroconh.jubimusica.playback.CastDirecto("127.0.0.1", srv.localPort) { h, p -> Socket(h, p) }
         assertTrue(c.conectar()); assertTrue(c.abrirReproductor())
         assertTrue(c.cargar("http://192.168.1.5/m/k/a.mp3", "audio/mpeg", "Hecha Pa' Mí", "Grupo Frontera", null, 195_000, 4000))
         assertEquals("PAUSED", c.ultimo?.estado); assertEquals(4000L, c.ultimo?.posMs); assertEquals(195_000L, c.ultimo?.duracionMs)

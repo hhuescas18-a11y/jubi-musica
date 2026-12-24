@@ -254,6 +254,8 @@ object Fiesta {
         if (vigilante?.isActive == true) return
         vigilante = alcance.launch {
             val ultima = HashMap<String, Long>()
+            val leyendo = java.util.Collections.synchronizedSet(HashSet<String>())
+            val paradoDesde = java.util.concurrent.ConcurrentHashMap<String, Long>()
             while (isActive && _estado.value.activa) {
                 delay(120)
                 if (cambiando || !sonando) { publicar(); continue }
@@ -261,10 +263,17 @@ object Fiesta {
                     val sm = sinc.miembros[m.id] ?: continue
                     val cada = if (m.precisionMs >= 100) 3000L else if (sm.lider) 700L else 450L
                     if (reloj() - (ultima[m.id] ?: 0) < cada) continue
+                    // una lectura a la vez por aparato (si la red está lenta no se amontonan)
+                    if (!leyendo.add(m.id)) continue
                     ultima[m.id] = reloj()
                     alcance.launch {
-                        val l = runCatching { m.leer() }.getOrNull()
+                        val l = try { runCatching { m.leer() }.getOrNull() } finally { leyendo.remove(m.id) }
                         if (l == null) return@launch
+                        // un aparato que se quedó parado mientras los demás suenan: se le manda a su lugar
+                        if (!l.sonando && !l.termino && sonando && !sm.lider) {
+                            val desde = paradoDesde.getOrPut(m.id) { reloj() }
+                            if (reloj() - desde > 3000) { paradoDesde.remove(m.id); m.brincar(sinc.destinoBrinco(sm, reloj())) }
+                        } else paradoDesde.remove(m.id)
                         val acc = sinc.lectura(m.id, l.posMs, l.medidoEn, l.sonando)
                         for (a in acc) when (a) {
                             is Sincronizador.Accion.Brincar -> {
@@ -274,7 +283,9 @@ object Fiesta {
                             is Sincronizador.Accion.Velocidad -> { m.velocidad(a.v); sm.puedeVelocidad = m.puedeVelocidad }
                         }
                         // se acabó la canción (el líder manda; si no hay, el reloj de la casa)
-                        if (sm.lider && l.termino && sonando) { sonando = false; alTerminarCancion?.invoke() }
+                        if (l.termino && sonando && posicion() > 5000 && (sm.lider || (sinc.lider() == null && durActual <= 0 && m is MiembroGoogle))) {
+                            sonando = false; alTerminarCancion?.invoke()
+                        }
                     }
                 }
                 if (sinc.lider() == null && durActual > 0 && posicion() >= durActual && sonando) {
