@@ -126,7 +126,7 @@ data class Ajustes(
     val neonColores: List<Long> = listOf(0xFFFF3FD0, 0xFF3FF5FF, 0xFFFFE53F),
     val neonGrosor: Float = 2.5f,               // en dp
     val neonBrillo: Float = .8f,
-    val neonMovimiento: Boolean = true,
+    val neonMovimiento: Boolean = false,       // girar los colores (gasta un poco más de batería)
     val ultimaVersionVista: Int = 0,
 ) {
     val sinInternet get() = conexion == Conexion.NUNCA

@@ -42,7 +42,7 @@ object Jc {
     private val neonPropios = mutableStateOf<List<Long>>(emptyList())
     private val neonGrosorEstado = mutableFloatStateOf(2.5f)
     private val neonBrilloEstado = mutableFloatStateOf(.8f)
-    private val neonMovimientoEstado = mutableStateOf(true)
+    private val neonMovimientoEstado = mutableStateOf(false)
 
     /** La paleta que se ve ahorita (la vista previa de Ajustes manda mientras se usa). */
     val paleta: Paleta get() = vistaPreviaEstado.value ?: paletaEstado.value

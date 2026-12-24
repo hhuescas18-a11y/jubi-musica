@@ -348,7 +348,7 @@ fun PantallaAmbiente(vm: AppViewModel) {
                 DeslizadorOro(a.neonGrosor, 1f..6f, pasos = 10) { v -> vm.cambiarAjustes { it.copy(neonGrosor = v) } }
                 Etiqueta("Resplandor", "${(a.neonBrillo * 100).roundToInt()} %")
                 DeslizadorOro(a.neonBrillo, 0f..1f, pasos = 10) { v -> vm.cambiarAjustes { it.copy(neonBrillo = v) } }
-                FilaInterruptor("Con movimiento", "Los colores giran alrededor y el brillo late suavecito.", a.neonMovimiento) { v ->
+                FilaInterruptor("Con movimiento", "Los colores giran alrededor y el brillo late suavecito. Gasta un poco más de batería.", a.neonMovimiento) { v ->
                     vibrar(Toque.LIGERO); vm.cambiarAjustes { it.copy(neonMovimiento = v) }
                 }
             }
