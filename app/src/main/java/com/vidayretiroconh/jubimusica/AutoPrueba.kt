@@ -113,7 +113,7 @@ object AutoPrueba {
         // 3d) «Mandar a…»: el servidor entrega la canción por el Wi-Fi (con rangos) y la búsqueda no truena
         runCatching {
             val S = com.vidayretiroconh.jubimusica.playback.ServidorLocal
-            val url = S.publicar("prueba.wav", S.Entrada("audio/wav", S.deUri(ctx, Uri.fromFile(wav).toString())))
+            val url = S.publicar("prueba.wav", com.vidayretiroconh.jubimusica.playback.ServidorLocal.Entrada("audio/wav", S.deUri(ctx, Uri.fromFile(wav).toString())))
             if (url == null) { log("tele: sin Wi-Fi en el celular virtual (se omite el servidor)") }
             else {
                 val u = java.net.URL(url)
