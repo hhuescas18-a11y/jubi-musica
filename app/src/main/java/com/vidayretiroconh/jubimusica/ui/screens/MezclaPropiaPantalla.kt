@@ -70,7 +70,7 @@ private val emojis = listOf("🎧", "🔥", "💪", "🏋️", "🏃", "💃", "
 private val colores = listOf(0xFF7A1FA2, 0xFF8C1C1C, 0xFFD9481E, 0xFFC2207E, 0xFFB8860B, 0xFF1F6B4A, 0xFF0077B6, 0xFF3B5BA9, 0xFF26272C, 0xFF00838F)
 
 private fun nivel(e: Float) = when {
-    e < .2f -> "muy suave"; e < .4f -> "suave"; e < .6f -> "media"; e < .8f -> "fuerte"; else -> "a todo"
+    e < .2f -> "muy suave"; e < .4f -> "suave"; e < .6f -> "media"; e < .8f -> "fuerte"; else -> "máxima"
 }
 
 /** Las reglas dichas en palabras. */
