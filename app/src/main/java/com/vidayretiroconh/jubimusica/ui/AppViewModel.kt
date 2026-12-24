@@ -275,7 +275,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                 val id = colaKaraoke.removeFirst()
                 val c = biblio.estado.value.canciones.firstOrNull { it.id == id } ?: continue
                 _karaoke.value = EstadoKaraoke(id, "Empezando", 0f, colaKaraoke.size)
-                val error = SeparadorVoz.preparar(getApplication(), c.mediaUri, id) { etapa, f ->
+                val error = SeparadorVoz.preparar(getApplication(), c.mediaUri, id, doble = prefs.ajustes.value.karaokeMaxima) { etapa, f ->
                     _karaoke.value = EstadoKaraoke(id, etapa, f, colaKaraoke.size)
                 }
                 if (error != null) aviso("«${c.titulo}»: $error")
@@ -551,6 +551,21 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun cambiarAjustes(f: (Ajustes) -> Ajustes) = prefs.cambiar(f)
+
+    // ── desde el widget ──
+    private val _pedirKaraoke = MutableStateFlow(false)
+    val pedirKaraoke: StateFlow<Boolean> = _pedirKaraoke.asStateFlow()
+    fun karaokePedidoAtendido() { _pedirKaraoke.value = false }
+
+    fun abrirDesdeWidget(destino: String) {
+        if (pila.lastOrNull() == Pantalla.Bienvenida) return
+        val hayCancion = cancionActual() != null
+        when {
+            destino == "reproductor" -> if (hayCancion && pila.lastOrNull() != Pantalla.Reproduciendo) ir(Pantalla.Reproduciendo)
+            destino == "karaoke" -> if (hayCancion) { if (pila.lastOrNull() != Pantalla.Reproduciendo) ir(Pantalla.Reproduciendo); _pedirKaraoke.value = true }
+            destino.startsWith("carpeta:") -> ir(Pantalla.VerCarpeta(destino.removePrefix("carpeta:")))
+        }
+    }
 
     /** Guarda un tema propio (nuevo o editado). */
     fun guardarTema(p: com.vidayretiroconh.jubimusica.data.Paleta) = prefs.cambiar { a ->

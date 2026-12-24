@@ -205,6 +205,12 @@ class MainActivity : ComponentActivity() {
     /** Canciones que llegan con "Compartir" o "Abrir con" desde otra app. */
     private fun recibir(i: Intent?) {
         if (i == null) return
+        // desde el widget: abrir el reproductor, el karaoke o una carpeta
+        i.getStringExtra(com.vidayretiroconh.jubimusica.widget.Widgets.EXTRA_DESTINO)?.let { d ->
+            i.removeExtra(com.vidayretiroconh.jubimusica.widget.Widgets.EXTRA_DESTINO)
+            arranque.value = false
+            vm.abrirDesdeWidget(d)
+        }
         val uris: List<Uri> = when (i.action) {
             Intent.ACTION_SEND -> listOfNotNull(IntentCompat.getParcelableExtra(i, Intent.EXTRA_STREAM, Uri::class.java))
             Intent.ACTION_SEND_MULTIPLE -> IntentCompat.getParcelableArrayListExtra(i, Intent.EXTRA_STREAM, Uri::class.java) ?: emptyList()

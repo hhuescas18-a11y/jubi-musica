@@ -2,4 +2,5 @@
 <resources>
     <string name="app_name">Cocoteando ATM</string>
     <string name="compartir_etiqueta">Guardar en Cocoteando ATM</string>
+    <string name="widget_descripcion">Tu música con los colores del ambiente de cada hora: portada, letra en vivo, controles, karaoke y tus carpetas.</string>
 </resources>

@@ -5,6 +5,9 @@ import com.vidayretiroconh.jubimusica.data.Biblioteca
 import com.vidayretiroconh.jubimusica.data.Preferencias
 import com.vidayretiroconh.jubimusica.playback.Sonido
 import kotlinx.coroutines.MainScope
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
 class JubiApp : Application() {
@@ -18,6 +21,11 @@ class JubiApp : Application() {
         prefs = Preferencias(this)
         biblioteca = Biblioteca(this, prefs)
         // el sonido (ecualizador y efectos) sigue lo que diga Ajustes, aunque la pantalla esté cerrada
+        // el widget cambia de colores en cuanto cambias tu ambiente (sin esperar el cuarto de hora)
+        MainScope().launch {
+            prefs.ajustes.map { a -> listOf(a.ambienteModo, a.ambienteManana, a.ambienteTarde, a.ambienteNoche, a.ambienteFijo, a.horaManana, a.horaTarde, a.horaNoche, a.ciudadSol, a.temasPropios) }
+                .distinctUntilChanged().drop(1).collect { com.vidayretiroconh.jubimusica.widget.Widgets.actualizar(this@JubiApp) }
+        }
         MainScope().launch {
             prefs.ajustes.collect { a ->
                 Sonido.poner(a.eqBandas.toFloatArray(), a.refuerzoGraves, a.espacio, a.volumenParejo, a.eqEncendido)

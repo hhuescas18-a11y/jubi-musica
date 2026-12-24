@@ -1,0 +1,354 @@
+package com.vidayretiroconh.jubimusica.widget
+
+import android.app.AlarmManager
+import android.app.PendingIntent
+import android.appwidget.AppWidgetManager
+import android.appwidget.AppWidgetProvider
+import android.content.ComponentName
+import android.content.Context
+import android.content.Intent
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.graphics.BitmapShader
+import android.graphics.Canvas
+import android.graphics.LinearGradient
+import android.graphics.Paint
+import android.graphics.RectF
+import android.graphics.Shader
+import android.graphics.SweepGradient
+import android.net.Uri
+import android.os.Bundle
+import android.os.PowerManager
+import android.os.SystemClock
+import android.widget.RemoteViews
+import androidx.media3.common.Player
+import androidx.media3.session.MediaController
+import androidx.media3.session.SessionToken
+import com.google.common.util.concurrent.MoreExecutors
+import com.vidayretiroconh.jubimusica.JubiApp
+import com.vidayretiroconh.jubimusica.MainActivity
+import com.vidayretiroconh.jubimusica.R
+import com.vidayretiroconh.jubimusica.data.Ambiente
+import com.vidayretiroconh.jubimusica.data.Letra
+import com.vidayretiroconh.jubimusica.data.Paleta
+import com.vidayretiroconh.jubimusica.playback.PlaybackService
+import com.vidayretiroconh.jubimusica.playback.Reproductor
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.MainScope
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import kotlin.math.max
+import kotlin.math.min
+
+/**
+ * Widget de la pantalla de inicio: chico (2×2), mediano (4×2) y grande (4×4) en uno solo que se acomoda
+ * al tamaño. Toma los colores del Ambiente vivo de la hora (sin internet), muestra la portada, la letra
+ * que se está cantando, controles, karaoke y tus carpetas. Lleva el nombre Cocoteando ATM.
+ */
+class WidgetCocoteando : AppWidgetProvider() {
+    override fun onUpdate(ctx: Context, mgr: AppWidgetManager, ids: IntArray) = Widgets.actualizar(ctx)
+
+    override fun onAppWidgetOptionsChanged(ctx: Context, mgr: AppWidgetManager, id: Int, opciones: Bundle) = Widgets.actualizar(ctx)
+
+    override fun onEnabled(ctx: Context) = Widgets.programarReloj(ctx, true)
+    override fun onDisabled(ctx: Context) = Widgets.programarReloj(ctx, false)
+
+    override fun onReceive(ctx: Context, intent: Intent) {
+        when (intent.action) {
+            Widgets.TOCAR, Widgets.SIGUIENTE, Widgets.ANTERIOR -> Widgets.mandar(ctx, intent.action!!, goAsync())
+            Widgets.RELOJ -> Widgets.actualizar(ctx)
+            else -> super.onReceive(ctx, intent)
+        }
+    }
+}
+
+object Widgets {
+    const val TOCAR = "com.vidayretiroconh.jubimusica.widget.TOCAR"
+    const val SIGUIENTE = "com.vidayretiroconh.jubimusica.widget.SIGUIENTE"
+    const val ANTERIOR = "com.vidayretiroconh.jubimusica.widget.ANTERIOR"
+    const val RELOJ = "com.vidayretiroconh.jubimusica.widget.RELOJ"
+    const val EXTRA_DESTINO = "widget_destino"
+
+    private val alcance = MainScope()
+    private var letraId: String? = null
+    private var letra: Letra? = null
+    private var portadaUri: String? = null
+    private var portada: Bitmap? = null
+    private var ultimaLinea = -2
+    private var ultimaPaleta = ""
+    private var ultimoCompleto = 0L
+
+    private fun ids(ctx: Context): IntArray =
+        AppWidgetManager.getInstance(ctx).getAppWidgetIds(ComponentName(ctx, WidgetCocoteando::class.java))
+
+    fun hay(ctx: Context) = runCatching { ids(ctx).isNotEmpty() }.getOrDefault(false)
+
+    /** Cada 15 minutos (sin despertar el celular) se revisan los colores de la hora. */
+    fun programarReloj(ctx: Context, prender: Boolean) {
+        val am = ctx.getSystemService(AlarmManager::class.java) ?: return
+        val pi = PendingIntent.getBroadcast(ctx, 9, Intent(ctx, WidgetCocoteando::class.java).setAction(RELOJ), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+        if (prender) am.setInexactRepeating(AlarmManager.ELAPSED_REALTIME, SystemClock.elapsedRealtime() + AlarmManager.INTERVAL_FIFTEEN_MINUTES, AlarmManager.INTERVAL_FIFTEEN_MINUTES, pi)
+        else am.cancel(pi)
+    }
+
+    /** Los botones del widget mandan la orden por la sesión de música (así arranca bien aunque la app esté cerrada). */
+    fun mandar(ctx: Context, accion: String, pendiente: android.content.BroadcastReceiver.PendingResult) {
+        val app = ctx.applicationContext
+        val p = Reproductor.siExiste()
+        if (p == null || p.mediaItemCount == 0) {
+            // no hay nada cargado: se abre la app
+            app.startActivity(Intent(app, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK).putExtra(EXTRA_DESTINO, "inicio"))
+            pendiente.finish(); return
+        }
+        val token = SessionToken(app, ComponentName(app, PlaybackService::class.java))
+        val futuro = MediaController.Builder(app, token).buildAsync()
+        futuro.addListener({
+            val c = runCatching { futuro.get() }.getOrNull()
+            if (c != null) {
+                when (accion) {
+                    TOCAR -> if (c.isPlaying) c.pause() else { if (c.playbackState == Player.STATE_IDLE) c.prepare(); c.play() }
+                    SIGUIENTE -> c.seekToNextMediaItem()
+                    ANTERIOR -> if (c.currentPosition > 3000) c.seekTo(0) else c.seekToPreviousMediaItem()
+                }
+                c.release()
+            }
+            actualizar(app)
+            pendiente.finish()
+        }, MoreExecutors.directExecutor())
+    }
+
+    private fun abrir(ctx: Context, codigo: Int, destino: String): PendingIntent =
+        PendingIntent.getActivity(
+            ctx, 100 + codigo,
+            Intent(ctx, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP).putExtra(EXTRA_DESTINO, destino),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+        )
+
+    private fun orden(ctx: Context, accion: String, codigo: Int): PendingIntent =
+        PendingIntent.getBroadcast(ctx, codigo, Intent(ctx, WidgetCocoteando::class.java).setAction(accion), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+
+    /**
+     * Redibuja todos los widgets. Se llama al cambiar de canción, al tocar/pausar, al cambiar de línea
+     * de letra y cada cuarto de hora para los colores. Debe llamarse en el hilo principal.
+     */
+    fun actualizar(ctx: Context) {
+        val app = ctx.applicationContext
+        val todos = runCatching { ids(app) }.getOrNull() ?: return
+        if (todos.isEmpty()) return
+        val mgr = AppWidgetManager.getInstance(app)
+        val datos = runCatching { leerDatos(app) }.getOrNull() ?: return
+        for (id in todos) runCatching { mgr.updateAppWidget(id, vistas(app, mgr, id, datos)) }
+    }
+
+    /** Solo la letra y la barra (cada segundo mientras suena y la pantalla está prendida). */
+    fun latido(ctx: Context) {
+        val app = ctx.applicationContext
+        if (!(app.getSystemService(PowerManager::class.java)?.isInteractive ?: true)) return
+        val todos = runCatching { ids(app) }.getOrNull() ?: return
+        if (todos.isEmpty()) return
+        val d = runCatching { leerDatos(app) }.getOrNull() ?: return
+        val pal = d.paleta.nombre + d.paleta.cielo[1]
+        if (pal != ultimaPaleta && SystemClock.elapsedRealtime() - ultimoCompleto > 60_000) { actualizar(app); return }
+        val mgr = AppWidgetManager.getInstance(app)
+        val cambioLinea = d.linea != ultimaLinea
+        ultimaLinea = d.linea
+        for (id in todos) runCatching {
+            val lay = disenoPara(mgr.getAppWidgetOptions(id))
+            if (lay == R.layout.widget_chico) return@runCatching
+            val v = RemoteViews(app.packageName, lay)
+            v.setProgressBar(R.id.w_progreso, 1000, d.progreso, false)
+            if (cambioLinea) {
+                v.setTextViewText(R.id.w_letra, d.textoLinea)
+                if (lay == R.layout.widget_grande) v.setTextViewText(R.id.w_letra2, d.textoSiguiente)
+            }
+            if (lay == R.layout.widget_grande) v.setTextViewText(R.id.w_hora, d.hora)
+            mgr.partiallyUpdateAppWidget(id, v)
+        }
+    }
+
+    private class Datos(
+        val titulo: String, val artista: String, val sonando: Boolean, val hay: Boolean,
+        val textoLinea: String, val textoSiguiente: String, val linea: Int, val progreso: Int, val hora: String,
+        val paleta: Paleta, val carpetas: List<Triple<String, String, Long>>,
+    )
+
+    private fun leerDatos(app: Context): Datos {
+        val ja = app as? JubiApp
+        val ajustes = ja?.prefs?.ajustes?.value
+        val paleta = if (ajustes != null) Ambiente.ahora(ajustes) else Ambiente.presets[0]
+        val p = Reproductor.siExiste()
+        val item = p?.currentMediaItem
+        val md = p?.mediaMetadata ?: androidx.media3.common.MediaMetadata.EMPTY
+        val id = item?.mediaId
+        val c = id?.let { cid -> ja?.biblioteca?.estado?.value?.canciones?.firstOrNull { it.id == cid } }
+        // portada (se guarda la última para no leerla cada vez)
+        val uriPortada = c?.portadaUri?.substringBefore('#') ?: md.artworkUri?.toString()
+        if (uriPortada != portadaUri) {
+            portadaUri = uriPortada; portada = null
+            if (uriPortada != null) alcance.launch {
+                val b = withContext(Dispatchers.IO) { cargarPortada(app, Uri.parse(uriPortada)) }
+                if (portadaUri == uriPortada) { portada = b; actualizar(app) }
+            }
+        }
+        // letra de la canción que suena
+        if (id != letraId) {
+            letraId = id; letra = null; ultimaLinea = -2
+            if (c != null && ja != null) alcance.launch {
+                val l = runCatching { ja.biblioteca.leerLetra(c) }.getOrNull()
+                if (letraId == id) { letra = l; latido(app) }
+            }
+        }
+        val pos = p?.currentPosition ?: 0L
+        val l = letra
+        var linea = -1
+        if (l != null && l.sincronizada) for (i in l.lineas.indices) { if (l.lineas[i].tiempoMs <= pos + 150) linea = i else break }
+        val txt = if (l == null) "" else if (!l.sincronizada) "" else l.lineas.getOrNull(linea)?.texto?.ifBlank { "♪" } ?: "♪"
+        val sig = l?.takeIf { it.sincronizada }?.lineas?.getOrNull(linea + 1)?.texto ?: ""
+        val dur = p?.duration ?: 0L
+        val prog = if (dur > 0) (pos * 1000 / dur).toInt().coerceIn(0, 1000) else 0
+        val hora = if (dur > 0) "%d:%02d / %d:%02d".format(pos / 60000, pos / 1000 % 60, dur / 60000, dur / 1000 % 60) else ""
+        val carpetas = ja?.biblioteca?.estado?.value?.carpetas?.sortedBy { it.orden }?.take(3)?.map { Triple(it.id, "${it.emoji} ${it.nombre}", it.color) } ?: emptyList()
+        return Datos(
+            titulo = md.title?.toString() ?: c?.titulo ?: "Cocoteando ATM",
+            artista = md.artist?.toString() ?: c?.artista ?: if (item == null) "Toca para abrir tu música" else "",
+            sonando = p?.isPlaying == true, hay = item != null,
+            textoLinea = txt, textoSiguiente = sig, linea = linea, progreso = prog, hora = hora,
+            paleta = paleta, carpetas = carpetas,
+        )
+    }
+
+    private fun disenoPara(op: Bundle): Int {
+        val w = op.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH, 250)
+        val h = op.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 120)
+        return when {
+            w < 200 -> R.layout.widget_chico
+            h < 230 -> R.layout.widget_mediano
+            else -> R.layout.widget_grande
+        }
+    }
+
+    /** Un solo diseño según el tamaño que tiene el widget (así las imágenes caben en la memoria del widget). */
+    private fun vistas(app: Context, mgr: AppWidgetManager, id: Int, d: Datos): RemoteViews {
+        val op = mgr.getAppWidgetOptions(id)
+        ultimaPaleta = d.paleta.nombre + d.paleta.cielo[1]
+        ultimoCompleto = SystemClock.elapsedRealtime()
+        val lay = disenoPara(op)
+        val w = op.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH, 250)
+        val h = op.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 120)
+        return armar(app, lay, w, h, d)
+    }
+
+    private fun armar(app: Context, lay: Int, wDp: Int, hDp: Int, d: Datos): RemoteViews {
+        val v = RemoteViews(app.packageName, lay)
+        val dens = app.resources.displayMetrics.density
+        val escala = min(1f, 360f / (max(wDp, hDp) * dens))   // imágenes chicas: el widget tiene límite de memoria
+        v.setImageViewBitmap(R.id.w_fondo, fondo(d.paleta, (wDp * dens * escala).toInt().coerceAtLeast(60), (hDp * dens * escala).toInt().coerceAtLeast(60), 22 * dens * escala))
+        v.setImageViewBitmap(R.id.w_portada, redonda(app, portada, d.paleta, 200))
+        v.setTextViewText(R.id.w_titulo, d.titulo)
+        v.setTextViewText(R.id.w_marca, "🥥 Cocoteando ATM · ${d.paleta.emoji} ${d.paleta.nombre}")
+        v.setImageViewBitmap(R.id.w_play_fondo, circulo(d.paleta.acento, 96))
+        v.setImageViewResource(R.id.w_play, if (d.sonando) R.drawable.w_pausa else R.drawable.w_play)
+        val icono = if (claro(d.paleta.acento)) 0xFF1E1233.toInt() else 0xFFFFFFFF.toInt()
+        v.setInt(R.id.w_play, "setColorFilter", icono)
+        v.setOnClickPendingIntent(R.id.w_play, orden(app, TOCAR, 1))
+        v.setOnClickPendingIntent(R.id.w_raiz, abrir(app, 0, "reproductor"))
+        v.setOnClickPendingIntent(R.id.w_portada, abrir(app, 0, "reproductor"))
+        if (lay != R.layout.widget_chico) {
+            v.setTextViewText(R.id.w_artista, d.artista)
+            v.setTextViewText(R.id.w_letra, d.textoLinea)
+            v.setProgressBar(R.id.w_progreso, 1000, d.progreso, false)
+            v.setOnClickPendingIntent(R.id.w_siguiente, orden(app, SIGUIENTE, 2))
+            v.setOnClickPendingIntent(R.id.w_anterior, orden(app, ANTERIOR, 3))
+            v.setOnClickPendingIntent(R.id.w_karaoke, abrir(app, 1, "karaoke"))
+        }
+        if (lay == R.layout.widget_grande) {
+            v.setTextViewText(R.id.w_letra2, d.textoSiguiente)
+            v.setTextViewText(R.id.w_hora, d.hora)
+            val celdas = listOf(R.id.w_c1, R.id.w_c2, R.id.w_c3)
+            celdas.forEachIndexed { i, celda ->
+                val c = d.carpetas.getOrNull(i)
+                if (c == null) { v.setViewVisibility(celda, android.view.View.INVISIBLE) } else {
+                    v.setViewVisibility(celda, android.view.View.VISIBLE)
+                    v.setTextViewText(celda, c.second)
+                    v.setInt(celda, "setBackgroundColor", ((c.third and 0x00FFFFFF) or 0x8C000000).toInt())
+                    v.setOnClickPendingIntent(celda, abrir(app, 10 + i, "carpeta:${c.first}"))
+                }
+            }
+            if (d.carpetas.isEmpty()) v.setViewVisibility(R.id.w_carpetas, android.view.View.GONE)
+        }
+        return v
+    }
+
+    private fun claro(c: Long): Boolean {
+        val r = (c shr 16 and 0xFF) / 255f; val g = (c shr 8 and 0xFF) / 255f; val b = (c and 0xFF) / 255f
+        return r * .299f + g * .587f + b * .114f > .6f
+    }
+
+    /** Fondo: el cielo del ambiente de la hora, un velo oscuro abajo para leer y el contorno de neón. */
+    private fun fondo(p: Paleta, w: Int, h: Int, radio: Float): Bitmap {
+        val b = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+        val cv = Canvas(b)
+        val r = RectF(0f, 0f, w.toFloat(), h.toFloat())
+        val pinta = Paint(Paint.ANTI_ALIAS_FLAG)
+        pinta.shader = LinearGradient(0f, 0f, w * .35f, h.toFloat(), intArrayOf(p.cielo[0].toInt(), p.cielo[1].toInt(), p.cielo[2].toInt()), null, Shader.TileMode.CLAMP)
+        cv.drawRoundRect(r, radio, radio, pinta)
+        pinta.shader = LinearGradient(0f, h * .35f, 0f, h.toFloat(), intArrayOf(0x00000000, 0x8C0C0B0A.toInt()), null, Shader.TileMode.CLAMP)
+        cv.drawRoundRect(r, radio, radio, pinta)
+        // neón
+        val g = max(2f, w / 150f)
+        val neon = (p.neon + p.neon.first()).map { it.toInt() }.toIntArray()
+        val borde = RectF(g, g, w - g, h - g)
+        pinta.shader = SweepGradient(w / 2f, h / 2f, neon, null)
+        pinta.style = Paint.Style.STROKE
+        for ((ancho, alfa) in listOf(4f to 50, 2.2f to 110, 1f to 255)) {
+            pinta.strokeWidth = g * ancho; pinta.alpha = alfa
+            cv.drawRoundRect(borde, radio - g, radio - g, pinta)
+        }
+        pinta.shader = null; pinta.color = 0xFFFFFFFF.toInt(); pinta.alpha = 140; pinta.strokeWidth = g * .35f
+        cv.drawRoundRect(borde, radio - g, radio - g, pinta)
+        return b
+    }
+
+    private fun circulo(c: Long, tam: Int): Bitmap {
+        val b = Bitmap.createBitmap(tam, tam, Bitmap.Config.ARGB_8888)
+        val p = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = c.toInt() }
+        Canvas(b).drawCircle(tam / 2f, tam / 2f, tam / 2f - 1, p)
+        return b
+    }
+
+    /** Portada con esquinas redondas; si no hay, Jubi y los cocos sobre el color del ambiente. */
+    private fun redonda(ctx: Context, fuente: Bitmap?, p: Paleta, tam: Int): Bitmap {
+        val b = Bitmap.createBitmap(tam, tam, Bitmap.Config.ARGB_8888)
+        val cv = Canvas(b)
+        val r = RectF(0f, 0f, tam.toFloat(), tam.toFloat())
+        val pinta = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
+        if (fuente != null) {
+            val lado = min(fuente.width, fuente.height)
+            val recorte = Bitmap.createBitmap(fuente, (fuente.width - lado) / 2, (fuente.height - lado) / 2, lado, lado)
+            val esc = Bitmap.createScaledBitmap(recorte, tam, tam, true)
+            pinta.shader = BitmapShader(esc, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP)
+            cv.drawRoundRect(r, tam * .14f, tam * .14f, pinta)
+        } else {
+            pinta.color = (p.cielo[1] and 0x00FFFFFF or 0x66000000).toInt()
+            cv.drawRoundRect(r, tam * .14f, tam * .14f, pinta)
+            val j = jubi ?: runCatching { BitmapFactory.decodeResource(ctx.resources, R.drawable.jubi_fiesta) }.getOrNull()?.also { jubi = it }
+            if (j != null) {
+                val k = tam * .86f / max(j.width, j.height)
+                val w = j.width * k; val h = j.height * k
+                cv.drawBitmap(j, null, RectF((tam - w) / 2, (tam - h) / 2, (tam + w) / 2, (tam + h) / 2), Paint(Paint.FILTER_BITMAP_FLAG))
+            }
+        }
+        return b
+    }
+
+    private var jubi: Bitmap? = null
+
+    private fun cargarPortada(ctx: Context, uri: Uri): Bitmap? = runCatching {
+        val op = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        ctx.contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, op) }
+        var s = 1
+        while (max(op.outWidth, op.outHeight) / (s * 2) >= 260) s *= 2
+        val op2 = BitmapFactory.Options().apply { inSampleSize = s }
+        ctx.contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, op2) }
+    }.getOrNull()
+}

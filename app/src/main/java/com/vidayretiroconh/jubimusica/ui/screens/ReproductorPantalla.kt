@@ -236,6 +236,9 @@ fun PantallaReproductor(vm: AppViewModel) {
     var hojaCola by remember { mutableStateOf(false) }
     var hojaKaraoke by remember { mutableStateOf(false) }
     val karaokeOn by vm.karaokeEncendido.collectAsState()
+    // el botón de micrófono del widget abre directo el karaoke
+    val pedirKaraoke by vm.pedirKaraoke.collectAsState()
+    LaunchedEffect(pedirKaraoke) { if (pedirKaraoke) { hojaKaraoke = true; vm.karaokePedidoAtendido() } }
     var hojaVelocidad by remember { mutableStateOf(false) }
     val c = r.cancion?.let { rc -> e.canciones.firstOrNull { it.id == rc.id } ?: rc }
     val vibrar = LocalVibrar.current

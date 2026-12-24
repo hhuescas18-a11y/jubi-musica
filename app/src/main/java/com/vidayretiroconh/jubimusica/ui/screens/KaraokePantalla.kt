@@ -159,6 +159,12 @@ fun HojaKaraoke(vm: AppViewModel, c: Cancion, a: Ajustes) {
                 Text("Preparando otra canción… faltan ${estado.pendientes + 1}.", fontSize = 13.sp, color = Jc.Oro)
             }
             Spacer(Modifier.height(14.dp))
+            FilaInterruptor(
+                "Calidad estudio máxima",
+                if (a.karaokeMaxima) "La IA revisa cada canción dos veces para quitar hasta el último siseo. Tarda el doble." else "Una sola pasada: más rápido, casi igual de limpio.",
+                a.karaokeMaxima,
+            ) { v -> vibrar(Toque.LIGERO); vm.cambiarAjustes { it.copy(karaokeMaxima = v) } }
+            Spacer(Modifier.height(14.dp))
             val (cuantas, bytes) = remember(listos) { SeparadorVoz.espacioUsado(ctx) }
             Text(
                 (if (cuantas == 0) "Todavía ninguna canción tiene karaoke." else "Karaoke listo en $cuantas ${if (cuantas == 1) "canción" else "canciones"} · ${"%.0f".format(bytes / 1_048_576.0)} MB.") +

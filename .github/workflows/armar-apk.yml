@@ -28,13 +28,10 @@ jobs:
 
       - name: Bajar el modelo de IA del karaoke (y revisar que sea el auténtico)
         run: |
-          mkdir -p "$RUNNER_TEMP/modelo" app/src/main/assets/spleeter
-          curl -sSL --retry 3 -o "$RUNNER_TEMP/modelo/sp.tar.bz2" https://github.com/k2-fsa/sherpa-onnx/releases/download/source-separation-models/sherpa-onnx-spleeter-2stems-fp16.tar.bz2
-          echo "d54561979bd2e08a51e7dbd99ac36bb47564e089eefd403636dbca93e811bba2  $RUNNER_TEMP/modelo/sp.tar.bz2" | sha256sum -c -
-          tar xjf "$RUNNER_TEMP/modelo/sp.tar.bz2" -C "$RUNNER_TEMP/modelo"
-          cp "$RUNNER_TEMP/modelo/sherpa-onnx-spleeter-2stems-fp16/vocals.fp16.onnx" app/src/main/assets/spleeter/vocals.onnx
-          cp "$RUNNER_TEMP/modelo/sherpa-onnx-spleeter-2stems-fp16/accompaniment.fp16.onnx" app/src/main/assets/spleeter/accompaniment.onnx
-          ls -la app/src/main/assets/spleeter
+          mkdir -p app/src/main/assets/mdx
+          curl -sSL --retry 3 -o app/src/main/assets/mdx/voc_ft.onnx https://github.com/k2-fsa/sherpa-onnx/releases/download/source-separation-models/UVR-MDX-NET-Voc_FT.onnx
+          echo "e411182ce2c53541fefdcc99a8f46f2fe03978eb22038b9497c1d9d95a00fad4  app/src/main/assets/mdx/voc_ft.onnx" | sha256sum -c -
+          ls -la app/src/main/assets/mdx
 
       - name: Preparar la llave de firma
         id: llave
@@ -163,12 +160,9 @@ jobs:
 
       - name: Bajar el modelo de IA del karaoke (y revisar que sea el auténtico)
         run: |
-          mkdir -p "$RUNNER_TEMP/modelo" app/src/main/assets/spleeter
-          curl -sSL --retry 3 -o "$RUNNER_TEMP/modelo/sp.tar.bz2" https://github.com/k2-fsa/sherpa-onnx/releases/download/source-separation-models/sherpa-onnx-spleeter-2stems-fp16.tar.bz2
-          echo "d54561979bd2e08a51e7dbd99ac36bb47564e089eefd403636dbca93e811bba2  $RUNNER_TEMP/modelo/sp.tar.bz2" | sha256sum -c -
-          tar xjf "$RUNNER_TEMP/modelo/sp.tar.bz2" -C "$RUNNER_TEMP/modelo"
-          cp "$RUNNER_TEMP/modelo/sherpa-onnx-spleeter-2stems-fp16/vocals.fp16.onnx" app/src/main/assets/spleeter/vocals.onnx
-          cp "$RUNNER_TEMP/modelo/sherpa-onnx-spleeter-2stems-fp16/accompaniment.fp16.onnx" app/src/main/assets/spleeter/accompaniment.onnx
+          mkdir -p app/src/main/assets/mdx
+          curl -sSL --retry 3 -o app/src/main/assets/mdx/voc_ft.onnx https://github.com/k2-fsa/sherpa-onnx/releases/download/source-separation-models/UVR-MDX-NET-Voc_FT.onnx
+          echo "e411182ce2c53541fefdcc99a8f46f2fe03978eb22038b9497c1d9d95a00fad4  app/src/main/assets/mdx/voc_ft.onnx" | sha256sum -c -
 
       - name: Armar la versión de prueba (igual a la real + autoprueba + todos los procesadores)
         env:

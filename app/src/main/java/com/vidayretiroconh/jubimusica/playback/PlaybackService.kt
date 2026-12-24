@@ -2,7 +2,13 @@ package com.vidayretiroconh.jubimusica.playback
 
 import android.app.PendingIntent
 import android.content.Intent
+import androidx.media3.common.Player
 import androidx.media3.session.MediaSession
+import com.vidayretiroconh.jubimusica.widget.Widgets
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.MainScope
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import androidx.media3.session.MediaSessionService
 import com.vidayretiroconh.jubimusica.MainActivity
 
@@ -20,9 +26,31 @@ class PlaybackService : MediaSessionService() {
             Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
-        sesion = MediaSession.Builder(this, Reproductor.obtener(this))
+        val p = Reproductor.obtener(this)
+        sesion = MediaSession.Builder(this, p)
             .setSessionActivity(abrirApp)
             .build()
+        // el widget se entera al instante de cada cambio, y mientras suena avanza la letra y la barra
+        p.addListener(oyente)
+        reloj = alcance.launch {
+            while (true) {
+                if (p.isPlaying && Widgets.hay(this@PlaybackService)) Widgets.latido(this@PlaybackService)
+                delay(1000)
+            }
+        }
+        Widgets.actualizar(this)
+    }
+
+    private val alcance = MainScope()
+    private var reloj: Job? = null
+    private val oyente = object : Player.Listener {
+        override fun onEvents(player: Player, events: Player.Events) {
+            if (events.containsAny(
+                    Player.EVENT_MEDIA_ITEM_TRANSITION, Player.EVENT_IS_PLAYING_CHANGED,
+                    Player.EVENT_MEDIA_METADATA_CHANGED, Player.EVENT_PLAYBACK_STATE_CHANGED,
+                )
+            ) Widgets.actualizar(this@PlaybackService)
+        }
     }
 
     override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaSession? = sesion
@@ -34,6 +62,9 @@ class PlaybackService : MediaSessionService() {
     }
 
     override fun onDestroy() {
+        reloj?.cancel()
+        runCatching { Reproductor.siExiste()?.removeListener(oyente) }
+        Widgets.actualizar(this)
         sesion?.run {
             release()
         }

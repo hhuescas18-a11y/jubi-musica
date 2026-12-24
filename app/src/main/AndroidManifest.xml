@@ -92,6 +92,19 @@
                 android:resource="@xml/rutas_compartir" />
         </provider>
 
+        <!-- Widget de la pantalla de inicio (colores del ambiente, letra en vivo, controles y carpetas) -->
+        <receiver
+            android:name=".widget.WidgetCocoteando"
+            android:exported="false"
+            android:label="Cocoteando ATM">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_info" />
+        </receiver>
+
         <service
             android:name=".playback.PlaybackService"
             android:exported="true"

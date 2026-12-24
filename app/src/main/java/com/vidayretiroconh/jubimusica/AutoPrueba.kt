@@ -45,8 +45,13 @@ object AutoPrueba {
         // 2) separar con la IA
         val t0 = SystemClock.elapsedRealtime()
         var ultimo = ""
-        val error = SeparadorVoz.preparar(ctx, c.mediaUri, c.id) { etapa, f -> val e = "$etapa ${(f * 100).toInt()}%"; if (e != ultimo && (f * 100).toInt() % 20 == 0) { ultimo = e; log("avance $e") } }
-        val seg = (SystemClock.elapsedRealtime() - t0) / 1000.0
+        // primero la calidad normal (una pasada) y luego la máxima (dos pasadas), para medir cuánto tarda cada una
+        val error1 = SeparadorVoz.preparar(ctx, c.mediaUri, c.id, doble = false) { etapa, f -> val e = "$etapa ${(f * 100).toInt()}%"; if (e != ultimo && (f * 100).toInt() % 20 == 0) { ultimo = e; log("avance $e") } }
+        log("karaoke normal (1 pasada): %.1f s para 25 s de canción · error=%s".format((SystemClock.elapsedRealtime() - t0) / 1000.0, error1))
+        val t1 = SystemClock.elapsedRealtime()
+        val error = SeparadorVoz.preparar(ctx, c.mediaUri, c.id, doble = true) { _, _ -> }
+        val seg = (SystemClock.elapsedRealtime() - t1) / 1000.0
+        log("karaoke máximo (2 pasadas): %.1f s".format(seg))
         if (error != null) { errores++; log("ERROR karaoke: $error") }
         else {
             val f = SeparadorVoz.archivo(ctx, c.id)

@@ -6,3 +6,4 @@ local.properties
 *.keystore
 .idea/
 app/src/main/assets/spleeter/
+app/src/main/assets/mdx/

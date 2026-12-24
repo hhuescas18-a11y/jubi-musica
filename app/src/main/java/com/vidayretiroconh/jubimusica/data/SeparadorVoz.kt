@@ -28,14 +28,12 @@ import kotlin.math.sqrt
 
 /**
  * Karaoke con IA, dentro del celular y sin internet:
- * el modelo Spleeter (de Deezer, licencia MIT; versión ONNX de sherpa-onnx) separa la VOZ de la MÚSICA.
+ * el modelo UVR-MDX-NET Voc_FT (ver [Mdx]) separa la VOZ de la MÚSICA.
  * El resultado se guarda en un solo archivo de 4 canales (voz izq, voz der, música izq, música der),
  * así al escucharlo se mezclan en vivo con dos barras, siempre perfectamente juntas.
  */
 object SeparadorVoz {
     const val TASA = 44100
-    private const val CUADROS = 512     // cuadros por pedazo (lo que pide el modelo)
-    private const val BINS_MODELO = 1024
 
     fun carpeta(ctx: Context): File = (ctx.getExternalFilesDir("karaoke") ?: File(ctx.filesDir, "karaoke")).apply { mkdirs() }
     fun archivo(ctx: Context, id: String) = File(carpeta(ctx), "$id.wav")
@@ -45,35 +43,59 @@ object SeparadorVoz {
     fun borrar(ctx: Context, id: String) = archivo(ctx, id).delete()
     fun borrarTodo(ctx: Context) = carpeta(ctx).listFiles()?.forEach { it.delete() }
 
+    /** El modelo va dentro de la app; la primera vez se copia a una carpeta privada para abrirlo sin gastar memoria. */
+    private fun rutaModelo(ctx: Context): File? = runCatching {
+        val destino = File(ctx.noBackupFilesDir, "voc_ft.onnx")
+        val tam = ctx.assets.openFd("mdx/voc_ft.onnx").use { it.length }
+        if (!destino.exists() || destino.length() != tam) {
+            val tmp = File(ctx.noBackupFilesDir, "voc_ft.tmp")
+            ctx.assets.open("mdx/voc_ft.onnx").use { e -> FileOutputStream(tmp).use { s -> e.copyTo(s, 1 shl 16) } }
+            tmp.renameTo(destino)
+        }
+        destino
+    }.getOrNull()
+
     /**
      * Prepara el karaoke de una canción. [progreso] recibe la etapa y el avance de 0 a 1.
+     * [doble] = calidad máxima (una segunda pasada que limpia el siseo; tarda el doble).
      * Devuelve un mensaje de error o null si todo salió bien.
      */
-    suspend fun preparar(ctx: Context, mediaUri: String, id: String, progreso: (String, Float) -> Unit): String? = withContext(Dispatchers.Default) {
+    suspend fun preparar(ctx: Context, mediaUri: String, id: String, doble: Boolean = false, progreso: (String, Float) -> Unit): String? = withContext(Dispatchers.Default) {
         progreso("Leyendo la canción", 0f)
         val pcm = try {
-            decodificar(ctx, Uri.parse(mediaUri)) { f -> progreso("Leyendo la canción", f * .12f) }
+            decodificar(ctx, Uri.parse(mediaUri)) { f -> progreso("Leyendo la canción", f * .08f) }
         } catch (e: OutOfMemoryError) {
             return@withContext "La canción es demasiado larga para separarla en este celular."
         } ?: return@withContext "No pude leer el sonido de esta canción."
         if (pcm.size < 2 * 8192) return@withContext "La canción es demasiado corta."
         coroutineContext.ensureActive()
-        progreso("Despertando la inteligencia artificial", .12f)
+        progreso("Despertando la inteligencia artificial", .08f)
+        val ruta = rutaModelo(ctx) ?: return@withContext "Falta el modelo de voz dentro de la app."
         val env = OrtEnvironment.getEnvironment()
+        val nucleos = Runtime.getRuntime().availableProcessors()
         val opciones = OrtSession.SessionOptions().apply {
-            setIntraOpNumThreads(max(2, min(4, Runtime.getRuntime().availableProcessors() - 2)))
+            setIntraOpNumThreads(min(6, max(2, nucleos - 2)))
             setOptimizationLevel(OrtSession.SessionOptions.OptLevel.ALL_OPT)
+            runCatching { setMemoryPatternOptimization(true) }
         }
-        val voz = runCatching { env.createSession(ctx.assets.open("spleeter/vocals.onnx").use { it.readBytes() }, opciones) }.getOrNull()
-            ?: return@withContext "Falta el modelo de voz dentro de la app."
-        val musica = runCatching { env.createSession(ctx.assets.open("spleeter/accompaniment.onnx").use { it.readBytes() }, opciones) }.getOrNull()
-            ?: run { voz.close(); return@withContext "Falta el modelo de música dentro de la app." }
+        val sesion = runCatching { env.createSession(ruta.absolutePath, opciones) }.getOrNull()
+            ?: return@withContext "No se pudo abrir el modelo de voz."
         val tmp = File(carpeta(ctx), "$id.tmp")
         val trabajo = coroutineContext.job
+        val nombre = sesion.inputNames.first()
+        val forma = longArrayOf(1, 4, Mdx.DIM_F.toLong(), Mdx.DIM_T.toLong())
         try {
-            separar(pcm, tmp, { x -> correr(env, voz, x) }, { x -> correr(env, musica, x) }) { f ->
+            Mdx.separar(pcm, tmp, doble, { x ->
+                trabajo.ensureActive()
+                OnnxTensor.createTensor(env, FloatBuffer.wrap(x), forma).use { t ->
+                    sesion.run(mapOf(nombre to t)).use { r ->
+                        val fb = (r[0] as OnnxTensor).floatBuffer
+                        FloatArray(fb.remaining()).also { fb.get(it) }
+                    }
+                }
+            }) { f ->
                 trabajo.ensureActive() // si tocas «Detener», se para aquí mismo
-                progreso("Separando la voz de la música", .12f + f * .86f)
+                progreso("Separando la voz de la música", .08f + f * .91f)
             }
             val final = archivo(ctx, id)
             final.delete()
@@ -87,107 +109,9 @@ object SeparadorVoz {
         } catch (e: Exception) {
             "No se pudo separar esta canción (${e.javaClass.simpleName})."
         } finally {
-            tmp.delete(); voz.close(); musica.close()
+            tmp.delete(); sesion.close()
         }
     }
-
-    private fun correr(env: OrtEnvironment, s: OrtSession, x: FloatArray): FloatArray {
-        val nombre = s.inputNames.first()
-        OnnxTensor.createTensor(env, FloatBuffer.wrap(x), longArrayOf(2, 1, CUADROS.toLong(), BINS_MODELO.toLong())).use { t ->
-            s.run(mapOf(nombre to t)).use { r ->
-                val fb = (r[0] as OnnxTensor).floatBuffer
-                val out = FloatArray(fb.remaining()); fb.get(out); return out
-            }
-        }
-    }
-
-    /**
-     * El corazón: espectro → modelo → máscaras → de regreso a sonido, por pedazos de ~12 segundos
-     * (así no se acaba la memoria). [modeloVoz] y [modeloMusica] reciben [2, 1, 512, 1024] magnitudes.
-     * Es público para poder probarlo sin el modelo.
-     */
-    suspend fun separar(pcm: ShortArray, salida: File, modeloVoz: (FloatArray) -> FloatArray, modeloMusica: (FloatArray) -> FloatArray, avance: (Float) -> Unit) {
-        val st = Stft()
-        val nFft = st.nFft; val salto = st.salto; val bins = st.bins
-        val n = pcm.size / 2
-        val totalCuadros = if (n <= nFft) 1 else 1 + ceil((n - nFft).toDouble() / salto).toInt()
-        val pedazos = ceil(totalCuadros / CUADROS.toDouble()).toInt()
-        val re = Array(2) { FloatArray(CUADROS * bins) }
-        val im = Array(2) { FloatArray(CUADROS * bins) }
-        val entrada = FloatArray(2 * CUADROS * BINS_MODELO)
-        val largo = CUADROS * salto + nFft
-        val acum = Array(2) { Array(2) { FloatArray(largo) } } // [voz/música][canal]
-        val pesos = FloatArray(largo)
-        val tmpRe = FloatArray(bins); val tmpIm = FloatArray(bins); val cuadro = FloatArray(nFft)
-        val v2 = st.ventana.map { it * it }.toFloatArray()
-
-        EscritorWav(salida, 4, TASA).use { wav ->
-            for (k in 0 until pedazos) {
-                coroutineContext.ensureActive()
-                val m = min(CUADROS, totalCuadros - k * CUADROS)
-                entrada.fill(0f)
-                for (ch in 0..1) {
-                    for (j in 0 until m) {
-                        val inicio = (k * CUADROS + j) * salto
-                        st.cuadro({ idx -> if (idx < n) pcm[idx * 2 + ch] / 32768f else 0f }, inicio, re[ch], im[ch], j * bins)
-                        val base = ch * CUADROS * BINS_MODELO + j * BINS_MODELO
-                        val b0 = j * bins
-                        for (b in 0 until BINS_MODELO) {
-                            val r = re[ch][b0 + b]; val i = im[ch][b0 + b]
-                            entrada[base + b] = sqrt(r * r + i * i)
-                        }
-                    }
-                }
-                val ev = modeloVoz(entrada)
-                val em = modeloMusica(entrada)
-                // máscaras suaves (cuánto de cada frecuencia es voz y cuánto música)
-                for (ch in 0..1) for (j in 0 until m) {
-                    val base = ch * CUADROS * BINS_MODELO + j * BINS_MODELO
-                    val b0 = j * bins
-                    var promV = 0f; var promM = 0f
-                    for (s in 0..1) {
-                        for (b in 0 until bins) {
-                            val mask: Float = if (b < BINS_MODELO) {
-                                val vv = ev[base + b] * ev[base + b]; val mm = em[base + b] * em[base + b]
-                                val suma = vv + mm + 1e-10f
-                                val x = if (s == 0) (vv + 5e-11f) / suma else (mm + 5e-11f) / suma
-                                if (b >= 900) { if (s == 0) promV += x else promM += x }
-                                x
-                            } else (if (s == 0) promV else promM) / 124f // arriba de 11 kHz: la máscara promedio de lo más agudo
-                            tmpRe[b] = re[ch][b0 + b] * mask
-                            tmpIm[b] = im[ch][b0 + b] * mask
-                        }
-                        st.inversa(tmpRe, tmpIm, 0, cuadro)
-                        val dest = acum[s][ch]
-                        val p = j * salto
-                        for (i in 0 until nFft) dest[p + i] += cuadro[i]
-                    }
-                    if (ch == 0) { val p = j * salto; for (i in 0 until nFft) pesos[p + i] += v2[i] }
-                }
-                // lo que ya no recibirá más cuadros se escribe
-                val listos = if (k == pedazos - 1) min(largo, n - k * CUADROS * salto) else CUADROS * salto
-                val bloque = ShortArray(listos * 4)
-                for (i in 0 until listos) {
-                    val w = max(pesos[i], .1f)
-                    bloque[i * 4] = aCorto(acum[0][0][i] / w)
-                    bloque[i * 4 + 1] = aCorto(acum[0][1][i] / w)
-                    bloque[i * 4 + 2] = aCorto(acum[1][0][i] / w)
-                    bloque[i * 4 + 3] = aCorto(acum[1][1][i] / w)
-                }
-                wav.escribir(bloque)
-                // se recorre la memoria para el siguiente pedazo
-                val corrido = CUADROS * salto
-                for (s in 0..1) for (ch in 0..1) {
-                    val a = acum[s][ch]
-                    System.arraycopy(a, corrido, a, 0, largo - corrido); a.fill(0f, largo - corrido, largo)
-                }
-                System.arraycopy(pesos, corrido, pesos, 0, largo - corrido); pesos.fill(0f, largo - corrido, largo)
-                avance((k + 1f) / pedazos)
-            }
-        }
-    }
-
-    private fun aCorto(x: Float): Short = (x * 32767f).toInt().coerceIn(-32768, 32767).toShort()
 
     /** Decodifica el audio (de una canción o video) a PCM estéreo de 16 bits a 44 100 Hz. */
     fun decodificar(ctx: Context, uri: Uri, avance: (Float) -> Unit): ShortArray? {
@@ -252,16 +176,37 @@ object SeparadorVoz {
         }
     }
 
-    /** Cambia la frecuencia de muestreo (p. ej. 48 000 → 44 100) con interpolación lineal. */
+    /** Cambia la frecuencia de muestreo (p. ej. 48 000 → 44 100) con un filtro sinc de alta calidad (sin «metalizar» el sonido). */
     private fun remuestrear(pcm: ShortArray, de: Int, a: Int): ShortArray {
         val n = pcm.size / 2
         val m = (n.toLong() * a / de).toInt()
         val r = ShortArray(m * 2)
         val paso = de.toDouble() / a
+        val corte = min(1.0, a.toDouble() / de) * .97
+        val lado = 24
+        // tabla del filtro (sinc con ventana de Blackman), 256 fases entre muestra y muestra
+        val fases = 256
+        val tabla = FloatArray((2 * lado) * (fases + 1))
+        for (ph in 0..fases) for (k in 0 until 2 * lado) {
+            val x = (k - lado + 1) - ph.toDouble() / fases
+            val s = if (x == 0.0) corte else kotlin.math.sin(Math.PI * corte * x) / (Math.PI * x)
+            val w = (x + lado) / (2 * lado)
+            val bl = if (w <= 0 || w >= 1) 0.0 else .42 - .5 * kotlin.math.cos(2 * Math.PI * w) + .08 * kotlin.math.cos(4 * Math.PI * w)
+            tabla[ph * 2 * lado + k] = (s * bl).toFloat()
+        }
         for (i in 0 until m) {
-            val x = i * paso; val k = x.toInt(); val f = (x - k).toFloat()
-            val k2 = min(k + 1, n - 1)
-            for (c in 0..1) r[i * 2 + c] = (pcm[k * 2 + c] * (1 - f) + pcm[k2 * 2 + c] * f).toInt().toShort()
+            val x = i * paso; val k0 = x.toInt(); val fr = x - k0
+            val ph = (fr * fases).toInt().coerceIn(0, fases)
+            val base = ph * 2 * lado
+            var l = 0f; var rr = 0f
+            for (k in 0 until 2 * lado) {
+                val idx = k0 + k - lado + 1
+                if (idx < 0 || idx >= n) continue
+                val w = tabla[base + k]
+                l += pcm[idx * 2] * w; rr += pcm[idx * 2 + 1] * w
+            }
+            r[i * 2] = l.toInt().coerceIn(-32768, 32767).toShort()
+            r[i * 2 + 1] = rr.toInt().coerceIn(-32768, 32767).toShort()
         }
         return r
     }

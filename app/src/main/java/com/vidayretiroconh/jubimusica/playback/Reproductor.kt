@@ -38,6 +38,9 @@ object Reproductor {
             .build()
     }
 
+    /** El reproductor solo si ya existe (el widget no debe crearlo de la nada). */
+    fun siExiste(): ExoPlayer? = instancia
+
     @androidx.annotation.OptIn(UnstableApi::class)
     fun obtener(context: Context): ExoPlayer =
         instancia ?: synchronized(this) {
