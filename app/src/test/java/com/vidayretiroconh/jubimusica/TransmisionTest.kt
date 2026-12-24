@@ -1,6 +1,7 @@
 package com.vidayretiroconh.jubimusica
 
 import com.vidayretiroconh.jubimusica.playback.Dlna
+import com.vidayretiroconh.jubimusica.playback.Roku
 import com.vidayretiroconh.jubimusica.playback.ServidorLocal
 import com.vidayretiroconh.jubimusica.playback.Transmision
 import org.junit.Assert.assertArrayEquals
@@ -169,5 +170,59 @@ class TransmisionTest {
             assertEquals((-(i % 3000)).toShort(), b.getShort(44 + i * 4 + 2))
         }
         anota("Karaoke para la tele: 4 canales → 2 de solo música, sin la voz ✔")
+    }
+
+    @Test fun tele_roku_recibe_las_ordenes() {
+        val rutas = Collections.synchronizedList(mutableListOf<String>())
+        val srv = ServerSocket(0, 10, InetAddress.getLoopbackAddress())
+        thread(isDaemon = true) {
+            while (!srv.isClosed) {
+                val c = runCatching { srv.accept() }.getOrNull() ?: break
+                c.use { s ->
+                    val i = BufferedInputStream(s.getInputStream())
+                    fun linea(): String { val b = StringBuilder(); while (true) { val x = i.read(); if (x < 0 || x == '\n'.code) break; b.append(x.toChar()) }; return b.toString().trimEnd('\r') }
+                    val primera = linea()
+                    while (linea().isNotEmpty()) {}
+                    val ruta = primera.split(" ")[1]
+                    rutas += primera.substringBefore(' ') + " " + ruta
+                    val cuerpo = when {
+                        ruta == "/query/device-info" -> "<device-info><device-id>X1</device-id><vendor-name>HKPRO</vendor-name><friendly-model-name>40\" Roku TV</friendly-model-name><user-device-name>40\" HKPRO Roku TV</user-device-name><is-tv>true</is-tv></device-info>"
+                        ruta == "/query/media-player" -> "<player error=\"false\" state=\"play\"><plugin id=\"15985\" name=\"Play on Roku\"/><position>12345 ms</position><duration>200000 ms</duration></player>"
+                        else -> ""
+                    }.toByteArray()
+                    s.getOutputStream().write("HTTP/1.1 200 OK\r\nContent-Length: ${cuerpo.size}\r\n\r\n".toByteArray() + cuerpo)
+                }
+            }
+        }
+        val base = "http://127.0.0.1:${srv.localPort}/"
+        val t = Roku.describir(base)
+        assertNotNull(t); t!!
+        assertEquals("40\" HKPRO Roku TV", t.nombre); assertEquals("HKPRO 40\" Roku TV", t.modelo)
+        assertTrue(Roku.tocar(t, "http://192.168.1.5:4000/m/abc/Hecha Pa' Mí.m4a", "audio/mp4", "Hecha Pa' Mí", "Grupo Frontera", "http://192.168.1.5:4000/m/d/p.jpg"))
+        val orden = rutas.last { it.startsWith("POST /input/15985") }
+        assertTrue(orden, orden.contains("t=a") && orden.contains("songFormat=aac") && orden.contains("songName=Hecha+Pa%27+M%C3%AD"))
+        assertTrue(orden.contains("u=http%3A%2F%2F192.168.1.5%3A4000%2Fm%2Fabc%2FHecha+Pa%27+M%C3%AD.m4a"))
+        assertTrue(orden.contains("albumArtUrl="))
+        val e = Roku.estado(t)
+        assertEquals(Roku.Estado("play", 12345, 200000), e)
+        assertTrue(Roku.playPausa(t)); assertTrue(Roku.volumen(t, true))
+        assertTrue(rutas.contains("POST /keypress/Play") && rutas.contains("POST /keypress/VolumeUp"))
+        assertEquals("mp4", Roku.formato("video/mp4")); assertEquals("mp3", Roku.formato("audio/mpeg")); assertEquals("wav", Roku.formato("audio/wav"))
+        srv.close()
+        anota("Tele Roku de prueba: nombre «40\" HKPRO Roku TV» ✔, abrir canción en «Play on Roku» con acentos ✔, estado play 0:12 de 3:20 ✔, pausa y volumen ✔")
+    }
+
+    @Test fun temporizador_baja_el_volumen_de_la_tele() {
+        val T = Transmision
+        T.demo(emptyList(), Transmision.Estado(aparato = Transmision.Aparato("t:1", "Tele", "x", Transmision.Tipo.TELE, true), sonando = true, volumen = .8f))
+        try {
+            T.atenuar(.5f); assertEquals(.4f, T.estado.value.volumen, .001f)
+            Thread.sleep(400)
+            T.atenuar(.25f); assertEquals(.2f, T.estado.value.volumen, .001f)
+            // mientras baja, si subes el volumen se respeta como tu nuevo volumen
+            T.ponerVolumen(.6f); assertEquals(.15f, T.estado.value.volumen, .001f)
+            T.atenuar(1f); assertEquals(.6f, T.estado.value.volumen, .001f)
+            anota("Temporizador en la tele: baja 0.8 → 0.4 → 0.2, respeta tu cambio de volumen y regresa a tu volumen al terminar ✔")
+        } finally { T.demo(emptyList(), Transmision.Estado()) }
     }
 }

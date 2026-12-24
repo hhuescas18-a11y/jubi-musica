@@ -40,6 +40,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -64,6 +65,7 @@ fun HojaTransmitir(vm: AppViewModel, alCerrar: () -> Unit) {
     val aparatos by vm.aparatos.collectAsState()
     val buscando by vm.buscandoAparatos.collectAsState()
     val estado by vm.transmision.collectAsState()
+    val ctx = androidx.compose.ui.platform.LocalContext.current
     DisposableEffect(Unit) {
         vm.buscarAparatos()
         onDispose { vm.dejarDeBuscarAparatos() }
@@ -77,6 +79,7 @@ fun HojaTransmitir(vm: AppViewModel, alCerrar: () -> Unit) {
             alCelular = { if (estado.aparato != null) vm.dejarDeTransmitir(); alCerrar() },
             alBuscar = { vm.buscarAparatos() },
             alVolumen = { vm.ponerVolumenTele(it) },
+            alBluetooth = { abrirBluetooth(ctx) },
         )
     }
 }
@@ -85,6 +88,7 @@ fun HojaTransmitir(vm: AppViewModel, alCerrar: () -> Unit) {
 fun ContenidoTransmitir(
     aparatos: List<Transmision.Aparato>, buscando: Boolean, estado: Transmision.Estado, modifier: Modifier,
     alElegir: (Transmision.Aparato) -> Unit, alCelular: () -> Unit, alBuscar: () -> Unit, alVolumen: (Float) -> Unit,
+    alBluetooth: () -> Unit = {},
 ) {
     Column(modifier.padding(horizontal = 18.dp).padding(bottom = 22.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -113,10 +117,21 @@ fun ContenidoTransmitir(
             FilaAparato(
                 emoji = a.emoji, nombre = a.nombre,
                 detalle = if (esEste) (if (estado.conectando) "Conectando…" else if (estado.sonando) "Sonando aquí" else "Conectado · en pausa") else a.detalle,
-                marca = if (a.tipo == Transmision.Tipo.GOOGLE) "Google" else "Tele",
+                marca = when (a.tipo) { Transmision.Tipo.GOOGLE -> "Google"; Transmision.Tipo.ROKU -> "Roku"; Transmision.Tipo.TELE -> "Tele" },
                 elegido = esEste, conectando = esEste && estado.conectando, alTocar = { alElegir(a) },
             )
         }
+
+        // ── Bluetooth: Alexa/Echo, bocinas y audífonos ──
+        FilaAparato(
+            emoji = "🔵", nombre = "Bluetooth: Alexa, bocinas y audífonos",
+            detalle = "Echo Dot y bocinas se conectan por Bluetooth. Ahí sí funcionan el ecualizador, los efectos y todo.",
+            marca = null, elegido = false, conectando = false, alTocar = alBluetooth,
+        )
+        Text(
+            "Para tu Echo: dile «Alexa, empareja» y luego escógela en la lista de Bluetooth de tu celular.",
+            fontSize = 12.sp, lineHeight = 17.sp, color = Jc.TextoSuave, modifier = Modifier.padding(start = 6.dp, top = 2.dp, bottom = 4.dp),
+        )
 
         // ── volumen del aparato ──
         AnimatedVisibility(estado.aparato != null && estado.volumen >= 0f) {
@@ -135,8 +150,15 @@ fun ContenidoTransmitir(
             }
         }
 
-        // ── no aparece nada ──
-        if (!buscando && aparatos.isEmpty()) {
+        // ── no aparece nada (o falta alguno) ──
+        var ayuda by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
+        if (!buscando && aparatos.isNotEmpty() && !ayuda) {
+            Text(
+                "¿No aparece algún aparato? Ver ayuda", fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = Jc.Oro,
+                modifier = Modifier.padding(top = 10.dp).clip(RoundedCornerShape(8.dp)).clickable { ayuda = true }.padding(6.dp),
+            )
+        }
+        if (!buscando && (aparatos.isEmpty() || ayuda)) {
             Column(
                 Modifier.padding(top = 12.dp).fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(Jc.Cristal).padding(14.dp),
             ) {
@@ -145,6 +167,7 @@ fun ContenidoTransmitir(
                     "Revisa que tu celular y el aparato estén en el mismo Wi-Fi.",
                     "Prende la tele (no basta con el modo de espera en algunas).",
                     "En teles Samsung: Configuración → Conexión → Administrador de dispositivos externos → permite compartir contenido.",
+                    "En teles Roku: Configuración → Sistema → Configuración avanzada del sistema → Control por apps móviles → Acceso a la red: Predeterminado.",
                     "Si nada funciona, usa Smart View desde la cortina de tu celular: se ve tu pantalla completa en la tele.",
                 ).forEach { Text("• $it", fontSize = 13.sp, lineHeight = 18.sp, color = Jc.TextoSuave, modifier = Modifier.padding(top = 6.dp)) }
                 Spacer(Modifier.height(10.dp))
@@ -213,5 +236,12 @@ fun BarraTransmision(vm: AppViewModel, alAbrir: () -> Unit) {
         )
         IconButton(onClick = { vm.volumenTele(-.05f) }, modifier = Modifier.size(40.dp)) { Icon(Icons.Rounded.VolumeDown, "Bajar volumen de la tele", tint = Jc.OroClaro) }
         IconButton(onClick = { vm.volumenTele(.05f) }, modifier = Modifier.size(40.dp)) { Icon(Icons.Rounded.VolumeUp, "Subir volumen de la tele", tint = Jc.OroClaro) }
+    }
+}
+
+/** Abre la lista de Bluetooth del celular (para conectar una Alexa/Echo, bocinas o audífonos). */
+fun abrirBluetooth(ctx: android.content.Context) {
+    runCatching {
+        ctx.startActivity(android.content.Intent(android.provider.Settings.ACTION_BLUETOOTH_SETTINGS).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK))
     }
 }

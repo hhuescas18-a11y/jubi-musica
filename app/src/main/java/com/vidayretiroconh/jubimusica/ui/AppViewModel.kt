@@ -1212,11 +1212,14 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                 val restanteMs: Long = if (finFijo != null) finFijo - ahora else {
                     val id = p.currentMediaItem?.mediaId
                     if (id != idAnterior) { idAnterior = id; restantes--; _dormirCanciones.value = restantes.coerceAtLeast(0) }
-                    // en la última canción, el reproductor se detiene solo al terminarla
-                    p.pauseAtEndOfMediaItems = restantes <= 1
+                    val enTele = Transmision.activa
+                    // en la última canción, el reproductor se detiene solo al terminarla (en la tele se pausa al llegar al final)
+                    p.pauseAtEndOfMediaItems = restantes <= 1 && !enTele
                     if (restantes <= 0) 0L else {
-                        val vel = p.playbackParameters.speed.coerceAtLeast(.1f)
-                        var r = ((p.duration.coerceAtLeast(0) - p.currentPosition) / vel).toLong().coerceAtLeast(0)
+                        val vel = if (enTele) 1f else p.playbackParameters.speed.coerceAtLeast(.1f)
+                        val durAhora = if (enTele) Transmision.estado.value.duracionMs else p.duration
+                        var r = ((durAhora.coerceAtLeast(0) - posicionAhora()) / vel).toLong().coerceAtLeast(0)
+                        if (enTele && restantes == 1 && durAhora > 0 && r < 700) r = 0
                         for (k in 1 until restantes) {
                             val idx = p.currentMediaItemIndex + k
                             if (idx >= p.mediaItemCount) break
@@ -1224,16 +1227,17 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                             r += ((biblio.estado.value.canciones.firstOrNull { it.id == mid }?.duracionMs ?: 0L) / vel).toLong()
                         }
                         // ya terminó la última (quedó en pausa al final)
-                        if (restantes == 1 && !p.isPlaying && p.duration > 0 && p.duration - p.currentPosition < 600) 0L else r
+                        if (!enTele && restantes == 1 && !p.isPlaying && p.duration > 0 && p.duration - p.currentPosition < 600) 0L else r
                     }
                 }
                 _dormirEn.value = ahora + restanteMs.coerceAtLeast(0)
                 val fade = a.desvanecerSeg * 1000L
                 volTimer = if (a.desvanecer && restanteMs < fade && fade > 0) curvaDormir(restanteMs.toFloat() / fade, a.volumenFinal) else 1f
                 if (restanteMs <= 0) {
+                    val enTele = Transmision.activa
                     when (a.alTerminar) {
-                        AlTerminar.PAUSAR -> { p.pause(); volTimer = 1f }
-                        AlTerminar.CERRAR -> { p.pause(); volTimer = 1f; _cerrarApp.value = true }
+                        AlTerminar.PAUSAR -> { pausar(); if (enTele) regresarVolumenTele() else volTimer = 1f }
+                        AlTerminar.CERRAR -> { pausar(); if (enTele) regresarVolumenTele() else volTimer = 1f; _cerrarApp.value = true }
                         AlTerminar.BAJITO -> volTimer = a.volumenFinal.coerceAtLeast(.05f)
                     }
                     p.pauseAtEndOfMediaItems = false
@@ -1259,11 +1263,20 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         return 10f.pow(db / 20f)
     }
 
+    /** Ya en pausa, el aparato regresa a tu volumen (con calma, para que no se oiga un brinco). */
+    private fun regresarVolumenTele() = viewModelScope.launch(seguro) { delay(1500); volTimer = 1f }
+
     // ───────────── volumen: temporizador + transición suave entre canciones ─────────────
     private fun mezclarVolumen() = viewModelScope.launch(seguro) {
         while (isActive) {
             val p = player
             val a = prefs.ajustes.value
+            if (Transmision.activa) {
+                // suena en la tele: el temporizador le baja el volumen a la tele poco a poco
+                Transmision.atenuar(volTimer)
+                delay(120)
+                continue
+            }
             var vt = 1f
             if (a.transicionSeg > 0 && p.isPlaying) {
                 val t = a.transicionSeg * 1000L

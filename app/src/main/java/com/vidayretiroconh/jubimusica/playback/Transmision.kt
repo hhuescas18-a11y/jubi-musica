@@ -49,7 +49,7 @@ import java.util.concurrent.ConcurrentHashMap
  */
 object Transmision {
 
-    enum class Tipo { GOOGLE, TELE }
+    enum class Tipo { GOOGLE, TELE, ROKU }
 
     data class Aparato(
         val id: String,
@@ -104,6 +104,7 @@ object Transmision {
 
     private var router: MediaRouter? = null
     private val teles = ConcurrentHashMap<String, Dlna.Tele>()
+    private val rokus = ConcurrentHashMap<String, Roku.Tele>()
     private var trabajoBusqueda: Job? = null
     private var candado: WifiManager.MulticastLock? = null
 
@@ -141,9 +142,12 @@ object Transmision {
             )
         }
         val t = teles.values.map { Aparato("t:" + it.udn, it.nombre, it.modelo.ifBlank { "Tele" }, Tipo.TELE, true) }
-        // una tele con Chromecast integrado puede aparecer dos veces: se prefiere el sistema de Google
+        val r = rokus.values.map { Aparato("r:" + it.id, it.nombre, it.modelo, Tipo.ROKU, true) }
+        // una tele puede aparecer por dos caminos: se prefiere Google, luego Roku, luego DLNA
         val nombresG = g.map { it.nombre.lowercase() }.toSet()
-        _aparatos.value = (g + t.filter { it.nombre.lowercase() !in nombresG }).sortedBy { it.nombre.lowercase() }
+        val rr = r.filter { it.nombre.lowercase() !in nombresG }
+        val nombresR = nombresG + rr.map { it.nombre.lowercase() }
+        _aparatos.value = (g + rr + t.filter { it.nombre.lowercase() !in nombresR }).sortedBy { it.nombre.lowercase() }
     }
 
     /** Empieza a buscar en tu Wi-Fi (mientras está abierta la ventana «Mandar a…»). */
@@ -164,7 +168,12 @@ object Transmision {
                 candado = wifi?.createMulticastLock("cocoteando")?.apply { setReferenceCounted(false); acquire() }
             }
             repeat(3) {
-                withContext(Dispatchers.IO) { Dlna.buscar(3000) { t -> teles[t.udn] = t; alcance.launch { juntar() } } }
+                withContext(Dispatchers.IO) {
+                    kotlinx.coroutines.coroutineScope {
+                        launch { Dlna.buscar(3000) { t -> teles[t.udn] = t; alcance.launch { juntar() } } }
+                        launch { Roku.buscar(3000) { r -> rokus[r.id] = r; alcance.launch { juntar() } } }
+                    }
+                }
                 juntar()
             }
             runCatching { candado?.release() }
@@ -200,6 +209,7 @@ object Transmision {
         when (a.tipo) {
             Tipo.GOOGLE -> conectarGoogle(a)
             Tipo.TELE -> conectarTele(a)
+            Tipo.ROKU -> conectarRoku(a)
         }
         // mantiene vivo el celular (pantalla apagada) para que la tele pueda pedir cada canción
         if (activa) ServicioTele.iniciar(app)
@@ -222,6 +232,7 @@ object Transmision {
         when (_estado.value.aparato?.tipo) {
             Tipo.GOOGLE -> sesion?.let { cargarGoogle(it) }
             Tipo.TELE -> tocarTele(0, posMs)
+            Tipo.ROKU -> tocarRoku(0)
             null -> {}
         }
     }
@@ -238,9 +249,11 @@ object Transmision {
                 router?.let { r -> r.selectRoute(r.defaultRoute) }
             }
             Tipo.TELE -> tele?.let { t -> alcance.launch(Dispatchers.IO) { runCatching { Dlna.detener(t) } } }
+            Tipo.ROKU -> roku?.let { t -> alcance.launch(Dispatchers.IO) { runCatching { Roku.detener(t) } } }
             null -> {}
         }
-        sesion = null; tele = null
+        sesion = null; tele = null; roku = null
+        volUsuario = -1f; atenuacion = 1f
         ServidorLocal.apagar()
         if (::app.isInitialized) runCatching { File(app.cacheDir, "tele").deleteRecursively() }
         _estado.value = Estado()
@@ -492,6 +505,69 @@ object Transmision {
         }
     }
 
+    // ───────────────────────── teles Roku ─────────────────────────
+
+    private var roku: Roku.Tele? = null
+
+    private fun conectarRoku(a: Aparato) {
+        val t = rokus[a.id.removePrefix("r:")] ?: run { _estado.value = Estado(); _aviso.value = "No encontré esa tele Roku. Vuelve a buscar."; return }
+        roku = t
+        tocarRoku(0)
+        if (posInicial > 5000) _aviso.value = "En las teles Roku la canción empieza desde el principio."
+        trabajoReloj?.cancel()
+        trabajoReloj = alcance.launch {
+            var antes: String? = null
+            var ultimaPos = 0L; var ultimaDur = 0L
+            var fallas = 0
+            while (isActive) {
+                delay(1000)
+                val tt = roku ?: break
+                val r = withContext(Dispatchers.IO) { Roku.estado(tt) }
+                if (r == null) { if (++fallas >= 8) { cortado("Se perdió la conexión con la tele Roku. La música regresó a tu celular."); break } else continue }
+                fallas = 0
+                val propia = SystemClock.elapsedRealtime() < ordenPropiaHasta
+                if (r.posMs > 0) ultimaPos = r.posMs
+                if (r.durMs > 0) ultimaDur = r.durMs
+                val sonando = r.estado == "play" || r.estado == "buffer" || r.estado == "startup"
+                if (!propia) _estado.value = _estado.value.copy(
+                    conectando = (r.estado == "startup" || r.estado == "buffer") && _estado.value.conectando,
+                    sonando = sonando, posicionMs = ultimaPos,
+                    duracionMs = ultimaDur.takeIf { it > 0 } ?: pistas.getOrNull(indice)?.cancion?.duracionMs ?: 0,
+                    medidoEn = SystemClock.elapsedRealtime(),
+                )
+                if (r.estado == "play") _estado.value = _estado.value.copy(conectando = false)
+                val dur = ultimaDur.takeIf { it > 0 } ?: pistas.getOrNull(indice)?.cancion?.duracionMs ?: 0
+                val terminoSola = antes == "play" && r.estado != "play" && r.estado != "pause" && r.estado != "buffer" &&
+                    !propia && (dur == 0L || ultimaPos + 5000 >= dur)
+                if (terminoSola) {
+                    if (indice + 1 < pistas.size) tocarRoku(indice + 1) else _estado.value = _estado.value.copy(sonando = false)
+                }
+                antes = r.estado
+            }
+        }
+    }
+
+    private fun tocarRoku(i: Int) {
+        val t = roku ?: return
+        val p = pistas.getOrNull(i) ?: return
+        indice = i
+        ordenPropiaHasta = SystemClock.elapsedRealtime() + 5000
+        _estado.value = _estado.value.copy(cancionId = p.cancion.id, posicionMs = 0, duracionMs = p.cancion.duracionMs, conectando = true, sonando = true, medidoEn = SystemClock.elapsedRealtime())
+        alCambiarCancion?.invoke(p.cancion.id)
+        alcance.launch {
+            val ok = withContext(Dispatchers.IO) {
+                runCatching {
+                    val url = urlDe(p) ?: return@runCatching false
+                    Roku.tocar(t, url, mimeDe(p), p.cancion.titulo, p.cancion.artista, portadaDe(p.cancion))
+                }.getOrDefault(false)
+            }
+            if (!ok) {
+                _estado.value = _estado.value.copy(conectando = false, sonando = false)
+                _aviso.value = "La tele Roku no aceptó «${p.cancion.titulo}». Revisa en la Roku: Configuración → Sistema → Configuración avanzada → Control por apps móviles → Acceso a la red: Predeterminado."
+            }
+        }
+    }
+
     // ───────────────────────── controles ─────────────────────────
 
     /** Posición calculada al momento (entre una medición y otra avanza sola). */
@@ -510,6 +586,11 @@ object Transmision {
                 _estado.value = e.copy(sonando = !e.sonando, posicionMs = posicionAhora(), medidoEn = SystemClock.elapsedRealtime())
                 alcance.launch(Dispatchers.IO) { runCatching { if (e.sonando) Dlna.pausa(t) else Dlna.play(t) } }
             }
+            Tipo.ROKU -> roku?.let { t ->
+                _estado.value = e.copy(sonando = !e.sonando, posicionMs = posicionAhora(), medidoEn = SystemClock.elapsedRealtime())
+                ordenPropiaHasta = SystemClock.elapsedRealtime() + 2500
+                alcance.launch(Dispatchers.IO) { runCatching { Roku.playPausa(t) } }
+            }
             null -> {}
         }
     }
@@ -521,6 +602,7 @@ object Transmision {
         when (_estado.value.aparato?.tipo) {
             Tipo.GOOGLE -> sesion?.remoteMediaClient?.queueNext(null)
             Tipo.TELE -> if (indice + 1 < pistas.size) tocarTele(indice + 1, 0)
+            Tipo.ROKU -> if (indice + 1 < pistas.size) tocarRoku(indice + 1)
             null -> {}
         }
     }
@@ -531,17 +613,23 @@ object Transmision {
         when (_estado.value.aparato?.tipo) {
             Tipo.GOOGLE -> sesion?.remoteMediaClient?.queuePrev(null)
             Tipo.TELE -> tocarTele((indice - 1).coerceAtLeast(0), 0)
+            Tipo.ROKU -> tocarRoku((indice - 1).coerceAtLeast(0))
             null -> {}
         }
     }
 
     fun irA(ms: Long) {
         val e = _estado.value
+        if (e.aparato?.tipo == Tipo.ROKU) {
+            // la Roku no deja brincar a un segundo exacto: solo volver a empezar la canción
+            if (ms < 1500) tocarRoku(indice) else _aviso.value = "En las teles Roku no se puede adelantar a un segundo exacto; sí puedes cambiar de canción."
+            return
+        }
         _estado.value = e.copy(posicionMs = ms, medidoEn = SystemClock.elapsedRealtime())
         when (e.aparato?.tipo) {
             Tipo.GOOGLE -> sesion?.remoteMediaClient?.seek(MediaSeekOptions.Builder().setPosition(ms).build())
             Tipo.TELE -> tele?.let { t -> alcance.launch(Dispatchers.IO) { runCatching { Dlna.irA(t, ms) } } }
-            null -> {}
+            else -> {}
         }
     }
 
@@ -558,27 +646,62 @@ object Transmision {
                 else { pistas = pistas.drop(i); indice = 0; posInicial = 0; sesion?.let(::cargarGoogle) }
             }
             Tipo.TELE -> tocarTele(i, 0)
+            Tipo.ROKU -> tocarRoku(i)
             null -> {}
         }
     }
 
+    /** Volumen que tú escoges (0 a 1). */
     fun ponerVolumen(v: Float) {
         val x = v.coerceIn(0f, 1f)
+        if (atenuacion < 1f) { volUsuario = x; enviarVolumen(x * atenuacion) } else enviarVolumen(x)
+    }
+
+    private fun enviarVolumen(x: Float) {
         _estado.value = _estado.value.copy(volumen = x)
         when (_estado.value.aparato?.tipo) {
             Tipo.GOOGLE -> runCatching { sesion?.volume = x.toDouble() }
             Tipo.TELE -> tele?.let { t -> alcance.launch(Dispatchers.IO) { runCatching { Dlna.ponerVolumen(t, (x * 100).toInt()) } } }
-            null -> {}
+            else -> {}
         }
     }
 
     fun subirVolumen(paso: Float) {
-        val v = _estado.value.volumen.takeIf { it >= 0f } ?: .5f
+        if (_estado.value.aparato?.tipo == Tipo.ROKU) {
+            roku?.let { t -> alcance.launch(Dispatchers.IO) { repeat(2) { runCatching { Roku.volumen(t, paso > 0) } } } }
+            return
+        }
+        val v = (if (atenuacion < 1f && volUsuario >= 0f) volUsuario else _estado.value.volumen).takeIf { it >= 0f } ?: .5f
         ponerVolumen(v + paso)
+    }
+
+    // ───────── temporizador para dormir: el volumen del aparato baja poco a poco ─────────
+    private var volUsuario = -1f
+    private var atenuacion = 1f
+    private var ultimoEnvioVol = 0L
+
+    /**
+     * Baja (o regresa) el volumen del aparato: [f] = 1 es tu volumen normal, 0 es silencio.
+     * Se manda cuando el cambio se nota y como mucho 2–3 veces por segundo (para no saturar al aparato).
+     * Las teles Roku no dejan poner un volumen exacto: ahí solo se pausa al final.
+     */
+    fun atenuar(f: Float) {
+        if (!activa || _estado.value.aparato?.tipo == Tipo.ROKU) return
+        val x = f.coerceIn(0f, 1f)
+        if (x >= 1f) {
+            if (atenuacion < 1f) { val base = volUsuario; atenuacion = 1f; volUsuario = -1f; if (base >= 0f) enviarVolumen(base) }
+            return
+        }
+        if (volUsuario < 0f) volUsuario = _estado.value.volumen.takeIf { it >= 0f } ?: return
+        val ahora = SystemClock.elapsedRealtime()
+        if (kotlin.math.abs(x - atenuacion) < .01f || (ahora - ultimoEnvioVol < 350 && x > 0f)) return
+        atenuacion = x; ultimoEnvioVol = ahora
+        enviarVolumen(volUsuario * x)
     }
 
     // ───────────────────────── solo para las fotos de prueba ─────────────────────────
     internal fun demo(aparatos: List<Aparato>, estado: Estado, buscando: Boolean = false) {
         _aparatos.value = aparatos; _estado.value = estado; _buscando.value = buscando
+        volUsuario = -1f; atenuacion = 1f; ultimoEnvioVol = 0L
     }
 }

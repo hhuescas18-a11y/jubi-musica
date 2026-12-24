@@ -32,7 +32,11 @@ object Dlna {
     private const val GRUPO = "239.255.255.250"
 
     /** Grita en tu Wi-Fi «¿quién puede tocar música?» y junta las respuestas durante [ms]. */
-    fun buscar(ms: Int = 3000, alEncontrar: (Tele) -> Unit) {
+    fun buscar(ms: Int = 3000, alEncontrar: (Tele) -> Unit) =
+        ssdp("urn:schemas-upnp-org:device:MediaRenderer:1", ms) { loc -> describir(loc)?.let(alEncontrar) }
+
+    /** Pregunta en el Wi-Fi por un tipo de aparato [st] y avisa cada dirección nueva que responde. */
+    fun ssdp(st: String, ms: Int, alResponder: (String) -> Unit) {
         val vistos = HashSet<String>()
         runCatching {
             MulticastSocket(null).use { s ->
@@ -44,7 +48,7 @@ object Dlna {
                     "HOST: $GRUPO:1900\r\n" +
                     "MAN: \"ssdp:discover\"\r\n" +
                     "MX: 2\r\n" +
-                    "ST: urn:schemas-upnp-org:device:MediaRenderer:1\r\n\r\n").toByteArray()
+                    "ST: $st\r\n\r\n").toByteArray()
                 val destino = InetSocketAddress(InetAddress.getByName(GRUPO), 1900)
                 val fin = System.currentTimeMillis() + ms
                 var enviado = 0L
@@ -57,7 +61,7 @@ object Dlna {
                     if (!(p.address.isSiteLocalAddress || p.address.isLinkLocalAddress)) continue
                     val loc = ubicacion(String(p.data, 0, p.length, Charsets.ISO_8859_1)) ?: continue
                     if (!vistos.add(loc)) continue
-                    describir(loc)?.let(alEncontrar)
+                    alResponder(loc)
                 }
             }
         }
