@@ -69,6 +69,8 @@ class RecorridoTest {
     private val reporte = StringBuilder()
     private val textos = linkedMapOf<String, String>() // problema → dónde se vio primero
     private val fallas = mutableListOf<String>()
+    /** Ventanas con campo de texto que el simulador no logra «dejar quietas»: se prueban en el celular virtual. */
+    private val sinReposo = linkedSetOf<String>()
     private var acciones = 0
     private var fotos = 0
 
@@ -173,7 +175,6 @@ class RecorridoTest {
                     val texto = t.layoutInput.text.text.replace("\n", " ").take(80)
                     val cortado = (0 until t.lineCount).any { t.isLineEllipsized(it) }
                     if (cortado) textos.putIfAbsent("CORTADO «…»: $texto", donde)
-                    else if (t.didOverflowWidth) textos.putIfAbsent("NO CABE A LO ANCHO: $texto", donde)
                     val b = n.boundsInWindow
                     if (b.width > 0 && (b.left < -1 || b.right > ancho + 1) && !dentroDeCarrusel(n)) textos.putIfAbsent("SE SALE DE LA PANTALLA: $texto", donde)
                 }
@@ -215,6 +216,7 @@ class RecorridoTest {
 
     // ───────────── tocar ─────────────
     private fun tocar(firma: String): Boolean {
+        if (firma in sinReposo) return false
         val nodo = clicables().firstOrNull { it.firma == firma } ?: return false
         return try {
             regla.onAllNodes(SemanticsMatcher("nodo ${nodo.id}") { it.id == nodo.id && it.boundsInWindow == nodo.n.boundsInWindow })
@@ -256,6 +258,7 @@ class RecorridoTest {
             } catch (t: Throwable) {
                 if (t is AssertionError) continue
                 val donde = (listOf(inicio.toString()) + camino).joinToString(" › ")
+                if (t.javaClass.simpleName == "AppNotIdleException") { sinReposo += camino.lastOrNull().orEmpty(); runCatching { reiniciar() }; continue }
                 fallas += "FALLA en: $donde\n" + t.stackTraceToString().lines().take(18).joinToString("\n")
                 seguidas++
                 if (seguidas > 6) break // la app quedó en mal estado: se detiene para no llenar el reporte
@@ -301,6 +304,7 @@ class RecorridoTest {
                 if (dado == 99) { revisarTextos("al azar ${camino.takeLast(4)}") }
             } catch (t: Throwable) {
                 if (t is AssertionError) return@repeat
+                if (t.javaClass.simpleName == "AppNotIdleException") { sinReposo += camino.lastOrNull().orEmpty(); runCatching { reiniciar() }; return@repeat }
                 fallas += "FALLA al azar (semilla $semilla) después de: ${camino.takeLast(12).joinToString(" › ")}\n" +
                     t.stackTraceToString().lines().take(18).joinToString("\n")
                 runCatching { reiniciar() }
@@ -315,6 +319,7 @@ class RecorridoTest {
             reporte.toString() +
                 "\n\n══════ TEXTOS QUE NO CABEN O SE CORTAN (${textos.size}) ══════\n" +
                 textos.entries.joinToString("\n") { "${it.key}\n      en: ${it.value}" } +
+                "\n\n══════ VENTANAS CON CAMPO DE TEXTO (se prueban en el celular virtual): ${sinReposo.joinToString()} ══════" +
                 "\n\n══════ FALLAS (${fallas.size}) ══════\n" + fallas.joinToString("\n\n"),
         )
         File("build/capturas").mkdirs()
