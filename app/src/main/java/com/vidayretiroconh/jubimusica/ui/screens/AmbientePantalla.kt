@@ -183,8 +183,8 @@ fun PantallaAmbiente(vm: AppViewModel) {
             DeslizadorOro(visto.toFloat(), 0f..1439f) { v ->
                 paseo?.cancel(); verHora((v / 5f).roundToInt() * 5)
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                BotonBorde("Ver mi día en 12 segundos", Icons.Rounded.PlayArrow, Modifier.weight(1f)) {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                BotonBorde("Ver mi día en 12 segundos", Icons.Rounded.PlayArrow, Modifier.fillMaxWidth()) {
                     paseo?.cancel()
                     paseo = alcance.launch {
                         val inicio = Ambiente.minutoAhora()
@@ -192,7 +192,7 @@ fun PantallaAmbiente(vm: AppViewModel) {
                         verHora(null)
                     }
                 }
-                if (minutoVista != null) BotonBorde("Volver a ahora", Icons.Rounded.Schedule, Modifier.weight(1f)) {
+                if (minutoVista != null) BotonBorde("Volver a ahora", Icons.Rounded.Schedule, Modifier.fillMaxWidth()) {
                     paseo?.cancel(); verHora(null)
                 }
             }
@@ -471,7 +471,7 @@ private fun FilaMomento(emoji: String, titulo: String, desde: String?, p: Paleta
         Spacer(Modifier.width(10.dp))
         Column(Modifier.weight(1f)) {
             Text(titulo, fontSize = 13.sp, fontWeight = FontWeight.Bold, color = Color.White.copy(alpha = .85f))
-            Text("${p.emoji} ${p.nombre}", fontSize = 17.sp, fontWeight = FontWeight.ExtraBold, color = Color.White, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text("${p.emoji} ${p.nombre}", fontSize = 17.sp, lineHeight = 20.sp, fontWeight = FontWeight.ExtraBold, color = Color.White, maxLines = 3, overflow = TextOverflow.Ellipsis)
         }
         if (desde != null) {
             Box(

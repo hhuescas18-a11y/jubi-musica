@@ -43,6 +43,50 @@ object SeparadorVoz {
     fun borrar(ctx: Context, id: String) = archivo(ctx, id).delete()
     fun borrarTodo(ctx: Context) = carpeta(ctx).listFiles()?.forEach { it.delete() }
 
+    private fun opciones(xnn: Boolean): OrtSession.SessionOptions {
+        val nucleos = Runtime.getRuntime().availableProcessors()
+        val hilos = min(6, max(2, nucleos - 2))
+        return OrtSession.SessionOptions().apply {
+            setOptimizationLevel(OrtSession.SessionOptions.OptLevel.ALL_OPT)
+            runCatching { setMemoryPatternOptimization(true) }
+            if (xnn) { setIntraOpNumThreads(hilos); addXnnpack(mapOf("intra_op_num_threads" to hilos.toString())) }
+            else setIntraOpNumThreads(hilos)
+        }
+    }
+
+    /**
+     * La primera vez se mide cuál de los dos motores de la IA es más rápido en ESTE celular
+     * (el normal o el acelerado XNNPACK) y se recuerda. Así cada celular usa lo mejor que tiene.
+     */
+    private fun abrirMasRapida(ctx: Context, env: OrtEnvironment, ruta: File, avisar: () -> Unit): OrtSession? {
+        val sp = ctx.getSharedPreferences("karaoke_motor", Context.MODE_PRIVATE)
+        val guardado = sp.getString("motor", null)
+        if (guardado != null) {
+            return runCatching { env.createSession(ruta.absolutePath, opciones(guardado == "xnn")) }.getOrNull()
+                ?: runCatching { env.createSession(ruta.absolutePath, opciones(false)) }.getOrNull()
+        }
+        avisar()
+        val prueba = FloatArray(4 * Mdx.DIM_F * Mdx.DIM_T) { ((it * 7919) % 2001 - 1000) / 20000f }
+        fun medir(s: OrtSession): Long = runCatching {
+            val nombre = s.inputNames.first()
+            val forma = longArrayOf(1, 4, Mdx.DIM_F.toLong(), Mdx.DIM_T.toLong())
+            fun una() = OnnxTensor.createTensor(env, FloatBuffer.wrap(prueba), forma).use { t -> s.run(mapOf(nombre to t)).use { } }
+            una()   // calentar
+            val t0 = System.nanoTime(); una(); (System.nanoTime() - t0) / 1_000_000
+        }.getOrDefault(Long.MAX_VALUE)
+        // de uno en uno (para no tener dos modelos en memoria a la vez)
+        val normal = runCatching { env.createSession(ruta.absolutePath, opciones(false)) }.getOrNull() ?: return null
+        val tNormal = medir(normal)
+        normal.close()
+        val rapida = runCatching { env.createSession(ruta.absolutePath, opciones(true)) }.getOrNull()
+        val tRapida = rapida?.let { medir(it) } ?: Long.MAX_VALUE
+        android.util.Log.w("JUBI_AUTOPRUEBA", "motor IA: normal=$tNormal ms · acelerado=$tRapida ms por pedazo")
+        if (rapida != null && tRapida < tNormal * .92) { sp.edit().putString("motor", "xnn").apply(); return rapida }
+        rapida?.close()
+        sp.edit().putString("motor", "cpu").apply()
+        return runCatching { env.createSession(ruta.absolutePath, opciones(false)) }.getOrNull()
+    }
+
     /** El modelo va dentro de la app; la primera vez se copia a una carpeta privada para abrirlo sin gastar memoria. */
     private fun rutaModelo(ctx: Context): File? = runCatching {
         val destino = File(ctx.noBackupFilesDir, "voc_ft.onnx")
@@ -72,13 +116,7 @@ object SeparadorVoz {
         progreso("Despertando la inteligencia artificial", .08f)
         val ruta = rutaModelo(ctx) ?: return@withContext "Falta el modelo de voz dentro de la app."
         val env = OrtEnvironment.getEnvironment()
-        val nucleos = Runtime.getRuntime().availableProcessors()
-        val opciones = OrtSession.SessionOptions().apply {
-            setIntraOpNumThreads(min(6, max(2, nucleos - 2)))
-            setOptimizationLevel(OrtSession.SessionOptions.OptLevel.ALL_OPT)
-            runCatching { setMemoryPatternOptimization(true) }
-        }
-        val sesion = runCatching { env.createSession(ruta.absolutePath, opciones) }.getOrNull()
+        val sesion = abrirMasRapida(ctx, env, ruta) { progreso("Afinando la IA para tu celular (solo la primera vez)", .08f) }
             ?: return@withContext "No se pudo abrir el modelo de voz."
         val tmp = File(carpeta(ctx), "$id.tmp")
         val trabajo = coroutineContext.job

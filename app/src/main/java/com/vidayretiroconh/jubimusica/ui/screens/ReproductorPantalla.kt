@@ -1584,7 +1584,7 @@ private fun TarjetaMosaico(m: Mosaico, modifier: Modifier, onClick: () -> Unit) 
             contentAlignment = Alignment.Center,
         ) { Icon(m.icono, null, tint = if (m.activo) Jc.sobre(Jc.Oro) else Jc.Oro, modifier = Modifier.size(24.dp)) }
         Spacer(Modifier.height(10.dp))
-        Text(m.titulo, fontSize = 16.sp, fontWeight = FontWeight.Bold, color = Jc.Texto, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(m.titulo, fontSize = 16.sp, lineHeight = 19.sp, fontWeight = FontWeight.Bold, color = Jc.Texto, maxLines = 2, overflow = TextOverflow.Ellipsis)
         Text(m.estado, fontSize = 12.sp, lineHeight = 15.sp, color = if (m.activo) Jc.OroClaro else Jc.TextoSuave, maxLines = 2, overflow = TextOverflow.Ellipsis)
     }
 }

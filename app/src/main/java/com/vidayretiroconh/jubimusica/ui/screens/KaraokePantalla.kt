@@ -117,7 +117,7 @@ fun HojaKaraoke(vm: AppViewModel, c: Cancion, a: Ajustes) {
                         Spacer(Modifier.height(10.dp))
                         Text("Separa la voz de la música", fontFamily = Titulos, fontSize = 20.sp, fontWeight = FontWeight.SemiBold, color = Jc.Texto, textAlign = TextAlign.Center)
                         Text(
-                            "Tu celular, con inteligencia artificial y sin internet, separa la voz del cantante de los instrumentos. Se hace una sola vez por canción y tarda más o menos medio minuto.",
+                            "Tu celular, con inteligencia artificial y sin internet, separa la voz del cantante de los instrumentos. Se hace una sola vez por canción (unos minutos, según la canción y tu celular) y queda lista para siempre.",
                             fontSize = 14.sp, lineHeight = 20.sp, color = Jc.TextoSuave, textAlign = TextAlign.Center,
                         )
                         Spacer(Modifier.height(14.dp))

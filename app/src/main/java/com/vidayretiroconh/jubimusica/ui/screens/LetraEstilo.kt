@@ -149,7 +149,7 @@ fun estiloLetraDe(a: Ajustes, traduccion: List<String>?): EstiloLetra = EstiloLe
     fuerza = a.resalteFuerza,
     traduccion = traduccion,
     modo = a.modoTraduccion,
-    peso = FontWeight(a.grosorLetra.coerceIn(300, 900)),
+    peso = FontWeight(a.grosorLetra.coerceIn(300, 800)),   // las fuentes llegan hasta 800 (extra gruesa)
     contorno = a.contornoLetra,
     colorContorno = Color(a.colorContorno),
     sombra = a.sombraLetra,
@@ -287,8 +287,8 @@ fun PanelEstiloLetra(a: Ajustes, vm: AppViewModel) {
         }
     }
     Spacer(Modifier.height(10.dp))
-    TituloHoja("Grosor de la letra: " + when { a.grosorLetra <= 450 -> "normal"; a.grosorLetra <= 650 -> "seminegrita"; a.grosorLetra <= 750 -> "negrita"; a.grosorLetra <= 850 -> "gruesa"; else -> "extra gruesa" })
-    DeslizadorOro(a.grosorLetra.toFloat(), 400f..900f, pasos = 5) { v -> vm.cambiarAjustes { it.copy(grosorLetra = v.roundToInt()) } }
+    TituloHoja("Grosor de la letra: " + when { a.grosorLetra <= 450 -> "normal"; a.grosorLetra <= 550 -> "media"; a.grosorLetra <= 650 -> "seminegrita"; a.grosorLetra <= 750 -> "negrita"; else -> "extra gruesa" })
+    DeslizadorOro(a.grosorLetra.toFloat(), 400f..800f, pasos = 4) { v -> vm.cambiarAjustes { it.copy(grosorLetra = v.roundToInt()) } }
     Spacer(Modifier.height(10.dp))
     TituloHoja("Color de la línea que se canta")
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
