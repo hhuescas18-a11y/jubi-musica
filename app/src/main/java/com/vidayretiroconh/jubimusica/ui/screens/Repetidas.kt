@@ -95,7 +95,7 @@ private suspend fun leerInfo(ctx: Context, uri: Uri, nombre: String): InfoArchiv
 }
 
 /** Un lado de la comparación. */
-private class Lado(val etiqueta: String, val titulo: String, val artista: String, val archivo: String, val uri: Uri)
+private class LadoComparar(val etiqueta: String, val titulo: String, val artista: String, val archivo: String, val uri: Uri)
 
 /**
  * Ventanas de repetidas: una canción nueva que suena igual a otra que ya tienes,
@@ -114,8 +114,8 @@ fun VentanasRepetidas(vm: AppViewModel) {
             titulo = "Esta canción ya la tienes",
             subtitulo = "Suenan igual en un ${(d.parecido * 100).roundToInt()} % aunque se llamen distinto. Escúchalas y decide.",
             cuenta = if (dudosas.size > 1) "1 de ${dudosas.size}" else null,
-            a = Lado("La que ya tienes", vieja.titulo, vieja.artista, vieja.nombreArchivo, Uri.parse(vieja.mediaUri)),
-            b = Lado("La nueva", d.titulo, d.artista, d.nombreArchivo, Uri.parse(d.uri)),
+            a = LadoComparar("La que ya tienes", vieja.titulo, vieja.artista, vieja.nombreArchivo, Uri.parse(vieja.mediaUri)),
+            b = LadoComparar("La nueva", d.titulo, d.artista, d.nombreArchivo, Uri.parse(d.uri)),
             desfaseMs = d.desfaseMs,
             opciones = listOf(
                 Triple("Quedarme con la nueva", "Borro la que tenía. Tus carpetas, letra y estadísticas pasan a la nueva.", "nueva"),
@@ -132,8 +132,8 @@ fun VentanasRepetidas(vm: AppViewModel) {
         titulo = "Estas dos son la misma canción",
         subtitulo = "Suenan igual en un ${(p.third.parecido * 100).roundToInt()} %. Escúchalas y quédate con la mejor.",
         cuenta = if (parejas.size > 1) "1 de ${parejas.size}" else null,
-        a = Lado("Primera", ca.titulo, ca.artista, ca.nombreArchivo, Uri.parse(ca.mediaUri)),
-        b = Lado("Segunda", cb.titulo, cb.artista, cb.nombreArchivo, Uri.parse(cb.mediaUri)),
+        a = LadoComparar("Primera", ca.titulo, ca.artista, ca.nombreArchivo, Uri.parse(ca.mediaUri)),
+        b = LadoComparar("Segunda", cb.titulo, cb.artista, cb.nombreArchivo, Uri.parse(cb.mediaUri)),
         desfaseMs = p.third.desfaseMs,
         opciones = listOf(
             Triple("Borrar la segunda", "«${cb.titulo}» se borra de tu app.", "b"),
@@ -145,7 +145,7 @@ fun VentanasRepetidas(vm: AppViewModel) {
 
 @Composable
 private fun Comparador(
-    titulo: String, subtitulo: String, cuenta: String?, a: Lado, b: Lado, desfaseMs: Long,
+    titulo: String, subtitulo: String, cuenta: String?, a: LadoComparar, b: LadoComparar, desfaseMs: Long,
     opciones: List<Triple<String, String, String>>, alElegir: (String) -> Unit,
 ) {
     val ctx = LocalContext.current
