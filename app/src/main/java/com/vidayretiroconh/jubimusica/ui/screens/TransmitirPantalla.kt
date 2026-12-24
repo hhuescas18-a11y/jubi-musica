@@ -262,7 +262,7 @@ private fun FilaAparato(emoji: String, nombre: String, detalle: String, marca: S
                         modifier = Modifier.clip(RoundedCornerShape(50)).border(1.dp, Jc.Oro.copy(alpha = .6f), RoundedCornerShape(50)).padding(horizontal = 7.dp, vertical = 1.dp))
                     Spacer(Modifier.width(6.dp))
                 }
-                Text(detalle, fontSize = 13.sp, color = Jc.TextoSuave, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Text(detalle, fontSize = 13.sp, lineHeight = 17.sp, color = Jc.TextoSuave, maxLines = 4, overflow = TextOverflow.Ellipsis)
             }
         }
         when {
