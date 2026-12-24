@@ -106,7 +106,7 @@ jobs:
           # el recorrido completo del robot tarda: solo corre cuando el cambio lo pide con [auditoria]
           EXTRA=""
           case "$MENSAJE" in *"[auditoria]"*) EXTRA="--tests *RecorridoTest*";; esac
-          gradle --no-daemon testDebugUnitTest --tests '*CapturasTest*' --tests '*SeparadorTest*' --tests '*SonidoTest*' $EXTRA > /tmp/pruebas.txt 2>&1 || true
+          gradle --no-daemon testDebugUnitTest --tests '*CapturasTest*' --tests '*SeparadorTest*' --tests '*SonidoTest*' --tests '*AfinadorTest*' $EXTRA > /tmp/pruebas.txt 2>&1 || true
 
       - name: Subir fotos y registros a la rama capturas-${{ github.ref_name }}
         if: always() && github.ref_name != 'main'
