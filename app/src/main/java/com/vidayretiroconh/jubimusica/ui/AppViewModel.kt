@@ -552,7 +552,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     fun reconstruir() = viewModelScope.launch(seguro) {
         biblio.reconstruir()
-        aviso("Biblioteca revisada: ${biblio.estado.value.canciones.size} canciones.")
+        aviso("Biblioteca revisada: " + com.vidayretiroconh.jubimusica.data.plural(biblio.estado.value.canciones.size, "canción", "canciones") + ".")
     }
 
     // ───────────── agregar canciones ─────────────

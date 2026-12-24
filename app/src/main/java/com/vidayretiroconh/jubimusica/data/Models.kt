@@ -194,3 +194,7 @@ val EmojisCarpeta: List<String> = listOf(
 
 internal fun JSONObject.optStringONull(key: String): String? =
     if (isNull(key) || !has(key)) null else optString(key).takeIf { it.isNotBlank() }
+
+
+/** «1 canción», «2 canciones»: el número con la palabra bien escrita. */
+fun plural(n: Int, singular: String, varios: String) = "$n ${if (n == 1) singular else varios}"

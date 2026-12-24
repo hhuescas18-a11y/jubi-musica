@@ -115,7 +115,7 @@ object CalculoResumen {
     fun equivalencias(totalMs: Long, top: Cancion?): List<String> {
         val min = totalMs / 60_000.0
         val r = mutableListOf<String>()
-        if (top != null && top.duracionMs > 0) r += "Como escuchar «${top.titulo}» ${(totalMs / top.duracionMs).coerceAtLeast(1)} veces seguidas"
+        if (top != null && top.duracionMs > 0) r += "Como escuchar «${top.titulo}» " + plural((totalMs / top.duracionMs).coerceAtLeast(1).toInt(), "vez", "veces seguidas")
         if (min >= 420) r += "${"%.1f".format(min / 420)} viajes en camión de Guadalajara a la Ciudad de México"
         if (min >= 120) r += "${(min / 120).toInt()} películas completas"
         if (min >= 90) r += "${(min / 90).toInt()} partidos de futbol"

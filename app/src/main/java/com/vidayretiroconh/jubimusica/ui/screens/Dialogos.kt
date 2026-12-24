@@ -1,5 +1,6 @@
 package com.vidayretiroconh.jubimusica.ui.screens
 
+import com.vidayretiroconh.jubimusica.data.plural
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -188,7 +189,7 @@ fun DialogoElegirCarpeta(
                         Spacer(Modifier.width(12.dp))
                         Column {
                             Text(c.nombre, fontSize = 19.sp, fontWeight = FontWeight.Bold, color = Color.White)
-                            Text("${c.canciones.size} canciones", fontSize = 14.sp, color = Jc.Texto.copy(alpha = .8f))
+                            Text(plural(c.canciones.size, "canción", "canciones"), fontSize = 14.sp, color = Jc.Texto.copy(alpha = .8f))
                         }
                     }
                 }

@@ -1,5 +1,6 @@
 package com.vidayretiroconh.jubimusica.ui.screens
 
+import com.vidayretiroconh.jubimusica.data.plural
 import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
@@ -163,7 +164,7 @@ fun PantallaResumen(vm: AppViewModel) {
                         ) {
                             Text("Escuchaste ${nombrePeriodo(periodo)}", fontSize = 15.sp, color = Color.White.copy(alpha = .85f))
                             Text(CalculoResumen.texto(res.totalMs), fontFamily = Titulos, fontSize = 48.sp, fontWeight = FontWeight.Bold, color = Color.White)
-                            Text("${res.distintas} canciones distintas · música ${res.diasEscuchados} de ${res.diasDelPeriodo} días", fontSize = 14.sp, color = Color.White.copy(alpha = .85f))
+                            Text(plural(res.distintas, "canción", "canciones distintas") + " · música " + "${res.diasEscuchados} de ${res.diasDelPeriodo} días", fontSize = 14.sp, color = Color.White.copy(alpha = .85f))
                             res.canciones.firstOrNull()?.let { t ->
                                 Spacer(Modifier.height(16.dp))
                                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -243,7 +244,7 @@ fun PantallaResumen(vm: AppViewModel) {
                                     Spacer(Modifier.width(12.dp))
                                     Text(
                                         "El $fecha escuchaste «${c.titulo}» ${CalculoResumen.texto(ms)}" +
-                                            (if (c.duracionMs > 0) ", como ${(ms / c.duracionMs).coerceAtLeast(1)} veces seguidas." else "."),
+                                            (if (c.duracionMs > 0) ", como " + plural((ms / c.duracionMs).coerceAtLeast(1).toInt(), "vez", "veces seguidas") + "." else "."),
                                         fontSize = 15.sp, lineHeight = 21.sp, color = Jc.Texto, modifier = Modifier.weight(1f),
                                     )
                                 }
@@ -407,7 +408,7 @@ private fun Historias(r: Resumen, periodo: Periodo, vm: AppViewModel, a: com.vid
         r.artistas.firstOrNull()?.let { add("Tu artista" to it.nombre) }
         r.obsesion?.let { add("Tu obsesión" to "«${it.first.titulo}», ${CalculoResumen.texto(it.third)} en un solo día") }
         add("Tu hora" to horaBonita(r.horaFavorita) + " " + personalidad(r.horaFavorita).second)
-        add("Tu mejor racha" to "${r.mejorRacha} días seguidos")
+        add("Tu mejor racha" to plural(r.mejorRacha, "día", "días seguidos"))
         add("Gracias por tanta música" to "Jubi te acompaña 🎶")
     }
     var i by remember { mutableIntStateOf(0) }

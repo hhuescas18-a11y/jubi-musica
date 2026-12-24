@@ -1,5 +1,6 @@
 package com.vidayretiroconh.jubimusica.ui.screens
 
+import com.vidayretiroconh.jubimusica.data.plural
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
@@ -273,7 +274,7 @@ fun PantallaAjustes(vm: AppViewModel) {
             val ruta = a.raiz?.let { runCatching { URLDecoder.decode(it.substringAfterLast("/tree/"), "UTF-8") }.getOrNull() }
                 ?.replace("primary:", "Almacenamiento interno / ") ?: "Sin elegir"
             Text(ruta, fontSize = 15.sp, color = Jc.Texto)
-            Text("${e.canciones.size} canciones · ${e.carpetas.size} carpetas", fontSize = 13.sp, color = Jc.TextoSuave)
+            Text(plural(e.canciones.size, "canción", "canciones") + " · " + plural(e.carpetas.size, "carpeta", "carpetas"), fontSize = 13.sp, color = Jc.TextoSuave)
             Spacer(Modifier.height(12.dp))
             BotonBorde("Revisar mi carpeta otra vez", Icons.Rounded.Refresh, Modifier.fillMaxWidth()) { vm.reconstruir() }
             Spacer(Modifier.height(10.dp))
