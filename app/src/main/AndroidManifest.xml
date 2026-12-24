@@ -113,6 +113,12 @@
                 android:resource="@xml/widget_info" />
         </receiver>
 
+        <!-- Mantiene viva la conexión mientras la música suena en la tele (con su notificación) -->
+        <service
+            android:name=".playback.ServicioTele"
+            android:exported="false"
+            android:foregroundServiceType="mediaPlayback" />
+
         <service
             android:name=".playback.PlaybackService"
             android:exported="true"

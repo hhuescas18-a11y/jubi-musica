@@ -57,6 +57,7 @@ object Versiones {
                 "La app encuentra sola los aparatos de la casa donde estés y te los muestra con su nombre. Escoges uno y listo.",
                 "Tu celular se vuelve el control: pausa, adelanta, cambia de canción y ve la letra; los botones de volumen del celular le suben o bajan a la tele.",
                 "Con el karaoke prendido, a la tele le llega la canción sin la voz. Los videos musicales se ven en la tele.",
+                "Sigue sonando aunque apagues la pantalla o cambies de app, con una notificación para pausar, cambiar de canción o regresar la música al celular. Los botones del widget y de tus audífonos también le mandan la orden a la tele.",
                 "Seguridad: solo los aparatos de tu Wi-Fi pueden pedir la música, con una llave secreta para cada canción, y todo se apaga al regresar la música al celular.",
             ),
         ),

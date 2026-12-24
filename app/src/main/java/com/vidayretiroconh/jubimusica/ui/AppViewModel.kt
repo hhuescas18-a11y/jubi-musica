@@ -219,13 +219,6 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     private var idSonando: String? = null
     private val oyente = object : Player.Listener {
         override fun onEvents(player: Player, events: Player.Events) = refrescar()
-        override fun onIsPlayingChanged(isPlaying: Boolean) {
-            // mientras suena en la tele, el celular no toca: el botón de la notificación o del widget manda a la tele
-            if (isPlaying && Transmision.activa && !espejo) {
-                player.pause()
-                if (!Transmision.estado.value.sonando) Transmision.playPausa()
-            }
-        }
         override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
             val id = mediaItem?.mediaId ?: return
             if (Transmision.activa && !espejo && reason == Player.MEDIA_ITEM_TRANSITION_REASON_SEEK) Transmision.saltarA(id)
@@ -586,7 +579,9 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     val aparatos: StateFlow<List<Transmision.Aparato>> = Transmision.aparatos
     val buscandoAparatos: StateFlow<Boolean> = Transmision.buscando
     /** true mientras la app mueve el reproductor del celular solo para seguir a la tele (no es una orden tuya). */
-    @Volatile private var espejo = false
+    private var espejo: Boolean
+        get() = Reproductor.moviendoParaTele
+        set(v) { Reproductor.moviendoParaTele = v }
 
     private fun conectarTransmision() {
         Transmision.alCambiarCancion = { id -> viewModelScope.launch(seguro) { espejar(id) } }

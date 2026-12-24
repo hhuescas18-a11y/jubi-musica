@@ -6,8 +6,6 @@ import com.google.android.gms.cast.framework.CastOptions
 import com.google.android.gms.cast.framework.OptionsProvider
 import com.google.android.gms.cast.framework.SessionProvider
 import com.google.android.gms.cast.framework.media.CastMediaOptions
-import com.google.android.gms.cast.framework.media.NotificationOptions
-import com.vidayretiroconh.jubimusica.MainActivity
 
 /**
  * Cómo se conecta la app con los aparatos de Google (Nest Hub, bocinas Nest, Chromecast, Google TV).
@@ -15,12 +13,9 @@ import com.vidayretiroconh.jubimusica.MainActivity
  */
 class OpcionesCast : OptionsProvider {
     override fun getCastOptions(context: Context): CastOptions {
-        val aviso = NotificationOptions.Builder()
-            .setTargetActivityClassName(MainActivity::class.java.name)
-            .build()
+        // la notificación con los controles la pone la app (ServicioTele), para que no salgan dos
         val medios = CastMediaOptions.Builder()
-            .setNotificationOptions(aviso)
-            .setExpandedControllerActivityClassName(MainActivity::class.java.name)
+            .setNotificationOptions(null)
             .build()
         return CastOptions.Builder()
             .setReceiverApplicationId(CastMediaControlIntent.DEFAULT_MEDIA_RECEIVER_APPLICATION_ID)

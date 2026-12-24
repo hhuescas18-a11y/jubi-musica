@@ -34,7 +34,7 @@ class PlaybackService : MediaSessionService() {
         p.addListener(oyente)
         reloj = alcance.launch {
             while (true) {
-                if (p.isPlaying && Widgets.hay(this@PlaybackService)) Widgets.latido(this@PlaybackService)
+                if ((p.isPlaying || Transmision.estado.value.sonando) && Widgets.hay(this@PlaybackService)) Widgets.latido(this@PlaybackService)
                 delay(1000)
             }
         }

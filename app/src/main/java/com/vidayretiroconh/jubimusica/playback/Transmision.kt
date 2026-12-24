@@ -201,6 +201,18 @@ object Transmision {
             Tipo.GOOGLE -> conectarGoogle(a)
             Tipo.TELE -> conectarTele(a)
         }
+        // mantiene vivo el celular (pantalla apagada) para que la tele pueda pedir cada canción
+        if (activa) ServicioTele.iniciar(app)
+    }
+
+    /** La canción que está sonando en el aparato. */
+    fun pistaActual(): Cancion? = _estado.value.cancionId?.let { id -> pistas.firstOrNull { it.cancion.id == id }?.cancion }
+
+    /** Desde la notificación: corta y avisa a la app para que el celular quede en el mismo lugar. */
+    fun regresarAlCelular() {
+        if (!activa) return
+        val (id, pos) = desconectar()
+        alTerminar?.invoke(id, pos)
     }
 
     /** Vuelve a mandar la lista (por ejemplo, al prender o apagar el karaoke). */
@@ -249,6 +261,8 @@ object Transmision {
     private fun urlDe(p: Pista): String? = urls.getOrPut(p.cancion.id) {
         val c = p.cancion
         val wav = p.karaokeWav?.takeIf { it.exists() && !c.esVideo }
+        // la versión sin voz se prepara de una vez en segundo plano, para que la tele no espere
+        if (wav != null) alcance.launch(Dispatchers.IO) { runCatching { soloMusica(wav, c.id) } }
         val e = if (wav != null) ServidorLocal.Entrada("audio/wav") { ServidorLocal.deArchivo(soloMusica(wav, c.id))() }
         else ServidorLocal.Entrada(ServidorLocal.mimeDe(c.nombreArchivo, c.esVideo), ServidorLocal.deUri(app, c.mediaUri))
         ServidorLocal.publicar(if (wav != null) "${c.id}.wav" else c.nombreArchivo, e) ?: return null
@@ -268,9 +282,11 @@ object Transmision {
      * El karaoke se guarda con 4 canales (voz y música separadas). La tele necesita 2:
      * se sacan solo los de la música (sin la voz). Se hace una vez y se borra al terminar.
      */
+    @Synchronized
     fun soloMusica(wav4: File, id: String, destino: File? = null): File {
-        val sal = destino ?: File(File(app.cacheDir, "tele").apply { mkdirs() }, "$id.wav")
-        if (sal.exists() && sal.length() > 44) return sal
+        val listo = destino ?: File(File(app.cacheDir, "tele").apply { mkdirs() }, "$id.wav")
+        if (listo.exists() && listo.length() > 44) return listo
+        val sal = File(listo.parentFile, listo.name + ".tmp")
         DataInputStream(BufferedInputStream(FileInputStream(wav4), 1 shl 16)).use { ent ->
             fun le32(): Int { val b = ByteArray(4); ent.readFully(b); return ByteBuffer.wrap(b).order(ByteOrder.LITTLE_ENDIAN).int }
             fun le16(): Int { val b = ByteArray(2); ent.readFully(b); return ByteBuffer.wrap(b).order(ByteOrder.LITTLE_ENDIAN).short.toInt() and 0xFFFF }
@@ -310,7 +326,8 @@ object Transmision {
                 }
             }
         }
-        return sal
+        sal.renameTo(listo)
+        return listo
     }
 
     // ───────────────────────── aparatos de Google ─────────────────────────
@@ -363,6 +380,7 @@ object Transmision {
     @Suppress("DEPRECATION")
     private fun cargarGoogle(s: CastSession) {
         val rmc = s.remoteMediaClient ?: return cortado("El aparato no aceptó la música.")
+        rmc.unregisterCallback(oyenteRemoto)
         rmc.registerCallback(oyenteRemoto)
         val primeras = pistas.take(LOTE).mapNotNull(::item)
         if (primeras.isEmpty()) return cortado("No pude preparar la canción para mandarla.")

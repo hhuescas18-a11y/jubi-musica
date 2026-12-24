@@ -152,14 +152,14 @@ class TransmisionTest {
     @Test fun karaoke_sin_voz_para_la_tele() {
         // WAV de 4 canales: voz izq, voz der, música izq, música der
         val n = 5000
-        val f = File.createTempFile("k4", ".wav")
+        val f = File.createTempFile("karaoke4", ".wav")
         val datos = ByteBuffer.allocate(n * 8).order(ByteOrder.LITTLE_ENDIAN)
         for (i in 0 until n) { datos.putShort(1000); datos.putShort(2000); datos.putShort((i % 3000).toShort()); datos.putShort((-(i % 3000)).toShort()) }
         val h = ByteBuffer.allocate(44).order(ByteOrder.LITTLE_ENDIAN)
         h.put("RIFF".toByteArray()).putInt(36 + n * 8).put("WAVE".toByteArray()).put("fmt ".toByteArray()).putInt(16).putShort(1).putShort(4)
             .putInt(44100).putInt(44100 * 8).putShort(8).putShort(16).put("data".toByteArray()).putInt(n * 8)
         f.writeBytes(h.array() + datos.array())
-        val sal = File.createTempFile("k2", ".wav").also { it.delete() }
+        val sal = File.createTempFile("karaoke2", ".wav").also { it.delete() }
         Transmision.soloMusica(f, "x", sal)
         val b = ByteBuffer.wrap(sal.readBytes()).order(ByteOrder.LITTLE_ENDIAN)
         assertEquals(44 + n * 4, sal.length().toInt())

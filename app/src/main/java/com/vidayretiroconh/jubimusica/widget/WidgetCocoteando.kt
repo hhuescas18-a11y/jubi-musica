@@ -94,6 +94,12 @@ object Widgets {
     /** Los botones del widget mandan la orden por la sesión de música (así arranca bien aunque la app esté cerrada). */
     fun mandar(ctx: Context, accion: String, pendiente: android.content.BroadcastReceiver.PendingResult) {
         val app = ctx.applicationContext
+        val tv = com.vidayretiroconh.jubimusica.playback.Transmision
+        if (tv.activa) {
+            // suena en la tele: los botones del widget le mandan la orden a la tele
+            when (accion) { TOCAR -> tv.playPausa(); SIGUIENTE -> tv.siguiente(); ANTERIOR -> tv.anterior() }
+            actualizar(app); pendiente.finish(); return
+        }
         val p = Reproductor.siExiste()
         if (p == null || p.mediaItemCount == 0) {
             // no hay nada cargado: se abre la app
@@ -198,20 +204,22 @@ object Widgets {
                 if (letraId == id) { letra = l; latido(app) }
             }
         }
-        val pos = p?.currentPosition ?: 0L
+        val tv = com.vidayretiroconh.jubimusica.playback.Transmision
+        val enTele = tv.activa
+        val pos = if (enTele) tv.posicionAhora() else p?.currentPosition ?: 0L
         val l = letra
         var linea = -1
         if (l != null && l.sincronizada) for (i in l.lineas.indices) { if (l.lineas[i].tiempoMs <= pos + 150) linea = i else break }
         val txt = if (l == null) "" else if (!l.sincronizada) "" else l.lineas.getOrNull(linea)?.texto?.ifBlank { "♪" } ?: "♪"
         val sig = l?.takeIf { it.sincronizada }?.lineas?.getOrNull(linea + 1)?.texto ?: ""
-        val dur = p?.duration ?: 0L
+        val dur = if (enTele) tv.estado.value.duracionMs else p?.duration ?: 0L
         val prog = if (dur > 0) (pos * 1000 / dur).toInt().coerceIn(0, 1000) else 0
         val hora = if (dur > 0) "%d:%02d / %d:%02d".format(pos / 60000, pos / 1000 % 60, dur / 60000, dur / 1000 % 60) else ""
         val carpetas = ja?.biblioteca?.estado?.value?.carpetas?.sortedBy { it.orden }?.take(3)?.map { Triple(it.id, "${it.emoji} ${it.nombre}", it.color) } ?: emptyList()
         return Datos(
             titulo = md.title?.toString() ?: c?.titulo ?: "Cocoteando ATM",
             artista = md.artist?.toString() ?: c?.artista ?: if (item == null) "Toca para abrir tu música" else "",
-            sonando = p?.isPlaying == true, hay = item != null,
+            sonando = if (enTele) tv.estado.value.sonando else p?.isPlaying == true, hay = item != null,
             textoLinea = txt, textoSiguiente = sig, linea = linea, progreso = prog, hora = hora,
             paleta = paleta, carpetas = carpetas,
         )

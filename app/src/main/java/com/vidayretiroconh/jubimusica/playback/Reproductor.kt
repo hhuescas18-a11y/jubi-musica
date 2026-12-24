@@ -74,8 +74,24 @@ object Reproductor {
                 .setSeekBackIncrementMs(10_000)
                 .setSeekForwardIncrementMs(10_000)
                 .build()
-                .also { instancia = it }
+                .also { it.addListener(guardiaTele); instancia = it }
         }
+
+    /** true mientras la app mueve el reproductor del celular solo para seguir a la tele (no es una orden tuya). */
+    @Volatile var moviendoParaTele = false
+
+    /**
+     * Mientras suena en la tele, el celular no toca: si alguien da «play» aquí (notificación,
+     * audífonos, reloj, widget…) la orden se le manda a la tele.
+     */
+    private val guardiaTele = object : Player.Listener {
+        override fun onIsPlayingChanged(isPlaying: Boolean) {
+            if (isPlaying && Transmision.activa && !moviendoParaTele) {
+                instancia?.pause()
+                if (!Transmision.estado.value.sonando) Transmision.playPausa()
+            }
+        }
+    }
 
     fun liberar() {
         synchronized(this) {
