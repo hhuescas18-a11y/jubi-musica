@@ -787,7 +787,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
      * Afina la letra con la voz del cantante (necesita el karaoke de la canción).
      * [solo] = automático después de preparar el karaoke: no avisa si no hay nada que hacer.
      */
-    fun afinarLetra(id: String, solo: Boolean = false) = viewModelScope.launch(Dispatchers.Default + seguro) {
+    fun afinarLetra(id: String, solo: Boolean = false) = viewModelScope.launch(seguro) {
         val ctx = getApplication<android.app.Application>()
         if (!SeparadorVoz.listo(ctx, id)) {
             if (!solo) { aviso("Primero preparo el karaoke de esta canción (separa la voz) y luego afino la letra."); pendienteAfinar += id; prepararKaraoke(listOf(id)) }
@@ -798,10 +798,10 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         if (solo && l.palabraPorPalabra) return@launch
         _afinando.value = true
         try {
-            val env = AfinadorLetra.envolvente(SeparadorVoz.archivo(ctx, id))
+            val env = withContext(Dispatchers.IO) { AfinadorLetra.envolvente(SeparadorVoz.archivo(ctx, id)) }
             if (env == null) { if (!solo) aviso("No pude escuchar la voz de esta canción."); return@launch }
             // sin tiempos: la IA la sincroniza completa; con tiempos: la afina
-            val nueva = if (!l.sincronizada) AfinadorLetra.sincronizarSimple(l, env) ?: l else AfinadorLetra.afinar(l, env)
+            val nueva = withContext(Dispatchers.Default) { if (!l.sincronizada) AfinadorLetra.sincronizarSimple(l, env) ?: l else AfinadorLetra.afinar(l, env) }
             if (nueva === l) { if (!solo) aviso("La voz casi no se oye en esta canción: dejé la letra como estaba."); return@launch }
             biblio.guardarLetra(id, nueva)
             if (_repro.value.cancion?.id == id) _letra.value = nueva

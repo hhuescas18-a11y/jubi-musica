@@ -38,6 +38,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
@@ -110,7 +111,7 @@ fun VentanasRepetidas(vm: AppViewModel) {
     if (d != null) {
         val vieja = e.canciones.firstOrNull { it.id == d.existenteId }
         if (vieja == null) { LaunchedEffect(d) { vm.resolverDudosa(d, "ambas") }; return }
-        Comparador(
+        key(d.uri) { Comparador(
             titulo = "Esta canción ya la tienes",
             subtitulo = "Suenan igual en un ${(d.parecido * 100).roundToInt()} % aunque se llamen distinto. Escúchalas y decide.",
             cuenta = if (dudosas.size > 1) "1 de ${dudosas.size}" else null,
@@ -122,13 +123,13 @@ fun VentanasRepetidas(vm: AppViewModel) {
                 Triple("Quedarme con la que ya tenía", "No agrego la nueva.", "vieja"),
                 Triple("Guardar las dos", "Quedan las dos en tu app.", "ambas"),
             ),
-        ) { op -> vm.resolverDudosa(d, op) }
+        ) { op -> vm.resolverDudosa(d, op) } }
         return
     }
     val p = parejas.firstOrNull() ?: return
     val ca = e.canciones.firstOrNull { it.id == p.first }; val cb = e.canciones.firstOrNull { it.id == p.second }
     if (ca == null || cb == null) { LaunchedEffect(p) { vm.resolverPareja(p.first, p.second, null) }; return }
-    Comparador(
+    key(p.first + p.second) { Comparador(
         titulo = "Estas dos son la misma canción",
         subtitulo = "Suenan igual en un ${(p.third.parecido * 100).roundToInt()} %. Escúchalas y quédate con la mejor.",
         cuenta = if (parejas.size > 1) "1 de ${parejas.size}" else null,
@@ -140,7 +141,7 @@ fun VentanasRepetidas(vm: AppViewModel) {
             Triple("Borrar la primera", "«${ca.titulo}» se borra de tu app.", "a"),
             Triple("Dejar las dos", "No borro nada.", "ninguna"),
         ),
-    ) { op -> vm.resolverPareja(p.first, p.second, when (op) { "a" -> ca.id; "b" -> cb.id; else -> null }) }
+    ) { op -> vm.resolverPareja(p.first, p.second, when (op) { "a" -> ca.id; "b" -> cb.id; else -> null }) } }
 }
 
 @Composable
