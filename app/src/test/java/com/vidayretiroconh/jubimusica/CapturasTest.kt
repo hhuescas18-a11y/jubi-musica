@@ -318,7 +318,7 @@ class CapturasTest {
     private fun org(v: AppViewModel) {
         val O = com.vidayretiroconh.jubimusica.data.Organizador
         val r = java.util.Random(3)
-        v.demoOrganizacion(O.Memoria(
+        v.demoOrganizacion(com.vidayretiroconh.jubimusica.data.Organizador.Memoria(
             analisis = canciones.associate { it.id to com.vidayretiroconh.jubimusica.data.Analisis(90f + r.nextInt(70), r.nextFloat()) },
             generoArtista = mapOf(O.clave("Julión Álvarez") to com.vidayretiroconh.jubimusica.data.Genero.BANDA),
         ))
