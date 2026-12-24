@@ -37,6 +37,22 @@ data class ResultadoImportacion(
     val agregadas: List<Cancion>,
     val repetidas: Int,
     val fallidas: List<String>,
+    /** Canciones que suenan IGUAL a una que ya tienes (aunque se llamen distinto): el usuario decide. */
+    val dudosas: List<Dudosa> = emptyList(),
+)
+
+/** Una canción nueva que parece repetida (misma grabación) de [existenteId]. */
+data class Dudosa(
+    val uri: String,
+    val nombreArchivo: String,
+    val titulo: String,
+    val artista: String,
+    val duracionMs: Long,
+    val esVideo: Boolean,
+    val existenteId: String,
+    val parecido: Float,
+    /** Cuánto está recorrida la que ya tienes respecto a la nueva (para afinar la letra si se cambia). */
+    val desfaseMs: Long,
 )
 
 /**
@@ -230,12 +246,14 @@ class Biblioteca(private val ctx: Context, private val prefs: Preferencias) {
 
     suspend fun importar(
         uris: List<Uri>,
+        forzar: Boolean = false,
         progreso: suspend (hecho: Int, total: Int, nombre: String) -> Unit,
     ): ResultadoImportacion = withContext(Dispatchers.IO) {
         val t = tree ?: return@withContext ResultadoImportacion(emptyList(), 0, uris.map { "Primero elige tu carpeta de música" })
         val agregadas = mutableListOf<Cancion>()
         val fallidas = mutableListOf<String>()
         var repetidas = 0
+        val dudosas = mutableListOf<Dudosa>()
         mutex.withLock {
             val raiz = Saf.raiz(t)
             val dirCanciones = Saf.carpeta(cr, t, raiz, CANCIONES)
@@ -246,7 +264,23 @@ class Biblioteca(private val ctx: Context, private val prefs: Preferencias) {
                 try {
                     val meta = leerMetadatos(src, visible)
                     val existentes = _estado.value.canciones + agregadas
-                    if (existentes.any { esMisma(it, meta) }) { repetidas++; return@forEachIndexed }
+                    // huella de sonido: reconoce la misma grabación aunque se llame distinto
+                    val huella = runCatching { Huella.calcular(ctx, src) }.getOrNull()
+                    if (!forzar) {
+                        val igual = existentes.firstOrNull { esMisma(it, meta) }
+                        val porSonido = if (huella == null) null else existentes.asSequence()
+                            .filter { it.duracionMs == 0L || meta.duracionMs == 0L || abs(it.duracionMs - meta.duracionMs) < 75_000 }
+                            .mapNotNull { e -> (Huella.leer(ctx, e.id) ?: return@mapNotNull null).let { h -> Huella.comparar(huella, h)?.let { e to it } } }
+                            .maxByOrNull { it.second.parecido }
+                        if (igual != null || porSonido != null) {
+                            val e = porSonido?.first ?: igual!!
+                            dudosas += Dudosa(
+                                src.toString(), visible, meta.titulo, meta.artista, meta.duracionMs, meta.esVideo,
+                                e.id, porSonido?.second?.parecido ?: 1f, porSonido?.second?.desfaseMs ?: 0L,
+                            )
+                            return@forEachIndexed
+                        }
+                    }
 
                     var base = Limpieza.nombreSeguro(
                         if (meta.artista.isNotBlank()) "${meta.artista} - ${meta.titulo}" else meta.titulo,
@@ -283,6 +317,7 @@ class Biblioteca(private val ctx: Context, private val prefs: Preferencias) {
                         estadoLetra = EstadoLetra.PENDIENTE,
                     )
                     Saf.escribir(cr, t, dir, INFO, c.infoJson().toString(2).toByteArray())
+                    if (huella != null) Huella.guardar(ctx, c.id, huella)
                     agregadas += c
                 } catch (e: Exception) {
                     fallidas += visible
@@ -294,7 +329,67 @@ class Biblioteca(private val ctx: Context, private val prefs: Preferencias) {
                 guardarSinCandado()
             }
         }
-        ResultadoImportacion(agregadas, repetidas, fallidas)
+        ResultadoImportacion(agregadas, repetidas, fallidas, dudosas)
+    }
+
+    /**
+     * Cambia el archivo de una canción por otro (la misma grabación, por ejemplo de mejor calidad),
+     * conservando carpetas, letra, estadísticas y favoritos. La letra se recorre [desfaseMs] si la nueva
+     * empieza antes o después.
+     */
+    suspend fun reemplazarArchivo(id: String, src: Uri, desfaseMs: Long): Cancion? = withContext(Dispatchers.IO) {
+        mutex.withLock {
+            val t = tree ?: return@withLock null
+            val c = _estado.value.canciones.firstOrNull { it.id == id } ?: return@withLock null
+            val visible = nombreVisible(src)
+            val meta = leerMetadatos(src, visible)
+            val dir = Uri.parse(c.carpetaUri)
+            val ext = extension(visible, cr.getType(src), meta.esVideo)
+            val nombre = "original-${System.currentTimeMillis() % 1_000_000}.$ext"
+            val destino = Saf.crearArchivo(cr, dir, nombre)
+            cr.openInputStream(src).use { e ->
+                requireNotNull(e) { "no se pudo abrir" }
+                cr.openOutputStream(destino, "wt").use { s -> requireNotNull(s); e.copyTo(s, 256 * 1024) }
+            }
+            runCatching { Saf.borrar(cr, Uri.parse(c.mediaUri)) }
+            val nueva = c.copy(mediaUri = destino.toString(), nombreArchivo = nombre, duracionMs = meta.duracionMs.takeIf { it > 0 } ?: c.duracionMs, esVideo = meta.esVideo)
+            _estado.value = _estado.value.let { e -> e.copy(canciones = e.canciones.map { if (it.id == id) nueva else it }) }
+            guardarSinCandado()
+            // la letra se acomoda al nuevo inicio
+            if (abs(desfaseMs) > 80) runCatching {
+                val l = c.letraUri?.let { u -> Saf.leerTexto(cr, Uri.parse(u)) }?.let { txt -> if (c.estadoLetra == EstadoLetra.SIMPLE) null else Lrc.leer(txt) }
+                if (l != null && l.sincronizada) {
+                    val u = Saf.escribir(cr, t, dir, LETRA_LRC, Lrc.escribir(Lrc.desplazar(l, -desfaseMs), c.titulo, c.artista).toByteArray())
+                    if (u != null) _estado.value = _estado.value.let { e -> e.copy(canciones = e.canciones.map { if (it.id == id) it.copy(letraUri = u.toString()) else it }) }
+                }
+            }
+            runCatching { Huella.calcular(ctx, destino)?.let { Huella.guardar(ctx, id, it) } }
+            _estado.value.canciones.firstOrNull { it.id == id }
+        }
+    }
+
+    /** Calcula (de una en una) las huellas de las canciones que todavía no tienen. Devuelve cuántas hizo. */
+    suspend fun completarHuellas(avance: (Int, Int) -> Unit = { _, _ -> }): Int = withContext(Dispatchers.IO) {
+        val faltan = _estado.value.canciones.filter { Huella.leer(ctx, it.id) == null }
+        faltan.forEachIndexed { i, c ->
+            avance(i, faltan.size)
+            runCatching { Huella.calcular(ctx, Uri.parse(c.mediaUri))?.let { Huella.guardar(ctx, c.id, it) } }
+        }
+        faltan.size
+    }
+
+    /** Parejas de canciones que suenan igual dentro de tu biblioteca. */
+    suspend fun buscarRepetidas(): List<Triple<String, String, Huella.Coincidencia>> = withContext(Dispatchers.Default) {
+        val lista = _estado.value.canciones.mapNotNull { c -> Huella.leer(ctx, c.id)?.let { c to it } }
+        val res = mutableListOf<Triple<String, String, Huella.Coincidencia>>()
+        val ya = mutableSetOf<String>()
+        for (i in lista.indices) for (j in i + 1 until lista.size) {
+            val (a, ha) = lista[i]; val (b, hb) = lista[j]
+            if (a.id in ya || b.id in ya) continue
+            if (a.duracionMs > 0 && b.duracionMs > 0 && abs(a.duracionMs - b.duracionMs) > 75_000) continue
+            Huella.comparar(hb, ha)?.let { res += Triple(a.id, b.id, it); ya += b.id }
+        }
+        res
     }
 
     private data class Meta(

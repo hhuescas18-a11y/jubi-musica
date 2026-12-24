@@ -307,6 +307,8 @@ internal fun Raiz(vm: AppViewModel) {
                 },
             )
         }
+        // canciones repetidas: comparar y decidir
+        if (ajustes.bienvenidaHecha) com.vidayretiroconh.jubimusica.ui.screens.VentanasRepetidas(vm)
         SnackbarHost(avisos, Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(12.dp)) { datos ->
             Snackbar(
                 containerColor = Jc.Tarjeta2, contentColor = Jc.Texto,

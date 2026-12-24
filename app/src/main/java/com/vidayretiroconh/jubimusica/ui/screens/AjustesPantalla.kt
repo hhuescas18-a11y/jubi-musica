@@ -32,6 +32,7 @@ import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material.icons.rounded.Remove
 import androidx.compose.material.icons.rounded.Repeat
@@ -279,6 +280,8 @@ fun PantallaAjustes(vm: AppViewModel) {
             Text(ruta, fontSize = 15.sp, color = Jc.Texto)
             Text(plural(e.canciones.size, "canción", "canciones") + " · " + plural(e.carpetas.size, "carpeta", "carpetas"), fontSize = 13.sp, color = Jc.TextoSuave)
             Spacer(Modifier.height(12.dp))
+            BotonBorde("Buscar canciones repetidas", Icons.Rounded.Search, Modifier.fillMaxWidth()) { vm.buscarRepetidasEnBiblioteca() }
+            Text("Escucha tus canciones y encuentra las que son la misma grabación aunque se llamen distinto.", fontSize = 12.sp, lineHeight = 16.sp, color = Jc.TextoSuave, modifier = Modifier.padding(top = 4.dp, bottom = 10.dp))
             BotonBorde("Revisar mi carpeta otra vez", Icons.Rounded.Refresh, Modifier.fillMaxWidth()) { vm.reconstruir() }
             Spacer(Modifier.height(10.dp))
             BotonBorde("Usar otra carpeta", Icons.Rounded.FolderOpen, Modifier.fillMaxWidth()) { cambiarCarpeta.launch(null) }

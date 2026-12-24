@@ -27,7 +27,7 @@ sealed class ResultadoLetra {
  */
 object BuscadorLetras {
     private const val BASE = "https://lrclib.net/api"
-    private const val AGENTE = "JubiMusica/1.0 (app personal; https://vidayretiroconh.com)"
+    private const val AGENTE = "CocoteandoATM/8 (app personal; https://vidayretiroconh.com)"
 
     /** ¿Puede usarse internet ahora, según lo que eligió el usuario (nunca / solo Wi-Fi / siempre)? */
     fun permitido(context: Context, conexion: Conexion): Boolean {
@@ -47,49 +47,90 @@ object BuscadorLetras {
             caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)
     }
 
+    /** Quita acentos, signos y mayúsculas para comparar nombres. */
+    fun normal(s: String) = java.text.Normalizer.normalize(s.lowercase(), java.text.Normalizer.Form.NFD)
+        .replace(Regex("""\p{M}"""), "").replace(Regex("""[^a-z0-9 ]"""), " ").replace(Regex("""\s+"""), " ").trim()
+
+    /** "Grupo Frontera, Adelaido Solís III" → ["Grupo Frontera, Adelaido Solís III", "Grupo Frontera"]. */
+    fun variantesArtista(a: String): List<String> {
+        val limpio = a.trim()
+        if (limpio.isEmpty()) return emptyList()
+        val principal = limpio.split(Regex("""\s*(,|&|;|/|\s+feat\.?\s+|\s+ft\.?\s+|\s+featuring\s+|\s+x\s+|\s+y\s+|\s+con\s+)\s*""", RegexOption.IGNORE_CASE)).first().trim()
+        return listOf(limpio, principal).filter { it.isNotBlank() }.distinct()
+    }
+
+    /** Variantes del título: tal cual, sin «(feat …)», sin «- Remastered», sin apóstrofos. */
+    fun variantesTitulo(t: String): List<String> {
+        val base = Limpieza.tituloParaBuscar(t)
+        val sinFeat = base.replace(Regex("""[(\[]\s*(feat|ft|con|with)\.?[^)\]]*[)\]]""", RegexOption.IGNORE_CASE), "")
+            .replace(Regex("""\s+-\s+.*(remaster|version|versión|en vivo|live|remix|edit).*$""", RegexOption.IGNORE_CASE), "").trim()
+        val sinSignos = sinFeat.replace("'", "").replace("’", "")
+        return listOf(base, sinFeat, sinSignos).filter { it.isNotBlank() }.distinct()
+    }
+
+    /**
+     * Busca la letra probando de todo: título y artista completos, solo el artista principal,
+     * sin «feat», sin apóstrofos, y por texto libre. Prefiere la letra con tiempos y de la misma duración.
+     * Si no hay en LRCLIB, intenta una segunda fuente (solo texto) para que ninguna canción se quede sin letra.
+     */
     suspend fun buscar(context: Context, titulo: String, artista: String, duracionMs: Long): ResultadoLetra =
         withContext(Dispatchers.IO) {
             if (!hayInternet(context)) return@withContext ResultadoLetra.SinInternet
-            val t = Limpieza.tituloParaBuscar(titulo)
-            val a = artista.trim()
             val seg = duracionMs / 1000
-            try {
-                // 1) Búsqueda exacta por título, artista y duración
-                if (a.isNotEmpty() && seg > 0) {
-                    val url = "$BASE/get?track_name=${enc(t)}&artist_name=${enc(a)}&duration=$seg"
-                    pedir(url)?.let { txt ->
-                        elegir(listOf(JSONObject(txt)), seg)?.let { return@withContext it }
-                    }
-                }
-                // 2) Búsqueda amplia y se elige la de duración más parecida
-                val url2 = if (a.isNotEmpty()) "$BASE/search?track_name=${enc(t)}&artist_name=${enc(a)}"
-                else "$BASE/search?q=${enc(t)}"
-                val lista = pedir(url2)?.let { JSONArray(it) }
-                if (lista != null && lista.length() > 0) {
-                    elegir(List(lista.length()) { lista.getJSONObject(it) }, seg)?.let { return@withContext it }
-                }
-                // 3) Último intento: título + artista como texto libre
-                if (a.isNotEmpty()) {
-                    val lista3 = pedir("$BASE/search?q=${enc("$a $t")}")?.let { JSONArray(it) }
-                    if (lista3 != null && lista3.length() > 0) {
-                        elegir(List(lista3.length()) { lista3.getJSONObject(it) }, seg)?.let { return@withContext it }
-                    }
-                }
-                ResultadoLetra.NoEncontrada
-            } catch (e: Exception) {
-                ResultadoLetra.Error(e.message ?: "error de red")
+            val titulos = variantesTitulo(titulo)
+            val artistas = variantesArtista(artista)
+            val principal = artistas.lastOrNull().orEmpty()
+            val candidatos = mutableListOf<JSONObject>()
+            val vistos = mutableSetOf<Long>()
+            fun juntar(o: JSONObject) { val id = o.optLong("id", -1); if (id < 0 || vistos.add(id)) candidatos += o }
+            fun conTiempos() = candidatos.any { it.optStringONull("syncedLyrics") != null && (seg <= 0 || abs(it.optDouble("duration", 0.0) - seg) <= 3) }
+            var errores = 0
+            fun intentar(url: String, lista: Boolean) {
+                try {
+                    val txt = pedir(url) ?: return
+                    if (lista) JSONArray(txt).let { a -> for (i in 0 until a.length()) juntar(a.getJSONObject(i)) } else juntar(JSONObject(txt))
+                } catch (e: Exception) { errores++ }
             }
+            // 1) exacta (título + artista + duración)
+            if (seg > 0) for (a in artistas) for (t in titulos.take(2)) { if (conTiempos()) break; intentar("$BASE/get?track_name=${enc(t)}&artist_name=${enc(a)}&duration=$seg", false) }
+            // 2) búsqueda por campos
+            if (!conTiempos()) for (a in artistas) for (t in titulos) { if (conTiempos()) break; intentar("$BASE/search?track_name=${enc(t)}&artist_name=${enc(a)}", true) }
+            // 3) texto libre (título + artista principal) y solo el título
+            if (!conTiempos()) for (t in titulos) { intentar("$BASE/search?q=${enc("$t $principal".trim())}", true); if (conTiempos()) break }
+            if (!conTiempos()) for (t in titulos) intentar("$BASE/search?q=${enc(t)}", true)
+            // solo las que son de verdad esta canción (título parecido y, si se sabe, el mismo artista)
+            val tNorm = titulos.map { normal(it) }
+            val aNorm = normal(principal)
+            val buenas = candidatos.filter { o ->
+                val nt = normal(o.optString("trackName")); val na = normal(o.optString("artistName"))
+                val tituloOk = tNorm.any { t -> nt == t || nt.startsWith(t) || t.startsWith(nt) && nt.length >= 4 }
+                val artistaOk = aNorm.isEmpty() || na.contains(aNorm) || aNorm.contains(na) && na.length >= 3 ||
+                    aNorm.split(' ').filter { it.length >= 4 }.any { na.contains(it) }
+                tituloOk && artistaOk
+            }
+            elegir(buenas, seg)?.let { return@withContext it }
+            // 4) segunda fuente: solo texto (después la IA puede sincronizarla con la voz)
+            for (a in artistas.reversed()) for (t in titulos) {
+                runCatching { pedir("https://api.lyrics.ovh/v1/${encRuta(a)}/${encRuta(t)}") }.getOrNull()?.let { txt ->
+                    val letra = runCatching { JSONObject(txt).optString("lyrics") }.getOrNull()?.trim()
+                    if (!letra.isNullOrBlank() && letra.lines().count { it.isNotBlank() } >= 4) {
+                        return@withContext ResultadoLetra.Simple(letra.replace(Regex("""^Paroles de la chanson.*\n"""), "").trim())
+                    }
+                }
+            }
+            if (errores > 0 && candidatos.isEmpty()) ResultadoLetra.Error("no se pudo conectar") else ResultadoLetra.NoEncontrada
         }
 
     private fun elegir(items: List<JSONObject>, seg: Long): ResultadoLetra? {
         fun dif(o: JSONObject) = if (seg > 0) abs(o.optDouble("duration", 0.0) - seg) else 0.0
         val validos = items.filter { !it.optBoolean("instrumental", false) }
+        // con tiempos: misma duración (±15 s; si es otra edición, el afinador con IA corrige el desfase)
         val conSync = validos.filter { it.optStringONull("syncedLyrics") != null }
-            .filter { seg <= 0 || dif(it) <= 8 }
+            .filter { seg <= 0 || dif(it) <= 15 }
             .minByOrNull { dif(it) }
         if (conSync != null) return ResultadoLetra.Sincronizada(conSync.getString("syncedLyrics"))
-        val conTexto = validos.filter { it.optStringONull("plainLyrics") != null }.minByOrNull { dif(it) }
-        if (conTexto != null) return ResultadoLetra.Simple(conTexto.getString("plainLyrics"))
+        val conTexto = validos.filter { it.optStringONull("plainLyrics") != null || it.optStringONull("syncedLyrics") != null }.minByOrNull { dif(it) }
+        if (conTexto != null) return ResultadoLetra.Simple(conTexto.optStringONull("plainLyrics") ?: conTexto.getString("syncedLyrics").replace(Regex("""\[[0-9:.]+\]\s*"""), ""))
         return null
     }
 
@@ -111,6 +152,7 @@ object BuscadorLetras {
     }
 
     private fun enc(s: String) = URLEncoder.encode(s, "UTF-8")
+    private fun encRuta(s: String) = URLEncoder.encode(s, "UTF-8").replace("+", "%20")
 }
 
 /** Limpia títulos de archivo para que la búsqueda encuentre la canción. */

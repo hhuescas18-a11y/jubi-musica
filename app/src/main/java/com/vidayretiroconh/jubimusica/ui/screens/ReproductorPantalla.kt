@@ -2,6 +2,7 @@
 
 package com.vidayretiroconh.jubimusica.ui.screens
 
+import androidx.compose.material.icons.rounded.AutoAwesome
 import android.app.Activity
 import android.content.Context
 import android.content.ContextWrapper
@@ -94,6 +95,7 @@ import androidx.compose.material.icons.rounded.Shuffle
 import androidx.compose.material.icons.rounded.Speed
 import androidx.compose.material.icons.rounded.GraphicEq
 import androidx.compose.material.icons.rounded.Mic
+import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.QueueMusic
 import androidx.compose.material.icons.rounded.Subtitles
@@ -187,6 +189,7 @@ import com.vidayretiroconh.jubimusica.ui.Pantalla
 import com.vidayretiroconh.jubimusica.ui.components.BarraProgreso
 import com.vidayretiroconh.jubimusica.ui.components.BordeOro
 import com.vidayretiroconh.jubimusica.ui.components.BotonBorde
+import com.vidayretiroconh.jubimusica.ui.components.BotonOro
 import com.vidayretiroconh.jubimusica.ui.components.BotonRedondo
 import com.vidayretiroconh.jubimusica.ui.components.DeslizadorOro
 import com.vidayretiroconh.jubimusica.ui.components.FondoMusical
@@ -255,6 +258,7 @@ fun PantallaReproductor(vm: AppViewModel) {
     val vistaAndroid = LocalView.current
 
     var menu by remember { mutableStateOf(false) }
+    var otroNombre by remember { mutableStateOf(false) }
     var hojaVista by remember { mutableStateOf(false) }
     var aCarpeta by remember { mutableStateOf(false) }
     var crearCon by remember { mutableStateOf(false) }
@@ -430,6 +434,8 @@ fun PantallaReproductor(vm: AppViewModel) {
                     alTocarLinea = { vm.irA(it); vibrar(Toque.LIGERO) },
                     alBuscar = { vm.buscarLetra(c.id) },
                     alSincronizar = { vm.ir(Pantalla.Sincronizar(c.id)) },
+                    alIA = { vm.afinarLetra(c.id) },
+                    alOtroNombre = { otroNombre = true },
                 )
             }
 
@@ -666,6 +672,9 @@ fun PantallaReproductor(vm: AppViewModel) {
     if (aCarpeta && c != null) DialogoElegirCarpeta(
         e.carpetas, { aCarpeta = false }, { vm.agregarACarpeta(it, listOf(c.id)) }, { aCarpeta = false; crearCon = true },
     )
+    if (otroNombre && c != null) DialogoDatos(c.titulo, c.artista, { otroNombre = false }) { t, ar ->
+        otroNombre = false; vm.buscarConNombre(c.id, t, ar)
+    }
     if (crearCon && c != null) DialogoCarpeta(null, { crearCon = false }) { n, col, em -> vm.crearCarpeta(n, col, em, listOf(c.id)) }
 }
 
@@ -1097,6 +1106,7 @@ private fun VistaLetra(
     letra: Letra?, posMs: Long, escala: Float, buscando: Boolean, sinDatos: Boolean,
     padArriba: Dp, padAbajo: Dp, centrada: Boolean, tocarSalta: Boolean, est: EstiloLetra, modifier: Modifier,
     alTocarLinea: (Long) -> Unit, alBuscar: () -> Unit, alSincronizar: () -> Unit,
+    alIA: () -> Unit = {}, alOtroNombre: () -> Unit = {},
 ) {
     if (letra == null || letra.lineas.isEmpty()) {
         Column(
@@ -1112,6 +1122,10 @@ private fun VistaLetra(
                 Spacer(Modifier.height(14.dp))
                 if (!sinDatos) BotonBorde("Buscar en internet", Icons.Rounded.Search, Modifier.widthIn(max = 320.dp).fillMaxWidth()) { alBuscar() }
                 Spacer(Modifier.height(10.dp))
+                if (!sinDatos) {
+                    BotonBorde("Buscar con otro nombre", Icons.Rounded.Edit, Modifier.widthIn(max = 320.dp).fillMaxWidth()) { alOtroNombre() }
+                    Spacer(Modifier.height(10.dp))
+                }
                 BotonBorde("Pegarla y sincronizarla", Icons.Rounded.TouchApp, Modifier.widthIn(max = 320.dp).fillMaxWidth()) { alSincronizar() }
             }
         }
@@ -1137,14 +1151,14 @@ private fun VistaLetra(
                 )
             }
         if (compacto) LetraCompacta(letra, posMs, base, centrada, tocarSalta, est, marco, alTocarLinea)
-        else LetraLista(letra, posMs, base, auto, centrada, tocarSalta, est, marco, alTocarLinea, alSincronizar)
+        else LetraLista(letra, posMs, base, auto, centrada, tocarSalta, est, marco, alTocarLinea, alSincronizar, alIA)
     }
 }
 
 @Composable
 private fun LetraLista(
     letra: Letra, posMs: Long, base: Float, auto: Float, centrada: Boolean, tocarSalta: Boolean,
-    est: EstiloLetra, modifier: Modifier, alTocarLinea: (Long) -> Unit, alSincronizar: () -> Unit,
+    est: EstiloLetra, modifier: Modifier, alTocarLinea: (Long) -> Unit, alSincronizar: () -> Unit, alIA: () -> Unit = {},
 ) {
     BoxWithConstraints(modifier) {
         val estado = rememberLazyListState()
@@ -1182,7 +1196,9 @@ private fun LetraLista(
                 Column(Modifier.widthIn(max = 560.dp).fillMaxWidth().cristal(RoundedCornerShape(16.dp)).padding(14.dp)) {
                     Text("Esta letra no tiene tiempos, por eso no avanza sola.", fontSize = 14.sp, color = Jc.OroClaro)
                     Spacer(Modifier.height(8.dp))
-                    BotonBorde("Sincronizarla", Icons.Rounded.TouchApp, Modifier.fillMaxWidth()) { alSincronizar() }
+                    BotonOro("Sincronizar sola con IA", Icons.Rounded.AutoAwesome, Modifier.fillMaxWidth()) { alIA() }
+                    Spacer(Modifier.height(8.dp))
+                    BotonBorde("Sincronizarla yo («Toca al ritmo»)", Icons.Rounded.TouchApp, Modifier.fillMaxWidth()) { alSincronizar() }
                 }
             }
             itemsIndexed(letra.lineas) { i, l ->
@@ -1378,6 +1394,29 @@ fun HojaLetra(a: Ajustes, vm: AppViewModel, c: Cancion, letra: Letra?, idioma: S
             Text("Letra", fontFamily = Titulos, fontSize = 24.sp, fontWeight = FontWeight.SemiBold, color = Jc.Texto)
             Text("Así se ve la letra en todas tus canciones.", fontSize = 13.sp, color = Jc.TextoSuave)
             Spacer(Modifier.height(14.dp))
+            if (letra?.sincronizada == true) {
+                // afinar con IA: escucha la voz separada y pega cada palabra a cuando se canta
+                val afinando by vm.afinando.collectAsState()
+                val forma = RoundedCornerShape(20.dp)
+                Column(
+                    Modifier.fillMaxWidth().clip(forma)
+                        .background(Brush.linearGradient(listOf(Jc.Oro.copy(alpha = .28f), Jc.Tarjeta)))
+                        .border(1.dp, Jc.Oro.copy(alpha = .5f), forma).padding(16.dp),
+                ) {
+                    Text("🎤 Afinar la letra con la voz (IA)", fontSize = 17.sp, fontWeight = FontWeight.Bold, color = Jc.Texto)
+                    Text(
+                        "Escucha solo la voz del cantante y acomoda cada línea y cada palabra justo cuando se canta. " +
+                            "Corrige letras adelantadas o atrasadas. Se hace solo cuando preparas el karaoke.",
+                        fontSize = 13.sp, lineHeight = 18.sp, color = Jc.TextoSuave, modifier = Modifier.padding(top = 4.dp, bottom = 10.dp),
+                    )
+                    if (afinando) Row(verticalAlignment = Alignment.CenterVertically) {
+                        CircularProgressIndicator(color = Jc.Oro, strokeWidth = 2.dp, modifier = Modifier.size(22.dp))
+                        Spacer(Modifier.width(10.dp))
+                        Text("Escuchando la voz…", fontSize = 14.sp, color = Jc.OroClaro)
+                    } else BotonOro(if (letra.palabraPorPalabra) "Volver a afinar" else "Afinar ahora", Icons.Rounded.AutoAwesome, Modifier.fillMaxWidth()) { vm.afinarLetra(c.id) }
+                }
+                Spacer(Modifier.height(16.dp))
+            }
             TituloHoja("Tamaño de la letra")
             Medidor(a.tamanoLetraCancion, .5f, 2f)
             DeslizadorOro(a.tamanoLetraCancion, .5f..2f, pasos = 15) { v -> vm.cambiarAjustes { it.copy(tamanoLetraCancion = v) } }

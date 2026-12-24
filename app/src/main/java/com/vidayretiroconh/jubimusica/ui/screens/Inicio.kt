@@ -139,6 +139,22 @@ fun PantallaInicio(vm: AppViewModel, espacioAbajo: Int) {
                     agregar.launch(arrayOf("audio/*", "video/*"))
                 }
                 imp?.let { TarjetaProgreso(it) }
+                // la app encontró canciones repetidas (misma grabación con distinto nombre)
+                val repetidas by vm.repetidasEncontradas.collectAsState()
+                if (repetidas.isNotEmpty()) Row(
+                    Modifier.padding(top = 14.dp).fillMaxWidth().clip(RoundedCornerShape(20.dp))
+                        .background(Brush.linearGradient(listOf(Jc.Oro.copy(alpha = .35f), Jc.Tarjeta)))
+                        .border(1.dp, Jc.Oro.copy(alpha = .6f), RoundedCornerShape(20.dp))
+                        .clickable { vm.revisarRepetidasEncontradas() }.padding(16.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text("🔍", fontSize = 28.sp)
+                    Spacer(Modifier.width(12.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text(if (repetidas.size == 1) "Encontré 1 canción repetida" else "Encontré ${repetidas.size} canciones repetidas", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = Jc.Texto)
+                        Text("Son la misma grabación con distinto nombre. Toca para escucharlas y elegir cuál dejar.", fontSize = 13.sp, lineHeight = 17.sp, color = Jc.TextoSuave)
+                    }
+                }
             }
         }
 

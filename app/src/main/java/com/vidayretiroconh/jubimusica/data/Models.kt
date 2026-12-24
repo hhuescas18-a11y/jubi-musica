@@ -150,7 +150,8 @@ data class Letra(val lineas: List<LineaLetra>, val sincronizada: Boolean) {
         val trozos = l.texto.split(' ').filter { it.isNotBlank() }
         if (trozos.isEmpty()) return emptyList<Palabra>() to l.tiempoMs + dur
         val canto = (dur * .88f).toLong()
-        val pesos = trozos.map { w -> w.count { it.isLetterOrDigit() }.coerceAtLeast(1) + 1.5f }
+        // por sílabas (así se canta): «corazón» pesa 3, «y» pesa 1
+        val pesos = trozos.map { w -> AfinadorLetra.silabas(w) + .35f }
         val total = pesos.sum()
         var t = l.tiempoMs.toFloat()
         val res = trozos.mapIndexed { k, w -> Palabra(t.toLong(), w).also { t += canto * pesos[k] / total } }

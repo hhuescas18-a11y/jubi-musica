@@ -24,6 +24,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import com.vidayretiroconh.jubimusica.data.RecortarVideo
 import com.vidayretiroconh.jubimusica.data.Traductor
 import com.vidayretiroconh.jubimusica.data.SeparadorVoz
+import com.vidayretiroconh.jubimusica.data.AfinadorLetra
 import com.vidayretiroconh.jubimusica.data.BuscadorLetras
 import com.vidayretiroconh.jubimusica.data.Conexion
 import com.vidayretiroconh.jubimusica.data.AlTerminar
@@ -209,6 +210,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     init {
         pila += if (prefs.ajustes.value.bienvenidaHecha && prefs.ajustes.value.raiz != null) Pantalla.Inicio else Pantalla.Bienvenida
+        if (prefs.ajustes.value.raiz != null) huellasEnSegundoPlano()
         viewModelScope.launch(seguro) { biblio.cargar() }
         player.addListener(oyente)
         refrescar()
@@ -282,6 +284,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                 else {
                     _karaokeListos.value = _karaokeListos.value + id
                     if (cancionActual()?.id == id) { _karaokeEncendido.value = true; aplicarKaraoke(); aviso("¡Karaoke listo! Mueve las barras de voz y música.") }
+                    // con la voz ya separada, la letra se afina sola (o porque lo pediste)
+                    afinarLetra(id, solo = id !in pendienteAfinar); pendienteAfinar -= id
                 }
             }
             _karaoke.value = EstadoKaraoke()
@@ -592,6 +596,77 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         aviso("Biblioteca revisada: " + com.vidayretiroconh.jubimusica.data.plural(biblio.estado.value.canciones.size, "canción", "canciones") + ".")
     }
 
+    // ───────────── canciones repetidas (huella de sonido) ─────────────
+    private val _dudosas = MutableStateFlow<List<com.vidayretiroconh.jubimusica.data.Dudosa>>(emptyList())
+    /** Canciones nuevas que suenan igual a otra que ya tienes: esperan tu decisión. */
+    val dudosas: StateFlow<List<com.vidayretiroconh.jubimusica.data.Dudosa>> = _dudosas.asStateFlow()
+    private val carpetaDeDudosa = mutableMapOf<String, String?>()
+
+    /** "nueva" = me quedo con la nueva (reemplaza el archivo), "vieja" = no agregar, "ambas" = guardar las dos. */
+    fun resolverDudosa(d: com.vidayretiroconh.jubimusica.data.Dudosa, accion: String) = viewModelScope.launch(seguro) {
+        _dudosas.value = _dudosas.value.filterNot { it.uri == d.uri }
+        val carpeta = carpetaDeDudosa.remove(d.uri)
+        when (accion) {
+            "ambas" -> {
+                val r = biblio.importar(listOf(Uri.parse(d.uri)), forzar = true) { _, _, _ -> }
+                if (carpeta != null && !carpeta.startsWith("@") && r.agregadas.isNotEmpty()) biblio.agregarACarpeta(carpeta, r.agregadas.map { it.id })
+                r.agregadas.firstOrNull()?.let { buscarLetra(it.id, silencioso = true) }
+                aviso(if (r.agregadas.isNotEmpty()) "Guardé las dos." else "No pude guardar la nueva.")
+            }
+            "vieja" -> {
+                if (carpeta != null && !carpeta.startsWith("@")) biblio.agregarACarpeta(carpeta, listOf(d.existenteId))
+                aviso("Listo: te quedaste con la que ya tenías.")
+            }
+            "nueva" -> {
+                val nueva = runCatching { biblio.reemplazarArchivo(d.existenteId, Uri.parse(d.uri), d.desfaseMs) }.getOrNull()
+                if (nueva == null) { aviso("No pude cambiar el archivo. Inténtalo otra vez."); return@launch }
+                withContext(Dispatchers.IO) { SeparadorVoz.borrar(getApplication(), nueva.id) }
+                _karaokeListos.value = _karaokeListos.value - nueva.id
+                // si está en el reproductor o en la cola, suena ya la nueva
+                val p = player
+                for (i in 0 until p.mediaItemCount) if (p.getMediaItemAt(i).mediaId == nueva.id) p.replaceMediaItem(i, Reproductor.item(nueva))
+                if (carpeta != null && !carpeta.startsWith("@")) biblio.agregarACarpeta(carpeta, listOf(nueva.id))
+                if (_repro.value.cancion?.id == nueva.id) recargarLetra()
+                aviso("Listo: te quedaste con la nueva. Tus carpetas, letra y estadísticas siguen igual.")
+            }
+        }
+    }
+
+    private val _parejas = MutableStateFlow<List<Triple<String, String, com.vidayretiroconh.jubimusica.data.Huella.Coincidencia>>>(emptyList())
+    /** Repetidas que ya estaban dentro de tu biblioteca. */
+    val parejas: StateFlow<List<Triple<String, String, com.vidayretiroconh.jubimusica.data.Huella.Coincidencia>>> = _parejas.asStateFlow()
+
+    fun buscarRepetidasEnBiblioteca() = viewModelScope.launch(seguro) {
+        if (_importando.value != null) return@launch
+        biblio.completarHuellas { i, n -> _importando.value = ProgresoImportacion(i, n, "", "Escuchando tus canciones") }
+        _importando.value = ProgresoImportacion(0, 1, "", "Comparando")
+        val r = biblio.buscarRepetidas()
+        _importando.value = null
+        _parejas.value = r
+        aviso(if (r.isEmpty()) "¡Todo limpio! No tienes canciones repetidas." else if (r.size == 1) "Encontré 1 canción repetida." else "Encontré ${r.size} canciones repetidas.")
+    }
+
+    /** De una pareja repetida: [borrar] = id que se borra (null = dejar las dos). */
+    fun resolverPareja(a: String, b: String, borrar: String?) {
+        _parejas.value = _parejas.value.filterNot { it.first == a && it.second == b }
+        if (borrar != null) borrarCancion(borrar)
+    }
+
+    /** Huellas de las canciones que ya estaban (una vez por sesión, sin estorbar). */
+    private fun huellasEnSegundoPlano() = viewModelScope.launch(Dispatchers.IO + seguro) {
+        delay(25_000)
+        while (_importando.value != null || _karaoke.value.preparando != null) delay(10_000)
+        biblio.completarHuellas()
+        // revisa sola si hay repetidas y deja el aviso en Inicio (no interrumpe)
+        val r = runCatching { biblio.buscarRepetidas() }.getOrDefault(emptyList())
+        _repetidasEncontradas.value = r
+    }
+
+    private val _repetidasEncontradas = MutableStateFlow<List<Triple<String, String, com.vidayretiroconh.jubimusica.data.Huella.Coincidencia>>>(emptyList())
+    /** Repetidas que la app encontró sola (se muestran como tarjeta en Inicio). */
+    val repetidasEncontradas: StateFlow<List<Triple<String, String, com.vidayretiroconh.jubimusica.data.Huella.Coincidencia>>> = _repetidasEncontradas.asStateFlow()
+    fun revisarRepetidasEncontradas() { _parejas.value = _repetidasEncontradas.value; _repetidasEncontradas.value = emptyList() }
+
     // ───────────── agregar canciones ─────────────
     fun agregar(uris: List<Uri>, aCarpeta: String? = null) {
         if (uris.isEmpty()) return
@@ -602,7 +677,11 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         }
         viewModelScope.launch(seguro) {
             val r = biblio.importar(uris) { hecho, total, nombre ->
-                _importando.value = ProgresoImportacion(hecho, total, nombre, "Guardando en tu celular")
+                _importando.value = ProgresoImportacion(hecho, total, nombre, "Revisando y guardando en tu celular")
+            }
+            if (r.dudosas.isNotEmpty()) {
+                r.dudosas.forEach { carpetaDeDudosa[it.uri] = aCarpeta }
+                _dudosas.value = _dudosas.value + r.dudosas
             }
             if (aCarpeta != null && !aCarpeta.startsWith("@") && r.agregadas.isNotEmpty()) {
                 biblio.agregarACarpeta(aCarpeta, r.agregadas.map { it.id })
@@ -610,6 +689,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             val partes = buildList {
                 if (r.agregadas.isNotEmpty()) add(if (r.agregadas.size == 1) "Se agregó 1 canción" else "Se agregaron ${r.agregadas.size} canciones")
                 if (r.repetidas > 0) add(if (r.repetidas == 1) "1 ya estaba en tu app" else "${r.repetidas} ya estaban en tu app")
+                if (r.dudosas.isNotEmpty()) add(if (r.dudosas.size == 1) "1 suena igual a una que ya tienes" else "${r.dudosas.size} suenan igual a otras que ya tienes")
                 if (r.fallidas.isNotEmpty()) add("${r.fallidas.size} no se pudieron leer")
             }
             aviso(partes.joinToString(" · ").ifBlank { "No se agregó nada." })
@@ -634,11 +714,14 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         _buscandoLetra.value = true
         val r = biblio.buscarLetra(id)
         _buscandoLetra.value = false
+        // con la voz ya separada, una letra sin tiempos (o con otra duración) se acomoda sola
+        val conKaraoke = SeparadorVoz.listo(getApplication(), id)
+        if (conKaraoke && (r is ResultadoLetra.Simple || r is ResultadoLetra.Sincronizada)) afinarLetra(id, solo = true)
         if (!silencioso) aviso(
             when (r) {
                 is ResultadoLetra.Sincronizada -> "¡Letra encontrada y sincronizada!"
-                is ResultadoLetra.Simple -> "Encontré la letra, pero sin tiempos. Puedes sincronizarla tú con «Toca al ritmo»."
-                ResultadoLetra.NoEncontrada -> "No encontré la letra. Puedes pegarla y sincronizarla con «Toca al ritmo»."
+                is ResultadoLetra.Simple -> if (conKaraoke) "Encontré la letra y la estoy sincronizando con la voz…" else "Encontré la letra sin tiempos. Toca «Sincronizar sola con IA» y la acomodo con la voz del cantante."
+                ResultadoLetra.NoEncontrada -> "No la encontré con ese nombre. Toca «Buscar con otro nombre» o pégala y la sincronizo con la voz."
                 ResultadoLetra.SinInternet -> when (prefs.ajustes.value.conexion) {
                     com.vidayretiroconh.jubimusica.data.Conexion.NUNCA -> "Elegiste que Jubi nunca use internet. Cámbialo en Ajustes → Internet."
                     com.vidayretiroconh.jubimusica.data.Conexion.WIFI -> "Elegiste buscar letras solo con Wi-Fi, y ahora no estás en Wi-Fi."
@@ -683,6 +766,36 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         if (_repro.value.cancion?.id == id) _letra.value = l
         aviso("Letra guardada en tu celular.")
     }
+
+    private val _afinando = MutableStateFlow(false)
+    val afinando: StateFlow<Boolean> = _afinando.asStateFlow()
+
+    /**
+     * Afina la letra con la voz del cantante (necesita el karaoke de la canción).
+     * [solo] = automático después de preparar el karaoke: no avisa si no hay nada que hacer.
+     */
+    fun afinarLetra(id: String, solo: Boolean = false) = viewModelScope.launch(Dispatchers.Default + seguro) {
+        val ctx = getApplication<android.app.Application>()
+        if (!SeparadorVoz.listo(ctx, id)) {
+            if (!solo) { aviso("Primero preparo el karaoke de esta canción (separa la voz) y luego afino la letra."); pendienteAfinar += id; prepararKaraoke(listOf(id)) }
+            return@launch
+        }
+        val l = leerLetraDe(id)
+        if (l == null || l.lineas.none { it.texto.isNotBlank() }) { if (!solo) aviso("Esta canción todavía no tiene letra: búscala o pégala y la sincronizo con la voz."); return@launch }
+        if (solo && l.palabraPorPalabra) return@launch
+        _afinando.value = true
+        try {
+            val env = AfinadorLetra.envolvente(SeparadorVoz.archivo(ctx, id))
+            if (env == null) { if (!solo) aviso("No pude escuchar la voz de esta canción."); return@launch }
+            // sin tiempos: la IA la sincroniza completa; con tiempos: la afina
+            val nueva = if (!l.sincronizada) AfinadorLetra.sincronizarSimple(l, env) ?: l else AfinadorLetra.afinar(l, env)
+            if (nueva === l) { if (!solo) aviso("La voz casi no se oye en esta canción: dejé la letra como estaba."); return@launch }
+            biblio.guardarLetra(id, nueva)
+            if (_repro.value.cancion?.id == id) _letra.value = nueva
+            aviso(if (!l.sincronizada) "🎤 Letra sincronizada con la voz del cantante, sola y sin internet." else "🎤 Letra afinada con la voz: cada palabra cae justo cuando se canta.")
+        } finally { _afinando.value = false }
+    }
+    private val pendienteAfinar = mutableSetOf<String>()
 
     /** Corrige toda la letra si va adelantada o atrasada. */
     fun moverLetra(deltaMs: Long) {
@@ -887,6 +1000,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         biblio.borrarCancion(id); refrescar(); aviso("Canción borrada de tu app.")
     }
     fun editarDatos(id: String, t: String, a: String) = viewModelScope.launch(seguro) { biblio.editarDatos(id, t, a); aviso("Datos actualizados.") }
+    /** Corrige el nombre y vuelve a buscar la letra con él. */
+    fun buscarConNombre(id: String, t: String, a: String) = viewModelScope.launch(seguro) { biblio.editarDatos(id, t, a); buscarLetra(id) }
 
     fun crearCarpeta(n: String, color: Long, emoji: String, conCanciones: List<String> = emptyList()) = viewModelScope.launch(seguro) {
         val c = biblio.crearCarpeta(n, color, emoji)
