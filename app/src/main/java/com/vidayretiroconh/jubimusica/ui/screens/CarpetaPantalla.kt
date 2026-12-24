@@ -100,6 +100,10 @@ import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.QueuePlayNext
 import androidx.compose.material.icons.rounded.AddToQueue
 import androidx.compose.material.icons.rounded.Wallpaper
+import androidx.compose.material.icons.rounded.Tune
+import androidx.compose.material.icons.rounded.Restore
+import androidx.compose.material.icons.rounded.CheckCircle
+import com.vidayretiroconh.jubimusica.data.plural
 import androidx.compose.material.icons.rounded.Movie
 import androidx.compose.material.icons.rounded.MusicVideo
 import androidx.compose.material.icons.rounded.Crop
@@ -109,7 +113,7 @@ import androidx.compose.ui.graphics.toArgb
 import java.text.Normalizer
 
 /** Nombre, emoji y color de cualquier carpeta (las automáticas tienen los suyos). */
-fun datosCarpeta(id: String, carpeta: Carpeta?, a: com.vidayretiroconh.jubimusica.data.Ajustes): Triple<String, String, Color> {
+fun datosCarpeta(id: String, carpeta: Carpeta?, a: com.vidayretiroconh.jubimusica.data.Ajustes, propias: List<com.vidayretiroconh.jubimusica.data.MezclaPropia> = emptyList()): Triple<String, String, Color> {
     // carpetas que Jubi arma sola
     val gen = if (id.startsWith(Especial.GENERO)) runCatching { com.vidayretiroconh.jubimusica.data.Genero.valueOf(id.removePrefix(Especial.GENERO)) }.getOrNull() else null
     val mez = if (id.startsWith(Especial.MEZCLA)) runCatching { com.vidayretiroconh.jubimusica.data.Mezcla.valueOf(id.removePrefix(Especial.MEZCLA)) }.getOrNull() else null
@@ -120,6 +124,10 @@ fun datosCarpeta(id: String, carpeta: Carpeta?, a: com.vidayretiroconh.jubimusic
         id.startsWith(Especial.ARTISTA) -> return Triple(id.removePrefix(Especial.ARTISTA), "🎤", propio ?: Color(0xFF6B3A8C))
         gen != null -> return Triple(gen.nombre, gen.emoji, propio ?: Color(gen.color))
         mez != null -> return Triple(mez.nombre, mez.emoji, propio ?: Color(mez.color))
+        id.startsWith(Especial.PROPIA) -> {
+            val p = propias.firstOrNull { it.id == id.removePrefix(Especial.PROPIA) }
+            return Triple(p?.nombre ?: "Mi mezcla", p?.emoji ?: "🎧", propio ?: Color(p?.color ?: 0xFF7A1FA2))
+        }
     }
     val titulo = when (id) {
         Especial.TODAS -> "Todas mis canciones"
@@ -150,14 +158,22 @@ fun PantallaCarpeta(vm: AppViewModel, id: String, espacioAbajo: Int) {
     val carpeta = e.carpetas.firstOrNull { it.id == id }
     val esEspecial = id.startsWith("@")
     val ajustes by vm.ajustes.collectAsState()
-    val (titulo, emoji, color) = datosCarpeta(id, carpeta, ajustes)
     val apariencia = e.apariencia(id)
     var colorEspecial by remember { mutableStateOf(false) }
     var hojaPortada by remember { mutableStateOf(false) }
     var busqueda by remember { mutableStateOf("") }
     val org by vm.organizacion.collectAsState()
+    val (titulo, emoji, color) = datosCarpeta(id, carpeta, ajustes, org.propias)
     val todas = remember(id, e, org) { vm.cancionesDe(id, e) }
-    val automatica = id == Especial.ACOMODAR || id == Especial.SIN_GENERO || id.startsWith(Especial.ARTISTA) || id.startsWith(Especial.GENERO) || id.startsWith(Especial.MEZCLA)
+    val automatica = id == Especial.ACOMODAR || id == Especial.SIN_GENERO || Especial.ajustable(id)
+    val ajustable = Especial.ajustable(id)
+    val fijas = org.fijas[id].orEmpty().toSet()
+    val quitadas = remember(id, e, org) { org.fuera[id].orEmpty().let { f -> e.canciones.filter { it.id in f } } }
+    val miMezcla = if (id.startsWith(Especial.PROPIA)) org.propias.firstOrNull { it.id == id.removePrefix(Especial.PROPIA) } else null
+    var editarMezcla by remember { mutableStateOf(false) }
+    var borrarMezcla by remember { mutableStateOf(false) }
+    var verQuitadas by remember { mutableStateOf(false) }
+    var deshacer by remember { mutableStateOf(false) }
     var generoDe by remember { mutableStateOf<Cancion?>(null) }
     val lista = if (busqueda.isBlank()) todas else todas.filter {
         sinAcentos(it.titulo + " " + it.artista).contains(sinAcentos(busqueda.trim()))
@@ -237,12 +253,13 @@ fun PantallaCarpeta(vm: AppViewModel, id: String, espacioAbajo: Int) {
                             when {
                                 id == Especial.ACOMODAR -> "Aquí llega todo lo nuevo. Se va vaciando sola cuando acomodas cada canción en una carpeta tuya."
                                 id == Especial.SIN_GENERO -> "No supe su género. Toca ⋮ en una canción → Género, y se lo pongo a todas las de ese artista."
-                                id.startsWith(Especial.MEZCLA) -> "Jubi la arma sola escuchando el ritmo y la energía de tu música. Se actualiza con cada canción nueva."
-                                else -> "Jubi la arma sola y se actualiza con cada canción nueva."
+                                id.startsWith(Especial.MEZCLA) -> "Jubi la arma sola escuchando el ritmo y la energía de tu música. Tú también mandas: agrega o quita canciones y Jubi respeta tus cambios."
+                                miMezcla != null -> "Tu mezcla con tus reglas: " + reglasTexto(miMezcla) + ". Se arma sola, y aun así puedes agregar o quitar a mano."
+                                else -> "Jubi la arma sola y se actualiza con cada canción nueva. Tú también mandas: agrega o quita canciones a mano."
                             },
                             fontSize = 13.sp, lineHeight = 18.sp, color = Color.White.copy(alpha = .85f),
                         )
-                        if (id != Especial.ACOMODAR && id != Especial.SIN_GENERO && todas.isNotEmpty()) {
+                        if (id != Especial.ACOMODAR && id != Especial.SIN_GENERO && todas.isNotEmpty() && miMezcla == null) {
                             Spacer(Modifier.height(10.dp))
                             BotonBorde("Guardarla como mi carpeta", Icons.Rounded.CreateNewFolder, Modifier.fillMaxWidth()) {
                                 vm.guardarComoCarpeta(id, titulo, emoji, color.toArgb().toLong() and 0xFFFFFFFF)
@@ -269,6 +286,21 @@ fun PantallaCarpeta(vm: AppViewModel, id: String, espacioAbajo: Int) {
             }
         }
 
+        if (ajustable) item {
+            androidx.compose.foundation.lazy.LazyRow(
+                contentPadding = PaddingValues(horizontal = 18.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier.padding(top = 10.dp, bottom = 6.dp),
+            ) {
+                item { AccionChip(Icons.Rounded.PlaylistAdd, "Agregar canciones") { deBiblioteca = true } }
+                if (miMezcla != null) item { AccionChip(Icons.Rounded.Tune, "Cambiar reglas") { editarMezcla = true } }
+                if (quitadas.isNotEmpty()) item { AccionChip(Icons.Rounded.RemoveCircleOutline, "Quitadas (${quitadas.size})") { verQuitadas = true } }
+                if (fijas.isNotEmpty() || quitadas.isNotEmpty()) item { AccionChip(Icons.Rounded.Restore, "Como la arma Jubi") { deshacer = true } }
+                item { AccionChip(Icons.Rounded.Wallpaper, "Portada") { hojaPortada = true } }
+                if (miMezcla != null) item { AccionChip(Icons.Rounded.Delete, "Borrar mezcla") { borrarMezcla = true } }
+            }
+        }
+
         if (todas.size > 8 || busqueda.isNotEmpty()) item {
             OutlinedTextField(
                 value = busqueda, onValueChange = { busqueda = it }, singleLine = true,
@@ -286,13 +318,19 @@ fun PantallaCarpeta(vm: AppViewModel, id: String, espacioAbajo: Int) {
                 when (id) {
                     Especial.FAVORITAS -> "Aún no tienes favoritas. Toca el corazón ♡ de una canción para guardarla aquí."
                     Especial.MAS -> "Aquí aparecerán las canciones que más escuches."
-                    else -> "Esta carpeta está vacía. Agrega canciones con los botones de arriba."
+                    else -> if (ajustable) "Todavía no hay canciones que cumplan. Toca «Agregar canciones» para ponerlas tú, o espera a que Jubi termine de escuchar tu música." else "Esta carpeta está vacía. Agrega canciones con los botones de arriba."
                 },
                 fontSize = 18.sp, lineHeight = 26.sp, color = Jc.TextoSuave, modifier = Modifier.padding(24.dp),
             )
         }
 
         itemsIndexed(lista, key = { _, c -> c.id }) { i, c ->
+            if (ajustable && c.id in fijas && (i == 0 || lista[i - 1].id !in fijas)) {
+                Text("📌 Las que agregaste tú", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = Jc.Oro, modifier = Modifier.padding(start = 22.dp, top = 6.dp))
+            }
+            if (ajustable && fijas.isNotEmpty() && c.id !in fijas && i > 0 && lista[i - 1].id in fijas) {
+                Text("✨ Las que escogió Jubi", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = Jc.Oro, modifier = Modifier.padding(start = 22.dp, top = 10.dp))
+            }
             FilaCancion(
                 c = c, sonando = repro.cancion?.id == c.id, numero = i + 1,
                 ranking = id == Especial.MAS, reproduciendo = repro.sonando,
@@ -375,6 +413,17 @@ fun PantallaCarpeta(vm: AppViewModel, id: String, espacioAbajo: Int) {
                     OpcionMenu(Icons.Rounded.ArrowDownward, "Bajar en la lista") { vm.moverEnCarpeta(carpeta.id, c.id, 1) }
                     OpcionMenu(Icons.Rounded.RemoveCircleOutline, "Quitar de esta carpeta") { vm.quitarDeCarpeta(carpeta.id, c.id); cerrar() }
                 }
+                if (ajustable) {
+                    if (c.id in fijas) {
+                        Text("📌 La agregaste tú a mano", fontSize = 13.sp, color = Jc.Oro, modifier = Modifier.padding(start = 6.dp, bottom = 4.dp))
+                        OpcionMenu(Icons.Rounded.ArrowUpward, "Subir entre mis agregadas") { vm.moverFija(id, c.id, -1) }
+                        OpcionMenu(Icons.Rounded.ArrowDownward, "Bajar entre mis agregadas") { vm.moverFija(id, c.id, 1) }
+                    }
+                    OpcionMenu(Icons.Rounded.RemoveCircleOutline, if (id.startsWith(Especial.ARTISTA) || id.startsWith(Especial.GENERO)) "Quitar de esta carpeta" else "Quitar de esta mezcla") { vm.quitarDeAutomatica(id, c.id); cerrar() }
+                }
+                if (id == Especial.ACOMODAR) {
+                    OpcionMenu(Icons.Rounded.CheckCircle, "Ya está acomodada (sacarla de aquí)") { vm.quitarDeAutomatica(id, c.id); cerrar() }
+                }
                 OpcionMenu(if (c.favorita) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder, if (c.favorita) "Quitar de favoritas" else "Agregar a favoritas") { vm.favorita(c.id); cerrar() }
                 OpcionMenu(Icons.Rounded.Search, "Buscar la letra en internet") { vm.buscarLetra(c.id); cerrar() }
                 OpcionMenu(Icons.Rounded.TouchApp, "Sincronizar letra: «Toca al ritmo»") { vm.ir(Pantalla.Sincronizar(c.id)); cerrar() }
@@ -422,6 +471,52 @@ fun PantallaCarpeta(vm: AppViewModel, id: String, espacioAbajo: Int) {
         ) { vm.borrarCancion(c.id) }
     }
     datosDe?.let { c -> DialogoDatos(c.titulo, c.artista, { datosDe = null }) { t, a -> vm.editarDatos(c.id, t, a) } }
+    if (deBiblioteca && ajustable) {
+        val ya = todas.map { it.id }.toSet()
+        DialogoElegirCanciones(
+            todas = e.canciones.filterNot { it.id in ya }.sortedBy { it.titulo.lowercase() },
+            alCerrar = { deBiblioteca = false },
+        ) { ids -> vm.agregarAAutomatica(id, ids) }
+    }
+    if (verQuitadas) {
+        val estadoHoja = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+        ModalBottomSheet(onDismissRequest = { verQuitadas = false }, sheetState = estadoHoja, containerColor = Jc.Fondo2) {
+            Text("Las que quitaste", fontFamily = Titulos, fontSize = 22.sp, fontWeight = FontWeight.SemiBold, color = Jc.Texto, modifier = Modifier.padding(horizontal = 18.dp))
+            Text("No vuelven a entrar aunque Jubi las escogería. Regrésalas cuando quieras.", fontSize = 13.sp, lineHeight = 18.sp, color = Jc.TextoSuave, modifier = Modifier.padding(horizontal = 18.dp))
+            LazyColumn(Modifier.navigationBarsPadding().padding(bottom = 12.dp)) {
+                items(quitadas, key = { it.id }) { c ->
+                    Row(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Portada(c, Modifier.size(52.dp))
+                        Spacer(Modifier.width(12.dp))
+                        Column(Modifier.weight(1f)) {
+                            Text(c.titulo, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = Jc.Texto, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                            Text(c.artista, fontSize = 13.sp, color = Jc.Oro, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        }
+                        TextButton(onClick = { vm.regresarAAutomatica(id, c.id); if (quitadas.size <= 1) verQuitadas = false }) {
+                            Text("Regresarla", color = Jc.Oro, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                        }
+                    }
+                }
+            }
+        }
+    }
+    if (deshacer) {
+        DialogoConfirmar(
+            "¿Dejarla como la arma Jubi?",
+            "Se borran tus ${plural(fijas.size, "agregada", "agregadas")} y tus ${plural(quitadas.size, "quitada", "quitadas")} de aquí. Tus canciones no se borran.",
+            "Sí, dejarla así", { deshacer = false },
+        ) { vm.deshacerCambiosAutomatica(id) }
+    }
+    if (editarMezcla && miMezcla != null) {
+        EditorMezclaPropia(vm, miMezcla, { editarMezcla = false }) { vm.guardarMezclaPropia(it); editarMezcla = false }
+    }
+    if (borrarMezcla && miMezcla != null) {
+        DialogoConfirmar(
+            "¿Borrar la mezcla «${miMezcla.nombre}»?",
+            "Solo se borra la mezcla y sus reglas. Tus canciones NO se borran.",
+            "Borrar mezcla", { borrarMezcla = false },
+        ) { vm.borrarMezclaPropia(miMezcla.id) }
+    }
     if (deBiblioteca && carpeta != null) {
         DialogoElegirCanciones(
             todas = e.canciones.filterNot { it.id in carpeta.canciones }.sortedBy { it.titulo.lowercase() },

@@ -101,7 +101,8 @@ fun PantallaPortada(vm: AppViewModel, id: String, uri: String, esVideo: Boolean)
     val actual = e.apariencia(id)
     // ¿Es la portada que ya tiene? Entonces solo se acomoda (el video ya está recortado).
     val yaGuardada = uri == actual?.videoUri || uri == actual?.portadaUri
-    val (titulo, emoji, color) = datosCarpeta(id, e.carpetas.firstOrNull { it.id == id }, a)
+    val orgP by vm.organizacion.collectAsState()
+    val (titulo, emoji, color) = datosCarpeta(id, e.carpetas.firstOrNull { it.id == id }, a, orgP.propias)
 
     var escala by remember { mutableFloatStateOf(if (yaGuardada) actual!!.escala else 1f) }
     var dx by remember { mutableFloatStateOf(if (yaGuardada) actual!!.despX else 0f) }

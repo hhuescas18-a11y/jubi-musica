@@ -67,6 +67,10 @@ object Especial {
     const val ARTISTA = "@art:"
     const val GENERO = "@gen:"
     const val MEZCLA = "@mix:"
+    const val PROPIA = "@mia:"
+
+    /** Carpetas que Jubi arma sola pero que tú puedes ajustar a mano (agregar y quitar). */
+    fun ajustable(id: String) = id.startsWith(ARTISTA) || id.startsWith(GENERO) || id.startsWith(MEZCLA) || id.startsWith(PROPIA)
     const val TODAS = "@todas"
     const val FAVORITAS = "@favoritas"
     const val MAS = "@mas"
@@ -689,6 +693,73 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         aviso(if (g == null) "Listo." else "Listo: ${g.emoji} ${g.nombre}.")
     }
 
+    // ───────────── tus cambios a mano en las carpetas automáticas ─────────────
+
+    /** Agregas canciones a una mezcla, artista o género: se quedan aunque Jubi no las hubiera escogido. */
+    fun agregarAAutomatica(id: String, ids: List<String>) = viewModelScope.launch(seguro) {
+        if (ids.isEmpty()) return@launch
+        val sugeridas = sugeridasDe(id, biblio.estado.value).map { it.id }.toSet()
+        cambiarOrg { m ->
+            val nuevasFijas = (m.fijas[id].orEmpty() + ids.filter { it !in sugeridas }).distinct()
+            m.copy(
+                fijas = m.fijas + (id to nuevasFijas),
+                fuera = m.fuera + (id to (m.fuera[id].orEmpty() - ids.toSet())),
+            )
+        }
+        aviso("Listo: ${plural(ids.size, "canción agregada", "canciones agregadas")}. Jubi respeta tu cambio aunque siga acomodando sola.")
+    }
+
+    /** Quitas una canción de una carpeta automática: ya no vuelve a entrar, aunque Jubi la escogería. */
+    fun quitarDeAutomatica(id: String, cancionId: String) = viewModelScope.launch(seguro) {
+        val sugerida = sugeridasDe(id, biblio.estado.value).any { it.id == cancionId }
+        cambiarOrg { m ->
+            m.copy(
+                fijas = m.fijas + (id to (m.fijas[id].orEmpty() - cancionId)),
+                fuera = if (sugerida) m.fuera + (id to (m.fuera[id].orEmpty() + cancionId)) else m.fuera,
+            )
+        }
+        aviso(if (id == Especial.ACOMODAR) "Lista, ya no aparece en «Por acomodar»." else "Quitada. Ya no vuelve a entrar aquí, aunque tenga el ritmo.")
+    }
+
+    /** Regresas una canción que habías quitado. */
+    fun regresarAAutomatica(id: String, cancionId: String) = viewModelScope.launch(seguro) {
+        cambiarOrg { m -> m.copy(fuera = m.fuera + (id to (m.fuera[id].orEmpty() - cancionId))) }
+    }
+
+    /** Mueve una canción que agregaste a mano (arriba o abajo entre tus agregadas). */
+    fun moverFija(id: String, cancionId: String, d: Int) = viewModelScope.launch(seguro) {
+        cambiarOrg { m ->
+            val l = m.fijas[id].orEmpty().toMutableList()
+            val i = l.indexOf(cancionId); val j = i + d
+            if (i < 0 || j !in l.indices) m else { l.add(j, l.removeAt(i)); m.copy(fijas = m.fijas + (id to l)) }
+        }
+    }
+
+    /** Deja la carpeta automática como Jubi la arma (borra tus agregadas y quitadas). */
+    fun deshacerCambiosAutomatica(id: String) = viewModelScope.launch(seguro) {
+        cambiarOrg { m -> m.copy(fijas = m.fijas - id, fuera = m.fuera - id) }
+        aviso("Listo, quedó como Jubi la arma.")
+    }
+
+    // ───────────── tus mezclas con tus reglas ─────────────
+
+    fun guardarMezclaPropia(p: com.vidayretiroconh.jubimusica.data.MezclaPropia) = viewModelScope.launch(seguro) {
+        val nueva = _org.value.propias.none { it.id == p.id }
+        cambiarOrg { m -> m.copy(propias = if (nueva) m.propias + p else m.propias.map { if (it.id == p.id) p else it }) }
+        aviso(if (nueva) "Tu mezcla «${p.nombre}» ya se arma sola." else "Mezcla «${p.nombre}» actualizada.")
+    }
+
+    fun borrarMezclaPropia(mezclaId: String) = viewModelScope.launch(seguro) {
+        val id = Especial.PROPIA + mezclaId
+        cambiarOrg { m -> m.copy(propias = m.propias.filterNot { it.id == mezclaId }, fijas = m.fijas - id, fuera = m.fuera - id) }
+        regresar()
+        aviso("Mezcla borrada. Tus canciones siguen intactas.")
+    }
+
+    /** Cuántas canciones entrarían con estas reglas (para verlo mientras la creas). */
+    fun contarMezclaPropia(p: com.vidayretiroconh.jubimusica.data.MezclaPropia): List<Cancion> =
+        Organizador.mezclaPropia(p, biblio.estado.value.canciones, _org.value)
+
     /** Convierte una carpeta automática (artista, género o mezcla) en una carpeta tuya, para personalizarla. */
     fun guardarComoCarpeta(id: String, nombre: String, emoji: String, color: Long) = viewModelScope.launch(seguro) {
         val ids = cancionesDe(id, biblio.estado.value).map { it.id }
@@ -1159,8 +1230,18 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     fun quitarDeCarpeta(carpetaId: String, id: String) = viewModelScope.launch(seguro) { biblio.quitarDeCarpeta(carpetaId, id) }
     fun moverEnCarpeta(carpetaId: String, id: String, d: Int) = viewModelScope.launch(seguro) { biblio.moverEnCarpeta(carpetaId, id, d) }
 
-    /** Canciones de una carpeta (normal o automática). */
+    /** Canciones de una carpeta (normal o automática), con tus cambios a mano. */
     fun cancionesDe(id: String, e: EstadoBiblioteca): List<Cancion> {
+        if (Especial.ajustable(id)) return Organizador.conTusCambios(id, sugeridasDe(id, e), e.canciones, _org.value)
+        if (id == Especial.ACOMODAR) {
+            val fuera = _org.value.fuera[id].orEmpty()
+            return sugeridasDe(id, e).filter { it.id !in fuera }
+        }
+        return sugeridasDe(id, e)
+    }
+
+    /** Lo que Jubi pondría sola (sin tus cambios a mano). */
+    fun sugeridasDe(id: String, e: EstadoBiblioteca): List<Cancion> {
         val todas = e.canciones
         val m = _org.value
         when {
@@ -1180,6 +1261,10 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             id.startsWith(Especial.MEZCLA) -> {
                 val x = runCatching { Mezcla.valueOf(id.removePrefix(Especial.MEZCLA)) }.getOrNull() ?: return emptyList()
                 return Organizador.mezcla(x, todas, m)
+            }
+            id.startsWith(Especial.PROPIA) -> {
+                val p = m.propias.firstOrNull { it.id == id.removePrefix(Especial.PROPIA) } ?: return emptyList()
+                return Organizador.mezclaPropia(p, todas, m)
             }
         }
         return when (id) {

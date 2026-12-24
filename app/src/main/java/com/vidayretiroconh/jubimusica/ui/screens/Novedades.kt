@@ -66,6 +66,8 @@ object Versiones {
                 "Letras para todas: buscador mucho más listo (artista principal, sin «feat», sin acentos ni apóstrofos), una segunda fuente y «Buscar con otro nombre».",
                 "Acomodo inteligente: Jubi arma solo carpetas de tus artistas (de 2 canciones para arriba) y de tus géneros (banda, norteño, corridos, sierreño, salsa, bachata, reggaetón, rock…), y «Por acomodar» con lo nuevo. Una canción puede estar en varias carpetas sin ocupar el doble.",
                 "Mezclas para tu vida: Jubi escucha el ritmo y la energía de cada canción (dentro de tu celular) y arma Pesas, Cardio, Para bailar y Tranquilas. Guárdalas como tus carpetas con un toque.",
+                "Tú también mandas: en las mezclas y en las carpetas de artistas y géneros agregas o quitas canciones a mano, y Jubi respeta tus cambios aunque siga acomodando sola (puedes regresar las quitadas o dejarla como la arma Jubi).",
+                "Crea tus propias mezclas con tus reglas: géneros, ritmo y energía con barras, ideas listas (Gym de corridos, Salsa cardio, Fiesta total…) y vista en vivo de cuántas canciones entran.",
                 "Canciones repetidas: al agregar, la app reconoce si ya tienes la misma grabación aunque se llame distinto. Las comparas escuchándolas y eliges cuál dejar. También revisa tu biblioteca.",
                 "Efectos que laten exacto con el bombo y la tarola (sincronizados con tu bocina o tu Bluetooth). Nuevos: Concierto, Onda de choque y Fiesta de confeti.",
                 "Menú del reproductor nuevo: mosaicos con el estado de cada cosa en vivo.",

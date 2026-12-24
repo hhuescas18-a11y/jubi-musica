@@ -326,6 +326,57 @@ class CapturasTest {
     @Test @Config(qualifiers = LARGO) fun c01_inicio_acomodo() { val v = vm(); amb(v, "coco_loco"); org(v); foto("c01_inicio_acomodo") { PantallaInicio(v, 110) } }
     @Test @Config(qualifiers = DE_PIE) fun c02_mezcla_pesas() { val v = vm(); amb(v, "troca"); org(v); foto("c02_mezcla_pesas") { PantallaCarpeta(v, Especial.MEZCLA + "PESAS", 0) } }
     @Test @Config(qualifiers = DE_PIE) fun c03_artista() { val v = vm(); amb(v, "mariachi"); org(v); foto("c03_artista") { PantallaCarpeta(v, Especial.ARTISTA + "Ariel Camacho y Los Plebes Del Rancho", 0) } }
+    private fun cambiosAMano(v: AppViewModel): String {
+        val id = Especial.MEZCLA + "PESAS"
+        val sug = v.sugeridasDe(id, v.biblioteca.value)
+        val fuera = sug.first().id
+        val fija = canciones.first { c -> sug.none { it.id == c.id } }.id
+        v.demoOrganizacion(v.organizacion.value.copy(fijas = mapOf(id to listOf(fija)), fuera = mapOf(id to setOf(fuera))))
+        return id
+    }
+    @Test @Config(qualifiers = DE_PIE) fun c05_mezcla_a_mano() { val v = vm(); amb(v, "troca"); org(v); val id = cambiosAMano(v); foto("c05_mezcla_a_mano") { PantallaCarpeta(v, id, 0) } }
+    private val gym = com.vidayretiroconh.jubimusica.data.MezclaPropia("gym", "Gym de corridos", "🏋️", 0xFF8C1C1C,
+        setOf(com.vidayretiroconh.jubimusica.data.Genero.BANDA, com.vidayretiroconh.jubimusica.data.Genero.CORRIDOS, com.vidayretiroconh.jubimusica.data.Genero.SIERRENO), 60f, 200f, .3f, 1f)
+    @Test @Config(qualifiers = LARGO) fun c06_editor_mezcla() {
+        val v = vm(); amb(v, "noche_neon"); org(v)
+        foto("c06_editor_mezcla") { com.vidayretiroconh.jubimusica.ui.screens.ContenidoEditorMezcla(v, gym, Modifier, {}) {} }
+    }
+    @Test @Config(qualifiers = LARGO) fun c07_editor_nueva() {
+        val v = vm(); amb(v, "rosa_fiesta"); org(v)
+        foto("c07_editor_nueva") { com.vidayretiroconh.jubimusica.ui.screens.ContenidoEditorMezcla(v, null, Modifier, {}) {} }
+    }
+    @Test @Config(qualifiers = DE_PIE) fun c08_mi_mezcla() {
+        val v = vm(); amb(v, "mariachi"); org(v); v.demoOrganizacion(v.organizacion.value.copy(propias = listOf(gym)))
+        foto("c08_mi_mezcla") { PantallaCarpeta(v, Especial.PROPIA + "gym", 0) }
+    }
+    @Test @Config(qualifiers = LARGO) fun c09_inicio_mis_mezclas() {
+        val v = vm(); amb(v, "atardecer"); org(v); v.demoOrganizacion(v.organizacion.value.copy(propias = listOf(gym)))
+        foto("c09_inicio_mis_mezclas") { PantallaInicio(v, 110) }
+    }
+    @Test fun c10_logica_a_mano() {
+        val v = vm(); org(v)
+        val id = Especial.MEZCLA + "PESAS"
+        val e = v.biblioteca.value
+        val sug = v.sugeridasDe(id, e)
+        check(sug.isNotEmpty()) { "la mezcla de prueba salió vacía" }
+        val fuera = sug.first().id
+        val fija = canciones.first { c -> sug.none { it.id == c.id } }.id
+        val m = v.organizacion.value.copy(fijas = mapOf(id to listOf(fija)), fuera = mapOf(id to setOf(fuera)), propias = listOf(gym))
+        v.demoOrganizacion(m)
+        val r = v.cancionesDe(id, e)
+        check(r.first().id == fija) { "la agregada a mano no salió primero" }
+        check(r.none { it.id == fuera }) { "la quitada a mano volvió a salir" }
+        check(r.size == sug.size) { "cuenta mal: ${r.size} vs ${sug.size}" }
+        // se guarda y se lee igual
+        val ctx = androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>()
+        com.vidayretiroconh.jubimusica.data.Organizador.guardar(ctx, m)
+        val l = com.vidayretiroconh.jubimusica.data.Organizador.leer(ctx)
+        check(l.fijas == m.fijas && l.fuera == m.fuera && l.propias == m.propias) { "no se guardó igual: $l" }
+        // la mezcla propia solo trae los géneros pedidos
+        val mia = v.cancionesDe(Especial.PROPIA + "gym", e)
+        check(mia.all { com.vidayretiroconh.jubimusica.data.Organizador.generoDe(it, m) in gym.generos }) { "se coló otro género" }
+        println("A MANO: sugeridas=${sug.size} final=${r.size} propia=${mia.size}")
+    }
     @Test @Config(qualifiers = DE_PIE) fun c04_dialogo_genero() { val v = vm(); amb(v, "noche_neon"); org(v); foto("c04_dialogo_genero") { com.vidayretiroconh.jubimusica.ui.screens.DialogoGenero(canciones[0], null, {}) { _, _ -> } } }
 
     @Test fun a20_ambiente_horas() {

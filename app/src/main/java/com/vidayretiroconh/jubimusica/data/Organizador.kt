@@ -46,6 +46,22 @@ enum class Mezcla(val nombre: String, val emoji: String, val detalle: String, va
     TRANQUILAS("Tranquilas", "😌", "Baladas y canciones suaves", 0xFF3B5BA9),
 }
 
+/**
+ * Una mezcla que tú inventas con tus reglas: géneros, ritmo (pulsos por minuto) y energía.
+ * La energía se mide de 0 a 1 contra TU propia música. Se arma sola para siempre.
+ */
+data class MezclaPropia(
+    val id: String,
+    val nombre: String,
+    val emoji: String = "🎧",
+    val color: Long = 0xFF7A1FA2,
+    val generos: Set<Genero> = emptySet(),      // vacío = cualquier género
+    val bpmMin: Float = 60f,
+    val bpmMax: Float = 200f,
+    val energiaMin: Float = 0f,
+    val energiaMax: Float = 1f,
+)
+
 /** Lo que Jubi midió de una canción: pulsos por minuto y energía (0 a 1). */
 data class Analisis(val bpm: Float, val energia: Float)
 
@@ -123,6 +139,9 @@ object Organizador {
         val artistaBuscado: Set<String> = emptySet(),               // ya se preguntó en internet (aunque no hubo respuesta)
         val analisis: Map<String, Analisis> = emptyMap(),
         val etiquetaLeida: Set<String> = emptySet(),             // canciones cuya etiqueta de género ya se leyó
+        val fijas: Map<String, List<String>> = emptyMap(),        // carpeta automática → canciones que TÚ agregaste
+        val fuera: Map<String, Set<String>> = emptyMap(),         // carpeta automática → canciones que TÚ quitaste
+        val propias: List<MezclaPropia> = emptyList(),            // tus mezclas con tus reglas
     )
 
     fun leer(ctx: Context): Memoria = runCatching {
@@ -132,7 +151,26 @@ object Organizador {
             m.keys().asSequence().mapNotNull { k -> m.optJSONArray(k)?.let { a -> k to Analisis(a.getDouble(0).toFloat(), a.getDouble(1).toFloat()) } }.toMap()
         } ?: emptyMap()
         fun conjunto(n: String) = o.optJSONArray(n)?.let { a -> (0 until a.length()).map { a.getString(it) }.toSet() } ?: emptySet()
-        Memoria(mapa("cancion"), mapa("propio"), mapa("artista"), conjunto("buscados"), an, conjunto("leidas"))
+        fun listas(n: String): Map<String, List<String>> = o.optJSONObject(n)?.let { m ->
+            m.keys().asSequence().map { k -> val a = m.getJSONArray(k); k to (0 until a.length()).map { a.getString(it) } }.toMap()
+        } ?: emptyMap()
+        val propias = o.optJSONArray("propias")?.let { a ->
+            (0 until a.length()).mapNotNull { i ->
+                runCatching {
+                    val j = a.getJSONObject(i)
+                    val gs = j.optJSONArray("generos")?.let { g -> (0 until g.length()).mapNotNull { runCatching { Genero.valueOf(g.getString(it)) }.getOrNull() }.toSet() } ?: emptySet()
+                    MezclaPropia(
+                        j.getString("id"), j.getString("nombre"), j.optString("emoji", "🎧"), j.optLong("color", 0xFF7A1FA2),
+                        gs, j.optDouble("bpmMin", 60.0).toFloat(), j.optDouble("bpmMax", 200.0).toFloat(),
+                        j.optDouble("eMin", 0.0).toFloat(), j.optDouble("eMax", 1.0).toFloat(),
+                    )
+                }.getOrNull()
+            }
+        } ?: emptyList()
+        Memoria(
+            mapa("cancion"), mapa("propio"), mapa("artista"), conjunto("buscados"), an, conjunto("leidas"),
+            listas("fijas"), listas("fuera").mapValues { it.value.toSet() }, propias,
+        )
     }.getOrDefault(Memoria())
 
     @Synchronized fun guardar(ctx: Context, m: Memoria) = runCatching {
@@ -141,6 +179,16 @@ object Organizador {
         o.put("cancion", mapa(m.generoCancion)).put("propio", mapa(m.generoPropio)).put("artista", mapa(m.generoArtista))
         o.put("buscados", org.json.JSONArray(m.artistaBuscado.toList()))
         o.put("leidas", org.json.JSONArray(m.etiquetaLeida.toList()))
+        o.put("fijas", JSONObject().also { j -> m.fijas.forEach { (k, v) -> if (v.isNotEmpty()) j.put(k, org.json.JSONArray(v)) } })
+        o.put("fuera", JSONObject().also { j -> m.fuera.forEach { (k, v) -> if (v.isNotEmpty()) j.put(k, org.json.JSONArray(v.toList())) } })
+        o.put("propias", org.json.JSONArray().also { a ->
+            m.propias.forEach { p ->
+                a.put(JSONObject().put("id", p.id).put("nombre", p.nombre).put("emoji", p.emoji).put("color", p.color)
+                    .put("generos", org.json.JSONArray(p.generos.map { it.name }))
+                    .put("bpmMin", p.bpmMin.toDouble()).put("bpmMax", p.bpmMax.toDouble())
+                    .put("eMin", p.energiaMin.toDouble()).put("eMax", p.energiaMax.toDouble()))
+            }
+        })
         o.put("analisis", JSONObject().also { j -> m.analisis.forEach { (k, v) -> j.put(k, org.json.JSONArray(listOf(v.bpm.toDouble(), v.energia.toDouble()))) } })
         val tmp = File(ctx.filesDir, "organizador.tmp"); tmp.writeText(o.toString()); tmp.renameTo(archivo(ctx))
     }
@@ -239,5 +287,50 @@ object Organizador {
             Mezcla.TRANQUILAS -> conAnalisis.filter { g(it) == Genero.BALADA || percentil(it) <= .25f }
                 .sortedBy { percentil(it) }
         }
+    }
+
+    /** El lugar (0 a 1) de la energía de cada canción comparada con toda TU música. */
+    fun percentiles(canciones: List<Cancion>, m: Memoria): Map<String, Float> {
+        val con = canciones.filter { m.analisis[it.id] != null }
+        if (con.isEmpty()) return emptyMap()
+        val orden = con.map { m.analisis[it.id]!!.energia }.sorted()
+        return con.associate { c ->
+            val x = m.analisis[c.id]!!.energia
+            val i = orden.binarySearch(x).let { if (it < 0) -it - 1 else it }
+            c.id to i / max(1f, orden.size - 1f)
+        }
+    }
+
+    /**
+     * Tu mezcla con tus reglas. Si pediste géneros, la canción debe ser de alguno.
+     * El ritmo y la energía solo se exigen si ya se midieron; si no cerraste el rango (todo abierto), no estorban.
+     */
+    fun mezclaPropia(p: MezclaPropia, canciones: List<Cancion>, m: Memoria): List<Cancion> {
+        val pct = percentiles(canciones, m)
+        val ritmoAbierto = p.bpmMin <= 60f && p.bpmMax >= 200f
+        val energiaAbierta = p.energiaMin <= 0f && p.energiaMax >= 1f
+        return canciones.filter { c ->
+            if (p.generos.isNotEmpty() && generoDe(c, m) !in p.generos) return@filter false
+            val a = m.analisis[c.id]
+            if (a == null) return@filter ritmoAbierto && energiaAbierta
+            // un ritmo puede medirse al doble o a la mitad: se acepta si cualquiera cae en el rango
+            val bpmOk = ritmoAbierto || listOf(a.bpm, a.bpm * 2f, a.bpm / 2f).any { it in p.bpmMin..p.bpmMax }
+            val e = pct[c.id] ?: 0f
+            bpmOk && (energiaAbierta || e in p.energiaMin..p.energiaMax)
+        }.sortedByDescending { pct[it.id] ?: 0f }
+    }
+
+    /**
+     * Respeta lo que tú decidiste en una carpeta automática:
+     * primero las que agregaste a mano (en tu orden), luego las de Jubi, sin las que quitaste.
+     */
+    fun conTusCambios(id: String, auto: List<Cancion>, todas: List<Cancion>, m: Memoria): List<Cancion> {
+        val fuera = m.fuera[id].orEmpty()
+        val fijasIds = m.fijas[id].orEmpty()
+        if (fuera.isEmpty() && fijasIds.isEmpty()) return auto
+        val porId = todas.associateBy { it.id }
+        val fijas = fijasIds.mapNotNull { porId[it] }.filter { it.id !in fuera }
+        val yaFijas = fijas.map { it.id }.toSet()
+        return fijas + auto.filter { it.id !in fuera && it.id !in yaFijas }
     }
 }

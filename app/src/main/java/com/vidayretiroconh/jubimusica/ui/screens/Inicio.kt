@@ -349,10 +349,20 @@ private fun AcomodoInteligente(vm: AppViewModel, e: com.vidayretiroconh.jubimusi
         e.canciones.groupBy { com.vidayretiroconh.jubimusica.data.Organizador.generoDe(it, org) }
             .map { it.key to it.value.size }.sortedByDescending { it.second }
     }
+    val propias = remember(e, org) { org.propias.map { it to vm.cancionesDe(Especial.PROPIA + it.id, e).size } }
+    var crearMezcla by remember { mutableStateOf(false) }
     val medidas = org.analisis.size
     Column {
-        Titulo("💪 Mezclas para tu vida", if (medidas < e.canciones.size) "Escuchando tu música para medir su ritmo y energía… ($medidas de ${e.canciones.size})" else "Se arman solas con el ritmo y la energía de cada canción")
+        Titulo("💪 Mezclas para tu vida", if (medidas < e.canciones.size) "Escuchando tu música para medir su ritmo y energía… ($medidas de ${e.canciones.size})" else "Se arman solas con el ritmo y la energía · tú también agregas o quitas")
         LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp), contentPadding = PaddingValues(horizontal = 6.dp, vertical = 9.dp)) {
+            item(key = "crear") {
+                TarjetaAuto("➕", "Crear mi mezcla", "Tú pones las reglas: géneros, ritmo y energía", Jc.OroFuerte) { crearMezcla = true }
+            }
+            items(propias, key = { "p" + it.first.id }) { (mp, n) ->
+                TarjetaAuto(mp.emoji, mp.nombre, "${plural(n, "canción", "canciones")} · tu mezcla", Color(mp.color)) {
+                    vm.ir(Pantalla.VerCarpeta(Especial.PROPIA + mp.id))
+                }
+            }
             items(mezclas, key = { it.first.name }) { (mz, n) ->
                 TarjetaAuto(mz.emoji, mz.nombre, if (n == 0) mz.detalle else "${plural(n, "canción", "canciones")} · ${mz.detalle.lowercase()}", Color(mz.color)) {
                     vm.ir(Pantalla.VerCarpeta(Especial.MEZCLA + mz.name))
@@ -376,6 +386,10 @@ private fun AcomodoInteligente(vm: AppViewModel, e: com.vidayretiroconh.jubimusi
                 }
             }
         }
+    }
+    if (crearMezcla) EditorMezclaPropia(vm, null, { crearMezcla = false }) { p ->
+        vm.guardarMezclaPropia(p); crearMezcla = false
+        vm.ir(Pantalla.VerCarpeta(Especial.PROPIA + p.id))
     }
 }
 
