@@ -93,7 +93,14 @@ data class EstadoReproduccion(
 
 /** Una canción en la cola, con su lugar real en la lista del reproductor. */
 /** Lo que está haciendo el karaoke: qué canción prepara, en qué etapa y cuánto lleva. */
-data class EstadoKaraoke(val preparando: String? = null, val etapa: String = "", val avance: Float = 0f, val pendientes: Int = 0)
+data class EstadoKaraoke(val preparando: String? = null, val etapa: String = "", val avance: Float = 0f, val pendientes: Int = 0, val inicio: Long = 0L) {
+    /** Cuánto falta (segundos), calculado con lo que lleva. null = todavía no se sabe. */
+    fun faltaSeg(): Long? {
+        if (preparando == null || avance < .03f || inicio == 0L) return null
+        val lleva = android.os.SystemClock.elapsedRealtime() - inicio
+        return ((lleva * (1 - avance) / avance) / 1000).toLong().coerceAtLeast(1)
+    }
+}
 
 data class EntradaCola(val indice: Int, val cancion: Cancion)
 
@@ -308,9 +315,10 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             while (colaKaraoke.isNotEmpty()) {
                 val id = colaKaraoke.removeFirst()
                 val c = biblio.estado.value.canciones.firstOrNull { it.id == id } ?: continue
-                _karaoke.value = EstadoKaraoke(id, "Empezando", 0f, colaKaraoke.size)
+                val inicio = android.os.SystemClock.elapsedRealtime()
+                _karaoke.value = EstadoKaraoke(id, "Empezando", 0f, colaKaraoke.size, inicio)
                 val error = SeparadorVoz.preparar(getApplication(), c.mediaUri, id, doble = prefs.ajustes.value.karaokeMaxima) { etapa, f ->
-                    _karaoke.value = EstadoKaraoke(id, etapa, f, colaKaraoke.size)
+                    _karaoke.value = EstadoKaraoke(id, etapa, f, colaKaraoke.size, inicio)
                 }
                 if (error != null) aviso("«${c.titulo}»: $error")
                 else {
@@ -1085,7 +1093,12 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     fun afinarLetra(id: String, solo: Boolean = false) = viewModelScope.launch(seguro) {
         val ctx = getApplication<android.app.Application>()
         if (!SeparadorVoz.listo(ctx, id)) {
-            if (!solo) { aviso("Primero preparo el karaoke de esta canción (separa la voz) y luego afino la letra."); pendienteAfinar += id; prepararKaraoke(listOf(id)) }
+            if (!solo) {
+                val yaVa = _karaoke.value.preparando == id || id in colaKaraoke
+                aviso(if (yaVa) "Ya estoy separando la voz de esta canción. Mira el avance en ⋮ → Letra; al terminar afino la letra sola."
+                    else "Paso 1 de 2: separo la voz con IA (la primera vez tarda unos minutos). Mira el avance en ⋮ → Letra; al terminar afino la letra sola.")
+                pendienteAfinar += id; prepararKaraoke(listOf(id))
+            }
             return@launch
         }
         val l = leerLetraDe(id)
@@ -1104,6 +1117,39 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         } finally { _afinando.value = false }
     }
     private val pendienteAfinar = mutableSetOf<String>()
+
+    /** ¿Está en la fila del karaoke (esperando su turno)? Regresa cuántas van antes, o null. */
+    fun enFilaKaraoke(id: String): Int? = colaKaraoke.indexOf(id).takeIf { it >= 0 }?.let { it + if (_karaoke.value.preparando != null) 1 else 0 }
+
+    // ───────────── sincronizar al instante: tocas cuando empieza a cantar ─────────────
+    data class EstadoToque(val activo: Boolean = false, val toques: Int = 0, val corregidoMs: Long = 0, val ultimoMs: Long? = null)
+    private val _toque = MutableStateFlow(EstadoToque())
+    val toque: StateFlow<EstadoToque> = _toque.asStateFlow()
+
+    fun empezarToque() { _toque.value = EstadoToque(activo = true) }
+    fun terminarToque() {
+        val t = _toque.value
+        _toque.value = EstadoToque()
+        if (t.toques > 0) aviso("Listo: la letra se movió %+.2f s y se guardó en la canción.".format(t.corregidoMs / 1000f))
+    }
+
+    /**
+     * Tocaste justo cuando el cantante empezó una línea: se busca la línea que debía empezar más cerca
+     * de ese momento y se mueve TODA la letra lo que estaba desfasada. El primer toque corrige completo;
+     * los siguientes promedian (así un toque un poquito tarde no la descompone).
+     */
+    fun toqueSincronizar() {
+        val l = _letra.value?.takeIf { it.sincronizada } ?: run { aviso("Esta letra todavía no tiene tiempos."); return }
+        val pos = posicionAhora()
+        val inicios = l.lineas.filter { it.texto.isNotBlank() }.map { it.tiempoMs }
+        val cerca = inicios.minByOrNull { kotlin.math.abs(it - pos) } ?: return
+        val delta = pos - cerca
+        if (kotlin.math.abs(delta) > 4000) { aviso("Ese toque quedó muy lejos de cualquier línea; toca justo cuando empiece a cantar."); return }
+        val t = _toque.value
+        val mover = if (t.toques == 0) delta else delta / 2
+        if (kotlin.math.abs(mover) >= 10) moverLetra(mover)
+        _toque.value = t.copy(toques = t.toques + 1, corregidoMs = t.corregidoMs + (if (kotlin.math.abs(mover) >= 10) mover else 0), ultimoMs = delta)
+    }
 
     /** Corrige toda la letra si va adelantada o atrasada. */
     fun moverLetra(deltaMs: Long) {

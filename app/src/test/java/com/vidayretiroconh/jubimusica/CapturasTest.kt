@@ -195,6 +195,16 @@ class CapturasTest {
         val v = vm(canciones[1], sonne, sonneEs, 27_800)
         foto("p29_hoja_letra") { com.vidayretiroconh.jubimusica.ui.screens.HojaLetra(v.ajustes.value, v, canciones[1], sonne, "de", true, false) }
     }
+    @Test @Config(qualifiers = LARGO) fun p30_hoja_letra_ia_avance() {
+        val v = vm(); amb(v, "noche_neon")
+        v.demoKaraoke(com.vidayretiroconh.jubimusica.ui.EstadoKaraoke(canciones[1].id, "Separando la voz", .37f, 0, android.os.SystemClock.elapsedRealtime() - 70_000))
+        foto("p30_hoja_letra_ia_avance") { com.vidayretiroconh.jubimusica.ui.screens.HojaLetra(v.ajustes.value, v, canciones[1], sonne, "de", true, false) }
+    }
+    @Test @Config(qualifiers = DE_PIE) fun p31_sincronizar_al_instante() {
+        val v = vm(); amb(v, "rosa_fiesta")
+        v.empezarToque()
+        foto("p31_sincronizar_al_instante") { com.vidayretiroconh.jubimusica.ui.screens.PanelToque(v, com.vidayretiroconh.jubimusica.ui.AppViewModel.EstadoToque(true, 3, 640, 120), sonne) }
+    }
     @Test @Config(qualifiers = DE_PIE) fun p31_toca_al_ritmo() { val v = vm(); foto("p31_toca_al_ritmo") { com.vidayretiroconh.jubimusica.ui.screens.PantallaSincronizar(v, "1") } }
 
     // ── v5: sonido ──

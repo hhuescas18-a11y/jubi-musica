@@ -53,6 +53,8 @@ object Versiones {
         Version(
             10, "9", "A la tele y al Nest Hub", "24 de diciembre de 2026",
             listOf(
+                "👆 Sincronizar al instante: si la letra va adelantada o atrasada, tocas «¡YA!» cuando el cantante empieza una línea y la letra completa se mueve a ese momento. Con 3 o 4 toques queda al milisegundo, y se guarda.",
+                "«Afinar con la voz (IA)» ahora enseña su avance: paso 1 de 2 (separar la voz) con porcentaje y cuánto falta, y paso 2 (acomodar cada palabra). En el reproductor aparece «🎤 IA %» mientras trabaja.",
                 "«Mandar a…»: tu música suena en la tele, el Nest Hub, las bocinas Nest, un Chromecast o Google TV, y en teles Samsung, LG, Sony y más. Todo por tu mismo Wi-Fi, sin costo.",
                 "🎉 Fiesta en toda la casa: la misma canción en varios aparatos a la vez (Nest, Chromecast, Google TV, Samsung, Roku). Un solo reloj para toda la casa: cada aparato se revisa varias veces por segundo y se corrige solo, primero tocando un poquito más rápido o más lento (sin que se note) y, si hace falta, brincando al punto exacto según lo que ese aparato tarda (lo aprende solo).",
                 "Prueba de aplausos y «ajuste fino» por aparato para empatar las bocinas de oído; se guarda para la próxima fiesta. Volumen de cada aparato por separado.",

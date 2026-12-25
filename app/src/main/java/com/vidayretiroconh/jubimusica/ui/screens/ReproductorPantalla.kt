@@ -104,6 +104,7 @@ import androidx.compose.material.icons.rounded.Subtitles
 import androidx.compose.material.icons.rounded.SkipNext
 import androidx.compose.material.icons.rounded.SkipPrevious
 import androidx.compose.material.icons.rounded.TouchApp
+import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.ViewQuilt
 import androidx.compose.material.icons.rounded.VolumeUp
 import androidx.compose.material.icons.rounded.ZoomOutMap
@@ -614,6 +615,14 @@ fun PantallaReproductor(vm: AppViewModel) {
     // ── Mandar a la tele, el Nest Hub o las bocinas ──
     if (hojaTele) HojaTransmitir(vm) { hojaTele = false; tocado() }
 
+    // ── sincronizar al instante: un botón grande para tocar cuando empieza a cantar ──
+    val toque by vm.toque.collectAsState()
+    if (toque.activo) {
+        androidx.compose.ui.window.Popup(alignment = Alignment.BottomCenter, onDismissRequest = {}) {
+            PanelToque(vm, toque, letra)
+        }
+    }
+
     // ── Menú de más opciones ──
     if (menu) {
         val hoja = rememberModalBottomSheetState(skipPartiallyExpanded = true)
@@ -650,7 +659,7 @@ fun PantallaReproductor(vm: AppViewModel) {
     if (hojaLetra && c != null) {
         val hoja = rememberModalBottomSheetState(skipPartiallyExpanded = true)
         ModalBottomSheet(onDismissRequest = { hojaLetra = false; tocado() }, sheetState = hoja, containerColor = Jc.Fondo2) {
-            HojaLetra(a, vm, c, letra, idiomaLetra, traduccion != null, traduciendo)
+            HojaLetra(a, vm, c, letra, idiomaLetra, traduccion != null, traduciendo) { hojaLetra = false; tocado() }
         }
     }
     if (hojaKaraoke && c != null) {
@@ -742,6 +751,13 @@ private fun BoxScope.Paneles(
                     if (velocidad != 1f) {
                         Spacer(Modifier.width(6.dp))
                         Pildora(formatoVelocidad(velocidad), Jc.OroClaro, Modifier.clip(RoundedCornerShape(50)).clickable { vibrar(Toque.CLIC); alVelocidad() })
+                    }
+                    // la IA trabajando en esta canción: se ve el avance sin abrir nada
+                    val karP by vm.karaoke.collectAsState()
+                    val afinandoP by vm.afinando.collectAsState()
+                    if (karP.preparando == c.id || afinandoP) {
+                        Spacer(Modifier.width(6.dp))
+                        Pildora(if (karP.preparando == c.id) "🎤 IA ${(karP.avance * 100).toInt()} %" else "🎤 afinando…", Jc.OroClaro)
                     }
                 }
             }
@@ -1395,7 +1411,7 @@ private fun Candado(verCandado: Long, alTocar: () -> Unit, alDesbloquear: () -> 
 
 /** Todo lo de la letra en una hoja: tamaño, estilo, traducción y desfase. */
 @Composable
-fun HojaLetra(a: Ajustes, vm: AppViewModel, c: Cancion, letra: Letra?, idioma: String?, hayTraduccion: Boolean, traduciendo: Boolean) {
+fun HojaLetra(a: Ajustes, vm: AppViewModel, c: Cancion, letra: Letra?, idioma: String?, hayTraduccion: Boolean, traduciendo: Boolean, alCerrar: () -> Unit = {}) {
     Column(
         Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).navigationBarsPadding().padding(horizontal = 20.dp).padding(bottom = 22.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -1405,8 +1421,25 @@ fun HojaLetra(a: Ajustes, vm: AppViewModel, c: Cancion, letra: Letra?, idioma: S
             Text("Así se ve la letra en todas tus canciones.", fontSize = 13.sp, color = Jc.TextoSuave)
             Spacer(Modifier.height(14.dp))
             if (letra?.sincronizada == true) {
+                // ── al instante: tocas cuando empieza a cantar ──
+                val formaT = RoundedCornerShape(20.dp)
+                Column(
+                    Modifier.fillMaxWidth().clip(formaT)
+                        .background(Brush.linearGradient(listOf(Color(0xFF00E5FF).copy(alpha = .22f), Jc.Tarjeta)))
+                        .border(1.dp, Color(0xFF00E5FF).copy(alpha = .5f), formaT).padding(16.dp),
+                ) {
+                    Text("👆 Sincronizar al instante", fontSize = 17.sp, fontWeight = FontWeight.Bold, color = Jc.Texto)
+                    Text(
+                        "Para cuando la letra va adelantada o atrasada. Mientras suena, toca un botón justo cuando el cantante " +
+                            "EMPIECE cualquier línea: la letra completa se mueve a ese momento al instante. Con 3 o 4 toques queda al milisegundo.",
+                        fontSize = 13.sp, lineHeight = 18.sp, color = Jc.TextoSuave, modifier = Modifier.padding(top = 4.dp, bottom = 10.dp),
+                    )
+                    BotonOro("Empezar a tocar", Icons.Rounded.TouchApp, Modifier.fillMaxWidth()) { vm.empezarToque(); alCerrar() }
+                }
+                Spacer(Modifier.height(12.dp))
                 // afinar con IA: escucha la voz separada y pega cada palabra a cuando se canta
                 val afinando by vm.afinando.collectAsState()
+                val kar by vm.karaoke.collectAsState()
                 val forma = RoundedCornerShape(20.dp)
                 Column(
                     Modifier.fillMaxWidth().clip(forma)
@@ -1419,10 +1452,30 @@ fun HojaLetra(a: Ajustes, vm: AppViewModel, c: Cancion, letra: Letra?, idioma: S
                             "Corrige letras adelantadas o atrasadas. Se hace solo cuando preparas el karaoke.",
                         fontSize = 13.sp, lineHeight = 18.sp, color = Jc.TextoSuave, modifier = Modifier.padding(top = 4.dp, bottom = 10.dp),
                     )
-                    if (afinando) Row(verticalAlignment = Alignment.CenterVertically) {
+                    val fila = if (kar.preparando != c.id) vm.enFilaKaraoke(c.id) else null
+                    if (kar.preparando == c.id) {
+                        // paso 1: separar la voz (es lo que más tarda)
+                        var tic by remember { mutableStateOf(0) }
+                        LaunchedEffect(Unit) { while (true) { kotlinx.coroutines.delay(1000); tic++ } }
+                        val falta = remember(tic, kar) { kar.faltaSeg() }
+                        Text("Paso 1 de 2 · separando la voz con IA · ${(kar.avance * 100).toInt()} %", fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = Jc.OroClaro)
+                        androidx.compose.material3.LinearProgressIndicator(
+                            progress = { kar.avance.coerceIn(0f, 1f) },
+                            modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp).height(8.dp).clip(RoundedCornerShape(50)),
+                            color = Jc.Oro, trackColor = Jc.Linea,
+                        )
+                        Text(
+                            (if (falta == null) "Calculando cuánto falta…" else if (falta >= 90) "Faltan como ${(falta + 30) / 60} min" else "Faltan como $falta s") +
+                                " · puedes seguir oyendo música; al terminar afino la letra sola y te aviso.",
+                            fontSize = 12.sp, lineHeight = 17.sp, color = Jc.TextoSuave,
+                        )
+                    } else if (fila != null) {
+                        Text("En la fila: ${if (fila <= 1) "es la que sigue" else "faltan $fila canciones antes"}. Al llegar su turno separo la voz y afino la letra sola.",
+                            fontSize = 14.sp, lineHeight = 19.sp, color = Jc.OroClaro)
+                    } else if (afinando) Row(verticalAlignment = Alignment.CenterVertically) {
                         CircularProgressIndicator(color = Jc.Oro, strokeWidth = 2.dp, modifier = Modifier.size(22.dp))
                         Spacer(Modifier.width(10.dp))
-                        Text("Escuchando la voz…", fontSize = 14.sp, color = Jc.OroClaro)
+                        Text("Paso 2 de 2 · escuchando la voz y acomodando cada palabra…", fontSize = 14.sp, color = Jc.OroClaro)
                     } else BotonOro(if (letra.palabraPorPalabra) "Volver a afinar" else "Afinar ahora", Icons.Rounded.AutoAwesome, Modifier.fillMaxWidth()) { vm.afinarLetra(c.id) }
                 }
                 Spacer(Modifier.height(16.dp))
@@ -1620,5 +1673,50 @@ private fun TarjetaMosaico(m: Mosaico, modifier: Modifier, onClick: () -> Unit) 
         Spacer(Modifier.height(10.dp))
         Text(m.titulo, fontSize = 16.sp, lineHeight = 19.sp, fontWeight = FontWeight.Bold, color = Jc.Texto, maxLines = 2, overflow = TextOverflow.Ellipsis)
         Text(m.estado, fontSize = 12.sp, lineHeight = 15.sp, color = if (m.activo) Jc.OroClaro else Jc.TextoSuave, maxLines = 2, overflow = TextOverflow.Ellipsis)
+    }
+}
+
+/** El panel de «Sincronizar al instante»: tocas ¡YA! cuando el cantante empieza una línea. */
+@Composable
+internal fun PanelToque(vm: AppViewModel, t: AppViewModel.EstadoToque, letra: Letra?) {
+    val vibrar = LocalVibrar.current
+    var tic by remember { mutableStateOf(0) }
+    LaunchedEffect(Unit) { while (true) { kotlinx.coroutines.delay(100); tic++ } }
+    val pos = remember(tic) { vm.posicionAhora() }
+    // la línea que viene (para saber qué esperar)
+    val siguiente = letra?.lineas?.filter { it.texto.isNotBlank() }?.firstOrNull { it.tiempoMs > pos - 250 }
+    val forma = RoundedCornerShape(26.dp)
+    Column(
+        Modifier.navigationBarsPadding().padding(12.dp).widthIn(max = 560.dp).fillMaxWidth().clip(forma)
+            .background(Brush.verticalGradient(listOf(Color(0xF2201A2A), Color(0xF2120E18))))
+            .border(1.dp, Color(0xFF00E5FF).copy(alpha = .6f), forma).padding(16.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Text("👆 Toca «¡YA!» justo cuando el cantante EMPIECE cualquier línea", fontSize = 15.sp, lineHeight = 20.sp, fontWeight = FontWeight.Bold, color = Jc.Texto, textAlign = TextAlign.Center)
+        if (siguiente != null) Text("Viene: «${siguiente.texto}»", fontSize = 13.sp, color = Jc.TextoSuave, maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 4.dp))
+        Spacer(Modifier.height(12.dp))
+        var golpe by remember { mutableStateOf(0) }
+        val escala by androidx.compose.animation.core.animateFloatAsState(if (golpe % 2 == 1) .92f else 1f, androidx.compose.animation.core.tween(90), label = "ya")
+        Box(
+            Modifier.size(128.dp).graphicsLayer { scaleX = escala; scaleY = escala }.clip(CircleShape)
+                .background(Brush.radialGradient(listOf(Color(0xFF7CF7FF), Color(0xFF00B8D4), Color(0xFF006978))))
+                .border(3.dp, Color.White.copy(alpha = .8f), CircleShape)
+                .pointerInput(Unit) {
+                    // se cuenta al TOCAR (no al soltar): así no se pierden milisegundos
+                    awaitPointerEventScope { while (true) { val e = awaitPointerEvent(); if (e.changes.any { it.pressed && !it.previousPressed }) { vm.toqueSincronizar(); vibrar(Toque.CLIC); golpe++ } } }
+                },
+            contentAlignment = Alignment.Center,
+        ) { Text("¡YA!", fontSize = 34.sp, fontWeight = FontWeight.Black, color = Color(0xFF00242A)) }
+        Spacer(Modifier.height(10.dp))
+        Text(
+            if (t.toques == 0) "Escucha y toca cuando empiece a cantar. El primer toque corrige todo; los demás afinan."
+            else "Toques: ${t.toques} · este toque: %+.2f s · movida en total: %+.2f s".format((t.ultimoMs ?: 0) / 1000f, t.corregidoMs / 1000f),
+            fontSize = 13.sp, lineHeight = 18.sp, color = if (t.toques == 0) Jc.TextoSuave else Jc.OroClaro, textAlign = TextAlign.Center,
+        )
+        Spacer(Modifier.height(10.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            if (t.toques > 0) BotonBorde("Deshacer", null, Modifier.weight(1f)) { vm.moverLetra(-t.corregidoMs); vm.empezarToque() }
+            BotonOro("Listo", Icons.Rounded.Check, Modifier.weight(1f)) { vm.terminarToque() }
+        }
     }
 }
