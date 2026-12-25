@@ -110,7 +110,7 @@ fun TeleInicio(vm: AppViewModel, saludo: String, cuantas: Int, alAgregar: () -> 
                 // la pantalla
                 val pantalla = RoundedCornerShape(22.dp)
                 Box(Modifier.weight(1f).clip(pantalla).border(1.dp, Color.Black.copy(alpha = .6f), pantalla)) {
-                    Canvas(Modifier.matchParentSize()) { playa(momento, t, pal.vivo) }
+                    Canvas(Modifier.matchParentSize()) { playa(momento, t, Color(pal.acento)) }
                     Column(Modifier.fillMaxWidth().padding(14.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Column(Modifier.weight(1f)) {

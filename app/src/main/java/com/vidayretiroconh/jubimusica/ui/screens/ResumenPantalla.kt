@@ -518,8 +518,9 @@ private fun CorazonMusical(vm: AppViewModel, res: Resumen) {
 /** Tu ADN musical: lo que Jubi aprendió estudiando el sonido de TUS canciones (no los nombres). */
 @Composable
 private fun AdnMusical(vm: AppViewModel, res: Resumen) {
+    @Suppress("UNUSED_VARIABLE") val _v = vm
     val ctx = LocalContext.current
-    val datos by androidx.compose.runtime.produceState<List<Pair<TopCancion, com.vidayretiroconh.jubimusica.data.AdnCancion>>?>(null, res) {
+    val datos by androidx.compose.runtime.produceState<List<Pair<com.vidayretiroconh.jubimusica.data.TopCancion, com.vidayretiroconh.jubimusica.data.AdnCancion>>?>(null, res) {
         value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
             res.canciones.take(40).mapNotNull { t -> com.vidayretiroconh.jubimusica.data.ServicioAdn.leer(ctx, t.cancion.id)?.let { t to it } }
         }
