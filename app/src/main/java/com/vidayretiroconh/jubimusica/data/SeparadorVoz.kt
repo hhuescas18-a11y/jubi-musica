@@ -120,6 +120,31 @@ object SeparadorVoz {
         }
     }
 
+    /** Fuerza de la voz momento a momento (para el ADN de los efectos). Null si no se pudo. */
+    suspend fun energiaVoz(ctx: Context, pcm: ShortArray): Pair<FloatArray, FloatArray>? = withContext(Dispatchers.Default) {
+        val ruta = rutaModelo(ctx) ?: return@withContext null
+        val env = OrtEnvironment.getEnvironment()
+        val sesion = abrir(env, ruta) ?: return@withContext null
+        val nombre = sesion.inputNames.first()
+        val forma = longArrayOf(1, 4, Mdx.DIM_F.toLong(), Mdx.DIM_T.toLong())
+        try {
+            Mdx.energiaVoz(pcm, { x ->
+                OnnxTensor.createTensor(env, FloatBuffer.wrap(x), forma).use { t ->
+                    sesion.run(mapOf(nombre to t)).use { r ->
+                        val fb = (r[0] as OnnxTensor).floatBuffer
+                        FloatArray(fb.remaining()).also { fb.get(it) }
+                    }
+                }
+            }) {}
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (e: Throwable) {
+            null
+        } finally {
+            sesion.close()
+        }
+    }
+
     /** Decodifica el audio (de una canción o video) a PCM estéreo de 16 bits a 44 100 Hz. */
     fun decodificar(ctx: Context, uri: Uri, avance: (Float) -> Unit): ShortArray? {
         val ex = MediaExtractor()

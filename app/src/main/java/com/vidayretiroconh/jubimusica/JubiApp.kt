@@ -20,6 +20,8 @@ class JubiApp : Application() {
         super.onCreate()
         prefs = Preferencias(this)
         biblioteca = Biblioteca(this, prefs)
+        // el ADN de todas las canciones se estudia solo, en segundo plano (la voz, solo cargando)
+        runCatching { com.vidayretiroconh.jubimusica.data.ServicioAdn.programar(this) }
         // el sonido (ecualizador y efectos) sigue lo que diga Ajustes, aunque la pantalla esté cerrada
         // el widget cambia de colores en cuanto cambias tu ambiente (sin esperar el cuarto de hora)
         MainScope().launch {

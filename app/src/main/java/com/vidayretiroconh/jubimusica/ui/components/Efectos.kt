@@ -3,6 +3,12 @@ package com.vidayretiroconh.jubimusica.ui.components
 import android.graphics.RuntimeShader
 import android.os.Build
 import androidx.compose.foundation.Canvas
+import com.vidayretiroconh.jubimusica.data.AdnActual
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -51,7 +57,7 @@ fun nombreEfecto(e: Efecto) = when (e) {
     Efecto.AURORA -> "Aurora"
     Efecto.SEDA -> "Seda"
     Efecto.HALO -> "Halo"
-    Efecto.ESTRELLAS -> "Polvo de estrellas"
+    Efecto.ESTRELLAS -> "Estrellas"
     Efecto.LAVA -> "Lava"
     Efecto.CRISTAL -> "Cristal"
     Efecto.ECLIPSE -> "Eclipse"
@@ -60,23 +66,27 @@ fun nombreEfecto(e: Efecto) = when (e) {
     Efecto.CONCIERTO -> "Concierto"
     Efecto.CONFETI -> "Fiesta de confeti"
     Efecto.FUEGO -> "Fuego"
+    Efecto.CONSTELACIONES -> "Constelaciones"
+    Efecto.GALAXIA -> "Galaxia"
+    Efecto.VELAS -> "Velas"
 }
 
 fun fraseEfecto(e: Efecto) = when (e) {
     Efecto.NINGUNO -> "Solo tu letra, limpio y sin distracciones."
-    Efecto.AGUA -> "Un lago de noche visto de lado: cada golpe cae como una gota que salpica y abre anillos de luz; los destellos del agua bailan con la voz."
-    Efecto.AURORA -> "Tres cortinas de luz boreal: la de abajo baila con los graves, la de en medio con la voz y la de arriba con los agudos."
-    Efecto.SEDA -> "Cuarenta hilos de seda que ondulan al paso de la canción: en cada golpe una ola los abre desde el centro y cada compás cambian de color."
-    Efecto.HALO -> "Un anillo de 120 filamentos de luz que dibuja todo el espectro de la canción alrededor del centro."
-    Efecto.ESTRELLAS -> "Viajas entre estrellas al ritmo exacto de la canción: cada golpe te empuja, los golpes fuertes te lanzan a la velocidad de la luz y los agudos las hacen titilar."
-    Efecto.LAVA -> "Gotas líquidas que flotan, se funden entre sí y se inflan con cada golpe del bajo."
-    Efecto.CRISTAL -> "Ecualizador de vidrio en espejo: graves al centro, picos que caen con gravedad y reflejo en el piso."
-    Efecto.ECLIPSE -> "Un sol negro con corona de fuego que respira con el bajo; sus llamaradas crecen con los agudos."
-    Efecto.BRUMA -> "Humo cósmico que se dobla sobre sí mismo; la energía de la canción lo enciende."
-    Efecto.ONDA -> "Cada golpe del bombo suelta una onda expansiva de luz; la tarola dispara destellos y un anillo de partículas baila con todo el espectro."
-    Efecto.CONCIERTO -> "Primera fila: los reflectores cambian de posición en cada golpe como en un show de verdad, el público brinca al ritmo, humo abajo y estrobos con el bombo y la tarola."
-    Efecto.CONFETI -> "Explosiones de confeti y serpentinas con cada golpe de la canción, con los colores de tu ambiente. ¡Puro Cocoteando!"
-    Efecto.FUEGO -> "Llamas de verdad que crecen con el bajo y saltan en cada golpe; las chispas suben con los agudos. Las baladas arden lento, las movidas arden con todo."
+    Efecto.FUEGO -> "Una fogata que vive tu canción: cada golpe es una llamarada, el bajo le da cuerpo, la voz la levanta y los platillos sueltan chispas. En el rock arde violenta; en la balada, lenta y cálida."
+    Efecto.SEDA -> "Cintas de satín: el golpe las sacude como látigo, el bajo les da peso, la voz las levanta y respiran con ella. En el rock son tiesas y truenan; en la balada, fluidas."
+    Efecto.AGUA -> "Un lago de noche con luna: cada golpe cae como gota, el bajo levanta las olas, la voz enciende el reflejo de la luna y los platillos hacen brillar el agua. Tormenta solo en las canciones fuertes."
+    Efecto.CONCIERTO -> "Primera fila de un concierto: los reflectores cambian de figura en cada golpe, se prenden más conforme sube la canción y el reflector del cantante se enciende con la voz."
+    Efecto.ESTRELLAS -> "Viajas entre estrellas: cada golpe te da un salto de velocidad, la voz hace brillar todo y en el clímax entras al hiperespacio."
+    Efecto.AURORA -> "Auroras boreales sobre montañas nevadas: cada golpe manda una ola de luz, la voz las levanta y en el clímax se abre una corona en el cielo."
+    Efecto.ECLIPSE -> "Un eclipse total: cada golpe saca una llamarada del borde, la voz enciende el anillo y en el clímax aparece el anillo de diamante."
+    Efecto.HALO -> "Un anillo de filamentos de luz: abajo escucha el bajo, a los lados la voz y arriba los platillos; el golpe los estira todos."
+    Efecto.CRISTAL -> "Ecualizador de vidrio en espejo: graves al centro, agudos a las orillas, tapitas que caen con gravedad y reflejo en el piso."
+    Efecto.ONDA -> "Cada golpe suelta una onda de choque de luz; el núcleo late con el bajo y se enciende con la voz."
+    Efecto.CONSTELACIONES -> "Cada golpe enciende una estrella y la une con una línea a la anterior; cada seis, una constelación nueva."
+    Efecto.GALAXIA -> "Una galaxia en espiral: cada golpe enciende el núcleo y manda una ola de luz por los brazos; la voz los ilumina."
+    Efecto.VELAS -> "Velas encendidas: la llama brinca con cada golpe y sube con la voz; en el clímax suben farolitos al cielo."
+    Efecto.LAVA, Efecto.BRUMA, Efecto.CONFETI -> "Este efecto se retiró."
 }
 
 /** Los efectos que usan la tarjeta gráfica (Android 13 en adelante). */
@@ -87,9 +97,13 @@ private fun fuenteDe(e: Efecto): String? = when (e) {
     Efecto.ESTRELLAS -> Sombreadores.ESTRELLAS
     Efecto.AGUA -> Sombreadores.AGUA
     Efecto.AURORA -> Sombreadores.AURORA
-    Efecto.LAVA -> Sombreadores.LAVA
     Efecto.ECLIPSE -> Sombreadores.ECLIPSE
-    Efecto.BRUMA -> Sombreadores.BRUMA
+    Efecto.HALO -> Sombreadores.HALO
+    Efecto.CRISTAL -> Sombreadores.CRISTAL
+    Efecto.ONDA -> Sombreadores.ONDA
+    Efecto.CONSTELACIONES -> Sombreadores.CONSTELACIONES
+    Efecto.GALAXIA -> Sombreadores.GALAXIA
+    Efecto.VELAS -> Sombreadores.VELAS
     else -> null
 }
 
@@ -141,6 +155,81 @@ class Musica {
     /** Va de 0 a 1 y de regreso cada compás (4 pulsos), suave: sirve para alternar colores con la canción. */
     var vaiven = 0f; private set
     private val intervalos = FloatArray(12); private var nIntervalos = 0; private var iIntervalo = 0
+
+    // ── lo que ven TODOS los efectos (igual en todos): golpe, bajo, voz, platillos e intensidad ──
+    // Si la canción ya tiene su ADN, salen de ahí (exactos, sin retraso); si no, de lo que se oye en vivo.
+    var uGolpe = 0f; private set
+    var uFase = 9f; private set
+    var uPulso = 0f; private set
+    var uBajo = 0f; private set
+    var uVoz = 0f; private set
+    var uPlatillos = 0f; private set
+    var uIntensidad = 0f; private set
+    // la personalidad de la canción (ADN)
+    var caracter = .5f; private set
+    var bailable = .3f; private set
+    var semillaAdn = 0f; private set
+    var avance = 0f; private set
+    var climax = 0f; private set
+    var silencio = 0f; private set
+    var clima = 0f; private set
+    var fuerzaAhora = .5f; private set
+    /** Las últimas 4 ondas (para «Onda de choque»): momento en que nacieron (reloj t), fuerza, lado y nada. */
+    val ondas = Array(4) { floatArrayOf(-99f, 0f, 0f, 0f) }
+    private var ultimoIndiceAdn = Int.MIN_VALUE
+    private var ultimaCuentaVivo = 0
+    private var platVivo = 0f
+
+    private fun nuevaOnda(fuerza: Float, lado: Float) {
+        for (i in 3 downTo 1) ondas[i] = ondas[i - 1]
+        ondas[0] = floatArrayOf(t, fuerza.coerceIn(0f, 1f), lado, 0f)
+    }
+
+    /** Llena los valores que ven los efectos: del ADN si la canción lo tiene; si no, de lo que se oye. */
+    private fun mezclarAdn(dt: Float, real: Boolean) {
+        val adn = if (real) AdnActual.adn else null
+        val pos = if (adn != null) runCatching { AdnActual.posicion() }.getOrDefault(-1L) else -1L
+        if (adn != null && pos >= 0) {
+            val ts = pos / 1000f
+            val ig = adn.indiceGolpe(ts)
+            if (ig >= 0) {
+                val edad = ts - adn.golpesT[ig]
+                uGolpe = (adn.golpesV[ig].coerceAtMost(1f) * exp(-edad * 7f)).coerceIn(0f, 1f); uFase = edad
+            } else { uGolpe = 0f; uFase = 9f }
+            if (ig != ultimoIndiceAdn) {
+                if (ig > ultimoIndiceAdn && ig >= 0 && ultimoIndiceAdn != Int.MIN_VALUE && adn.golpesV[ig] > .12f)
+                    nuevaOnda(adn.golpesV[ig] * 1.2f, if (adn.baile > .45f) (if (ig % 2 == 0) adn.baile else -adn.baile) else 0f)
+                ultimoIndiceAdn = ig
+            }
+            uPulso = max(0, ig) + min(uFase * 2f, .99f)
+            val ip = adn.indiceGolpe(ts, adn.platT)
+            uPlatillos = if (ip >= 0) (adn.platV[ip].coerceAtMost(1f) * exp(-(ts - adn.platT[ip]) * 9f)) else 0f
+            uBajo = adn.pista(adn.bajo, ts)
+            uIntensidad = adn.pista(adn.intensidad, ts)
+            uVoz = if (adn.voz != null) adn.pista(adn.voz, ts) else mS.coerceIn(0f, 1f) * .8f
+            caracter = adn.fuerza; bailable = adn.baile; semillaAdn = adn.semilla
+            avance = (ts / max(1f, adn.dur)).coerceIn(0f, 1f)
+            climax = (1f - (abs(ts - adn.climax) - 5f) / 2f).coerceIn(0f, 1f)
+            silencio = adn.pista(adn.silencio, ts)
+            val mom = adn.pista(adn.momento, ts)
+            fuerzaAhora = (adn.fuerza + (mom - .5f) * .5f).coerceIn(0f, 1f)
+            // el clima se carga 1.5 s ANTES de que la canción suba (anticipa el coro)
+            val meta = adn.pista(adn.alto, ts + 1.5f) * (.35f + .65f * adn.fuerza)
+            clima += (meta - clima) * min(1f, dt * 1.2f)
+        } else {
+            // sin ADN todavía: lo que se oye en vivo
+            uGolpe = latido; uFase = fase * 60f / bpm.coerceIn(55f, 190f); uPulso = pulsos + fase
+            if (cuentaGolpes != ultimaCuentaVivo) { if (golpe > .12f) nuevaOnda(golpe, 0f); ultimaCuentaVivo = cuentaGolpes }
+            uBajo = gS; uIntensidad = max(nivel, euforia).coerceIn(0f, 1f)
+            platVivo = max(platVivo * exp(-dt * 9f), chasquido * .7f + aS * .3f)
+            uPlatillos = platVivo.coerceIn(0f, 1f)
+            uVoz = mS.coerceIn(0f, 1f) * .8f
+            caracter = .5f; bailable = (confianza * .55f).coerceIn(0f, 1f); semillaAdn = 0f; avance = 0f; climax = 0f
+            silencio = if (real && nivel < .02f) min(1f, silencio + dt * 2f) else max(0f, silencio - dt * 4f)
+            fuerzaAhora = .4f + .3f * euforia
+            clima += (max(realce, 0f) - clima) * min(1f, dt * 1.2f)
+        }
+    }
     private var ultimoReal = -10f
 
     private fun aprenderTempo(ahora: Float) {
@@ -230,6 +319,7 @@ class Musica {
         golpe *= exp(-dt * 5f)
         chasquido *= exp(-dt * 9f)
         latir(dt, real || demo)
+        mezclarAdn(dt, real)
     }
 
     private fun nuevoGolpe(fuerza: Float) {
@@ -282,7 +372,7 @@ fun FondoMusical(
     intensidad: Float = .7f, modoColor: ColorEfecto = ColorEfecto.ACENTO, demo: Boolean = false,
     semilla: Int = 0,   // cada canción mueve un poco el segundo color: ninguna se ve igual a otra
 ) {
-    val efecto = when (efectoGuardado) { Efecto.LAVA -> Efecto.ONDA; Efecto.BRUMA -> Efecto.CONCIERTO; else -> efectoGuardado }
+    val efecto = when (efectoGuardado) { Efecto.LAVA -> Efecto.ONDA; Efecto.BRUMA -> Efecto.CONCIERTO; Efecto.CONFETI -> Efecto.CONCIERTO; else -> efectoGuardado }
     if (efecto == Efecto.NINGUNO) return
     val m = remember { Musica() }
     var cuadro by remember { mutableIntStateOf(0) }
@@ -290,12 +380,14 @@ fun FondoMusical(
     val esDemo = demo || ModoCaptura.activo
     LaunchedEffect(esDemo) {
         var antes = 0L
+        var ultimoDibujo = 0L
         while (true) {
             withFrameNanos { ahora ->
                 val dt = if (antes == 0L) .016f else ((ahora - antes) / 1e9f).coerceIn(0f, .05f)
                 antes = ahora
                 m.avanzar(dt, suena, esDemo)
-                cuadro++
+                // cuida la batería: en pantallas de 120 Hz se dibuja a 60 cuadros (se ve igual de fluido)
+                if (ahora - ultimoDibujo >= 15_500_000L) { ultimoDibujo = ahora; cuadro++ }
             }
         }
     }
@@ -305,48 +397,62 @@ fun FondoMusical(
     }
     val estrellas = remember(efecto) { if (efecto == Efecto.ESTRELLAS) Estrellas() else null }
     val ondas = remember(efecto) { if (efecto == Efecto.ONDA) Ondas() else null }
-    val confeti = remember(efecto) { if (efecto == Efecto.CONFETI) Confeti() else null }
     val agua = remember(efecto) { if (efecto == Efecto.AGUA) Agua() else null }
     val concierto = remember(efecto) { if (efecto == Efecto.CONCIERTO) Concierto() else null }
     val gotas = remember(efecto) { if (efecto == Efecto.AGUA) GotasLago() else null }
-    val chispas = remember(efecto) { if (efecto == Efecto.FUEGO) Chispas() else null }
-    val neon = Jc.Neon.ifEmpty { Jc.paleta.neon.map { Color(it) } }
+    val barras = remember(efecto) { if (efecto == Efecto.CRISTAL) BarrasCristal() else null }
     val picos = remember(efecto) { FloatArray(33) }
     val acento = Jc.Oro
     val k = intensidad.coerceIn(.05f, 1f)
+    // cuida la batería: la tarjeta gráfica pinta el efecto a la mitad de resolución y se amplía (los efectos son de luz
+    // suave: no se nota). Las líneas finas (Cristal, Constelaciones) se pintan a 3/4.
+    val escala = when (efecto) { Efecto.CRISTAL, Efecto.CONSTELACIONES, Efecto.HALO -> .75f; else -> .5f }
+    val usaGrafica = sombreador != null && Build.VERSION.SDK_INT >= 33 && !ModoCaptura.activo
+    val modCanvas = if (usaGrafica) Modifier.fillMaxSize(escala).graphicsLayer {
+        scaleX = 1f / escala; scaleY = 1f / escala
+        transformOrigin = TransformOrigin(0f, 0f)
+        compositingStrategy = CompositingStrategy.Offscreen
+    } else Modifier.fillMaxSize()
 
-    Canvas(modifier) {
-        if (cuadro < 0) return@Canvas // leerlo hace que se redibuje en cada cuadro
-        m.aspecto = size.width / max(1f, size.height)
-        val (c1, c2base) = coloresDe(modoColor, acento, m.t)
-        val c2 = if (semilla == 0) c2base else girarTono(c2base, ((semilla % 50 + 50) % 50 - 25).toFloat())
-        // la tarjeta gráfica solo puede usarse si la pantalla se dibuja con aceleración (siempre en el celular)
-        val conGrafica = drawContext.canvas.nativeCanvas.isHardwareAccelerated || ModoCaptura.activo
-        if (sombreador != null && Build.VERSION.SDK_INT >= 33 && conGrafica) {
-            // lo que cada efecto le manda aparte a la tarjeta gráfica
-            concierto?.let { co ->
-                co.mover(m)
-                runCatching { sombreador.setFloatUniform("angA", co.angulo(0), co.angulo(1), co.angulo(2), co.angulo(3)) }
-                runCatching { sombreador.setFloatUniform("angB", co.angulo(4), co.angulo(5), co.angulo(6), 0f) }
+    Box(modifier) {
+        Canvas(modCanvas) {
+            if (cuadro < 0) return@Canvas // leerlo hace que se redibuje en cada cuadro
+            m.aspecto = size.width / max(1f, size.height)
+            val (c1, c2base) = coloresDe(modoColor, acento, m.t)
+            val c2 = if (semilla == 0) c2base else girarTono(c2base, ((semilla % 50 + 50) % 50 - 25).toFloat())
+            // la tarjeta gráfica solo puede usarse si la pantalla se dibuja con aceleración (siempre en el celular)
+            val conGrafica = drawContext.canvas.nativeCanvas.isHardwareAccelerated || ModoCaptura.activo
+            if (sombreador != null && Build.VERSION.SDK_INT >= 33 && conGrafica) {
+                // lo que cada efecto le manda aparte a la tarjeta gráfica
+                concierto?.let { co ->
+                    co.mover(m)
+                    runCatching { sombreador.setFloatUniform("angA", co.angulo(0), co.angulo(1), co.angulo(2), co.angulo(3)) }
+                    runCatching { sombreador.setFloatUniform("angB", co.angulo(4), co.angulo(5), co.angulo(6), 0f) }
+                }
+                gotas?.let { g ->
+                    g.avanzar(m)
+                    for (i in 0 until 6) runCatching { sombreador.setFloatUniform("g$i", g.x[i], g.z[i], g.nace[i], g.fuerza[i]) }
+                }
+                if (efecto == Efecto.ONDA) for (i in 0 until 4) runCatching { sombreador.setFloatUniform("o$i", m.ondas[i][0], m.ondas[i][1], m.ondas[i][2], m.ondas[i][3]) }
+                barras?.let { b ->
+                    b.avanzar(m)
+                    for (i in 0 until 4) {
+                        runCatching { sombreador.setFloatUniform("b$i", b.v[i * 4], b.v[i * 4 + 1], b.v[i * 4 + 2], b.v[i * 4 + 3]) }
+                        runCatching { sombreador.setFloatUniform("p$i", b.p[i * 4], b.p[i * 4 + 1], b.p[i * 4 + 2], b.p[i * 4 + 3]) }
+                    }
+                }
+                if (!dibujarSombreador(sombreador, m, c1, c2, k)) dibujarAuraSimple(m, c1, c2, k)
+            } else when (efecto) {
+                Efecto.AGUA -> agua?.dibujar(this, m, c1, c2, k)
+                Efecto.FUEGO, Efecto.VELAS -> dibujarAuraSimple(m, Color(0xFFFF6A1A), c1, k)
+                Efecto.SEDA -> dibujarSeda(m, c1, c2, k)
+                Efecto.HALO -> dibujarHalo(m, c1, c2, k)
+                Efecto.ESTRELLAS, Efecto.CONSTELACIONES, Efecto.GALAXIA -> estrellas?.dibujar(this, m, c1, c2, k) ?: dibujarAuraSimple(m, c1, c2, k)
+                Efecto.CRISTAL -> dibujarCristal(m, c1, c2, k, picos)
+                Efecto.ONDA -> ondas?.dibujar(this, m, c1, c2, k)
+                Efecto.CONCIERTO -> concierto?.dibujar(this, m, c1, c2, k)
+                else -> dibujarAuraSimple(m, c1, c2, k) // celulares con Android 12 o menos
             }
-            gotas?.let { g ->
-                g.avanzar(m)
-                for (i in 0 until 6) runCatching { sombreador.setFloatUniform("g$i", g.x[i], g.z[i], g.nace[i], g.fuerza[i]) }
-            }
-            if (!dibujarSombreador(sombreador, m, c1, c2, k)) dibujarAuraSimple(m, c1, c2, k)
-            chispas?.dibujar(this, m, c1, k)
-            concierto?.publico(this, m, k)
-        } else when (efecto) {
-            Efecto.AGUA -> agua?.dibujar(this, m, c1, c2, k)
-            Efecto.FUEGO -> { dibujarAuraSimple(m, Color(0xFFFF6A1A), c1, k); chispas?.dibujar(this, m, c1, k) }
-            Efecto.SEDA -> dibujarSeda(m, c1, c2, k)
-            Efecto.HALO -> dibujarHalo(m, c1, c2, k)
-            Efecto.ESTRELLAS -> estrellas?.dibujar(this, m, c1, c2, k)
-            Efecto.CRISTAL -> dibujarCristal(m, c1, c2, k, picos)
-            Efecto.ONDA -> ondas?.dibujar(this, m, c1, c2, k)
-            Efecto.CONCIERTO -> concierto?.dibujar(this, m, c1, c2, k)
-            Efecto.CONFETI -> confeti?.dibujar(this, m, c1, c2, k, neon)
-            else -> dibujarAuraSimple(m, c1, c2, k) // celulares con Android 12 o menos
         }
     }
 }
@@ -359,11 +465,31 @@ private fun DrawScope.dibujarSombreador(s: RuntimeShader, m: Musica, c1: Color, 
     f("inten", k)
     f("c1", c1.red, c1.green, c1.blue)
     f("c2", c2.red, c2.green, c2.blue)
-    f("graves", m.graves); f("medios", m.medios); f("agudos", m.agudos)
-    f("graves", m.gS); f("medios", m.mS); f("agudos", m.aS)
-    f("energia", max(m.nivel, m.euforia)); f("golpe", m.latido)
-    f("treal", m.t); f("fase", m.fase); f("realce", m.realce); f("vaiven", m.vaiven); f("viaje", m.viaje); f("chasquido", m.chasquido)
+    // los 4 sonidos que se ven igual en todos los efectos (del ADN si la canción ya lo tiene; si no, de lo que se oye)
+    f("graves", m.uBajo); f("medios", m.mS); f("agudos", m.uPlatillos)
+    f("energia", m.uIntensidad); f("golpe", m.uGolpe); f("voz", m.uVoz)
+    f("treal", m.t); f("fase", m.uFase); f("realce", m.realce); f("vaiven", m.vaiven); f("viaje", m.viaje); f("chasquido", m.chasquido)
+    // la personalidad de la canción
+    f("caracter", m.caracter); f("baile", m.bailable); f("semilla", m.semillaAdn); f("avance", m.avance); f("climax", m.climax)
+    f("pulso", m.uPulso); f("coro", m.clima); f("fuerza", m.fuerzaAhora); f("silencio", m.silencio); f("clima", m.clima); f("linea", -100f)
     return runCatching { drawRect(ShaderBrush(s)) }.isSuccess
+}
+
+/** Las 16 barras de Cristal: suben al instante y bajan con gravedad; las tapitas esperan y caen. */
+private class BarrasCristal {
+    val v = FloatArray(16); val p = FloatArray(16)
+    private val espera = FloatArray(16); private val vel = FloatArray(16)
+    private var antes = -1f
+    fun avanzar(m: Musica) {
+        val dt = if (antes < 0f) .016f else (m.t - antes).coerceIn(0f, .05f)
+        antes = m.t
+        for (i in 0 until 16) {
+            val x = m.espectro(i / 15f) * (.75f + .35f * m.uIntensidad)
+            v[i] = if (x > v[i]) x else max(x, v[i] - 1.6f * dt)
+            if (v[i] > p[i]) { p[i] = v[i]; espera[i] = .3f; vel[i] = 0f }
+            else { espera[i] -= dt; if (espera[i] <= 0f) { vel[i] += 2.5f * dt; p[i] = max(v[i], p[i] - vel[i] * dt) } }
+        }
+    }
 }
 
 // ───────────────────────── efectos dibujados a mano ─────────────────────────

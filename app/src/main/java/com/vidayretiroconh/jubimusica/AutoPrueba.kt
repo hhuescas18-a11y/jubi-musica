@@ -140,7 +140,7 @@ object AutoPrueba {
         // 3b) los efectos de la tarjeta gráfica: cada programa de luz debe compilar en un Android de verdad
         if (android.os.Build.VERSION.SDK_INT >= 33) {
             val S = com.vidayretiroconh.jubimusica.ui.components.Sombreadores
-            for ((nombre, fuente) in listOf("CONCIERTO" to S.CONCIERTO, "SEDA" to S.SEDA, "ESTRELLAS" to S.ESTRELLAS, "AGUA" to S.AGUA, "FUEGO" to S.FUEGO, "AURORA" to S.AURORA, "ECLIPSE" to S.ECLIPSE)) {
+            for ((nombre, fuente) in S.TODOS) {
                 runCatching { android.graphics.RuntimeShader(fuente) }
                     .onSuccess { log("efecto $nombre: compila OK") }
                     .onFailure { errores++; log("ERROR efecto $nombre no compila: ${it.message?.take(300)}") }

@@ -1,5 +1,8 @@
 package com.vidayretiroconh.jubimusica.ui
 
+import com.vidayretiroconh.jubimusica.data.AdnActual
+import com.vidayretiroconh.jubimusica.data.ServicioAdn
+
 import kotlinx.coroutines.sync.withLock
 import com.vidayretiroconh.jubimusica.data.plural
 import com.vidayretiroconh.jubimusica.data.Mezcla
@@ -154,6 +157,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     private val _dormirEn = MutableStateFlow<Long?>(null) // hora (ms) en que se apaga
     val dormirEn: StateFlow<Long?> = _dormirEn.asStateFlow()
     private var trabajoDormir: Job? = null
+    private var trabajoAdn: Job? = null
     @Volatile private var volTimer = 1f // se declara antes del init: el mezclador de volumen lo usa desde el arranque
 
     private val player get() = Reproductor.obtener(getApplication())
@@ -293,6 +297,20 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                     guardarTiempo()
                 }
                 delay(120)
+            }
+        }
+        // El ADN de la canción que suena (para que los efectos la vivan): se lee del disco o se estudia ahorita mismo
+        AdnActual.posicion = { runCatching { posicionAhora() }.getOrDefault(-1L) }
+        viewModelScope.launch(seguro) {
+            _repro.map { it.cancion?.id }.distinctUntilChanged().collect { id ->
+                trabajoAdn?.cancel()
+                AdnActual.id = id; AdnActual.adn = null
+                if (id == null || demoActivo) return@collect
+                trabajoAdn = viewModelScope.launch(Dispatchers.IO + seguro) {
+                    val c = biblio.estado.value.canciones.firstOrNull { it.id == id } ?: return@launch
+                    val adn = ServicioAdn.leer(getApplication(), id) ?: ServicioAdn.basico(getApplication(), c)
+                    if (AdnActual.id == id) AdnActual.adn = adn
+                }
             }
         }
         // Cargar la letra cada vez que cambia la canción o su letra
@@ -919,6 +937,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                 val r = biblio.importar(listOf(Uri.parse(d.uri)), forzar = true) { _, _, _ -> }
                 if (carpeta != null && !carpeta.startsWith("@") && r.agregadas.isNotEmpty()) biblio.agregarACarpeta(carpeta, r.agregadas.map { it.id })
                 r.agregadas.firstOrNull()?.let { buscarLetra(it.id, silencioso = true) }
+                if (r.agregadas.isNotEmpty()) runCatching { ServicioAdn.programar(getApplication(), ahora = true) }
                 aviso(if (r.agregadas.isNotEmpty()) "Guardé las dos." else "No pude guardar la nueva.")
             }
             "vieja" -> {

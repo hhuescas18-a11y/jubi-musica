@@ -189,5 +189,66 @@ object Mdx {
         }
     }
 
+    /**
+     * Solo mide qué tan fuerte suena la voz en cada momento (para el ADN de los efectos), sin reconstruir el sonido.
+     * Regresa la energía de la voz y la de toda la canción, 43 cuadros por segundo (salto de 1024 a 44 100 Hz).
+     */
+    suspend fun energiaVoz(pcm: ShortArray, modelo: (FloatArray) -> FloatArray, avance: (Float) -> Unit): Pair<FloatArray, FloatArray> {
+        val n = pcm.size / 2
+        val relleno = UTIL - n % UTIL
+        val pedazos = (n + relleno) / UTIL
+        val fft = Fft3(N_FFT)
+        val entrada = FloatArray(4 * DIM_F * DIM_T)
+        val buf = Array(2) { DoubleArray(PEDAZO) }
+        val tr = DoubleArray(N_FFT); val ti = DoubleArray(N_FFT)
+        val k0 = RECORTE / SALTO; val k1 = k0 + UTIL / SALTO
+        val voz = FloatArray(pedazos * (k1 - k0)); val todo = FloatArray(voz.size)
+        var o = 0
+        for (p in 0 until pedazos) {
+            coroutineContext.ensureActive()
+            val inicio = p * UTIL
+            for (ch in 0..1) {
+                val b = buf[ch]
+                for (i in 0 until PEDAZO) {
+                    val idx = inicio + i - RECORTE
+                    b[i] = if (idx in 0 until n) pcm[idx * 2 + ch] / 32768.0 else 0.0
+                }
+            }
+            for (ch in 0..1) {
+                val b = buf[ch]
+                val baseR = (ch * 2) * DIM_F * DIM_T; val baseI = (ch * 2 + 1) * DIM_F * DIM_T
+                for (t in 0 until DIM_T) {
+                    val c0 = t * SALTO - N_FFT / 2
+                    for (i in 0 until N_FFT) {
+                        var j = c0 + i
+                        if (j < 0) j = -j
+                        if (j >= PEDAZO) j = 2 * (PEDAZO - 1) - j
+                        tr[i] = b[j] * ventana[i]; ti[i] = 0.0
+                    }
+                    fft.transformar(tr, ti, tr, ti, false)
+                    for (f in 0 until DIM_F) {
+                        entrada[baseR + f * DIM_T + t] = tr[f].toFloat()
+                        entrada[baseI + f * DIM_T + t] = ti[f].toFloat()
+                    }
+                }
+            }
+            val sal = modelo(entrada)
+            for (t in k0 until k1) {
+                var ev = 0.0; var et = 0.0
+                for (c in 0 until 4) {
+                    val base = c * DIM_F * DIM_T + t
+                    for (f in 0 until DIM_F) {
+                        val a = sal[base + f * DIM_T]; ev += a * a
+                        val e = entrada[base + f * DIM_T]; et += e * e
+                    }
+                }
+                voz[o] = ev.toFloat(); todo[o] = et.toFloat(); o++
+            }
+            avance((p + 1f) / pedazos)
+        }
+        val cuadros = min(o, n / SALTO)
+        return voz.copyOf(cuadros) to todo.copyOf(cuadros)
+    }
+
     private fun corto(x: Double): Short = (x * 32768.0).toInt().coerceIn(-32768, 32767).toShort()
 }

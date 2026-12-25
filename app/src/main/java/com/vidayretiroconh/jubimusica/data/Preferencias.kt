@@ -12,10 +12,10 @@ enum class Escena { SOLO_VIDEO, SUBTITULO, VIDEO_LETRA, SOLO_LETRA }
 enum class Conexion { NUNCA, WIFI, TODAS }
 
 /** Efecto visual que reacciona a la música (lee el sonido real, sin micrófono). */
-enum class Efecto { NINGUNO, AGUA, AURORA, SEDA, HALO, ESTRELLAS, LAVA, CRISTAL, ECLIPSE, BRUMA, ONDA, CONCIERTO, CONFETI, FUEGO;
+enum class Efecto { NINGUNO, AGUA, AURORA, SEDA, HALO, ESTRELLAS, LAVA, CRISTAL, ECLIPSE, BRUMA, ONDA, CONCIERTO, CONFETI, FUEGO, CONSTELACIONES, GALAXIA, VELAS;
     companion object {
-        /** Los que se ofrecen (Lava y Nebulosa se retiraron: no reaccionaban bien al ritmo). */
-        val disponibles get() = listOf(NINGUNO, CONCIERTO, ESTRELLAS, SEDA, FUEGO, AGUA, ONDA, CONFETI, AURORA, HALO, CRISTAL, ECLIPSE)
+        /** Los que se ofrecen (Lava, Nebulosa y Fiesta de confeti se retiraron). */
+        val disponibles get() = listOf(NINGUNO, FUEGO, SEDA, AGUA, CONCIERTO, ESTRELLAS, AURORA, ECLIPSE, HALO, CRISTAL, ONDA, CONSTELACIONES, GALAXIA, VELAS)
     }
 }
 
@@ -215,7 +215,7 @@ class Preferencias(context: Context) {
             tiempoRestante = sp.getBoolean("tiempoRestante", d.tiempoRestante),
             efecto = if (sp.contains("efecto")) enumDe("efecto", d.efecto) else when (sp.getString("ondas", null)) {
                 "APAGADAS" -> Efecto.NINGUNO; "BARRAS" -> Efecto.CRISTAL; "AURA" -> Efecto.AURORA; else -> d.efecto
-            }.let { when (it) { Efecto.LAVA -> Efecto.ONDA; Efecto.BRUMA -> Efecto.CONCIERTO; else -> it } },
+            }.let { when (it) { Efecto.LAVA -> Efecto.ONDA; Efecto.BRUMA -> Efecto.CONCIERTO; Efecto.CONFETI -> Efecto.CONCIERTO; else -> it } },
             intensidadEfecto = sp.getFloat("intensidadEfecto", d.intensidadEfecto),
             colorEfecto = enumDe("colorEfecto", d.colorEfecto),
             luzIntensidad = if (sp.contains("luzIntensidad")) sp.getFloat("luzIntensidad", d.luzIntensidad)
