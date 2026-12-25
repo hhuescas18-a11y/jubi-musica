@@ -87,6 +87,8 @@ data class Ajustes(
     // ── Sonido (v5) ──
     val eqEncendido: Boolean = true,
     val eqBandas: List<Float> = List(10) { 0f }, // dB por banda (31 Hz … 16 kHz)
+    val eqManual: List<Float> = List(10) { 0f },  // la curva «Manual» (la única que se mueve con el dedo sin entrar a editar)
+    val eqElegido: String = "",                    // cuál está escogido: "Manual", un preset o uno tuyo
     val refuerzoGraves: Float = 0f,
     val espacio: Float = 0f,
     val volumenParejo: Boolean = false,
@@ -116,6 +118,8 @@ data class Ajustes(
     val horaManana: Int = 6 * 60,
     val horaTarde: Int = 17 * 60,
     val horaNoche: Int = 20 * 60,
+    /** Horarios extra que agregas tú (minuto del día → tema). Solo en «Por horario». */
+    val horariosExtra: List<Pair<Int, String>> = emptyList(),
     val ciudadSol: String = "Guadalajara",
     val transicionMin: Int = 40,
     val intensidadAmbiente: Float = .85f,       // qué tan vivo se ve el cielo de arriba
@@ -194,6 +198,8 @@ class Preferencias(context: Context) {
             traducirSolo = sp.getBoolean("traducirSolo", d.traducirSolo),
             eqEncendido = sp.getBoolean("eqEncendido", d.eqEncendido),
             eqBandas = (sp.getString("eqBandas", "") ?: "").split(',').mapNotNull { it.toFloatOrNull() }.takeIf { it.size == 10 } ?: d.eqBandas,
+            eqManual = (sp.getString("eqManual", "") ?: "").split(',').mapNotNull { it.toFloatOrNull() }.takeIf { it.size == 10 } ?: d.eqManual,
+            eqElegido = sp.getString("eqElegido", d.eqElegido) ?: d.eqElegido,
             refuerzoGraves = sp.getFloat("refuerzoGraves", d.refuerzoGraves),
             espacio = sp.getFloat("espacio", d.espacio),
             volumenParejo = sp.getBoolean("volumenParejo", d.volumenParejo),
@@ -225,6 +231,10 @@ class Preferencias(context: Context) {
             horaManana = sp.getInt("horaManana", d.horaManana),
             horaTarde = sp.getInt("horaTarde", d.horaTarde),
             horaNoche = sp.getInt("horaNoche", d.horaNoche),
+            horariosExtra = (sp.getString("horariosExtra", "") ?: "").split(';').mapNotNull { par ->
+                val m = par.substringBefore(':', "").toIntOrNull(); val id = par.substringAfter(':', "")
+                if (m != null && id.isNotBlank()) (m.coerceIn(0, 1439)) to id else null
+            },
             ciudadSol = sp.getString("ciudadSol", d.ciudadSol) ?: d.ciudadSol,
             transicionMin = sp.getInt("transicionMin", d.transicionMin),
             intensidadAmbiente = sp.getFloat("intensidadAmbiente", d.intensidadAmbiente),
@@ -287,6 +297,8 @@ class Preferencias(context: Context) {
             .putBoolean("traducirSolo", n.traducirSolo)
             .putBoolean("eqEncendido", n.eqEncendido)
             .putString("eqBandas", n.eqBandas.joinToString(","))
+            .putString("eqManual", n.eqManual.joinToString(","))
+            .putString("eqElegido", n.eqElegido)
             .putFloat("refuerzoGraves", n.refuerzoGraves)
             .putFloat("espacio", n.espacio)
             .putBoolean("volumenParejo", n.volumenParejo)
@@ -305,6 +317,7 @@ class Preferencias(context: Context) {
             .putString("coloresRecientes", n.coloresRecientes.take(12).joinToString(","))
             .putString("coloresEspeciales", n.coloresEspeciales.entries.joinToString(";") { "${it.key}=${it.value}" })
             .putString("ambienteModo", n.ambienteModo.name)
+            .putString("horariosExtra", n.horariosExtra.joinToString(";") { "${it.first}:${it.second}" })
             .putString("ambienteManana", n.ambienteManana)
             .putString("ambienteTarde", n.ambienteTarde)
             .putString("ambienteNoche", n.ambienteNoche)
@@ -350,6 +363,15 @@ object Presets {
         "Audífonos" to listOf(2f, 2f, 1f, 0f, 0f, 0f, 1f, 2f, 2f, 1f),
         "Bocina del celular" to listOf(-4f, -2f, 0f, 2f, 2f, 1f, 1f, 2f, 1f, 0f),
     )
+
+    const val MANUAL = "Manual"
+    const val MAXIMO_MIOS = 10
+
+    /** Cuál está escogido (si nunca se escogió, se adivina por la curva). */
+    fun elegido(a: Ajustes): String = a.eqElegido.ifBlank { nombreDe(a.eqBandas, a.misSonidos).let { if (it == "Personalizado") MANUAL else it } }
+
+    fun valoresDe(nombre: String, a: Ajustes): List<Float>? =
+        if (nombre == MANUAL) a.eqManual else a.misSonidos[nombre] ?: lista.firstOrNull { it.first == nombre }?.second
 
     fun nombreDe(b: List<Float>, mios: Map<String, List<Float>>): String =
         (mios.entries.map { it.key to it.value } + lista).firstOrNull { (_, v) -> v.zip(b).all { (x, y) -> kotlin.math.abs(x - y) < .05f } }?.first

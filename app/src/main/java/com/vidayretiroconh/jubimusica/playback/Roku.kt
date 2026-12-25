@@ -17,12 +17,47 @@ object Roku {
     fun buscar(ms: Int = 3000, alEncontrar: (Tele) -> Unit) =
         Dlna.ssdp("roku:ecp", ms) { loc -> describir(loc)?.let(alEncontrar) }
 
-    fun describir(ubic: String): Tele? = runCatching {
-        val base = ubic.trimEnd('/')
-        val r = Dlna.http("$base/query/device-info", "GET", emptyMap(), null)
-        if (r.codigo != 200) return null
-        leerInfo(r.cuerpo, base)
-    }.getOrNull()
+    fun describir(ubic: String): Tele? {
+        val base = ubic.trimEnd('/').let { u -> Regex("^(http://[^/]+)").find(u)?.groupValues?.get(1) ?: u }
+        runCatching {
+            val r = Dlna.http("$base/query/device-info", "GET", emptyMap(), null)
+            if (r.codigo == 200 && r.cuerpo.contains("device-info")) return leerInfo(r.cuerpo, base)
+        }
+        // si la Roku no deja preguntar sus datos («Control por apps móviles» limitado), su nombre sale de otra puerta (DIAL)
+        runCatching {
+            val r = Dlna.http("$base/dial/dd.xml", "GET", emptyMap(), null)
+            if (r.codigo == 200) {
+                val nombre = Dlna.etiqueta(r.cuerpo, "friendlyName") ?: "Tele Roku"
+                val modelo = listOfNotNull(Dlna.etiqueta(r.cuerpo, "manufacturer"), Dlna.etiqueta(r.cuerpo, "modelName")).joinToString(" ").ifBlank { "Roku" }
+                return Tele(Dlna.etiqueta(r.cuerpo, "serialNumber") ?: Dlna.etiqueta(r.cuerpo, "UDN") ?: base, nombre, modelo, base)
+            }
+        }
+        // último recurso: si responde en su puerto de Roku, se agrega con un nombre genérico
+        return runCatching {
+            val r = Dlna.http("$base/", "GET", emptyMap(), null)
+            if (r.codigo in 200..499 && (r.cuerpo.contains("roku", true) || r.codigo == 200)) Tele(base, "Tele Roku (" + base.substringAfter("//").substringBefore(':') + ")", "Roku", base) else null
+        }.getOrNull()
+    }
+
+    /**
+     * Búsqueda profunda: toca la puerta 8060 de cada aparato de tu red (de 1 a 254), muchos a la vez.
+     * Encuentra la Roku aunque el router no deje pasar el grito de búsqueda (SSDP). Tarda 1-2 segundos.
+     */
+    fun buscarPorRed(alEncontrar: (Tele) -> Unit) {
+        val ip = ServidorLocal.miIp() ?: return
+        val b = ip.address
+        val pool = java.util.concurrent.Executors.newFixedThreadPool(48)
+        try {
+            val tareas = (1..254).filter { it != (b[3].toInt() and 0xFF) }.map { n ->
+                pool.submit {
+                    val host = "${b[0].toInt() and 0xFF}.${b[1].toInt() and 0xFF}.${b[2].toInt() and 0xFF}.$n"
+                    val abierto = runCatching { java.net.Socket().use { it.connect(java.net.InetSocketAddress(host, 8060), 350); true } }.getOrDefault(false)
+                    if (abierto) describir("http://$host:8060/")?.let(alEncontrar)
+                }
+            }
+            tareas.forEach { runCatching { it.get(6, java.util.concurrent.TimeUnit.SECONDS) } }
+        } finally { pool.shutdownNow() }
+    }
 
     fun leerInfo(xml: String, base: String): Tele {
         fun t(n: String) = Dlna.etiqueta(xml, n)?.takeIf { it.isNotBlank() }

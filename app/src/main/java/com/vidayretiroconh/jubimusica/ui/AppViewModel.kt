@@ -219,13 +219,19 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
      * Red de seguridad: si algo falla en segundo plano (un archivo que ya no existe, un permiso que se perdió…),
      * la app NO se cierra: avisa con calma y sigue funcionando.
      */
+    private val _seguir = MutableStateFlow<com.vidayretiroconh.jubimusica.playback.Recuerdo.Ultima?>(null)
     private val seguro = kotlinx.coroutines.CoroutineExceptionHandler { _, e ->
         android.util.Log.w("Jubi", "Falla atrapada", e)
         _mensaje.value = "Algo no salió como esperaba. Inténtalo otra vez."
     }
     private var idSonando: String? = null
     private val oyente = object : Player.Listener {
-        override fun onEvents(player: Player, events: Player.Events) = refrescar()
+        override fun onEvents(player: Player, events: Player.Events) {
+            refrescar()
+            if (!demoActivo && events.containsAny(Player.EVENT_MEDIA_ITEM_TRANSITION, Player.EVENT_IS_PLAYING_CHANGED, Player.EVENT_POSITION_DISCONTINUITY))
+                com.vidayretiroconh.jubimusica.playback.Recuerdo.guardar(getApplication(), player, ya = !player.isPlaying || events.contains(Player.EVENT_MEDIA_ITEM_TRANSITION))
+            if (player.isPlaying) _seguir.value = null
+        }
         override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
             val id = mediaItem?.mediaId ?: return
             if (Transmision.activa && !espejo && reason == Player.MEDIA_ITEM_TRANSITION_REASON_SEEK) Transmision.saltarA(id)
@@ -244,6 +250,9 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         if (prefs.ajustes.value.raiz != null) huellasEnSegundoPlano()
         viewModelScope.launch(seguro) { biblio.cargar() }
         player.addListener(oyente)
+        // sigue donde te quedaste (la canción y el segundo exacto), en pausa, con su tarjeta «Seguir escuchando»
+        if (com.vidayretiroconh.jubimusica.playback.Recuerdo.restaurar(getApplication(), player))
+            _seguir.value = com.vidayretiroconh.jubimusica.playback.Recuerdo.ultima(getApplication())
         conectarTransmision()
         refrescar()
         mezclarVolumen()
@@ -671,6 +680,9 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     fun fiestaVolumen(id: String, v: Float) = com.vidayretiroconh.jubimusica.playback.Fiesta.volumen(id, v)
     fun fiestaAjuste(id: String, ms: Long) = com.vidayretiroconh.jubimusica.playback.Fiesta.ajuste(id, ms)
     fun pruebaAplausos(si: Boolean) = Transmision.pruebaAplausos(si)
+    fun calibrarFiesta() = Transmision.calibrarFiesta()
+    val calibracion = Transmision.calibracion
+    fun calibracionVista() = Transmision.calibracionVista()
 
     fun volumenTele(paso: Float) = Transmision.subirVolumen(paso)
     fun ponerVolumenTele(v: Float) = Transmision.ponerVolumen(v)
@@ -1118,6 +1130,14 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     }
     private val pendienteAfinar = mutableSetOf<String>()
 
+    // ───────────── seguir escuchando ─────────────
+    /** Lo que estabas oyendo la vez pasada (se quita en cuanto le das play o pones otra). */
+    val seguir: StateFlow<com.vidayretiroconh.jubimusica.playback.Recuerdo.Ultima?> = _seguir.asStateFlow()
+    fun seguirEscuchando() { _seguir.value = null; playPausa(); if (pila.lastOrNull() != Pantalla.Reproduciendo) ir(Pantalla.Reproduciendo) }
+    fun descartarSeguir() { _seguir.value = null }
+    /** Para las fotos de revisión. */
+    fun demoSeguir(u: com.vidayretiroconh.jubimusica.playback.Recuerdo.Ultima?) { _seguir.value = u }
+
     /** ¿Está en la fila del karaoke (esperando su turno)? Regresa cuántas van antes, o null. */
     fun enFilaKaraoke(id: String): Int? = colaKaraoke.indexOf(id).takeIf { it >= 0 }?.let { it + if (_karaoke.value.preparando != null) 1 else 0 }
 
@@ -1470,6 +1490,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     override fun onCleared() {
+        if (!demoActivo) com.vidayretiroconh.jubimusica.playback.Recuerdo.guardar(getApplication(), player, ya = true)
         Transmision.alCambiarCancion = null
         Transmision.alTerminar = null
         guardarTiempo()

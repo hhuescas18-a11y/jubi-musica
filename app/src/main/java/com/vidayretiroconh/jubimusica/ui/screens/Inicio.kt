@@ -34,6 +34,9 @@ import androidx.compose.material.icons.rounded.LibraryAdd
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.Icon
+import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -138,6 +141,9 @@ fun PantallaInicio(vm: AppViewModel, espacioAbajo: Int) {
                         Text(pal.nombre, fontSize = 11.sp, lineHeight = 13.sp, fontWeight = FontWeight.Bold, color = Color.White, maxLines = 2, textAlign = androidx.compose.ui.text.style.TextAlign.Center, modifier = Modifier.width(84.dp))
                     }
                 }
+                // ── seguir escuchando: lo que sonaba la vez pasada, en el segundo exacto ──
+                val seguir by vm.seguir.collectAsState()
+                seguir?.let { u -> TarjetaSeguir(u, e.canciones.firstOrNull { it.id == u.id }, { vm.seguirEscuchando() }) { vm.descartarSeguir() } }
                 Spacer(Modifier.height(16.dp))
                 BotonOro("Agregar canciones", Icons.Rounded.LibraryAdd, Modifier.fillMaxWidth()) {
                     agregar.launch(arrayOf("audio/*", "video/*"))
@@ -335,9 +341,6 @@ private fun TarjetaNueva(onClick: () -> Unit) {
 @Composable
 private fun AcomodoInteligente(vm: AppViewModel, e: com.vidayretiroconh.jubimusica.data.EstadoBiblioteca, org: com.vidayretiroconh.jubimusica.data.Organizador.Memoria) {
     val organizando by vm.organizando.collectAsState()
-    val mezclas = remember(e, org) {
-        com.vidayretiroconh.jubimusica.data.Mezcla.entries.map { it to vm.cancionesDe(Especial.MEZCLA + it.name, e).size }
-    }
     val artistas = remember(e) {
         e.canciones.flatMap { c -> com.vidayretiroconh.jubimusica.data.Organizador.artistasDe(c).map { it to c } }
             .groupBy { com.vidayretiroconh.jubimusica.data.Organizador.clave(it.first) }
@@ -353,7 +356,7 @@ private fun AcomodoInteligente(vm: AppViewModel, e: com.vidayretiroconh.jubimusi
     var crearMezcla by remember { mutableStateOf(false) }
     val medidas = org.analisis.size
     Column {
-        Titulo("💪 Mezclas para tu vida", if (medidas < e.canciones.size) "Escuchando tu música para medir su ritmo y energía… ($medidas de ${e.canciones.size})" else "Se arman solas con el ritmo y la energía · tú también agregas o quitas")
+        Titulo("💪 Mezclas para tu vida", if (propias.isEmpty()) "Tú las creas: escoges géneros, ritmo y energía, y se llenan solas con tu música" else "Las que tú creaste · se llenan solas y también agregas o quitas")
         LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp), contentPadding = PaddingValues(horizontal = 6.dp, vertical = 9.dp)) {
             item(key = "crear") {
                 TarjetaAuto("➕", "Crear mi mezcla", "Tú pones las reglas: géneros, ritmo y energía", Jc.OroFuerte) { crearMezcla = true }
@@ -361,11 +364,6 @@ private fun AcomodoInteligente(vm: AppViewModel, e: com.vidayretiroconh.jubimusi
             items(propias, key = { "p" + it.first.id }) { (mp, n) ->
                 TarjetaAuto(mp.emoji, mp.nombre, "${plural(n, "canción", "canciones")} · tu mezcla", Color(mp.color)) {
                     vm.ir(Pantalla.VerCarpeta(Especial.PROPIA + mp.id))
-                }
-            }
-            items(mezclas, key = { it.first.name }) { (mz, n) ->
-                TarjetaAuto(mz.emoji, mz.nombre, if (n == 0) mz.detalle else "${plural(n, "canción", "canciones")} · ${mz.detalle.lowercase()}", Color(mz.color)) {
-                    vm.ir(Pantalla.VerCarpeta(Especial.MEZCLA + mz.name))
                 }
             }
         }
@@ -427,5 +425,40 @@ private fun TarjetaArtista(nombre: String, n: Int, c: com.vidayretiroconh.jubimu
         Spacer(Modifier.height(8.dp))
         Text(nombre, fontWeight = FontWeight.Bold, fontSize = 14.sp, lineHeight = 17.sp, color = Jc.Texto, maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
         Text(plural(n, "canción", "canciones"), fontSize = 12.sp, color = Jc.TextoSuave)
+    }
+}
+
+/** «Seguir escuchando»: la canción de la vez pasada, con su portada, y dónde ibas. */
+@Composable
+fun TarjetaSeguir(u: com.vidayretiroconh.jubimusica.playback.Recuerdo.Ultima, c: com.vidayretiroconh.jubimusica.data.Cancion?, alTocar: () -> Unit, alCerrar: () -> Unit) {
+    val forma = RoundedCornerShape(24.dp)
+    Row(
+        Modifier.padding(top = 16.dp).fillMaxWidth().clip(forma)
+            .background(Brush.linearGradient(listOf(Jc.Oro.copy(alpha = .42f), Jc.Tarjeta.copy(alpha = .92f))))
+            .border(1.dp, Jc.Oro.copy(alpha = .7f), forma)
+            .clickable(onClick = alTocar).padding(12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        if (c != null) com.vidayretiroconh.jubimusica.ui.components.Portada(c, Modifier.size(66.dp))
+        else Box(Modifier.size(66.dp).clip(RoundedCornerShape(14.dp)).background(Jc.Tarjeta2), contentAlignment = Alignment.Center) { Text("🎵", fontSize = 28.sp) }
+        Spacer(Modifier.width(12.dp))
+        Column(Modifier.weight(1f)) {
+            Text("SEGUIR ESCUCHANDO", fontSize = 12.sp, fontWeight = FontWeight.Black, color = Jc.OroClaro, letterSpacing = 1.sp)
+            Text(u.titulo, fontSize = 17.sp, fontWeight = FontWeight.Bold, color = Jc.Texto, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+            Text(
+                listOfNotNull(u.artista.takeIf { it.isNotBlank() }, if (u.durMs > 0) "%d:%02d de %d:%02d".format(u.posMs / 60000, u.posMs / 1000 % 60, u.durMs / 60000, u.durMs / 1000 % 60) else null).joinToString(" · "),
+                fontSize = 13.sp, color = Jc.TextoSuave, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+            )
+            if (u.durMs > 0) Box(Modifier.padding(top = 6.dp).fillMaxWidth().height(4.dp).clip(RoundedCornerShape(50)).background(Color.White.copy(alpha = .15f))) {
+                Box(Modifier.fillMaxWidth((u.posMs.toFloat() / u.durMs).coerceIn(0f, 1f)).height(4.dp).background(Jc.Oro))
+            }
+        }
+        Spacer(Modifier.width(10.dp))
+        Box(Modifier.size(52.dp).clip(CircleShape).background(Jc.Oro), contentAlignment = Alignment.Center) {
+            Icon(Icons.Rounded.PlayArrow, "Seguir", tint = Color(0xFF1A1026), modifier = Modifier.size(34.dp))
+        }
+        Box(Modifier.size(36.dp).clip(CircleShape).clickable(onClick = alCerrar), contentAlignment = Alignment.Center) {
+            Icon(Icons.Rounded.Close, "Quitar", tint = Jc.TextoSuave, modifier = Modifier.size(20.dp))
+        }
     }
 }

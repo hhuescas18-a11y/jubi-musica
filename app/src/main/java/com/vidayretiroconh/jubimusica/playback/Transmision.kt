@@ -146,7 +146,7 @@ object Transmision {
             )
         }
         val t = teles.values.map { Aparato("t:" + it.udn, it.nombre, it.modelo.ifBlank { "Tele" }, Tipo.TELE, true) }
-        val r = rokus.values.map { Aparato("r:" + it.id, it.nombre, it.modelo, Tipo.ROKU, true) }
+        val r = rokus.values.map { Aparato("r:" + it.base, it.nombre, it.modelo, Tipo.ROKU, true) }
         // una tele puede aparecer por dos caminos: se prefiere Google, luego Roku, luego DLNA
         val nombresG = g.map { it.nombre.lowercase() }.toSet()
         val rr = r.filter { it.nombre.lowercase() !in nombresG }
@@ -171,11 +171,15 @@ object Transmision {
                 val wifi = app.getSystemService(Context.WIFI_SERVICE) as? WifiManager
                 candado = wifi?.createMulticastLock("cocoteando")?.apply { setReferenceCounted(false); acquire() }
             }
-            repeat(3) {
+            // cada vez que se busca se empieza de cero: así en otra casa (otro Wi-Fi) aparecen sus aparatos, no los de antes
+            teles.clear(); rokus.clear(); juntar()
+            repeat(3) { vuelta ->
                 withContext(Dispatchers.IO) {
                     kotlinx.coroutines.coroutineScope {
                         launch { Dlna.buscar(3000) { t -> teles[t.udn] = t; alcance.launch { juntar() } } }
-                        launch { Roku.buscar(3000) { r -> rokus[r.id] = r; alcance.launch { juntar() } } }
+                        launch { Roku.buscar(3000) { r -> rokus[r.base] = r; alcance.launch { juntar() } } }
+                        // búsqueda profunda (una vez): puerta por puerta en tu red, para las Roku que no contestan al grito
+                        if (vuelta == 0) launch { Roku.buscarPorRed { r -> if (rokus.values.none { it.base == r.base }) { rokus[r.base] = r; alcance.launch { juntar() } } } }
                     }
                 }
                 juntar()
@@ -659,6 +663,29 @@ object Transmision {
         val f = Fiesta.archivoAplausos(app)
         val url = urlAplausos ?: ServidorLocal.publicar("aplausos.wav", ServidorLocal.Entrada("audio/wav", ServidorLocal.deArchivo(f)))?.also { urlAplausos = it } ?: return@withContext
         Fiesta.cancion({ url }, "audio/wav", "Prueba de aplausos", "Cocoteando ATM", null, 40_000, 0)
+    }
+
+    // ── calibrar con el micrófono: mide cuánto tarda cada bocina y pone su ajuste fino solo ──
+    private var urlGolpes: String? = null
+    private val _calibracion = MutableStateFlow<List<Fiesta.Calibracion>?>(null)
+    /** Lo que salió de la última calibración (para enseñarlo en pantalla). */
+    val calibracion: StateFlow<List<Fiesta.Calibracion>?> = _calibracion.asStateFlow()
+    fun calibracionVista() { _calibracion.value = null }
+
+    fun calibrarFiesta() {
+        if (_estado.value.aparato?.tipo != Tipo.FIESTA || Fiesta.estado.value.calibrando != null) return
+        val volver = indice to posicionAhora()
+        if (prueba != null) { prueba = null; Fiesta.marcarPrueba(false) }
+        _estado.value = _estado.value.copy(sonando = false)
+        alcance.launch(Dispatchers.IO) {
+            val f = Microfono.archivoGolpes(app.cacheDir)
+            val url = urlGolpes ?: ServidorLocal.publicar("calibrar.wav", ServidorLocal.Entrada("audio/wav", ServidorLocal.deArchivo(f)))?.also { urlGolpes = it }
+            if (url == null) { _aviso.value = "No pude preparar los golpes para calibrar."; return@launch }
+            val r = runCatching { Fiesta.calibrar(app) { url } }.getOrDefault(emptyList())
+            _calibracion.value = r
+            // la música sigue donde iba, ya con los ajustes nuevos
+            withContext(Dispatchers.Main) { if (_estado.value.aparato?.tipo == Tipo.FIESTA) tocarFiesta(volver.first, volver.second) }
+        }
     }
 
     private var volFiesta: Map<String, Float>? = null

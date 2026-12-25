@@ -41,7 +41,10 @@ object Dlna {
         runCatching {
             MulticastSocket(null).use { s ->
                 s.reuseAddress = true
-                s.bind(InetSocketAddress(0))
+                // por el Wi-Fi SIEMPRE: si el celular también tiene datos móviles, el grito podía irse por ahí y no llegarle a nadie
+                val ip = ServidorLocal.miIp()
+                s.bind(InetSocketAddress(ip, 0))
+                runCatching { java.net.NetworkInterface.getByInetAddress(ip)?.let { s.networkInterface = it } }
                 s.soTimeout = 400
                 s.timeToLive = 4
                 val pedido = ("M-SEARCH * HTTP/1.1\r\n" +

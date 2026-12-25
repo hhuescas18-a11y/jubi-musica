@@ -166,6 +166,7 @@ class CastDirecto(
             }
             val rid = j.optInt("requestId", 0)
             if (rid != 0) {
+                runCatching { j.put("_llegada", llegada) }
                 enviadoEn[rid]?.let { t0 -> idaVueltaMs = idaVueltaMs * .7 + (llegada - t0) * .3 }
                 pedidos[rid]?.complete(j)
             }
@@ -265,6 +266,32 @@ class CastDirecto(
         if (r.optString("type") != "MEDIA_STATUS") return false
         val real = r.optJSONArray("status")?.optJSONObject(0)?.optDouble("playbackRate", 1.0) ?: 1.0
         return kotlin.math.abs(real - v) < .002
+    }
+
+    /** Una medición exacta: qué dijo el aparato, cuándo salió la pregunta y cuándo llegó la respuesta. */
+    data class Medicion(val estado: String, val posMs: Long, val enviado: Long, val recibido: Long, val idleReason: String?)
+
+    /** Pregunta dónde va, con la hora exacta de ida y de vuelta (para medir fino). */
+    suspend fun medir(): Medicion? {
+        val t = transporte ?: return null
+        val t0 = SystemClock.elapsedRealtime()
+        val r = pedir(t, NS_MEDIA, JSONObject().put("type", "GET_STATUS"), 3000) ?: return null
+        val st = r.optJSONArray("status")?.optJSONObject(0) ?: return null
+        return Medicion(
+            st.optString("playerState", "IDLE"), (st.optDouble("currentTime", 0.0) * 1000).toLong(),
+            t0, r.optLong("_llegada", SystemClock.elapsedRealtime()), st.optString("idleReason").takeIf { it.isNotBlank() },
+        )
+    }
+
+    /** Manda «tocar» YA, sin esperar respuesta (para dispararlo en el milisegundo exacto). */
+    fun tocarAhora(): Boolean {
+        val t = transporte ?: return false
+        return runCatching { enviar(t, NS_MEDIA, media("PLAY").put("requestId", numero.getAndIncrement())); true }.getOrDefault(false)
+    }
+
+    /** Deja la canción en pausa en [ms] (lista para dispararse). */
+    suspend fun prepararEn(ms: Long) {
+        transporte?.let { pedir(it, NS_MEDIA, media("SEEK").put("currentTime", ms.coerceAtLeast(0) / 1000.0).put("resumeState", "PLAYBACK_PAUSE"), 4000) }
     }
 
     /** Pregunta dónde va (y mide cuánto tarda la respuesta). */

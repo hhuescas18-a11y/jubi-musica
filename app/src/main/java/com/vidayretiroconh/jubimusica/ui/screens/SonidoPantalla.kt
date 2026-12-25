@@ -1,7 +1,12 @@
+@file:OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
+
 package com.vidayretiroconh.jubimusica.ui.screens
 
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.material.icons.rounded.Restore
+import androidx.compose.material.icons.rounded.Check
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -111,16 +116,34 @@ fun HojaSonido(a: Ajustes, vm: AppViewModel) {
 fun PanelSonido(a: Ajustes, vm: AppViewModel) {
     val vibrar = LocalVibrar.current
     val ctx = LocalContext.current
+    // ── qué está escogido y si se está editando ──
+    val elegido = Presets.elegido(a)
+    val manualValores = if (a.eqManual.all { it == 0f } && a.eqElegido.isBlank() && elegido == Presets.MANUAL) a.eqBandas else a.eqManual
+    var editando by remember { mutableStateOf<String?>(null) }          // nombre del que se edita (no Manual)
+    var original by remember { mutableStateOf<List<Float>>(emptyList()) } // cómo estaba antes de editar
     // copia local mientras se arrastra (se oye al instante y se guarda al soltar)
     var bandas by remember(a.eqBandas) { mutableStateOf(a.eqBandas) }
-    val nombre = Presets.nombreDe(bandas, a.misSonidos)
+    var pedirNombre by remember { mutableStateOf<List<Float>?>(null) }
+    var menuMio by remember { mutableStateOf<String?>(null) }
+    val enManual = elegido == Presets.MANUAL && editando == null
+    val movible = enManual || editando != null
+    fun oir(v: List<Float>) = Sonido.poner(v.toFloatArray(), a.refuerzoGraves, a.espacio, a.volumenParejo, a.eqEncendido)
+    fun escoger(n: String, v: List<Float>) {
+        vibrar(Toque.LIGERO)
+        if (editando != null) vm.aviso("Dejé «$editando» como estaba (no guardaste los cambios).")
+        editando = null; bandas = v
+        vm.cambiarAjustes { it.copy(eqBandas = v, eqElegido = n, eqEncendido = true) }
+    }
 
     Row(verticalAlignment = Alignment.CenterVertically) {
         Icon(Icons.Rounded.GraphicEq, null, tint = Jc.OroClaro, modifier = Modifier.size(22.dp))
         Spacer(Modifier.width(8.dp))
         Column(Modifier.weight(1f)) {
             Text("Ecualizador de 10 bandas", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = Jc.OroClaro)
-            Text(if (a.eqEncendido) nombre else "Apagado (sonido original)", fontSize = 13.sp, color = Jc.TextoSuave)
+            Text(
+                if (!a.eqEncendido) "Apagado (sonido original)" else if (editando != null) "Editando «$editando»" else if (enManual) "Manual · muévelo con el dedo" else "$elegido · toca «Editar» para moverlo",
+                fontSize = 13.sp, color = Jc.TextoSuave,
+            )
         }
         Switch(
             a.eqEncendido, { v -> vibrar(Toque.LIGERO); vm.cambiarAjustes { it.copy(eqEncendido = v) } },
@@ -131,37 +154,114 @@ fun PanelSonido(a: Ajustes, vm: AppViewModel) {
     BotonComparar(a.eqEncendido)
     Spacer(Modifier.height(10.dp))
     EditorEcualizador(
-        bandas, encendido = a.eqEncendido,
-        alMover = { nb ->
-            bandas = nb
-            Sonido.poner(nb.toFloatArray(), a.refuerzoGraves, a.espacio, a.volumenParejo, a.eqEncendido)
+        bandas, encendido = a.eqEncendido, bloqueado = !movible,
+        alMover = { nb -> bandas = nb; oir(nb) },
+        alSoltar = {
+            if (enManual) vm.cambiarAjustes { it.copy(eqBandas = bandas, eqManual = bandas, eqElegido = Presets.MANUAL) }
+            else vm.cambiarAjustes { it.copy(eqBandas = bandas) }
         },
-        alSoltar = { vm.cambiarAjustes { it.copy(eqBandas = bandas) } },
+        alTocarBloqueado = { vibrar(Toque.TOPE); vm.aviso("Para moverlo, escoge «Manual» o toca «Editar». Así no se mueve por error.") },
     )
-    Spacer(Modifier.height(10.dp))
-    LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp), contentPadding = PaddingValues(end = 8.dp)) {
-        val todos = a.misSonidos.entries.map { it.key to it.value } + Presets.lista
-        items(todos, key = { it.first }) { (n, v) ->
-            val elegido = n == nombre
-            val forma = RoundedCornerShape(14.dp)
-            Column(
-                Modifier.width(112.dp).clip(forma).background(if (elegido) Jc.Oro.copy(alpha = .16f) else Jc.Cristal)
-                    .border(if (elegido) 1.5.dp else 1.dp, if (elegido) BordeOro else Brush.linearGradient(listOf(Jc.BordeCristal, Jc.BordeCristal)), forma)
-                    .clickable { vibrar(Toque.LIGERO); bandas = v; vm.cambiarAjustes { it.copy(eqBandas = v, eqEncendido = true) } }
-                    .padding(8.dp),
-            ) {
-                MiniCurva(v, elegido)
-                Spacer(Modifier.height(4.dp))
-                Text(n, fontSize = 12.sp, lineHeight = 14.sp, fontWeight = FontWeight.SemiBold, color = if (elegido) Jc.OroClaro else Jc.Texto, maxLines = 2)
+
+    // ── barra de edición (solo mientras editas) ──
+    if (editando != null) {
+        val nombreEd = editando!!
+        val esMio = a.misSonidos.containsKey(nombreEd)
+        Column(
+            Modifier.padding(top = 10.dp).fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(Jc.Oro.copy(alpha = .14f))
+                .border(1.dp, Jc.Oro.copy(alpha = .5f), RoundedCornerShape(18.dp)).padding(12.dp),
+        ) {
+            Text("✏️ Editando «$nombreEd»", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = Jc.OroClaro)
+            Spacer(Modifier.height(8.dp))
+            BotonMantener("👂 Mantén para oír cómo estaba", Modifier.fillMaxWidth(), alApretar = { oir(original) }, alSoltar = { oir(bandas) })
+            Spacer(Modifier.height(8.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                BotonBorde("Restablecer", Icons.Rounded.Restore, Modifier.weight(1f)) {
+                    vibrar(Toque.CLIC); bandas = original; oir(original); vm.cambiarAjustes { it.copy(eqBandas = original) }
+                }
+                BotonBorde("Cancelar", null, Modifier.weight(1f)) {
+                    vibrar(Toque.CLIC); bandas = original; editando = null; vm.cambiarAjustes { it.copy(eqBandas = original) }
+                }
+            }
+            Spacer(Modifier.height(8.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                if (esMio) BotonOro("Guardar «$nombreEd»", Icons.Rounded.Check, Modifier.weight(1f)) {
+                    vibrar(Toque.EXITO); val v = bandas
+                    vm.cambiarAjustes { it.copy(misSonidos = it.misSonidos + (nombreEd to v), eqBandas = v, eqElegido = nombreEd) }
+                    editando = null; vm.aviso("«$nombreEd» guardado.")
+                }
+                BotonOro("Guardar como nuevo", Icons.Rounded.SaveAlt, Modifier.weight(1f)) { pedirNombre = bandas }
+            }
+        }
+    } else if (a.eqEncendido) {
+        Row(Modifier.padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (!enManual) BotonBorde("✏️ Editar «$elegido»", null, Modifier.weight(1f)) {
+                vibrar(Toque.CLIC); original = Presets.valoresDe(elegido, a) ?: bandas; bandas = original; editando = elegido
+            } else {
+                BotonBorde("Restablecer (plano)", Icons.Rounded.Restore, Modifier.weight(1f)) {
+                    vibrar(Toque.CLIC); val cero = List(10) { 0f }; bandas = cero
+                    vm.cambiarAjustes { it.copy(eqBandas = cero, eqManual = cero, eqElegido = Presets.MANUAL) }
+                }
+                BotonBorde("Guardar como nuevo", Icons.Rounded.SaveAlt, Modifier.weight(1f)) { pedirNombre = bandas }
             }
         }
     }
-    if (nombre == "Personalizado") {
-        Spacer(Modifier.height(8.dp))
-        BotonBorde("Guardar como «Mi sonido ${a.misSonidos.size + 1}»", Icons.Rounded.SaveAlt, Modifier.fillMaxWidth()) {
-            vibrar(Toque.EXITO)
-            vm.cambiarAjustes { it.copy(misSonidos = it.misSonidos + ("Mi sonido ${it.misSonidos.size + 1}" to bandas)) }
+
+    // ── los sonidos: Manual primero, luego los tuyos (máximo 10) y los de la app ──
+    Spacer(Modifier.height(10.dp))
+    LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp), contentPadding = PaddingValues(end = 8.dp)) {
+        val todos = listOf(Presets.MANUAL to manualValores) + a.misSonidos.entries.map { it.key to it.value } + Presets.lista
+        items(todos, key = { it.first }) { (n, v) ->
+            val esEste = n == (editando ?: elegido)
+            val esMio = a.misSonidos.containsKey(n)
+            val forma = RoundedCornerShape(14.dp)
+            Column(
+                Modifier.width(112.dp).clip(forma).background(if (esEste) Jc.Oro.copy(alpha = .16f) else Jc.Cristal)
+                    .border(if (esEste) 1.5.dp else 1.dp, if (esEste) BordeOro else Brush.linearGradient(listOf(Jc.BordeCristal, Jc.BordeCristal)), forma)
+                    .combinedClickable(onLongClick = if (esMio) ({ vibrar(Toque.CLIC); menuMio = n }) else null) { escoger(n, v) }
+                    .padding(8.dp),
+            ) {
+                if (n == Presets.MANUAL) Text("✋", fontSize = 20.sp, modifier = Modifier.height(26.dp)) else MiniCurva(v, esEste)
+                Spacer(Modifier.height(4.dp))
+                Text(if (esMio) "⭐ $n" else n, fontSize = 12.sp, lineHeight = 14.sp, fontWeight = FontWeight.SemiBold, color = if (esEste) Jc.OroClaro else Jc.Texto, maxLines = 2)
+            }
         }
+    }
+    Text(
+        "«Manual» es el único que se mueve con el dedo. Los demás se mueven con «Editar». Tuyos: ${a.misSonidos.size} de ${Presets.MAXIMO_MIOS} (mantén presionado uno tuyo para cambiarle el nombre o borrarlo).",
+        fontSize = 12.sp, lineHeight = 17.sp, color = Jc.TextoSuave, modifier = Modifier.padding(top = 6.dp),
+    )
+
+    pedirNombre?.let { valores ->
+        if (a.misSonidos.size >= Presets.MAXIMO_MIOS) {
+            DialogoConfirmar("Ya tienes ${Presets.MAXIMO_MIOS} sonidos tuyos", "Para guardar otro, borra uno de los tuyos (mantenlo presionado → Borrar).", "Entendido", { pedirNombre = null }) { pedirNombre = null }
+        } else DialogoNombreSonido("Mi sonido ${a.misSonidos.size + 1}", a.misSonidos.keys + Presets.lista.map { it.first } + Presets.MANUAL, { pedirNombre = null }) { nombre ->
+            vibrar(Toque.EXITO)
+            vm.cambiarAjustes { it.copy(misSonidos = it.misSonidos + (nombre to valores), eqBandas = valores, eqElegido = nombre) }
+            editando = null; pedirNombre = null; bandas = valores
+            vm.aviso("Guardado como «$nombre».")
+        }
+    }
+    menuMio?.let { n ->
+        var renombrar by remember { mutableStateOf(false) }
+        if (renombrar) DialogoNombreSonido(n, a.misSonidos.keys - n + Presets.lista.map { it.first } + Presets.MANUAL, { menuMio = null }) { nuevo ->
+            vm.cambiarAjustes { aj ->
+                val m = LinkedHashMap<String, List<Float>>(); aj.misSonidos.forEach { (k, v) -> m[if (k == n) nuevo else k] = v }
+                aj.copy(misSonidos = m, eqElegido = if (aj.eqElegido == n) nuevo else aj.eqElegido)
+            }
+            menuMio = null
+        } else androidx.compose.material3.AlertDialog(
+            onDismissRequest = { menuMio = null }, containerColor = Jc.Fondo2,
+            title = { Text("⭐ $n", color = Jc.Texto) },
+            text = { Text("¿Qué quieres hacer con este sonido tuyo?", color = Jc.TextoSuave) },
+            confirmButton = { androidx.compose.material3.TextButton(onClick = { renombrar = true }) { Text("Cambiar nombre", color = Jc.Oro) } },
+            dismissButton = {
+                androidx.compose.material3.TextButton(onClick = {
+                    vm.cambiarAjustes { it.copy(misSonidos = it.misSonidos - n, eqElegido = if (it.eqElegido == n) Presets.MANUAL else it.eqElegido) }
+                    menuMio = null; vm.aviso("Borré «$n».")
+                }) { Text("Borrar", color = Jc.Rojo) }
+            },
+        )
     }
     Spacer(Modifier.height(16.dp))
     TituloHoja("Refuerzo de graves: ${(a.refuerzoGraves * 100).roundToInt()} %")
@@ -249,7 +349,12 @@ private fun MiniCurva(v: List<Float>, elegido: Boolean) {
  */
 @androidx.annotation.OptIn(UnstableApi::class)
 @Composable
-fun EditorEcualizador(bandas: List<Float>, encendido: Boolean, alMover: (List<Float>) -> Unit, alSoltar: () -> Unit) {
+fun EditorEcualizador(
+    bandas: List<Float>, encendido: Boolean, alMover: (List<Float>) -> Unit, alSoltar: () -> Unit,
+    bloqueado: Boolean = false, alTocarBloqueado: () -> Unit = {},
+) {
+    val bloqueadoAhora by rememberUpdatedState(bloqueado)
+    val avisarBloqueo by rememberUpdatedState(alTocarBloqueado)
     val vibrar = LocalVibrar.current
     val actuales by rememberUpdatedState(bandas)
     val mover by rememberUpdatedState(alMover)
@@ -268,6 +373,12 @@ fun EditorEcualizador(bandas: List<Float>, encendido: Boolean, alMover: (List<Fl
                 .pointerInput(Unit) {
                     awaitEachGesture {
                         val abajo = awaitFirstDown()
+                        if (bloqueadoAhora) {
+                            // bloqueado: un toque por error no mueve nada
+                            do { val ev = awaitPointerEvent() } while (ev.changes.any { it.pressed })
+                            avisarBloqueo()
+                            return@awaitEachGesture
+                        }
                         fun valor(y: Float): Float {
                             val m = 18.dp.toPx()
                             val f = ((y - m) / (size.height - 2 * m)).coerceIn(0f, 1f)
@@ -459,4 +570,42 @@ private fun Paso(valor: Int, unidad: String, modifier: Modifier, menos: () -> Un
         Text("$valor $unidad", fontFamily = Titulos, fontSize = 20.sp, fontWeight = FontWeight.Bold, color = Jc.Texto, textAlign = TextAlign.Center, modifier = Modifier.weight(1f))
         IconButton(onClick = { vibrar(Toque.LIGERO); mas() }) { Icon(Icons.Rounded.Add, "Más", tint = Jc.Oro) }
     }
+}
+
+/** Botón que hace algo mientras lo mantienes presionado (y lo deshace al soltar). */
+@Composable
+private fun BotonMantener(texto: String, modifier: Modifier, alApretar: () -> Unit, alSoltar: () -> Unit) {
+    var apretado by remember { mutableStateOf(false) }
+    val forma = RoundedCornerShape(14.dp)
+    Box(
+        modifier.clip(forma).background(if (apretado) Jc.Oro else Jc.Cristal).border(1.dp, Jc.Oro.copy(alpha = .6f), forma)
+            .pointerInput(Unit) {
+                awaitEachGesture {
+                    awaitFirstDown(); apretado = true; alApretar()
+                    do { val ev = awaitPointerEvent() } while (ev.changes.any { it.pressed })
+                    apretado = false; alSoltar()
+                }
+            }.padding(vertical = 12.dp),
+        contentAlignment = Alignment.Center,
+    ) { Text(if (apretado) "Así estaba…" else texto, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = if (apretado) Jc.sobre(Jc.Oro) else Jc.Texto) }
+}
+
+/** Pide el nombre para guardar un sonido tuyo (sin repetir nombres). */
+@Composable
+private fun DialogoNombreSonido(sugerido: String, ocupados: Collection<String>, alCerrar: () -> Unit, alGuardar: (String) -> Unit) {
+    var t by remember { mutableStateOf(sugerido) }
+    val limpio = t.trim().replace(";", "").replace("=", "").take(28)
+    val repetido = ocupados.any { it.equals(limpio, ignoreCase = true) }
+    androidx.compose.material3.AlertDialog(
+        onDismissRequest = alCerrar, containerColor = Jc.Fondo2,
+        title = { Text("Nombre de tu sonido", color = Jc.Texto) },
+        text = {
+            Column {
+                androidx.compose.material3.OutlinedTextField(t, { t = it.take(28) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                if (repetido) Text("Ya hay uno con ese nombre.", fontSize = 12.sp, color = Jc.Rojo, modifier = Modifier.padding(top = 4.dp))
+            }
+        },
+        confirmButton = { androidx.compose.material3.TextButton(enabled = limpio.isNotBlank() && !repetido, onClick = { alGuardar(limpio) }) { Text("Guardar", color = Jc.Oro) } },
+        dismissButton = { androidx.compose.material3.TextButton(onClick = alCerrar) { Text("Cancelar", color = Jc.TextoSuave) } },
+    )
 }

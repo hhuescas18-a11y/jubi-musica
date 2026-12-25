@@ -101,8 +101,8 @@ object Widgets {
             actualizar(app); pendiente.finish(); return
         }
         val p = Reproductor.siExiste()
-        if (p == null || p.mediaItemCount == 0) {
-            // no hay nada cargado: se abre la app
+        if ((p == null || p.mediaItemCount == 0) && com.vidayretiroconh.jubimusica.playback.Recuerdo.ultima(app) == null) {
+            // no hay nada cargado ni nada guardado: se abre la app
             app.startActivity(Intent(app, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK).putExtra(EXTRA_DESTINO, "inicio"))
             pendiente.finish(); return
         }
@@ -185,10 +185,12 @@ object Widgets {
         val p = Reproductor.siExiste()
         val item = p?.currentMediaItem
         val md = p?.mediaMetadata ?: androidx.media3.common.MediaMetadata.EMPTY
-        val id = item?.mediaId
+        // con la app cerrada, el widget enseña lo último que estabas oyendo
+        val rec = if (item == null) com.vidayretiroconh.jubimusica.playback.Recuerdo.ultima(app) else null
+        val id = item?.mediaId ?: rec?.id
         val c = id?.let { cid -> ja?.biblioteca?.estado?.value?.canciones?.firstOrNull { it.id == cid } }
         // portada (se guarda la última para no leerla cada vez)
-        val uriPortada = c?.portadaUri?.substringBefore('#') ?: md.artworkUri?.toString()
+        val uriPortada = c?.portadaUri?.substringBefore('#') ?: md.artworkUri?.toString() ?: rec?.portada?.substringBefore('#')
         if (uriPortada != portadaUri) {
             portadaUri = uriPortada; portada = null
             if (uriPortada != null) alcance.launch {
@@ -206,20 +208,20 @@ object Widgets {
         }
         val tv = com.vidayretiroconh.jubimusica.playback.Transmision
         val enTele = tv.activa
-        val pos = if (enTele) tv.posicionAhora() else p?.currentPosition ?: 0L
+        val pos = if (enTele) tv.posicionAhora() else if (item != null) p?.currentPosition ?: 0L else rec?.posMs ?: 0L
         val l = letra
         var linea = -1
         if (l != null && l.sincronizada) for (i in l.lineas.indices) { if (l.lineas[i].tiempoMs <= pos + 150) linea = i else break }
         val txt = if (l == null) "" else if (!l.sincronizada) "" else l.lineas.getOrNull(linea)?.texto?.ifBlank { "♪" } ?: "♪"
         val sig = l?.takeIf { it.sincronizada }?.lineas?.getOrNull(linea + 1)?.texto ?: ""
-        val dur = if (enTele) tv.estado.value.duracionMs else p?.duration ?: 0L
+        val dur = if (enTele) tv.estado.value.duracionMs else if (item != null) p?.duration ?: 0L else rec?.durMs ?: 0L
         val prog = if (dur > 0) (pos * 1000 / dur).toInt().coerceIn(0, 1000) else 0
         val hora = if (dur > 0) "%d:%02d / %d:%02d".format(pos / 60000, pos / 1000 % 60, dur / 60000, dur / 1000 % 60) else ""
         val carpetas = ja?.biblioteca?.estado?.value?.carpetas?.sortedBy { it.orden }?.take(3)?.map { Triple(it.id, "${it.emoji} ${it.nombre}", it.color) } ?: emptyList()
         return Datos(
-            titulo = md.title?.toString() ?: c?.titulo ?: "Cocoteando ATM",
-            artista = md.artist?.toString() ?: c?.artista ?: if (item == null) "Toca para abrir tu música" else "",
-            sonando = if (enTele) tv.estado.value.sonando else p?.isPlaying == true, hay = item != null,
+            titulo = md.title?.toString() ?: c?.titulo ?: rec?.titulo ?: "Cocoteando ATM",
+            artista = md.artist?.toString() ?: c?.artista ?: rec?.artista ?: if (item == null) "Toca para abrir tu música" else "",
+            sonando = if (enTele) tv.estado.value.sonando else p?.isPlaying == true, hay = item != null || rec != null,
             textoLinea = txt, textoSiguiente = sig, linea = linea, progreso = prog, hora = hora,
             paleta = paleta, carpetas = carpetas,
         )

@@ -130,6 +130,7 @@ fun PantallaAmbiente(vm: AppViewModel) {
     var minutoVista by remember { mutableStateOf<Int?>(null) }
     var paseo by remember { mutableStateOf<Job?>(null) }
     var eligiendo by remember { mutableStateOf<Momento?>(null) }
+    var eligiendoExtra by remember { mutableStateOf<Pair<Int, String>?>(null) }
     var eligiendoFijo by remember { mutableStateOf(false) }
     var editando by remember { mutableStateOf<Paleta?>(null) }
     var creando by remember { mutableStateOf(false) }
@@ -240,15 +241,39 @@ fun PantallaAmbiente(vm: AppViewModel) {
                     fun pedirHora(actual: Int, poner: (Int) -> Unit) {
                         android.app.TimePickerDialog(ctx, { _, h, mm -> poner(h * 60 + mm) }, actual / 60, actual % 60, false).show()
                     }
-                    FilaMomento(Momento.MANANA.emoji, "Mañana", "Desde las " + Ambiente.hora(m), Ambiente.paleta(a, a.ambienteManana),
+                    FilaMomento(Momento.MANANA.emoji, "Mañana" + (if (editable) " · hasta las " + Ambiente.hora(Ambiente.hastaDe(a, a.horaManana)) else ""), "Desde las " + Ambiente.hora(m), Ambiente.paleta(a, a.ambienteManana),
                         alHora = if (editable) ({ pedirHora(a.horaManana) { v -> vm.cambiarAjustes { it.copy(horaManana = v) } } }) else null) { eligiendo = Momento.MANANA }
                     Spacer(Modifier.height(10.dp))
-                    FilaMomento(Momento.TARDE.emoji, "Tarde", "Desde las " + Ambiente.hora(t), Ambiente.paleta(a, a.ambienteTarde),
+                    FilaMomento(Momento.TARDE.emoji, "Tarde" + (if (editable) " · hasta las " + Ambiente.hora(Ambiente.hastaDe(a, a.horaTarde)) else ""), "Desde las " + Ambiente.hora(t), Ambiente.paleta(a, a.ambienteTarde),
                         alHora = if (editable) ({ pedirHora(a.horaTarde) { v -> vm.cambiarAjustes { it.copy(horaTarde = v) } } }) else null) { eligiendo = Momento.TARDE }
                     Spacer(Modifier.height(10.dp))
-                    FilaMomento(Momento.NOCHE.emoji, "Noche", "Desde las " + Ambiente.hora(n), Ambiente.paleta(a, a.ambienteNoche),
+                    FilaMomento(Momento.NOCHE.emoji, "Noche" + (if (editable) " · hasta las " + Ambiente.hora(Ambiente.hastaDe(a, a.horaNoche)) else ""), "Desde las " + Ambiente.hora(n), Ambiente.paleta(a, a.ambienteNoche),
                         alHora = if (editable) ({ pedirHora(a.horaNoche) { v -> vm.cambiarAjustes { it.copy(horaNoche = v) } } }) else null) { eligiendo = Momento.NOCHE }
-                    if (editable) Text("Toca la hora para cambiarla y el tema para elegir otro.", fontSize = 12.sp, color = Jc.TextoSuave, modifier = Modifier.padding(top = 8.dp))
+                    // ── horarios que agregas tú ──
+                    if (editable) a.horariosExtra.sortedBy { it.first }.forEach { (min, id) ->
+                        Spacer(Modifier.height(10.dp))
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Box(Modifier.weight(1f)) {
+                                FilaMomento("⏰", "Tu horario · hasta las " + Ambiente.hora(Ambiente.hastaDe(a, min)), "Desde las " + Ambiente.hora(min), Ambiente.paleta(a, id),
+                                    alHora = { pedirHora(min) { v -> vm.cambiarAjustes { aj -> aj.copy(horariosExtra = aj.horariosExtra.map { if (it.first == min && it.second == id) v to id else it }) } } }) { eligiendoExtra = min to id }
+                            }
+                            Box(Modifier.padding(start = 6.dp).size(40.dp).clip(CircleShape).background(Jc.Cristal).clickable {
+                                vm.cambiarAjustes { aj -> aj.copy(horariosExtra = aj.horariosExtra.filterNot { it.first == min && it.second == id }) }
+                            }, contentAlignment = Alignment.Center) { Text("✕", fontSize = 18.sp, color = Jc.TextoSuave) }
+                        }
+                    }
+                    if (editable && a.horariosExtra.size < 9) {
+                        Spacer(Modifier.height(10.dp))
+                        BotonBorde("➕ Agregar otro horario", null, Modifier.fillMaxWidth()) {
+                            // reloj sencillo: escoges desde qué hora; dura hasta el siguiente horario
+                            val sugerida = ((Ambiente.minutoAhora() / 60 + 1) % 24) * 60
+                            pedirHora(sugerida) { v ->
+                                if (Ambiente.horarios(a).any { it.first == v }) vm.aviso("Ya hay un horario que empieza a esa hora.")
+                                else { vm.cambiarAjustes { aj -> aj.copy(horariosExtra = aj.horariosExtra + (v to "coco_loco")) }; eligiendoExtra = v to "coco_loco" }
+                            }
+                        }
+                    }
+                    if (editable) Text("Toca la hora para cambiarla y el tema para elegir otro. Cada horario dura hasta que empieza el siguiente.", fontSize = 12.sp, lineHeight = 17.sp, color = Jc.TextoSuave, modifier = Modifier.padding(top = 8.dp))
                 }
             }
         }
@@ -370,6 +395,12 @@ fun PantallaAmbiente(vm: AppViewModel) {
                     Momento.NOCHE -> it.copy(ambienteNoche = p.id)
                 }
             }
+        }
+    }
+    eligiendoExtra?.let { (min, id) ->
+        HojaElegirTema("Tema desde las ${Ambiente.hora(min)} ⏰", id, a, alCrear = { eligiendoExtra = null; creando = true }, alCerrar = { eligiendoExtra = null; Jc.vistaPrevia(null) }) { p ->
+            vm.cambiarAjustes { aj -> aj.copy(horariosExtra = aj.horariosExtra.map { if (it.first == min) min to p.id else it }) }
+            eligiendoExtra = min to p.id
         }
     }
     if (eligiendoFijo) HojaElegirTema("Tu tema de todo el día", a.ambienteFijo, a, alCrear = { eligiendoFijo = false; creando = true }, alCerrar = { eligiendoFijo = false; Jc.vistaPrevia(null) }) { p ->

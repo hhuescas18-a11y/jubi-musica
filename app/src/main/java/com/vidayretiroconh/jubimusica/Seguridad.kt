@@ -39,7 +39,8 @@ object Seguridad {
         (if (esperada().isEmpty()) "Versión de prueba (sin huella oficial)" else "Copia oficial verificada con tu llave") to esOficial(ctx),
         "Código protegido y revuelto (no se puede leer ni copiar fácil)" to esperada().isNotEmpty(),
         "Internet solo cifrado (HTTPS), sin certificados falsos" to true,
-        "Sin permisos de más: no lee tus contactos, fotos, micrófono ni ubicación" to true,
+        "Sin permisos de más: no lee tus contactos, fotos ni ubicación" to true,
+        "Micrófono: solo si tú calibras la fiesta, unos segundos, y no se guarda nada" to true,
         "Tus datos internos no salen en respaldos" to true,
     )
 }

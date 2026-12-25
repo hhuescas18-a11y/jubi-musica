@@ -174,8 +174,37 @@ object Ambiente {
     }
 
     /** La paleta exacta para ese minuto del día, con transición suave entre momentos. */
+    /** Todos los horarios del día (los 3 de siempre + los que agregaste), ordenados por hora. */
+    fun horarios(a: Ajustes): List<Pair<Int, String>> =
+        (listOf(a.horaManana to a.ambienteManana, a.horaTarde to a.ambienteTarde, a.horaNoche to a.ambienteNoche) + a.horariosExtra)
+            .map { (((it.first % 1440) + 1440) % 1440) to it.second }.sortedBy { it.first }
+
+    /** Hasta qué hora dura el horario que empieza en [desde] (cuando empieza el siguiente). */
+    fun hastaDe(a: Ajustes, desde: Int): Int {
+        val h = horarios(a).map { it.first }.distinct()
+        return h.firstOrNull { it > desde } ?: h.firstOrNull() ?: desde
+    }
+
     fun paletaEn(a: Ajustes, minuto: Int, cal: Calendar = Calendar.getInstance()): Paleta {
         if (a.ambienteModo == ModoAmbiente.FIJO) return paleta(a, a.ambienteFijo)
+        if (a.ambienteModo == ModoAmbiente.HORARIO && a.horariosExtra.isNotEmpty()) {
+            // con horarios extra: cada horario dura hasta que empieza el siguiente, con transición suave en cada cambio
+            val h = horarios(a)
+            val mitad = a.transicionMin / 2f
+            for (i in h.indices) {
+                val (b, id) = h[i]
+                val antes = h[(i - 1 + h.size) % h.size].second
+                var d = (minuto - b).toFloat()
+                d = ((d % 1440) + 1440) % 1440
+                if (d > 720) d -= 1440
+                if (mitad > 0 && abs(d) < mitad && antes != id) {
+                    val k = (d + mitad) / (2 * mitad)
+                    return mezclar(paleta(a, antes), paleta(a, id), k * k * (3 - 2 * k))
+                }
+            }
+            val actual = h.lastOrNull { it.first <= minuto } ?: h.last()
+            return paleta(a, actual.second)
+        }
         val (m, t, n) = limites(a, cal)
         val mitad = a.transicionMin / 2f
         val cambios = listOf(m to (Momento.NOCHE to Momento.MANANA), t to (Momento.MANANA to Momento.TARDE), n to (Momento.TARDE to Momento.NOCHE))

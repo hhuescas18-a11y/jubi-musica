@@ -68,6 +68,10 @@ fun HojaTransmitir(vm: AppViewModel, alCerrar: () -> Unit) {
     val estado by vm.transmision.collectAsState()
     val fiesta by vm.fiesta.collectAsState()
     val ctx = androidx.compose.ui.platform.LocalContext.current
+    val calibracion by vm.calibracion.collectAsState()
+    val pedirMicro = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.RequestPermission()) { si ->
+        if (si) vm.calibrarFiesta() else vm.aviso("Sin el micrófono no puedo escuchar las bocinas. Puedes usar «Comprobar de oído» y mover el ajuste fino a mano.")
+    }
     DisposableEffect(Unit) {
         vm.buscarAparatos()
         onDispose { vm.dejarDeBuscarAparatos() }
@@ -87,6 +91,13 @@ fun HojaTransmitir(vm: AppViewModel, alCerrar: () -> Unit) {
             alFiestaVolumen = { id, v -> vm.fiestaVolumen(id, v) },
             alFiestaAjuste = { id, ms -> vm.fiestaAjuste(id, ms) },
             alAplausos = { vm.pruebaAplausos(it) },
+            alCalibrar = {
+                // el micrófono se pide solo aquí, cuando tú lo usas
+                if (androidx.core.content.ContextCompat.checkSelfPermission(ctx, android.Manifest.permission.RECORD_AUDIO) == android.content.pm.PackageManager.PERMISSION_GRANTED) vm.calibrarFiesta()
+                else pedirMicro.launch(android.Manifest.permission.RECORD_AUDIO)
+            },
+            calibracion = calibracion,
+            alCalibracionVista = { vm.calibracionVista() },
         )
     }
 }
@@ -101,11 +112,14 @@ fun ContenidoTransmitir(
     alFiestaVolumen: (String, Float) -> Unit = { _, _ -> },
     alFiestaAjuste: (String, Long) -> Unit = { _, _ -> },
     alAplausos: (Boolean) -> Unit = {},
+    alCalibrar: () -> Unit = {},
+    calibracion: List<com.vidayretiroconh.jubimusica.playback.Fiesta.Calibracion>? = null,
+    alCalibracionVista: () -> Unit = {},
     armandoInicial: Boolean = false,
     escogidosIniciales: Set<String> = emptySet(),
 ) {
     if (estado.aparato?.tipo == Transmision.Tipo.FIESTA) {
-        PanelFiesta(estado, fiesta, modifier, alCelular, alFiestaVolumen, alFiestaAjuste, alAplausos)
+        PanelFiesta(estado, fiesta, modifier, alCelular, alFiestaVolumen, alFiestaAjuste, alAplausos, alCalibrar, calibracion, alCalibracionVista)
         return
     }
     var armando by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(armandoInicial) }
@@ -306,36 +320,88 @@ fun abrirBluetooth(ctx: android.content.Context) {
     }
 }
 
-/** La fiesta andando: cómo va cada aparato, su volumen, su ajuste fino y la prueba de aplausos. */
+/** La fiesta andando: «listos X de N», cómo va cada aparato, calibrar con micrófono y comprobar de oído. */
 @Composable
 private fun PanelFiesta(
     estado: Transmision.Estado, fiesta: com.vidayretiroconh.jubimusica.playback.Fiesta.Estado, modifier: Modifier,
     alTerminar: () -> Unit, alVolumen: (String, Float) -> Unit, alAjuste: (String, Long) -> Unit, alAplausos: (Boolean) -> Unit,
+    alCalibrar: () -> Unit, calibracion: List<com.vidayretiroconh.jubimusica.playback.Fiesta.Calibracion>?, alCalibracionVista: () -> Unit,
 ) {
+    val total = fiesta.miembros.size
+    val verde = Color(0xFF5BE38A)
     Column(modifier.padding(horizontal = 18.dp).padding(bottom = 22.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text("🎉", fontSize = 34.sp)
             Spacer(Modifier.width(10.dp))
             Column(Modifier.weight(1f)) {
-                Text("Fiesta en ${fiesta.miembros.size} aparatos", fontFamily = Titulos, fontSize = 24.sp, fontWeight = FontWeight.SemiBold, color = Jc.Texto)
-                Text(if (estado.conectando) "Preparando la canción en todos…" else "Un solo reloj para toda la casa: cada aparato se revisa y se corrige solo.",
+                Text("Fiesta en $total aparatos", fontFamily = Titulos, fontSize = 24.sp, fontWeight = FontWeight.SemiBold, color = Jc.Texto)
+                Text("Todos cargan la canción en pausa, esperan a que TODOS digan «listo» y arrancan en el mismo milisegundo.",
                     fontSize = 13.sp, lineHeight = 17.sp, color = Jc.TextoSuave)
             }
         }
-        if (estado.conectando) LinearProgressIndicator(Modifier.fillMaxWidth().padding(top = 8.dp).clip(RoundedCornerShape(50)), color = Jc.Oro, trackColor = Jc.Linea)
-        Spacer(Modifier.height(8.dp))
-        fiesta.miembros.forEach { m -> TarjetaMiembro(m, alVolumen, alAjuste) }
 
-        // ── prueba de aplausos ──
-        Column(Modifier.padding(top = 10.dp).fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(Jc.Cristal).padding(14.dp)) {
-            Text("👏 Empátalos de oído", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = Jc.Texto)
+        // ── preparando: listos X de N ──
+        if (fiesta.preparando && fiesta.calibrando == null) {
+            val forma = RoundedCornerShape(20.dp)
+            Column(Modifier.padding(top = 10.dp).fillMaxWidth().clip(forma).background(Jc.Oro.copy(alpha = .12f)).border(1.dp, Jc.Oro.copy(alpha = .45f), forma).padding(14.dp)) {
+                Text(if (fiesta.listos >= total && total > 0) "¡Todos listos! Arrancando juntos…" else "Listos: ${fiesta.listos} de $total",
+                    fontSize = 20.sp, fontWeight = FontWeight.ExtraBold, color = Jc.OroClaro)
+                LinearProgressIndicator(
+                    progress = { if (total == 0) 0f else fiesta.listos / total.toFloat() },
+                    modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp).height(8.dp).clip(RoundedCornerShape(50)), color = Jc.Oro, trackColor = Jc.Linea,
+                )
+                Text("Nadie arranca hasta que todos estén listos.", fontSize = 13.sp, color = Jc.TextoSuave)
+            }
+        }
+        // ── calibrando con micrófono ──
+        fiesta.calibrando?.let { t ->
+            val forma = RoundedCornerShape(20.dp)
+            Column(Modifier.padding(top = 10.dp).fillMaxWidth().clip(forma).background(Color(0xFF3A7BFF).copy(alpha = .14f)).border(1.dp, Color(0xFF7FA8FF).copy(alpha = .5f), forma).padding(14.dp)) {
+                Text(t, fontSize = 17.sp, lineHeight = 22.sp, fontWeight = FontWeight.Bold, color = Jc.Texto)
+                LinearProgressIndicator(Modifier.fillMaxWidth().padding(vertical = 8.dp).clip(RoundedCornerShape(50)), color = Color(0xFF7FA8FF), trackColor = Jc.Linea)
+                Text("🤫 Silencio por favor: no hables y deja el celular quieto donde vas a estar.", fontSize = 13.sp, lineHeight = 18.sp, color = Jc.TextoSuave)
+            }
+        }
+        // ── resultado de la calibración ──
+        calibracion?.let { r ->
+            val forma = RoundedCornerShape(20.dp)
+            Column(Modifier.padding(top = 10.dp).fillMaxWidth().clip(forma).background(Jc.Cristal).border(1.dp, verde.copy(alpha = .5f), forma).padding(14.dp)) {
+                val bien = r.count { it.retrasoMs != null }
+                Text(if (bien == r.size && bien > 0) "🎤 Calibración lista" else "🎤 Calibración: $bien de ${r.size}", fontSize = 17.sp, fontWeight = FontWeight.Bold, color = Jc.Texto)
+                r.forEach { c ->
+                    Text((if (c.retrasoMs != null) "✓ " else "⚠️ ") + c.nombre + ": " + c.nota, fontSize = 13.sp, lineHeight = 18.sp,
+                        color = if (c.retrasoMs != null) Jc.Texto else Jc.Rojo, modifier = Modifier.padding(top = 4.dp))
+                }
+                if (bien > 0) Text("Ya puse el ajuste fino de cada una. La música sigue donde iba.", fontSize = 12.sp, lineHeight = 17.sp, color = Jc.TextoSuave, modifier = Modifier.padding(top = 6.dp))
+                BotonBorde("Entendido", null, Modifier.fillMaxWidth().padding(top = 8.dp)) { alCalibracionVista() }
+            }
+        }
+
+        Spacer(Modifier.height(8.dp))
+        val hayLider = fiesta.miembros.any { it.lider }
+        fiesta.miembros.forEach { m -> TarjetaMiembro(m, hayLider, alVolumen, alAjuste) }
+
+        // ── calibrar con micrófono (lo más preciso) ──
+        if (fiesta.calibrando == null) Column(Modifier.padding(top = 10.dp).fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(Jc.Cristal).padding(14.dp)) {
+            Text("🎤 Calibrar con el micrófono", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = Jc.Texto)
             Text(
-                "Cada bocina tarda distinto en sacar el sonido. Pon la prueba: suena un golpe cada segundo en todas. " +
-                    "Si una se oye DESPUÉS, súbele su «ajuste fino»; si se oye ANTES, bájaselo, hasta que se oiga un solo golpe. Se guarda para la próxima fiesta.",
+                "Cada bocina tarda distinto en sacar el sonido (eso no lo puede decir ningún aparato). Párate donde vas a estar, " +
+                    "en silencio: suenan 4 golpecitos en cada bocina, una por una, el celular escucha cuándo salen de verdad y pone solo el ajuste fino de cada una. " +
+                    "Toma unos 10 segundos por bocina. No se graba ni se guarda nada.",
+                fontSize = 13.sp, lineHeight = 18.sp, color = Jc.TextoSuave, modifier = Modifier.padding(top = 4.dp, bottom = 10.dp),
+            )
+            com.vidayretiroconh.jubimusica.ui.components.BotonOro("Calibrar ahora", null, Modifier.fillMaxWidth(), habilitado = !fiesta.preparando) { alCalibrar() }
+        }
+
+        // ── comprobar de oído ──
+        Column(Modifier.padding(top = 10.dp).fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(Jc.Cristal).padding(14.dp)) {
+            Text("👂 Comprobar de oído", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = Jc.Texto)
+            Text(
+                "Suena un golpe cada segundo en todas. Si una se oye DESPUÉS, súbele su «ajuste fino»; si se oye ANTES, bájaselo, hasta oír un solo golpe. Se guarda para la próxima fiesta.",
                 fontSize = 13.sp, lineHeight = 18.sp, color = Jc.TextoSuave, modifier = Modifier.padding(top = 4.dp, bottom = 10.dp),
             )
             if (fiesta.prueba) com.vidayretiroconh.jubimusica.ui.components.BotonOro("Terminar la prueba y volver a la música", null, Modifier.fillMaxWidth()) { alAplausos(false) }
-            else BotonBorde("👏 Poner la prueba de aplausos", null, Modifier.fillMaxWidth()) { alAplausos(true) }
+            else BotonBorde("👏 Poner los golpes", null, Modifier.fillMaxWidth()) { alAplausos(true) }
         }
         Spacer(Modifier.height(12.dp))
         BotonBorde("Terminar la fiesta (regresar al celular)", null, Modifier.fillMaxWidth()) { alTerminar() }
@@ -348,16 +414,21 @@ private fun PanelFiesta(
 
 @Composable
 private fun TarjetaMiembro(
-    m: com.vidayretiroconh.jubimusica.playback.Fiesta.EstadoMiembro,
+    m: com.vidayretiroconh.jubimusica.playback.Fiesta.EstadoMiembro, hayLider: Boolean,
     alVolumen: (String, Float) -> Unit, alAjuste: (String, Long) -> Unit,
 ) {
     val e = m.errorMs
+    val verde = Color(0xFF5BE38A); val amarillo = Color(0xFFFFC857)
     val (texto, color) = when {
-        !m.vivo -> "⚠️ No contesta" to Jc.Rojo
-        m.lider -> "👑 Marca el ritmo: los demás la siguen" to Jc.Oro
-        e == null -> "⏳ Acomodándose…" to Jc.TextoSuave
-        kotlin.math.abs(e) <= 10 -> "✓ Juntos · ±${kotlin.math.abs(e)} ms" to Color(0xFF5BE38A)
-        else -> "↔ Emparejando · ${if (e > 0) "+" else ""}$e ms" + (if (m.velocidad != 1.0) " · suave" else "") to Color(0xFFFFC857)
+        !m.vivo || m.fase == com.vidayretiroconh.jubimusica.playback.Fiesta.Fase.FALLO -> "⚠️ No contestó (sigue la fiesta sin él)" to Jc.Rojo
+        m.fase == com.vidayretiroconh.jubimusica.playback.Fiesta.Fase.CONECTANDO -> "🔌 Conectando…" to Jc.TextoSuave
+        m.fase == com.vidayretiroconh.jubimusica.playback.Fiesta.Fase.CARGANDO -> "⏳ Cargando la canción…" to Jc.TextoSuave
+        m.fase == com.vidayretiroconh.jubimusica.playback.Fiesta.Fase.PAUSA -> "⏸ En pausa" to Jc.TextoSuave
+        m.lider -> "👑 Marca el ritmo: los demás le caen exacto" to Jc.Oro
+        m.fase == com.vidayretiroconh.jubimusica.playback.Fiesta.Fase.LISTO -> (if (hayLider) "✅ Listo · esperando a la Roku" else "✅ Listo · esperando a los demás") to verde
+        m.fase == com.vidayretiroconh.jubimusica.playback.Fiesta.Fase.AFINANDO -> "🎯 Afinando: vuelve en un segundo" to amarillo
+        m.fase == com.vidayretiroconh.jubimusica.playback.Fiesta.Fase.JUNTOS && e != null -> "✓ Juntos · ±${kotlin.math.abs(e)} ms" to verde
+        else -> "🎵 Sonando · midiendo…" to amarillo
     }
     val forma = RoundedCornerShape(20.dp)
     Column(Modifier.fillMaxWidth().padding(vertical = 5.dp).clip(forma).background(Jc.Cristal).border(1.dp, Jc.BordeCristal, forma).padding(12.dp)) {
@@ -366,24 +437,24 @@ private fun TarjetaMiembro(
             Spacer(Modifier.width(10.dp))
             Column(Modifier.weight(1f)) {
                 Text(m.nombre, fontSize = 16.sp, fontWeight = FontWeight.Bold, color = Jc.Texto, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                Text(texto, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = color, maxLines = 2)
+                Text(texto, fontSize = 13.sp, lineHeight = 17.sp, fontWeight = FontWeight.SemiBold, color = color, maxLines = 3)
             }
         }
         if (!m.id.startsWith("r:")) Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(Icons.Rounded.VolumeDown, null, tint = Jc.TextoSuave, modifier = Modifier.size(20.dp))
             Slider(m.volumen.coerceIn(0f, 1f), { alVolumen(m.id, it) }, Modifier.weight(1f),
                 colors = SliderDefaults.colors(thumbColor = Jc.Oro, activeTrackColor = Jc.Oro, inactiveTrackColor = Jc.Linea))
-            Text("${(m.volumen * 100).roundToInt()} %", fontSize = 12.sp, color = Jc.Texto, modifier = Modifier.width(40.dp))
+            Text("${(m.volumen * 100).roundToInt()} %", fontSize = 12.sp, color = Jc.Texto, modifier = Modifier.width(44.dp))
         } else Text("Volumen: con el control de la tele.", fontSize = 12.sp, color = Jc.TextoSuave, modifier = Modifier.padding(top = 4.dp))
         Text(
             "Ajuste fino: ${if (m.ajusteMs > 0) "+" else ""}${m.ajusteMs} ms" + when {
-                m.ajusteMs > 0 -> " (se adelanta)"; m.ajusteMs < 0 -> " (se atrasa)"; else -> ""
+                m.ajusteMs > 0 -> " (su bocina tarda más: arranca antes)"; m.ajusteMs < 0 -> " (arranca después)"; else -> ""
             },
-            fontSize = 13.sp, color = Jc.Texto, modifier = Modifier.padding(top = 2.dp),
+            fontSize = 13.sp, lineHeight = 17.sp, color = Jc.Texto, modifier = Modifier.padding(top = 2.dp),
         )
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text("−", fontSize = 22.sp, color = Jc.Oro, modifier = Modifier.clip(CircleShape).clickable { alAjuste(m.id, m.ajusteMs - 5) }.padding(horizontal = 12.dp))
-            Slider(m.ajusteMs.toFloat(), { alAjuste(m.id, (it / 5).roundToInt() * 5L) }, Modifier.weight(1f), valueRange = -500f..500f,
+            Slider(m.ajusteMs.toFloat().coerceIn(-500f, 1000f), { alAjuste(m.id, (it / 5).roundToInt() * 5L) }, Modifier.weight(1f), valueRange = -500f..1000f,
                 colors = SliderDefaults.colors(thumbColor = Jc.OroClaro, activeTrackColor = Jc.OroClaro.copy(alpha = .6f), inactiveTrackColor = Jc.Linea))
             Text("+", fontSize = 22.sp, color = Jc.Oro, modifier = Modifier.clip(CircleShape).clickable { alAjuste(m.id, m.ajusteMs + 5) }.padding(horizontal = 12.dp))
         }

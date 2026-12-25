@@ -27,14 +27,30 @@ class PlaybackService : MediaSessionService() {
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
         val p = Reproductor.obtener(this)
+        // con la app cerrada (por ejemplo, play desde el widget): sigue donde te quedaste
+        Recuerdo.restaurar(this, p)
         sesion = MediaSession.Builder(this, p)
             .setSessionActivity(abrirApp)
+            .setCallback(object : MediaSession.Callback {
+                // el sistema (panel de música, audífonos) pide «seguir con lo último»
+                override fun onPlaybackResumption(
+                    mediaSession: MediaSession, controller: MediaSession.ControllerInfo,
+                ): com.google.common.util.concurrent.ListenableFuture<MediaSession.MediaItemsWithStartPosition> {
+                    val pl = mediaSession.player
+                    if (pl.mediaItemCount == 0) Recuerdo.restaurar(this@PlaybackService, pl)
+                    val items = (0 until pl.mediaItemCount).map { pl.getMediaItemAt(it) }
+                    return com.google.common.util.concurrent.Futures.immediateFuture(
+                        MediaSession.MediaItemsWithStartPosition(items, pl.currentMediaItemIndex.coerceAtLeast(0), pl.currentPosition),
+                    )
+                }
+            })
             .build()
         // el widget se entera al instante de cada cambio, y mientras suena avanza la letra y la barra
         p.addListener(oyente)
         reloj = alcance.launch {
             while (true) {
                 if ((p.isPlaying || Transmision.estado.value.sonando) && Widgets.hay(this@PlaybackService)) Widgets.latido(this@PlaybackService)
+                if (p.isPlaying) Recuerdo.guardar(this@PlaybackService, p)
                 delay(1000)
             }
         }
@@ -50,6 +66,9 @@ class PlaybackService : MediaSessionService() {
                     Player.EVENT_MEDIA_METADATA_CHANGED, Player.EVENT_PLAYBACK_STATE_CHANGED,
                 )
             ) Widgets.actualizar(this@PlaybackService)
+            // se guarda al cambiar de canción o al pausar (así no se pierde dónde ibas)
+            if (events.containsAny(Player.EVENT_MEDIA_ITEM_TRANSITION, Player.EVENT_IS_PLAYING_CHANGED, Player.EVENT_POSITION_DISCONTINUITY))
+                Recuerdo.guardar(this@PlaybackService, player, ya = !player.isPlaying || events.contains(Player.EVENT_MEDIA_ITEM_TRANSITION))
         }
     }
 
@@ -57,6 +76,7 @@ class PlaybackService : MediaSessionService() {
 
     override fun onTaskRemoved(rootIntent: Intent?) {
         val p = sesion?.player
+        p?.let { Recuerdo.guardar(this, it, ya = true) }
         // Si no está sonando nada al cerrar la app, se apaga todo para no gastar batería
         if (p == null || !p.playWhenReady || p.mediaItemCount == 0) stopSelf()
     }

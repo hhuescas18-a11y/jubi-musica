@@ -51,6 +51,20 @@ data class Version(val numero: Int, val nombre: String, val titulo: String, val 
 object Versiones {
     val lista = listOf(
         Version(
+            11, "10", "Fiesta rehecha y tu última canción", "25 de diciembre de 2026",
+            listOf(
+                "🎉 Fiesta rehecha desde cero, a tu manera: todos cargan la canción en pausa, la pantalla dice «Listos: 2 de 3» y NADIE arranca hasta que todos estén listos. Luego a cada aparato se le manda «tocar» en su milisegundo exacto (según lo que ese aparato tarda en arrancar, que se aprende solo).",
+                "Si un aparato quedó fuera aunque sea por unos milisegundos, solo ESE se vuelve a preparar y a disparar (los demás ni se enteran). Ya no se acelera ni se frena la canción: eso era lo que hacía el vaivén.",
+                "🎤 Calibrar con el micrófono: suenan 4 golpecitos en cada bocina, una por una; el celular escucha cuándo salen de verdad y pone solo el ajuste fino de cada una. El micrófono solo se pide si tú lo usas, y no se graba ni se guarda nada.",
+                "📺 Encuentra más aparatos: además de preguntar en el Wi-Fi, revisa la red casa por casa (dirección por dirección) buscando teles Roku, en cualquier Wi-Fi donde estés. Cada Wi-Fi enseña solo sus aparatos.",
+                "▶️ Seguir escuchando: al volver a abrir la app aparece la canción en la que te quedaste, en el mismo segundo. El widget también la recuerda y su ▶ la sigue.",
+                "❤️ «Me encanta» ahora va arriba, junto a la portada y el nombre (como Spotify), lejos de donde se toca para salir.",
+                "🎚️ Ecualizador: la primera opción es «Manual» y es la única que se mueve con el dedo (ya no se mueve por error). Los demás tienen «Editar», «Mantén para oír cómo estaba», «Restablecer», «Guardar» y «Guardar como nuevo». Hasta 10 sonidos tuyos, con nombre, y se pueden renombrar o borrar.",
+                "💪 Mezclas para tu vida: ahora solo las que TÚ creas (la app ya no las arma sola).",
+                "🌅 Ambiente vivo: agrega tus propios horarios con un reloj sencillo; cada uno dice «desde las… hasta las…».",
+            ),
+        ),
+        Version(
             10, "9", "A la tele y al Nest Hub", "24 de diciembre de 2026",
             listOf(
                 "👆 Sincronizar al instante: si la letra va adelantada o atrasada, tocas «¡YA!» cuando el cantante empieza una línea y la letra completa se mueve a ese momento. Con 3 o 4 toques queda al milisegundo, y se guarda.",

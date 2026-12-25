@@ -809,6 +809,16 @@ private fun Controles(vm: AppViewModel, r: EstadoReproduccion, c: Cancion, a: Aj
     val vibrar = LocalVibrar.current
 
     Column(Modifier.fillMaxWidth().padding(horizontal = if (horizontal) 28.dp else 18.dp).padding(bottom = 8.dp)) {
+        // ── como en Spotify: la foto, el nombre y el corazón arriba de la barra (lejos del dedo al salir) ──
+        Row(Modifier.fillMaxWidth().padding(bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+            com.vidayretiroconh.jubimusica.ui.components.Portada(c, Modifier.size((46 * k).dp))
+            Spacer(Modifier.width(12.dp))
+            Column(Modifier.weight(1f)) {
+                Text(c.titulo, fontSize = (17 * k).sp, fontWeight = FontWeight.Bold, color = Jc.Texto, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                if (c.artista.isNotBlank()) Text(c.artista, fontSize = (13 * k).sp, color = Jc.Oro, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+            CorazonFavorita(c.favorita, k) { vibrar(Toque.CLIC); alTocar(); vm.favorita(c.id) }
+        }
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(tiempo(r.posicionMs), fontSize = (13 * k).sp, color = Jc.TextoSuave, modifier = Modifier.widthIn(min = 44.dp))
             BarraProgreso(progreso, r.duracionMs, k, Modifier.weight(1f)) { f -> alTocar(); vm.irA((f * dur).toLong()) }
@@ -841,32 +851,34 @@ private fun Controles(vm: AppViewModel, r: EstadoReproduccion, c: Cancion, a: Aj
                 when (r.repetir) { Player.REPEAT_MODE_ONE -> "Repetir esta canción"; Player.REPEAT_MODE_ALL -> "Repetir todo"; else -> "No repetir" },
                 46.dp * k, encendido = r.repetir != Player.REPEAT_MODE_OFF,
             ) { alTocar(); vm.alternarRepetir() }
-            if (horizontal) {
-                IconButton(onClick = { vibrar(Toque.CLIC); alTocar(); vm.favorita(c.id) }) {
-                    Icon(if (c.favorita) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder, "Favorita",
-                        tint = if (c.favorita) Color(0xFFFF6F91) else Jc.TextoSuave, modifier = Modifier.size((26 * k).dp))
-                }
-            }
         }
-        if (!horizontal) Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                when {
-                    r.aleatorio && r.repetir != Player.REPEAT_MODE_OFF -> "Al azar · repitiendo"
-                    r.aleatorio -> "Al azar"
-                    r.repetir == Player.REPEAT_MODE_ONE -> "Repite esta canción"
-                    r.repetir == Player.REPEAT_MODE_ALL -> "Repite la lista"
-                    else -> ""
-                },
-                fontSize = 13.sp, color = Jc.Oro, modifier = Modifier.weight(1f),
-            )
-            IconButton(onClick = { vibrar(Toque.CLIC); alTocar(); vm.favorita(c.id) }) {
-                Icon(
-                    if (c.favorita) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder,
-                    if (c.favorita) "Quitar de favoritas" else "Agregar a favoritas",
-                    tint = if (c.favorita) Color(0xFFFF6F91) else Jc.TextoSuave, modifier = Modifier.size((28 * k).dp),
-                )
-            }
+        val modo = when {
+            r.aleatorio && r.repetir != Player.REPEAT_MODE_OFF -> "Al azar · repitiendo"
+            r.aleatorio -> "Al azar"
+            r.repetir == Player.REPEAT_MODE_ONE -> "Repite esta canción"
+            r.repetir == Player.REPEAT_MODE_ALL -> "Repite la lista"
+            else -> ""
         }
+        if (!horizontal && modo.isNotEmpty()) Text(modo, fontSize = 13.sp, color = Jc.Oro, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(top = 4.dp))
+    }
+}
+
+/** El corazón de «me encanta»: late al tocarlo y se llena de rosa. */
+@Composable
+private fun CorazonFavorita(favorita: Boolean, k: Float, onClick: () -> Unit) {
+    var golpe by remember { mutableStateOf(0) }
+    val escala by androidx.compose.animation.core.animateFloatAsState(
+        if (golpe % 2 == 1) 1.28f else 1f,
+        androidx.compose.animation.core.spring(dampingRatio = .35f, stiffness = 600f), label = "corazon",
+        finishedListener = { if (golpe % 2 == 1) golpe++ },
+    )
+    IconButton(onClick = { golpe++; onClick() }, modifier = Modifier.size((48 * k).dp)) {
+        Icon(
+            if (favorita) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder,
+            if (favorita) "Quitar de favoritas" else "Me encanta (agregar a favoritas)",
+            tint = if (favorita) Color(0xFFFF4F8B) else Jc.Texto.copy(alpha = .8f),
+            modifier = Modifier.size((30 * k).dp).graphicsLayer { scaleX = escala; scaleY = escala },
+        )
     }
 }
 
