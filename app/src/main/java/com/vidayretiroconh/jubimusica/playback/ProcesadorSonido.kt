@@ -207,7 +207,7 @@ class ProcesadorSonido : BaseAudioProcessor() {
         val gr = Sonido.graves * 10.0
         conGraves = gr > .1
         if (conGraves) {
-            bajo.estante(105.0, fs, gr * .7, alto = false); sub.pasaAltos(24.0, fs)
+            bajo.estante(105.0, fs, gr, alto = false); sub.pasaAltos(24.0, fs)
             bajoSolo.pasaBajos(120.0, fs); bajoSolo2.pasaBajos(120.0, fs)
             armonicos.pasaAltos(140.0, fs); armonicos2.pasaBajos(480.0, fs)
         }

@@ -51,6 +51,21 @@ data class Version(val numero: Int, val nombre: String, val titulo: String, val 
 object Versiones {
     val lista = listOf(
         Version(
+            12, "11", "Efectos que viven tu canción", "26 de diciembre de 2026",
+            listOf(
+                "🧬 El ADN de cada canción: la app estudia solita el sonido de cada canción (los golpes de la batería, el bajo, la voz y los platillos) y los efectos lo siguen al instante. La fuerza de la voz se mide con la misma inteligencia del karaoke, poco a poco mientras tu celular se carga. Tú no haces nada.",
+                "🔥 13 efectos rehechos, y cada uno siempre es él mismo: el golpe es un impulso, el bajo da tamaño, la voz los levanta y los platillos sacan destellos. En el rock todo es violento; en la balada, lento y cálido; en la cumbia, baila. Nuevos: Constelaciones, Galaxia y Velas. Se fue «Fiesta de confeti».",
+                "🔋 Los efectos ahora cuidan tu batería: se pintan a la mitad de resolución (no se nota) y a 60 cuadros por segundo.",
+                "📺 Tu inicio es una tele con la playa viva de fondo (de día, de tarde o de noche): tu saludo, tus canciones, tu ambiente, la canción con ⏮ ▶ ⏭ y tus botones en una barrita. El título COCOTEANDO, más grande y al centro.",
+                "📸 Compartir, más libre que nunca: el botón va junto al corazón y CONGELA el momento (aunque cambie la canción). Escoges cuánta letra (de una línea hasta la imagen llena), el fondo puede ser tu pantalla con el efecto, estilos de letra (neón, fiesta, degradado, contorno), stickers y tu texto que mueves, agrandas y giras con los dedos, la marca se acomoda sola donde no tapa y también la mueves. Deshacer y rehacer.",
+                "📁 Carpetas: agrega canciones desde cualquier carpeta (copiar o mover, por carpeta o por canción, ordenadas A-Z, Z-A, recientes o antiguas). Al borrar una carpeta escoges: solo la carpeta (tus canciones regresan a sus géneros) o con todo y canciones. Los géneros ya no dicen «guardarla como mi carpeta». Y ves el lugar de tu carpeta mientras la subes o la bajas.",
+                "🎚️ Sonido: los estilos del ecualizador ahora se distinguen de verdad, el refuerzo de graves agrega armónicos para que el bajo se sienta hasta en la bocina del celular, y el espacio abre también canciones que vienen casi en mono.",
+                "📺 Roku: ya no se reinicia Media Assistant al cambiar de canción, adelantar y atrasar funciona de verdad (10 segundos por toque) y el reloj de la tele ya no se adelanta.",
+                "🖥️ «Para ti en la red» ahora son monitores de computadora con la portada y YouTube. «Tu Resumen» trae tu corazón musical y tu ADN musical (¿eres de fiesta, de rock o romántico?).",
+                "📱 Widgets: 6 diseños (Cristal, Neón, Playa, Vinilo, Casete y Mínimo) y color fijo si quieres. Títulos con la letra gordita de Cocoteando. El menú del reproductor ya no vibra.",
+            ),
+        ),
+        Version(
             11, "10", "Tu tele Roku y tu última canción", "25 de diciembre de 2026",
             listOf(
                 "🔍 Nuevo «Revisar mi tele» (en «Mandar a…»): revisa tu Wi-Fi paso a paso, encuentra la tele aunque el módem no ayude, te dice si la Roku está bloqueando a las apps y qué opción cambiar, instala «Media Assistant» si falta, y tiene «Probar sonido en la tele» y el plan B de Smart View.",

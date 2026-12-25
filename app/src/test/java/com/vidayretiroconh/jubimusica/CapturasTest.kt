@@ -410,7 +410,7 @@ class CapturasTest {
     @Test @Config(qualifiers = LARGO) fun b03_efectos() { val v = vm(); amb(v, "antro"); v.cambiarAjustes { it.copy(efecto = Efecto.CONCIERTO) }; foto("b03_efectos") { androidx.compose.foundation.layout.Column(Modifier.padding(16.dp)) { com.vidayretiroconh.jubimusica.ui.screens.PanelEfectos(v.ajustes.value, v) } } }
     @Test @Config(qualifiers = DE_PIE) fun b04_concierto() { val v = vm(); amb(v, "antro"); escena(v, vertical = Escena.SOLO_LETRA); v.cambiarAjustes { it.copy(efecto = Efecto.CONCIERTO) }; foto("b04_concierto") { PantallaReproductor(v) } }
     @Test @Config(qualifiers = DE_PIE) fun b05_onda() { val v = vm(); amb(v, "noche_neon"); escena(v, vertical = Escena.SOLO_LETRA); v.cambiarAjustes { it.copy(efecto = Efecto.ONDA) }; foto("b05_onda") { PantallaReproductor(v) } }
-    @Test @Config(qualifiers = DE_PIE) fun b06_confeti() { val v = vm(); amb(v, "rosa_fiesta"); escena(v, vertical = Escena.SOLO_LETRA); v.cambiarAjustes { it.copy(efecto = Efecto.CONFETI) }; foto("b06_confeti") { PantallaReproductor(v) } }
+    @Test @Config(qualifiers = DE_PIE) fun b06_velas() { val v = vm(); amb(v, "rosa_fiesta"); escena(v, vertical = Escena.SOLO_LETRA); v.cambiarAjustes { it.copy(efecto = Efecto.VELAS) }; foto("b06_velas") { PantallaReproductor(v) } }
     @Test @Config(qualifiers = LARGO) fun b07_sonido_comparar() { val v = vm(); amb(v, "coco_loco"); foto("b07_sonido") { androidx.compose.foundation.layout.Column(Modifier.padding(16.dp)) { com.vidayretiroconh.jubimusica.ui.screens.PanelSonido(v.ajustes.value, v) } } }
 
     // ── acomodo inteligente ──

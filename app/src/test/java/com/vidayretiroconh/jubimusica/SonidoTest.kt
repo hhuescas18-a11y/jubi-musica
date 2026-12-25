@@ -109,6 +109,11 @@ class SonidoTest {
         val g60 = nivel(procesar(tono(60.0, .05)), 60.0); val g1k = nivel(procesar(tono(1000.0, .05)), 1000.0)
         escribir("\nGraves al máximo: 60 Hz queda %+.1f dB sobre 1 kHz".format(g60 - g1k))
         assertTrue(g60 - g1k > 8)
+        // y para bocinas chicas: un bajo de 60 Hz también suena en sus armónicos (120 y 180 Hz), que esas bocinas sí tocan
+        val y60 = procesar(tono(60.0, .3))
+        val armonico = maxOf(nivel(y60, 120.0), nivel(y60, 180.0)) - nivel(y60, 60.0)
+        escribir("Graves que se sienten: armónicos del bajo %+.1f dB respecto al bajo".format(armonico))
+        assertTrue("debe haber armónicos audibles del bajo ($armonico dB)", armonico > -30)
         poner(FloatArray(10), espacio = 1f)
         // un sonido solo del lado izquierdo debe abrirse (más diferencia entre lados) arriba de 280 Hz
         val n = fs
