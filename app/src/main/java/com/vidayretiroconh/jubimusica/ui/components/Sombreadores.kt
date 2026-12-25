@@ -6,7 +6,8 @@ package com.vidayretiroconh.jubimusica.ui.components
  * así el efecto brilla encima del video borroso o de la portada sin taparlos.
  *
  * Todos reciben: res (tamaño), t (segundos), inten (intensidad 0..1), c1 y c2 (colores),
- * graves, medios, agudos, energia (0..1) y golpe (1 justo en el golpe del bajo y se apaga).
+ * graves, medios, agudos, energia (0..1) y golpe (el latido: 1 en cada golpe o pulso de la canción).
+ * El tiempo t es el reloj MUSICAL: avanza lento en canciones tranquilas y rápido en las movidas.
  */
 object Sombreadores {
 
@@ -55,42 +56,34 @@ float fbm(float2 p) {
 }
 """
 
-    /** AGUA: superficie líquida oscura; cada golpe del bajo deja caer una gota que abre anillos. */
-    val AGUA = COMUNES + """
-uniform float4 g0; uniform float4 g1; uniform float4 g2; uniform float4 g3;
-uniform float4 g4; uniform float4 g5; uniform float4 g6; uniform float4 g7;
-
-float onda(float2 p, float4 g) {
-    float edad = t - g.z;
-    float vivo = step(0.0, edad) * step(edad, 4.5);
-    float d = length(p - g.xy);
-    float fr = d - edad * 0.42;
-    float env = ex(-fr * fr * 22.0) * ex(-edad * 0.85) * g.w * vivo;
-    return env * cos(fr * 48.0) * 0.03 / (1.0 + d * 1.5);
-}
-float altura(float2 p) {
-    float h = 0.0025 * (sin(p.x * 8.0 + t * 1.1) + sin(p.y * 6.5 - t * 0.9) + sin((p.x - p.y) * 10.0 + t * 0.6)) * (0.5 + energia);
-    h += onda(p, g0) + onda(p, g1) + onda(p, g2) + onda(p, g3);
-    h += onda(p, g4) + onda(p, g5) + onda(p, g6) + onda(p, g7);
-    return h;
-}
+    /**
+     * FUEGO: una pared de llamas que sube desde abajo. El bajo las hace crecer, cada golpe las hace saltar
+     * y el reloj musical decide qué tan rápido arden (lento en baladas, con todo en las movidas).
+     */
+    val FUEGO = COMUNES + """
 half4 main(float2 fc) {
-    float2 p = (fc - 0.5 * res) / res.y;
-    float e = 2.0 / res.y;
-    float h0 = altura(p);
-    float hx = altura(p + float2(e, 0.0)) - h0;
-    float hy = altura(p + float2(0.0, e)) - h0;
-    float3 n = normalize(float3(-hx / e, -hy / e, 1.0));
-    float3 L = normalize(float3(-0.35, -0.55, 0.75));
-    float3 R = reflect(-L, n);
-    float brillo = pw(max(R.z, 0.0), 70.0);
-    float pend = clamp(length(float2(hx, hy)) / e, 0.0, 3.0);
-    float r = length(p);
-    float3 luz = c1 * (0.10 + 0.28 * graves + 0.10 * golpe) * ex(-r * r * 2.2);
-    luz += mix(c1, c2, clamp(p.y + 0.5, 0.0, 1.0)) * pw(pend / 3.0, 1.4) * 1.1;
-    luz += float3(1.0, 0.96, 0.88) * brillo * 0.85;
-    luz *= 1.0 - smoothstep(0.55, 1.25, r) * 0.6;
-    float sombra = 0.25 + 0.2 * smoothstep(0.3, 1.2, r);
+    float2 uv = fc / res;
+    float asp = res.x / res.y;
+    float y = 1.0 - uv.y;
+    float x = (uv.x - 0.5) * asp;
+    float alto = 0.20 + 0.30 * graves + 0.24 * golpe + 0.10 * energia;
+    float2 q = float2(x * 2.6, y * 2.0 - t * 1.7);
+    float n1 = fbm(q);
+    float n2 = fbm(q * 2.3 + float2(3.1, -t * 1.1));
+    float lenguas = 0.55 + 0.45 * sin(x * 7.0 + n1 * 3.0 + t * 0.7);
+    float forma = y / (alto * (0.65 + 0.55 * lenguas)) - (n1 * 0.85 + n2 * 0.35 - 0.42);
+    float llama = clamp(1.0 - forma, 0.0, 1.0);
+    llama = pw(llama, 1.5);
+    float3 rojo = mix(float3(0.85, 0.12, 0.02), c1, 0.35);
+    float3 col = rojo;
+    col = mix(col, float3(1.0, 0.52, 0.06), smoothstep(0.30, 0.62, llama));
+    col = mix(col, float3(1.0, 0.90, 0.55), smoothstep(0.62, 0.92, llama));
+    col = mix(col, float3(1.0), smoothstep(0.92, 1.0, llama) * 0.6);
+    float3 luz = col * llama * (1.05 + 0.35 * golpe);
+    luz += mix(rojo, float3(1.0, 0.45, 0.08), 0.5) * ex(-y * 8.0) * (0.18 + 0.45 * graves + 0.25 * golpe);
+    float humo = fbm(float2(x * 1.5, y * 1.2 - t * 0.35)) * smoothstep(alto * 0.8, alto * 2.2, y) * (1.0 - smoothstep(0.6, 1.0, y));
+    luz += c2 * humo * 0.10 * (0.5 + medios);
+    float sombra = 0.18 + 0.30 * (1.0 - smoothstep(0.0, 0.7, y));
     return salida(luz, sombra);
 }
 """

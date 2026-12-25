@@ -176,6 +176,9 @@ class CapturasTest {
     @Test @Config(qualifiers = DE_PIE) fun e07_cristal() { vm(); efecto("e07_cristal", Efecto.CRISTAL) }
     @Test @Config(qualifiers = DE_PIE) fun e08_eclipse() { vm(); efecto("e08_eclipse", Efecto.ECLIPSE) }
     @Test @Config(qualifiers = DE_PIE) fun e09_nebulosa() { vm(); efecto("e09_nebulosa", Efecto.BRUMA) }
+    @Test @Config(qualifiers = DE_PIE) fun e10_concierto() { vm(); efecto("e10_concierto", Efecto.CONCIERTO) }
+    @Test @Config(qualifiers = DE_PIE) fun e11_fuego() { vm(); efecto("e11_fuego", Efecto.FUEGO) }
+    @Test @Config(qualifiers = DE_PIE) fun e12_onda() { vm(); efecto("e12_onda", Efecto.ONDA) }
 
     // ── v4: letra de lujo ──
     @Test @Config(qualifiers = DE_PIE) fun p26_relleno_karaoke() {

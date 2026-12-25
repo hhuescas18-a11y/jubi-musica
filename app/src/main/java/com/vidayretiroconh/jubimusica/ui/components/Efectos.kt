@@ -59,27 +59,29 @@ fun nombreEfecto(e: Efecto) = when (e) {
     Efecto.ONDA -> "Onda de choque"
     Efecto.CONCIERTO -> "Concierto"
     Efecto.CONFETI -> "Fiesta de confeti"
+    Efecto.FUEGO -> "Fuego"
 }
 
 fun fraseEfecto(e: Efecto) = when (e) {
     Efecto.NINGUNO -> "Solo tu letra, limpio y sin distracciones."
-    Efecto.AGUA -> "Cada golpe del bajo cae como una gota sobre agua oscura y abre anillos que reflejan la luz."
+    Efecto.AGUA -> "Un lago de noche visto de lado: cada golpe cae como una gota que salpica y abre anillos de luz; los destellos del agua bailan con la voz."
     Efecto.AURORA -> "Tres cortinas de luz boreal: la de abajo baila con los graves, la de en medio con la voz y la de arriba con los agudos."
-    Efecto.SEDA -> "Decenas de hilos de seda que ondulan juntos; cada frecuencia de la canción mueve una parte de la tela."
+    Efecto.SEDA -> "Cuarenta hilos de seda que ondulan al paso de la canción: en cada golpe una ola los abre desde el centro y cada compás cambian de color."
     Efecto.HALO -> "Un anillo de 120 filamentos de luz que dibuja todo el espectro de la canción alrededor del centro."
-    Efecto.ESTRELLAS -> "Viajas entre estrellas: el bajo te acelera hasta el salto a la velocidad de la luz y los agudos las hacen titilar."
+    Efecto.ESTRELLAS -> "Viajas entre estrellas al ritmo exacto de la canción: cada golpe te empuja, los golpes fuertes te lanzan a la velocidad de la luz y los agudos las hacen titilar."
     Efecto.LAVA -> "Gotas líquidas que flotan, se funden entre sí y se inflan con cada golpe del bajo."
     Efecto.CRISTAL -> "Ecualizador de vidrio en espejo: graves al centro, picos que caen con gravedad y reflejo en el piso."
     Efecto.ECLIPSE -> "Un sol negro con corona de fuego que respira con el bajo; sus llamaradas crecen con los agudos."
     Efecto.BRUMA -> "Humo cósmico que se dobla sobre sí mismo; la energía de la canción lo enciende."
     Efecto.ONDA -> "Cada golpe del bombo suelta una onda expansiva de luz; la tarola dispara destellos y un anillo de partículas baila con todo el espectro."
-    Efecto.CONCIERTO -> "Luces de escenario que barren de lado a lado, humo abajo y estrobos que disparan con el bombo y la tarola. Como estar en primera fila."
+    Efecto.CONCIERTO -> "Primera fila: los reflectores cambian de posición en cada golpe como en un show de verdad, el público brinca al ritmo, humo abajo y estrobos con el bombo y la tarola."
     Efecto.CONFETI -> "Explosiones de confeti y serpentinas con cada golpe de la canción, con los colores de tu ambiente. ¡Puro Cocoteando!"
+    Efecto.FUEGO -> "Llamas de verdad que crecen con el bajo y saltan en cada golpe; las chispas suben con los agudos. Las baladas arden lento, las movidas arden con todo."
 }
 
 /** Los efectos que usan la tarjeta gráfica (Android 13 en adelante). */
 private fun fuenteDe(e: Efecto): String? = when (e) {
-    Efecto.AGUA -> Sombreadores.AGUA
+    Efecto.FUEGO -> Sombreadores.FUEGO
     Efecto.AURORA -> Sombreadores.AURORA
     Efecto.LAVA -> Sombreadores.LAVA
     Efecto.ECLIPSE -> Sombreadores.ECLIPSE
@@ -102,14 +104,85 @@ class Musica {
     /** Cuántos golpes de bombo van (para efectos que cambian algo en cada golpe). */
     var cuentaGolpes = 0
     private val oido = AnalizadorAudio.Instante()
-    /** 8 gotas para el efecto Agua: x, y, momento, fuerza. */
-    val gotas = FloatArray(32) { if (it % 4 == 2) -100f else 0f }
-    private var siguienteGota = 0
     private var promGraves = 0f
     private var ultimoGolpe = -10f
     private var faseDemo = 0f
     private val azar = Random(7)
     var aspecto = 1f
+
+    // ── el "corazón" de cada canción: aprende su tempo y late a tiempo aunque un golpe no se detecte ──
+    /** Pulsos por minuto que va aprendiendo de la canción (empieza en 100). */
+    var bpm = 100f; private set
+    /** Qué tan seguro está del tempo (0 = no hay ritmo claro, 1 = ritmo muy marcado). */
+    var confianza = 0f; private set
+    /** Dónde va dentro del pulso: 0 justo en el golpe, 1 justo antes del siguiente. */
+    var fase = 0f; private set
+    /** Cuántos pulsos van (para cambiar algo cada 1, 2 o 4 tiempos: un compás). */
+    var pulsos = 0; private set
+    /** Latido: 1 en cada golpe (detectado o esperado por el tempo) y se apaga antes del siguiente. */
+    var latido = 0f; private set
+    /** Reloj MUSICAL: corre lento en canciones tranquilas y rápido en las movidas. Úsalo para mover todo. */
+    var tm = 0f; private set
+    /** Energía de los últimos segundos (0 = balada suave, 1 = canción a todo). */
+    var euforia = 0f; private set
+    /** Graves, medios y agudos con subida instantánea y bajada suave (no tiemblan). */
+    var gS = 0f; var mS = 0f; var aS = 0f
+    /** Brillo del sonido: 0 = canción con mucho bajo, 1 = canción brillante (agudos). */
+    var brillo = .5f; private set
+    /** Va de 0 a 1 y de regreso cada compás (4 pulsos), suave: sirve para alternar colores con la canción. */
+    var vaiven = 0f; private set
+    private val intervalos = FloatArray(12); private var nIntervalos = 0; private var iIntervalo = 0
+    private var ultimoReal = -10f
+
+    private fun aprenderTempo(ahora: Float) {
+        var d = ahora - ultimoReal
+        ultimoReal = ahora
+        if (d <= 0f || d > 2.5f) return
+        while (d < .32f) d *= 2f          // golpes muy seguidos: se cuenta el pulso, no cada nota
+        while (d > 1.05f) d /= 2f
+        // golpe perdido (2 o 3 tiempos) o contratiempo (medio tiempo): se acomoda al tempo que ya se conoce
+        if (confianza > .3f) {
+            val p = 60f / bpm
+            val r = kotlin.math.round(d / p)
+            if (r >= 2f && abs(d / r - p) / p < .15f) d /= r
+            else if (abs(d * 2f - p) / p < .15f) d *= 2f
+        }
+        intervalos[iIntervalo] = d; iIntervalo = (iIntervalo + 1) % intervalos.size
+        if (nIntervalos < intervalos.size) nIntervalos++
+        if (nIntervalos < 3) return
+        val v = intervalos.copyOf(nIntervalos).sorted()
+        val mediana = v[nIntervalos / 2]
+        var desv = 0f
+        for (x in v) desv += abs(x - mediana)
+        desv /= nIntervalos
+        val nuevo = 60f / mediana
+        bpm = if (confianza < .2f) nuevo else bpm * .8f + nuevo * .2f
+        confianza = (1f - desv / mediana * 4f).coerceIn(0f, 1f)
+        // ajustar la fase: si el golpe llegó cerca de donde se esperaba, se jala suave; si no, se reinicia
+        val cerca = min(fase, 1f - fase)
+        fase = if (cerca < .3f) (if (fase > .5f) fase + (1f - fase) * .6f else fase * .4f) % 1f else 0f
+    }
+
+    private fun latir(dt: Float, real: Boolean) {
+        val periodo = 60f / bpm.coerceIn(55f, 190f)
+        fase += dt / periodo
+        if (fase >= 1f) { fase -= 1f; pulsos++ }
+        // sin golpes en 4 s: la canción no tiene ritmo marcado (balada, intro)
+        if (t - ultimoReal > 4f) confianza = max(0f, confianza - dt * .5f)
+        val esperado = exp(-fase * 7f) * confianza * (.45f + .55f * euforia)
+        latido = max(golpe, esperado).coerceIn(0f, 1f)
+        val e = nivel.coerceIn(0f, 1f)
+        euforia += (e - euforia) * min(1f, dt * (if (e > euforia) .9f else .35f))
+        fun seguir(actual: Float, nuevo: Float) = if (nuevo > actual) actual + (nuevo - actual) * min(1f, dt * 30f) else actual + (nuevo - actual) * min(1f, dt * 4f)
+        gS = seguir(gS, graves); mS = seguir(mS, medios); aS = seguir(aS, agudos)
+        brillo += ((agudos + .02f) / (graves + agudos + .04f) - brillo) * min(1f, dt * .5f)
+        // el reloj musical: tranquilo = lento, movido = rápido (pero nunca se congela)
+        val ritmo = (bpm / 110f).coerceIn(.6f, 1.6f)
+        val vel = if (real) (.22f + 1.25f * euforia + .5f * latido) * (.55f + .45f * ritmo * (.4f + .6f * confianza)) else .18f
+        tm += dt * vel
+        val meta = if (confianza > .25f) ((pulsos / 4) % 2).toFloat() else (.5f + .5f * sin(tm * .2f))
+        vaiven += (meta - vaiven) * min(1f, dt * 2.2f)
+    }
 
     fun avanzar(dt: Float, sonando: Boolean, demo: Boolean) {
         val real = sonando && !demo
@@ -144,19 +217,14 @@ class Musica {
         agudos = (17..23).sumOf { bandas[it].toDouble() }.toFloat() / 7f
         golpe *= exp(-dt * 5f)
         chasquido *= exp(-dt * 9f)
+        latir(dt, real || demo)
     }
 
     private fun nuevoGolpe(fuerza: Float) {
+        aprenderTempo(t)
         ultimoGolpe = t
         cuentaGolpes++
         golpe = max(golpe, fuerza)
-        val k = (siguienteGota % 8) * 4
-        val centro = siguienteGota == 0
-        gotas[k] = if (centro) 0f else (azar.nextFloat() - .5f) * .8f * aspecto
-        gotas[k + 1] = if (centro) 0f else (azar.nextFloat() - .5f) * .7f
-        gotas[k + 2] = t
-        gotas[k + 3] = fuerza
-        siguienteGota++
     }
 
     /** Valor suave en cualquier punto del espectro (0 = graves, 1 = agudos). */
@@ -225,6 +293,9 @@ fun FondoMusical(
     val estrellas = remember(efecto) { if (efecto == Efecto.ESTRELLAS) Estrellas() else null }
     val ondas = remember(efecto) { if (efecto == Efecto.ONDA) Ondas() else null }
     val confeti = remember(efecto) { if (efecto == Efecto.CONFETI) Confeti() else null }
+    val agua = remember(efecto) { if (efecto == Efecto.AGUA) Agua() else null }
+    val concierto = remember(efecto) { if (efecto == Efecto.CONCIERTO) Concierto() else null }
+    val chispas = remember(efecto) { if (efecto == Efecto.FUEGO) Chispas() else null }
     val neon = Jc.Neon.ifEmpty { Jc.paleta.neon.map { Color(it) } }
     val picos = remember(efecto) { FloatArray(33) }
     val acento = Jc.Oro
@@ -238,13 +309,16 @@ fun FondoMusical(
         val conGrafica = drawContext.canvas.nativeCanvas.isHardwareAccelerated || ModoCaptura.activo
         if (sombreador != null && Build.VERSION.SDK_INT >= 33 && conGrafica) {
             if (!dibujarSombreador(sombreador, m, c1, c2, k)) dibujarAuraSimple(m, c1, c2, k)
+            chispas?.dibujar(this, m, c1, k)
         } else when (efecto) {
+            Efecto.AGUA -> agua?.dibujar(this, m, c1, c2, k)
+            Efecto.FUEGO -> { dibujarAuraSimple(m, Color(0xFFFF6A1A), c1, k); chispas?.dibujar(this, m, c1, k) }
             Efecto.SEDA -> dibujarSeda(m, c1, c2, k)
             Efecto.HALO -> dibujarHalo(m, c1, c2, k)
             Efecto.ESTRELLAS -> estrellas?.dibujar(this, m, c1, c2, k)
             Efecto.CRISTAL -> dibujarCristal(m, c1, c2, k, picos)
             Efecto.ONDA -> ondas?.dibujar(this, m, c1, c2, k)
-            Efecto.CONCIERTO -> dibujarConcierto(m, c1, c2, k)
+            Efecto.CONCIERTO -> concierto?.dibujar(this, m, c1, c2, k)
             Efecto.CONFETI -> confeti?.dibujar(this, m, c1, c2, k, neon)
             else -> dibujarAuraSimple(m, c1, c2, k) // celulares con Android 12 o menos
         }
@@ -255,44 +329,53 @@ private fun DrawScope.dibujarSombreador(s: RuntimeShader, m: Musica, c1: Color, 
     if (Build.VERSION.SDK_INT < 33) return false
     fun f(n: String, vararg v: Float) = runCatching { s.setFloatUniform(n, v) }
     f("res", size.width, size.height)
-    f("t", m.t)
+    f("t", m.tm)
     f("inten", k)
     f("c1", c1.red, c1.green, c1.blue)
     f("c2", c2.red, c2.green, c2.blue)
     f("graves", m.graves); f("medios", m.medios); f("agudos", m.agudos)
-    f("energia", m.nivel); f("golpe", m.golpe)
-    for (i in 0 until 8) f("g$i", m.gotas[i * 4], m.gotas[i * 4 + 1], m.gotas[i * 4 + 2], m.gotas[i * 4 + 3])
+    f("graves", m.gS); f("medios", m.mS); f("agudos", m.aS)
+    f("energia", max(m.nivel, m.euforia)); f("golpe", m.latido)
     return runCatching { drawRect(ShaderBrush(s)) }.isSuccess
 }
 
 // ───────────────────────── efectos dibujados a mano ─────────────────────────
 
-/** SEDA: 34 hilos que ondulan juntos como una tela; cada parte del ancho escucha una frecuencia. */
+/** SEDA: 40 hilos que ondulan al paso de la canción; cada golpe abre una ola desde el centro y cada compás cambia el color. */
 private fun DrawScope.dibujarSeda(m: Musica, c1: Color, c2: Color, k: Float) {
     val w = size.width; val h = size.height
-    val n = 34
-    val puntos = 64
-    drawRect(Brush.radialGradient(listOf(c1.copy(alpha = .10f * k + m.graves * .12f * k), Color.Transparent), Offset(w / 2, h / 2), max(w, h) * .6f))
+    val n = 40
+    val puntos = 72
+    val tm = m.tm
+    val lat = m.latido
+    drawRect(Brush.radialGradient(listOf(c1.copy(alpha = ((.10f + .16f * m.gS + .14f * lat) * k).coerceAtMost(1f)), Color.Transparent), Offset(w / 2, h / 2), max(w, h) * (.55f + .1f * lat)))
+    // la ola del golpe: sale del centro hacia los lados
+    val frente = m.fase * 1.4f
     for (hilo in 0 until n) {
         val f = hilo / (n - 1f)
+        val lado = (f - .5f) * 2f
         val p = Path()
         for (j in 0..puntos) {
             val u = j / puntos.toFloat()
+            val dc = abs(u - .5f) * 2f
             val campana = exp(-((u - .5f) * 2.4f).pow(2))
-            val banda = (m.espectro(abs(u - .5f) * 2f) * .6f + m.graves * .25f + m.medios * .15f)
-            val amp = h * (.05f + .16f * banda) * (.7f + m.nivel * .5f) * (.35f + .65f * campana)
-            val y = h * .5f + (f - .5f) * h * .24f +
-                sin(u * 6.283f + m.t * .6f + f * 2.2f) * amp * .5f +
-                sin(u * 14.4f - m.t * .9f + f * 1.3f) * amp * .22f * (.5f + m.medios) +
-                sin(u * 31f + m.t * 1.7f + f * 4f) * amp * .05f * (.3f + m.agudos)
+            val banda = m.espectro(dc) * .6f + m.gS * .25f + m.mS * .15f
+            val amp = h * (.035f + .17f * banda) * (.55f + .65f * m.euforia) * (.35f + .65f * campana) * (1f + .4f * lat)
+            val ola = exp(-((dc - frente) * 4.5f).pow(2)) * lat * h * .07f * (.4f + .6f * campana)
+            val y = h * .5f + lado * h * (.10f + .05f * lat) +
+                sin(u * 6.283f + tm * 1.1f + f * 2.2f) * amp * .5f +
+                sin(u * 14.4f - tm * 1.7f + f * 1.3f) * amp * .22f * (.5f + m.mS) +
+                sin(u * 31f + tm * 3.2f + f * 4f) * amp * .05f * (.3f + m.aS) +
+                ola * lado
             if (j == 0) p.moveTo(0f, y) else p.lineTo(u * w, y)
         }
-        val col = lerp(c1, c2, f)
+        val base = lerp(lerp(c1, c2, f), lerp(c2, c1, f), m.vaiven)
         val brillante = hilo % 6 == 3
-        val alfa = ((.30f + .30f * m.nivel) * k).coerceIn(0f, 1f)
-        val pincel = Brush.horizontalGradient(listOf(Color.Transparent, col.copy(alpha = alfa), lerp(col, Color.White, .35f).copy(alpha = alfa * 1.3f), col.copy(alpha = alfa), Color.Transparent))
-        if (brillante) drawPath(p, Brush.horizontalGradient(listOf(Color.Transparent, col.copy(alpha = alfa * .45f), Color.Transparent)), style = Stroke(9f * density, cap = StrokeCap.Round))
-        drawPath(p, pincel, style = Stroke((if (brillante) 1.8f else 1.1f) * density, cap = StrokeCap.Round))
+        val col = if (brillante) lerp(base, Color.White, m.chasquido * .7f) else base
+        val alfa = ((.26f + .30f * m.euforia + .28f * lat) * k).coerceIn(0f, 1f)
+        val pincel = Brush.horizontalGradient(listOf(Color.Transparent, col.copy(alpha = alfa), lerp(col, Color.White, .35f).copy(alpha = (alfa * 1.3f).coerceAtMost(1f)), col.copy(alpha = alfa), Color.Transparent))
+        if (brillante) drawPath(p, Brush.horizontalGradient(listOf(Color.Transparent, col.copy(alpha = alfa * (.4f + .4f * lat)), Color.Transparent)), style = Stroke((8f + 6f * lat) * density, cap = StrokeCap.Round))
+        drawPath(p, pincel, style = Stroke((if (brillante) 1.9f else 1.1f) * density, cap = StrokeCap.Round))
     }
 }
 
@@ -300,7 +383,7 @@ private fun DrawScope.dibujarSeda(m: Musica, c1: Color, c2: Color, k: Float) {
 private fun DrawScope.dibujarHalo(m: Musica, c1: Color, c2: Color, k: Float) {
     val w = size.width; val h = size.height
     val centro = Offset(w / 2, h / 2)
-    val base = min(w, h) * .21f * (1f + m.golpe * .07f)
+    val base = min(w, h) * .21f * (1f + m.latido * .09f)
     drawCircle(Brush.radialGradient(listOf(c1.copy(alpha = (.22f + m.graves * .3f) * k), c2.copy(alpha = .06f * k), Color.Transparent), centro, base * 2.6f), base * 2.6f, centro)
     val n = 120
     for (pase in 0..1) {
@@ -308,7 +391,7 @@ private fun DrawScope.dibujarHalo(m: Musica, c1: Color, c2: Color, k: Float) {
             val u = i / n.toFloat()
             val espejo = if (u < .5f) u * 2f else (1f - u) * 2f
             val b = m.espectro(espejo)
-            val ang = u * 2f * PI.toFloat() + m.t * .08f - PI.toFloat() / 2f
+            val ang = u * 2f * PI.toFloat() + m.tm * .12f - PI.toFloat() / 2f
             val largo = base * (.06f + b * .85f)
             val r1 = base; val r2 = base + largo
             val cx = cos(ang); val sy = sin(ang)
@@ -320,7 +403,7 @@ private fun DrawScope.dibujarHalo(m: Musica, c1: Color, c2: Color, k: Float) {
     drawCircle(c2.copy(alpha = .5f * k), base * .97f, centro, style = Stroke(1.4f * density))
     // corona interior de puntos que gira al revés con los agudos
     for (i in 0 until 60) {
-        val ang = i / 60f * 2f * PI.toFloat() - m.t * .2f
+        val ang = i / 60f * 2f * PI.toFloat() - m.tm * .3f
         val r = base * .84f
         drawCircle(Color.White.copy(alpha = (.15f + m.agudos * .6f) * k), (1f + m.agudos * 1.8f) * density, Offset(centro.x + cos(ang) * r, centro.y + sin(ang) * r))
     }
@@ -368,7 +451,7 @@ private fun DrawScope.dibujarCristal(m: Musica, c1: Color, c2: Color, k: Float, 
     }
 }
 
-/** POLVO DE ESTRELLAS: 260 estrellas en 3D que vienen hacia ti. */
+/** POLVO DE ESTRELLAS: 420 estrellas en 3D; cada golpe te empuja y los golpes fuertes te lanzan a la velocidad de la luz. */
 private class Estrellas {
     private val n = 420
     private val x = FloatArray(n); private val y = FloatArray(n); private val z = FloatArray(n)
@@ -379,33 +462,46 @@ private class Estrellas {
         x[i] = azar.nextFloat() * 2f - 1f; y[i] = azar.nextFloat() * 2f - 1f; z[i] = .05f + zz * .95f; tono[i] = azar.nextFloat()
     }
     private var antes = 0f
+    private var vel = .08f
+    private var destello = 0f
+    private var vistos = 0
 
     fun dibujar(d: DrawScope, m: Musica, c1: Color, c2: Color, k: Float) = with(d) {
         val w = size.width; val h = size.height
         val dt = (m.t - antes).coerceIn(0f, .05f); antes = m.t
-        val vel = .09f + m.nivel * .22f + m.golpe * .9f
+        if (m.cuentaGolpes != vistos) { vistos = m.cuentaGolpes; if (m.golpe > .75f) destello = 1f }
+        destello *= exp(-dt * 4f)
+        // velocidad: crucero según la energía, empujón en cada latido, salto en los golpes fuertes
+        val meta = .04f + m.euforia * .18f + m.latido * .45f * (.4f + .6f * m.confianza) + destello * .9f
+        vel += (meta - vel) * min(1f, dt * (if (meta > vel) 14f else 3f))
         val centro = Offset(w / 2, h / 2)
-        drawCircle(Brush.radialGradient(listOf(c1.copy(alpha = (.12f + m.graves * .2f) * k), Color.Transparent), centro, max(w, h) * .5f), max(w, h) * .5f, centro)
+        val ca = lerp(c1, c2, m.vaiven); val cb = lerp(c2, c1, m.vaiven)
+        drawCircle(Brush.radialGradient(listOf(ca.copy(alpha = ((.10f + m.gS * .2f + m.latido * .16f + destello * .25f) * k).coerceAtMost(1f)), Color.Transparent), centro, max(w, h) * .5f), max(w, h) * .5f, centro)
         val esc = max(w, h) * .42f
+        val giro = sin(m.tm * .12f) * .18f
+        val cg = cos(giro); val sg = sin(giro)
+        val estela = (.03f + vel * .55f).coerceAtMost(.5f)
         for (i in 0 until n) {
             z[i] -= vel * dt
             if (z[i] < .03f) { nueva(i, 1f) }
-            val px = centro.x + x[i] / z[i] * esc
-            val py = centro.y + y[i] / z[i] * esc
+            val rx = x[i] * cg - y[i] * sg; val ry = x[i] * sg + y[i] * cg
+            val px = centro.x + rx / z[i] * esc
+            val py = centro.y + ry / z[i] * esc
             if (px < -20 || px > w + 20 || py < -20 || py > h + 20) { nueva(i, 1f); continue }
-            val zAntes = (z[i] + vel * .06f).coerceAtMost(1f)
-            val qx = centro.x + x[i] / zAntes * esc
-            val qy = centro.y + y[i] / zAntes * esc
+            val zAntes = (z[i] + estela * .12f).coerceAtMost(1f)
+            val qx = centro.x + rx / zAntes * esc
+            val qy = centro.y + ry / zAntes * esc
             val cerca = (1f - z[i]).pow(1.1f).coerceAtLeast(.18f)
-            val titila = .75f + .25f * sin(m.t * 9f + i) * (.4f + m.agudos)
+            val titila = .72f + .28f * sin(m.t * 9f + i) * (.3f + m.aS * 1.4f)
+            val chispa = if (m.chasquido > .4f && (i + m.pulsos) % 9 == 0) m.chasquido * .8f else 0f
             val col = when {
-                tono[i] < .45f -> lerp(c1, Color.White, .4f)
-                tono[i] < .8f -> lerp(c2, Color.White, .3f)
+                tono[i] < .45f -> lerp(ca, Color.White, .4f + chispa)
+                tono[i] < .8f -> lerp(cb, Color.White, .3f + chispa)
                 else -> Color.White
-            }.copy(alpha = (cerca * titila * k).coerceIn(0f, 1f))
+            }.copy(alpha = ((cerca * titila + chispa) * k).coerceIn(0f, 1f))
             drawLine(
                 Brush.linearGradient(listOf(col.copy(alpha = 0f), col), Offset(qx, qy), Offset(px, py)),
-                Offset(qx, qy), Offset(px, py), (.6f + cerca * 2.2f) * density, StrokeCap.Round,
+                Offset(qx, qy), Offset(px, py), (.6f + cerca * 2.3f + chispa * 2f) * density, StrokeCap.Round,
             )
         }
     }
@@ -444,7 +540,7 @@ private class Ondas {
         }
         if (m.chasquido > .55f && m.t - chas > .12f) chas = m.t
         // pulso de fondo
-        drawCircle(Brush.radialGradient(listOf(c1.copy(alpha = (.10f + .30f * m.golpe) * k), c2.copy(alpha = .05f * k), Color.Transparent), centro, maxR), maxR, centro)
+        drawCircle(Brush.radialGradient(listOf(c1.copy(alpha = ((.10f + .30f * m.latido) * k).coerceAtMost(1f)), c2.copy(alpha = .05f * k), Color.Transparent), centro, maxR), maxR, centro)
         // anillos
         for (i in nace.indices) {
             val edad = m.t - nace[i]
@@ -470,7 +566,7 @@ private class Ondas {
             val u = i / n.toFloat()
             val espejo = if (u < .5f) u * 2f else (1f - u) * 2f
             val b = m.espectro(espejo)
-            val ang = u * 6.2832f + m.t * .15f
+            val ang = u * 6.2832f + m.tm * .22f
             val r = base * (1f + b * .7f + m.golpe * .25f)
             val col = lerp(lerp(c1, c2, espejo), Color.White, b * .5f)
             drawCircle(col.copy(alpha = ((.35f + .65f * b) * k).coerceAtMost(1f)), (1.2f + b * 2.6f) * density, Offset(centro.x + cos(ang) * r, centro.y + sin(ang) * r))
@@ -478,42 +574,232 @@ private class Ondas {
     }
 }
 
-/** CONCIERTO: reflectores que barren, humo abajo y estrobos con cada golpe. */
-private fun DrawScope.dibujarConcierto(m: Musica, c1: Color, c2: Color, k: Float) {
-    val w = size.width; val h = size.height
-    // humo del escenario
-    drawRect(Brush.verticalGradient(listOf(Color.Transparent, c1.copy(alpha = .10f * k), lerp(c1, c2, .5f).copy(alpha = (.22f + .2f * m.graves) * k)), h * .45f, h))
-    val haces = 7
-    for (i in 0 until haces) {
-        val u = i / (haces - 1f)
-        val x0 = w * (.08f + .84f * u)
-        val bnd = m.espectro(abs(u - .5f) * 2f)
-        val ang = sin(m.t * (.45f + .12f * i) + i * 1.7f) * .55f + (u - .5f) * .5f
-        val largo = h * 1.25f
-        val ancho = w * (.035f + .05f * bnd + .03f * m.golpe)
-        val x1 = x0 + sin(ang) * largo; val y1 = cos(ang) * largo
-        val col = if (i % 2 == 0) c1 else c2
-        val a = ((.10f + .35f * bnd + .45f * m.golpe) * k).coerceAtMost(1f)
-        val p = Path().apply {
-            moveTo(x0 - ancho * .15f, -4f); lineTo(x0 + ancho * .15f, -4f)
-            lineTo(x1 + ancho, y1); lineTo(x1 - ancho, y1); close()
+/**
+ * CONCIERTO: reflectores que cambian de posición EN CADA GOLPE (como los de un show programado),
+ * público que brinca al ritmo, humo abajo y estrobos. En baladas los reflectores barren lento.
+ */
+private class Concierto {
+    private val haces = 7
+    private val ang = FloatArray(haces) { (it - 3) * .12f }
+    private val objetivo = FloatArray(haces)
+    private var vistos = -1
+    private var antes = 0f
+    private val azar = Random(3)
+    private val personas = 22
+    private val px = FloatArray(personas) { (it + Random(it).nextFloat() * .6f) / personas }
+    private val tamano = FloatArray(personas) { .8f + Random(it * 7).nextFloat() * .45f }
+    private val manos = IntArray(personas) { Random(it * 13).nextInt(4) }
+
+    /** Cada golpe, una figura nueva: abanico, todos a un lado, cruzados, en V, o al azar. */
+    private fun figura(pulso: Int, rapida: Boolean) {
+        // en canciones muy rápidas cambia cada 2 golpes (si no, marea); en las demás, en CADA golpe
+        val f = (if (rapida) pulso / 2 else pulso) % 5
+        val lado = if ((pulso / 4) % 2 == 0) 1f else -1f
+        for (i in 0 until haces) {
+            val u = i / (haces - 1f) - .5f
+            objetivo[i] = when (f) {
+                0 -> u * 1.1f
+                1 -> lado * .45f + u * .15f
+                2 -> -u * 1.2f
+                3 -> abs(u) * lado * 1.4f - .2f * lado
+                else -> (azar.nextFloat() - .5f) * 1.1f
+            }
         }
-        drawPath(p, Brush.linearGradient(listOf(lerp(col, Color.White, .4f).copy(alpha = a), col.copy(alpha = a * .35f), Color.Transparent), Offset(x0, 0f), Offset(x1, y1)))
-        // foco
-        drawCircle(lerp(col, Color.White, .6f).copy(alpha = (.5f + .5f * m.golpe) * k), (3f + 4f * m.golpe) * density, Offset(x0, 2f * density))
     }
-    // contraluces desde abajo con la voz
-    for (lado in listOf(-1f, 1f)) {
-        val x0 = if (lado < 0) 0f else w
-        val ang = (.6f + .25f * sin(m.t * .7f + lado)) * -lado
-        val largo = h * .9f
-        val x1 = x0 + sin(ang) * largo; val y1 = h - cos(ang) * largo
-        val a = ((.08f + .3f * m.medios) * k)
-        drawLine(Brush.linearGradient(listOf(c2.copy(alpha = a), Color.Transparent), Offset(x0, h), Offset(x1, y1)), Offset(x0, h), Offset(x1, y1), w * .09f, StrokeCap.Round)
+
+    fun dibujar(d: DrawScope, m: Musica, c1: Color, c2: Color, k: Float) = with(d) {
+        val w = size.width; val h = size.height
+        val dt = (m.t - antes).coerceIn(0f, .05f); antes = m.t
+        val conRitmo = m.confianza > .3f
+        if (conRitmo && m.pulsos != vistos) { vistos = m.pulsos; figura(m.pulsos, m.bpm > 140f) }
+        val rapidez = 2.5f + 7f * m.euforia + (m.bpm - 90f).coerceAtLeast(0f) * .04f
+        for (i in 0 until haces) {
+            val meta = if (conRitmo) objetivo[i] else sin(m.tm * (.35f + .08f * i) + i * 1.7f) * .55f + (i / (haces - 1f) - .5f) * .5f
+            ang[i] += (meta - ang[i]) * min(1f, dt * rapidez)
+        }
+        val cA = lerp(c1, c2, m.vaiven); val cB = lerp(c2, c1, m.vaiven)
+        // humo del escenario
+        drawRect(Brush.verticalGradient(listOf(Color.Transparent, cA.copy(alpha = .10f * k), lerp(cA, cB, .5f).copy(alpha = ((.20f + .22f * m.gS + .10f * m.latido) * k).coerceAtMost(1f))), h * .42f, h))
+        for (i in 0 until haces) {
+            val u = i / (haces - 1f)
+            val x0 = w * (.08f + .84f * u)
+            val bnd = m.espectro(abs(u - .5f) * 2f)
+            val largo = h * 1.25f
+            val ancho = w * (.03f + .045f * bnd + .035f * m.latido)
+            val x1 = x0 + sin(ang[i]) * largo; val y1 = cos(ang[i]) * largo
+            val col = if (i % 2 == 0) cA else cB
+            val a = ((.10f + .30f * bnd + .45f * m.latido) * k).coerceAtMost(1f)
+            val p = Path().apply {
+                moveTo(x0 - ancho * .15f, -4f); lineTo(x0 + ancho * .15f, -4f)
+                lineTo(x1 + ancho, y1); lineTo(x1 - ancho, y1); close()
+            }
+            drawPath(p, Brush.linearGradient(listOf(lerp(col, Color.White, .45f).copy(alpha = a), col.copy(alpha = a * .35f), Color.Transparent), Offset(x0, 0f), Offset(x1, y1)))
+            drawCircle(lerp(col, Color.White, .6f).copy(alpha = ((.5f + .5f * m.latido) * k).coerceAtMost(1f)), (3f + 4.5f * m.latido) * density, Offset(x0, 2f * density))
+        }
+        // contraluces desde abajo con la voz
+        for (lado in listOf(-1f, 1f)) {
+            val x0 = if (lado < 0) 0f else w
+            val an = (.6f + .25f * sin(m.tm * .7f + lado)) * -lado
+            val largo = h * .9f
+            val x1 = x0 + sin(an) * largo; val y1 = h - cos(an) * largo
+            drawLine(Brush.linearGradient(listOf(cB.copy(alpha = (.08f + .3f * m.mS) * k), Color.Transparent), Offset(x0, h), Offset(x1, y1)), Offset(x0, h), Offset(x1, y1), w * .09f, StrokeCap.Round)
+        }
+        // el público: siluetas que brincan con el ritmo (cada quien a su manera)
+        val base = h * 1.005f
+        val cabeza = min(w, h) * .034f
+        val sombra = Color.Black.copy(alpha = (.62f * k + .2f).coerceAtMost(.85f))
+        for (i in 0 until personas) {
+            val tam = tamano[i]
+            val r = cabeza * tam
+            val retraso = ((i * 37) % 10) / 10f * .25f
+            val brinco = exp(-((m.fase + 1f - retraso) % 1f) * 5f) * m.confianza * (.3f + .7f * m.euforia)
+            val cx = w * px[i]
+            val cy = base - r * 3.2f - brinco * r * 1.4f
+            drawRoundRect(sombra, Offset(cx - r * 1.6f, cy + r * .9f), Size(r * 3.2f, base - cy), CornerRadius(r * 1.2f))
+            drawCircle(sombra, r, Offset(cx, cy))
+            val arriba = manos[i] == 0 || (manos[i] == 1 && m.chasquido > .45f)
+            if (arriba) {
+                val sube = r * (2.6f + 1.2f * brinco)
+                drawLine(sombra, Offset(cx + r * 1.1f, cy + r * 1.3f), Offset(cx + r * 1.7f, cy - sube), r * .55f, StrokeCap.Round)
+                if (i % 3 == 0) drawLine(sombra, Offset(cx - r * 1.1f, cy + r * 1.3f), Offset(cx - r * 1.7f, cy - sube), r * .55f, StrokeCap.Round)
+            }
+        }
+        // estrobo: bombo (color) y tarola (blanco)
+        if (m.golpe > .55f) drawRect(cA.copy(alpha = (m.golpe - .55f) * .35f * k))
+        if (m.chasquido > .5f) drawRect(Color.White.copy(alpha = (m.chasquido - .5f) * .28f * k))
     }
-    // estrobo: bombo (color) y tarola (blanco)
-    if (m.golpe > .55f) drawRect(c1.copy(alpha = (m.golpe - .55f) * .35f * k))
-    if (m.chasquido > .5f) drawRect(Color.White.copy(alpha = (m.chasquido - .5f) * .3f * k))
+}
+
+/**
+ * AGUA: un lago de noche visto de lado. Cada golpe deja caer una gota que salpica
+ * y abre anillos de luz en perspectiva; los destellos de la superficie bailan con la voz.
+ */
+private class Agua {
+    private val cuantas = 10
+    private val gx = FloatArray(cuantas); private val gy = FloatArray(cuantas)
+    private val nace = FloatArray(cuantas) { -100f }; private val fuerza = FloatArray(cuantas)
+    private var siguiente = 0
+    private var vistos = 0
+    private var vistosPulso = 0
+    private var antes = 0f
+    private val azar = Random(17)
+    // gotitas de la salpicadura
+    private val sN = 60
+    private val sx = FloatArray(sN); private val sy = FloatArray(sN); private val svx = FloatArray(sN); private val svy = FloatArray(sN); private val sv = FloatArray(sN)
+    private var sSig = 0
+
+    private fun gota(t: Float, f: Float, centro: Boolean) {
+        val i = siguiente % cuantas; siguiente++
+        gx[i] = if (centro) .5f else .12f + azar.nextFloat() * .76f
+        gy[i] = if (centro) .7f else .52f + azar.nextFloat() * .4f
+        nace[i] = t; fuerza[i] = f
+        repeat((4 + 6 * f).toInt()) {
+            val j = sSig % sN; sSig++
+            sx[j] = gx[i]; sy[j] = gy[i]
+            val a = (azar.nextFloat() - .5f) * 2.2f
+            svx[j] = sin(a) * (.05f + .08f * azar.nextFloat()); svy[j] = -(.35f + .45f * azar.nextFloat()) * (.6f + .5f * f)
+            sv[j] = 1f
+        }
+    }
+
+    fun dibujar(d: DrawScope, m: Musica, c1: Color, c2: Color, k: Float) = with(d) {
+        val w = size.width; val h = size.height
+        val dt = (m.t - antes).coerceIn(0f, .05f); antes = m.t
+        if (m.cuentaGolpes != vistos) { vistos = m.cuentaGolpes; gota(m.t, m.golpe.coerceAtLeast(.45f), siguiente == 0 || m.golpe > .9f) }
+        else if (m.pulsos != vistosPulso && m.confianza > .6f && m.golpe < .15f) gota(m.t, .35f, false)
+        vistosPulso = m.pulsos
+        val horizonte = h * .42f
+        // cielo oscuro y agua: el lago oscurece abajo para que los anillos brillen
+        drawRect(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = .28f * k)), horizonte, h), Offset(0f, horizonte), Size(w, h - horizonte))
+        // luna reflejada: una columna de luz que tiembla con los agudos
+        val lunaX = w * (.5f + .18f * sin(m.tm * .05f))
+        drawCircle(Brush.radialGradient(listOf(lerp(c1, Color.White, .7f).copy(alpha = .55f * k), Color.Transparent), Offset(lunaX, horizonte * .55f), min(w, h) * .09f), min(w, h) * .09f, Offset(lunaX, horizonte * .55f))
+        val filas = 26
+        for (r in 0 until filas) {
+            val v = r / (filas - 1f)
+            val y = horizonte + (h - horizonte) * v.pow(1.6f)
+            val ancho = w * (.03f + .16f * v) * (.7f + .6f * m.mS)
+            val mueve = sin(m.tm * 2.2f + r * 1.7f) * ancho * (.3f + m.aS)
+            val a = ((.10f + .35f * (1f - v)) * (.45f + .55f * m.mS + .3f * m.latido) * k).coerceAtMost(1f)
+            drawLine(lerp(c1, Color.White, .55f).copy(alpha = a), Offset(lunaX - ancho + mueve, y), Offset(lunaX + ancho + mueve, y), (1f + 2.2f * v) * density, StrokeCap.Round)
+        }
+        // destellos sueltos en la superficie (bailan con la voz)
+        for (i in 0 until 40) {
+            val v = ((i * 0.618f) % 1f)
+            val y = horizonte + (h - horizonte) * v.pow(1.4f)
+            val x = ((i * 0.377f + m.tm * (.02f + .01f * (i % 3))) % 1f) * w
+            val b = (.5f + .5f * sin(m.t * 3f + i * 2.1f)) * m.mS
+            if (b < .15f) continue
+            drawLine(lerp(c2, Color.White, .5f).copy(alpha = (b * .6f * k).coerceAtMost(1f)), Offset(x - 6f * density * (.5f + v), y), Offset(x + 6f * density * (.5f + v), y), (.8f + 1.6f * v) * density, StrokeCap.Round)
+        }
+        // anillos de cada gota, en perspectiva (óvalos)
+        val vel = .16f + .10f * (m.bpm / 120f).coerceIn(.6f, 1.6f)
+        for (i in 0 until cuantas) {
+            val edad = m.t - nace[i]
+            if (edad < 0f || edad > 3.2f) continue
+            val cx = gx[i] * w; val cy = horizonte + (h - horizonte) * (gy[i] - .42f) / .58f
+            val prof = ((cy - horizonte) / (h - horizonte)).coerceIn(.1f, 1f)
+            for (anillo in 0 until 3) {
+                val e = edad - anillo * .18f
+                if (e <= 0f) continue
+                val r = w * vel * e * (.5f + .7f * prof) * (1f + .2f * fuerza[i])
+                val a = (exp(-e * 1.1f) * fuerza[i] * (1f - anillo * .25f) * k).coerceIn(0f, 1f)
+                val col = lerp(lerp(c1, c2, anillo / 2f), Color.White, .35f)
+                val tam = Size(r * 2f, r * 2f * .36f)
+                val o = Offset(cx - r, cy - r * .36f)
+                drawOval(col.copy(alpha = a * .22f), o, tam, style = Stroke((10f * exp(-e) + 3f) * density))
+                drawOval(col.copy(alpha = a * .9f), o, tam, style = Stroke((1.6f + 1.2f * prof) * density))
+                // brillo de la luz en el lado de enfrente del anillo
+                drawArc(Color.White.copy(alpha = a * .8f), 20f, 140f, false, o, tam, style = Stroke((1.2f + 1.4f * prof) * density, cap = StrokeCap.Round))
+            }
+            // destello justo donde cae
+            if (edad < .25f) drawCircle(Brush.radialGradient(listOf(Color.White.copy(alpha = (1f - edad * 4f) * .7f * k), Color.Transparent), Offset(cx, cy), w * .06f), w * .06f, Offset(cx, cy))
+        }
+        // salpicaduras
+        for (j in 0 until sN) {
+            if (sv[j] <= 0f) continue
+            svy[j] += 1.6f * dt
+            sx[j] += svx[j] * dt; sy[j] += svy[j] * dt * .5f
+            sv[j] -= dt * .9f
+            val x = sx[j] * w; val y = horizonte + (h - horizonte) * (sy[j] - .42f) / .58f
+            drawCircle(lerp(c1, Color.White, .6f).copy(alpha = (sv[j] * .9f * k).coerceIn(0f, 1f)), (1.4f + 1.4f * sv[j]) * density, Offset(x, y))
+        }
+    }
+}
+
+/** Chispas del FUEGO: suben flotando, más con los agudos y en ráfaga con cada golpe. */
+private class Chispas {
+    private val n = 140
+    private val x = FloatArray(n); private val y = FloatArray(n); private val vx = FloatArray(n); private val vy = FloatArray(n); private val vida = FloatArray(n)
+    private var sig = 0
+    private var antes = 0f
+    private var vistos = 0
+    private var acumula = 0f
+    private val azar = Random(23)
+    private fun soltar(f: Float) {
+        val i = sig % n; sig++
+        x[i] = azar.nextFloat(); y[i] = 1.02f
+        vx[i] = (azar.nextFloat() - .5f) * .08f; vy[i] = -(.18f + .35f * azar.nextFloat()) * (.7f + .6f * f)
+        vida[i] = 1.6f + azar.nextFloat() * 1.4f
+    }
+    fun dibujar(d: DrawScope, m: Musica, c1: Color, k: Float) = with(d) {
+        val w = size.width; val h = size.height
+        val dt = (m.t - antes).coerceIn(0f, .05f); antes = m.t
+        acumula += dt * (4f + 30f * m.aS + 10f * m.euforia)
+        while (acumula > 1f) { soltar(m.euforia); acumula -= 1f }
+        if (m.cuentaGolpes != vistos) { vistos = m.cuentaGolpes; repeat((6 + 14 * m.golpe).toInt()) { soltar(1f + m.golpe) } }
+        val calor = lerp(Color(0xFFFFB347), c1, .3f)
+        for (i in 0 until n) {
+            if (vida[i] <= 0f) continue
+            vida[i] -= dt
+            vx[i] += sin(m.t * 3f + i) * .05f * dt
+            x[i] += vx[i] * dt; y[i] += vy[i] * dt
+            val a = (vida[i].coerceAtMost(1f) * k).coerceIn(0f, 1f)
+            val p = Offset(x[i] * w, y[i] * h)
+            drawCircle(calor.copy(alpha = a * .25f), 5f * density, p)
+            drawCircle(lerp(calor, Color.White, .5f).copy(alpha = a), (1.1f + .8f * a) * density, p)
+        }
+    }
 }
 
 /** FIESTA DE CONFETI: explosiones de confeti y serpentinas con cada golpe, con los colores del ambiente. */

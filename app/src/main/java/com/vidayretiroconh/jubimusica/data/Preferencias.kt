@@ -12,10 +12,10 @@ enum class Escena { SOLO_VIDEO, SUBTITULO, VIDEO_LETRA, SOLO_LETRA }
 enum class Conexion { NUNCA, WIFI, TODAS }
 
 /** Efecto visual que reacciona a la música (lee el sonido real, sin micrófono). */
-enum class Efecto { NINGUNO, AGUA, AURORA, SEDA, HALO, ESTRELLAS, LAVA, CRISTAL, ECLIPSE, BRUMA, ONDA, CONCIERTO, CONFETI;
+enum class Efecto { NINGUNO, AGUA, AURORA, SEDA, HALO, ESTRELLAS, LAVA, CRISTAL, ECLIPSE, BRUMA, ONDA, CONCIERTO, CONFETI, FUEGO;
     companion object {
         /** Los que se ofrecen (Lava y Nebulosa se retiraron: no reaccionaban bien al ritmo). */
-        val disponibles get() = listOf(NINGUNO, CONCIERTO, ONDA, CONFETI, AGUA, AURORA, SEDA, HALO, ESTRELLAS, CRISTAL, ECLIPSE)
+        val disponibles get() = listOf(NINGUNO, CONCIERTO, ESTRELLAS, SEDA, FUEGO, AGUA, ONDA, CONFETI, AURORA, HALO, CRISTAL, ECLIPSE)
     }
 }
 
@@ -63,7 +63,7 @@ data class Ajustes(
     val tocarLetraSalta: Boolean = true,
     val tiempoRestante: Boolean = false,
     // ── Efectos ──
-    val efecto: Efecto = Efecto.AGUA,
+    val efecto: Efecto = Efecto.CONCIERTO,
     val intensidadEfecto: Float = .7f,          // 0.1 a 1
     val colorEfecto: ColorEfecto = ColorEfecto.ACENTO,
     val luzIntensidad: Float = .8f,             // luz ambiental: 0 = apagada
