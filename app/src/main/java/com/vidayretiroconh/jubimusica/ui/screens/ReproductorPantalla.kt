@@ -92,6 +92,8 @@ import androidx.compose.material.icons.rounded.RepeatOne
 import androidx.compose.material.icons.rounded.ScreenLockRotation
 import androidx.compose.material.icons.rounded.ScreenRotation
 import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material.icons.rounded.Image
+import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.Shuffle
 import androidx.compose.material.icons.rounded.Speed
@@ -249,6 +251,7 @@ fun PantallaReproductor(vm: AppViewModel) {
     val pedirKaraoke by vm.pedirKaraoke.collectAsState()
     LaunchedEffect(pedirKaraoke) { if (pedirKaraoke) { hojaKaraoke = true; vm.karaokePedidoAtendido() } }
     var hojaVelocidad by remember { mutableStateOf(false) }
+    var hojaPortada by remember { mutableStateOf(false) }
     val c = r.cancion?.let { rc -> e.canciones.firstOrNull { it.id == rc.id } ?: rc }
     val vibrar = LocalVibrar.current
     val ctx = LocalContext.current
@@ -649,6 +652,7 @@ fun PantallaReproductor(vm: AppViewModel) {
                         "ajustes" -> vm.ir(Pantalla.Ajustes)
                         "buscar" -> c?.let { vm.buscarLetra(it.id) }
                         "sincronizar" -> c?.let { vm.ir(Pantalla.Sincronizar(it.id)) }
+                        "portada" -> c?.let { hojaPortada = true; vm.buscarPortadas(it.id) }
                         "giro" -> { actividad?.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED; giroFijo = false }
                     }
                 },
@@ -684,6 +688,20 @@ fun PantallaReproductor(vm: AppViewModel) {
         val hoja = rememberModalBottomSheetState(skipPartiallyExpanded = true)
         ModalBottomSheet(onDismissRequest = { hojaVelocidad = false; tocado() }, sheetState = hoja, containerColor = Jc.Fondo2) {
             PanelVelocidad(velocidad, a.tonoNatural, vm)
+        }
+    }
+    // ── Hoja: portada en alta calidad ──
+    if (hojaPortada && c != null) {
+        val hoja = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+        ModalBottomSheet(onDismissRequest = { hojaPortada = false; vm.cerrarPortadas(); tocado() }, sheetState = hoja, containerColor = Jc.Fondo2) {
+            val st by vm.portadasHD.collectAsState()
+            HojaPortadaHD(c, st, a.conexion, Modifier.navigationBarsPadding().verticalScroll(rememberScrollState()),
+                alBuscar = { vm.buscarPortadas(c.id) }, alUsar = { vm.usarPortada(c.id, it) },
+                alAjustes = { hojaPortada = false; vm.cerrarPortadas(); vm.ir(Pantalla.Ajustes) })
+            LaunchedEffect(st.id, st.guardando, st.buscando, st.opciones.isEmpty(), st.mensaje) {
+                // al guardar, el estado se limpia: se cierra la hoja
+                if (st.id == null && !st.buscando) hojaPortada = false
+            }
         }
     }
     if (aCarpeta && c != null) DialogoElegirCarpeta(
@@ -1066,7 +1084,7 @@ private fun TituloCancion(c: Cancion, centrado: Boolean) {
 @Composable
 private fun BoxScope.PortadaDeFondo(c: Cancion) {
     if (c.portadaUri != null) {
-        AsyncImage(c.portadaUri, null, contentScale = ContentScale.Crop, modifier = Modifier.matchParentSize().blur(44.dp))
+        AsyncImage(com.vidayretiroconh.jubimusica.ui.components.pedirFoto(androidx.compose.ui.platform.LocalContext.current, c.portadaUri), null, contentScale = ContentScale.Crop, modifier = Modifier.matchParentSize().blur(44.dp))
         Box(Modifier.matchParentSize().background(Color.Black.copy(alpha = .6f)))
     }
 }
@@ -1639,6 +1657,7 @@ private fun MenuReproductor(
         if (c != null) {
             OpcionMenu(Icons.Rounded.Search, "Buscar la letra en internet") { alElegir("buscar") }
             OpcionMenu(Icons.Rounded.TouchApp, "Sincronizar letra: «Toca al ritmo»") { alElegir("sincronizar") }
+            OpcionMenu(Icons.Rounded.Image, "Portada en alta calidad (oficial)") { alElegir("portada") }
         }
         OpcionMenu(Icons.Rounded.Settings, "Todos los ajustes") { alElegir("ajustes") }
     }
@@ -1734,5 +1753,89 @@ internal fun PanelToque(vm: AppViewModel, t: AppViewModel.EstadoToque, letra: Le
             if (t.toques > 0) BotonBorde("Deshacer", null, Modifier.weight(1f)) { vm.moverLetra(-t.corregidoMs); vm.empezarToque() }
             BotonOro("Listo", Icons.Rounded.Check, Modifier.weight(1f)) { vm.terminarToque() }
         }
+    }
+}
+
+/** Portadas oficiales en alta calidad para escoger (catálogo de Apple Music). */
+@Composable
+fun HojaPortadaHD(
+    c: Cancion, st: com.vidayretiroconh.jubimusica.ui.AppViewModel.EstadoPortadas, conexion: com.vidayretiroconh.jubimusica.data.Conexion, modifier: Modifier,
+    alBuscar: () -> Unit, alUsar: (com.vidayretiroconh.jubimusica.data.Portadas.Opcion) -> Unit, alAjustes: () -> Unit,
+) {
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    Column(modifier.padding(horizontal = 18.dp).padding(bottom = 22.dp)) {
+        Text("🖼️ Portada en alta calidad", fontFamily = Titulos, fontSize = 24.sp, fontWeight = FontWeight.SemiBold, color = Jc.Texto)
+        Text("Busco la portada OFICIAL del disco en el catálogo de Apple Music y la guardo en ${com.vidayretiroconh.jubimusica.data.Portadas.LADO} × ${com.vidayretiroconh.jubimusica.data.Portadas.LADO} (se ve nítida hasta en la tele). Escoge la correcta.",
+            fontSize = 13.sp, lineHeight = 18.sp, color = Jc.TextoSuave, modifier = Modifier.padding(top = 4.dp))
+        // de dónde sale el internet: claro y a la vista
+        val forma = RoundedCornerShape(14.dp)
+        Row(Modifier.padding(top = 10.dp).fillMaxWidth().clip(forma).background(Jc.Cristal).padding(horizontal = 12.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text("🌐", fontSize = 18.sp)
+            Spacer(Modifier.width(8.dp))
+            Text(
+                "Usa internet: " + when (conexion) {
+                    com.vidayretiroconh.jubimusica.data.Conexion.NUNCA -> "apagado (nunca)"
+                    com.vidayretiroconh.jubimusica.data.Conexion.WIFI -> "solo Wi-Fi · tus datos no se tocan"
+                    com.vidayretiroconh.jubimusica.data.Conexion.TODAS -> "Wi-Fi primero, y datos si no hay Wi-Fi"
+                } + " · buscar ≈ 15 KB, cada portada ≈ 300–600 KB",
+                fontSize = 12.sp, lineHeight = 16.sp, color = Jc.Texto, modifier = Modifier.weight(1f),
+            )
+        }
+        Spacer(Modifier.height(12.dp))
+        // la de ahorita
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            com.vidayretiroconh.jubimusica.ui.components.Portada(c, Modifier.size(64.dp), 12.dp)
+            Spacer(Modifier.width(12.dp))
+            Column(Modifier.weight(1f)) {
+                Text("La de ahorita", fontSize = 12.sp, color = Jc.TextoSuave)
+                Text(c.titulo, fontSize = 15.sp, fontWeight = FontWeight.Bold, color = Jc.Texto, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                if (c.artista.isNotBlank()) Text(c.artista, fontSize = 13.sp, color = Jc.Oro, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+        }
+        Spacer(Modifier.height(14.dp))
+        when {
+            st.buscando -> Row(verticalAlignment = Alignment.CenterVertically) {
+                CircularProgressIndicator(color = Jc.Oro, strokeWidth = 2.dp, modifier = Modifier.size(22.dp))
+                Spacer(Modifier.width(10.dp))
+                Text("Buscando la portada oficial…", fontSize = 14.sp, color = Jc.OroClaro)
+            }
+            st.mensaje != null -> {
+                Text(st.mensaje, fontSize = 14.sp, lineHeight = 19.sp, color = Jc.Texto)
+                Spacer(Modifier.height(10.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    BotonBorde("Buscar otra vez", Icons.Rounded.Refresh, Modifier.weight(1f)) { alBuscar() }
+                    BotonBorde("Ajustes de internet", null, Modifier.weight(1f)) { alAjustes() }
+                }
+            }
+            else -> st.opciones.chunked(2).forEachIndexed { fi, fila ->
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.padding(bottom = 10.dp)) {
+                    fila.forEachIndexed { ci, o ->
+                        val primera = fi == 0 && ci == 0
+                        val f = RoundedCornerShape(16.dp)
+                        Column(
+                            Modifier.weight(1f).clip(f).background(Jc.Cristal)
+                                .border(if (primera) 1.5.dp else 1.dp, if (primera) Jc.Oro else Jc.BordeCristal, f)
+                                .clickable(enabled = st.guardando == null) { alUsar(o) }.padding(8.dp),
+                        ) {
+                            Box(Modifier.fillMaxWidth().aspectRatio(1f).clip(RoundedCornerShape(12.dp)).background(Jc.Tarjeta2), contentAlignment = Alignment.Center) {
+                                AsyncImage(o.chica, null, contentScale = ContentScale.Crop, modifier = Modifier.matchParentSize())
+                                if (st.guardando == o.grande) {
+                                    Box(Modifier.matchParentSize().background(Color.Black.copy(alpha = .5f)))
+                                    CircularProgressIndicator(color = Jc.Oro, strokeWidth = 3.dp, modifier = Modifier.size(34.dp))
+                                }
+                                if (primera) Text("La más parecida", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = Jc.sobre(Jc.Oro),
+                                    modifier = Modifier.align(Alignment.TopStart).padding(6.dp).clip(RoundedCornerShape(50)).background(Jc.Oro).padding(horizontal = 8.dp, vertical = 2.dp))
+                            }
+                            Text(o.disco.ifBlank { o.cancion }, fontSize = 13.sp, lineHeight = 16.sp, fontWeight = FontWeight.SemiBold, color = Jc.Texto, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 6.dp))
+                            Text(o.artista, fontSize = 12.sp, color = Jc.TextoSuave, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        }
+                    }
+                    if (fila.size == 1) Spacer(Modifier.weight(1f))
+                }
+            }
+        }
+        if (!st.buscando && st.opciones.isNotEmpty())
+            Text("Toca la correcta y se guarda en la carpeta de la canción (reemplaza la de ahorita).", fontSize = 12.sp, lineHeight = 17.sp, color = Jc.TextoSuave)
+        @Suppress("UNUSED_VARIABLE") val x = ctx
     }
 }

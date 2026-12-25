@@ -213,7 +213,7 @@ object Organizador {
     /** Pregunta el género del artista a iTunes (gratis, sin cuenta). Solo si el usuario permite internet. */
     fun generoEnInternet(artista: String): Genero? = runCatching {
         val url = "https://itunes.apple.com/search?term=${URLEncoder.encode(artista, "UTF-8")}&entity=musicArtist&country=mx&limit=3"
-        val c = URL(url).openConnection() as HttpURLConnection
+        val c = Red.abrirHttp(url)
         c.connectTimeout = 10_000; c.readTimeout = 12_000
         try {
             if (c.responseCode != 200) return null

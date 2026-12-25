@@ -245,6 +245,10 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     init {
+        // la única puerta a internet sabe siempre lo que elegiste (Nunca / Solo Wi-Fi / Wi-Fi y datos)
+        com.vidayretiroconh.jubimusica.data.Red.app = getApplication<Application>()
+        com.vidayretiroconh.jubimusica.data.Red.politica = prefs.ajustes.value.conexion
+        viewModelScope.launch(seguro) { prefs.ajustes.collect { com.vidayretiroconh.jubimusica.data.Red.politica = it.conexion } }
         pila += if (prefs.ajustes.value.bienvenidaHecha && prefs.ajustes.value.raiz != null) Pantalla.Inicio else Pantalla.Bienvenida
         viewModelScope.launch(Dispatchers.IO + seguro) { _org.value = Organizador.leer(getApplication()) }
         if (prefs.ajustes.value.raiz != null) huellasEnSegundoPlano()
@@ -1120,6 +1124,50 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         } finally { _afinando.value = false }
     }
     private val pendienteAfinar = mutableSetOf<String>()
+
+    // ───────────── portada en alta calidad (catálogo de Apple Music) ─────────────
+    data class EstadoPortadas(
+        val id: String? = null, val buscando: Boolean = false,
+        val opciones: List<com.vidayretiroconh.jubimusica.data.Portadas.Opcion> = emptyList(),
+        val mensaje: String? = null, val guardando: String? = null,
+    )
+    private val _portadas = MutableStateFlow(EstadoPortadas())
+    val portadasHD: StateFlow<EstadoPortadas> = _portadas.asStateFlow()
+
+    /** ¿Se puede usar internet ahorita? (para enseñarlo claro en pantalla) */
+    fun internetPermitido() = com.vidayretiroconh.jubimusica.data.Red.permitido()
+
+    fun buscarPortadas(id: String) = viewModelScope.launch(seguro) {
+        val c = biblio.estado.value.canciones.firstOrNull { it.id == id } ?: return@launch
+        if (!com.vidayretiroconh.jubimusica.data.Red.permitido()) {
+            _portadas.value = EstadoPortadas(id, mensaje = when (prefs.ajustes.value.conexion) {
+                com.vidayretiroconh.jubimusica.data.Conexion.NUNCA -> "Elegiste que la app nunca use internet. Puedes cambiarlo en Ajustes › Internet y datos."
+                com.vidayretiroconh.jubimusica.data.Conexion.WIFI -> "Estás en «Solo Wi-Fi» y ahorita no hay un Wi-Fi con internet. Conéctate a uno (tus datos no se tocan) o cámbialo en Ajustes › Internet y datos."
+                else -> "No hay internet ahorita."
+            }); return@launch
+        }
+        _portadas.value = EstadoPortadas(id, buscando = true)
+        val r = withContext(Dispatchers.IO) { runCatching { com.vidayretiroconh.jubimusica.data.Portadas.buscar(c.titulo, c.artista) } }
+        _portadas.value = r.fold(
+            { l -> EstadoPortadas(id, opciones = l, mensaje = if (l.isEmpty()) "No encontré la portada oficial de «${c.titulo}». Si es un video o una versión en vivo, puede que no exista como disco." else null) },
+            { EstadoPortadas(id, mensaje = "No pude buscar ahorita (revisa tu conexión) y vuelve a intentar.") },
+        )
+    }
+
+    fun usarPortada(id: String, o: com.vidayretiroconh.jubimusica.data.Portadas.Opcion) = viewModelScope.launch(seguro) {
+        _portadas.value = _portadas.value.copy(guardando = o.grande)
+        val jpg = withContext(Dispatchers.IO) { com.vidayretiroconh.jubimusica.data.Portadas.bajar(o) }
+        if (jpg == null) { _portadas.value = _portadas.value.copy(guardando = null); aviso("No pude bajar esa portada. Revisa tu conexión y vuelve a intentar."); return@launch }
+        val ok = biblio.cambiarPortadaCancion(id, jpg)
+        _portadas.value = EstadoPortadas()
+        if (ok) {
+            // el reproductor, la notificación y el widget toman la nueva
+            if (_repro.value.cancion?.id == id) refrescar()
+            aviso("✅ Portada en alta calidad guardada (${com.vidayretiroconh.jubimusica.data.Portadas.LADO} × ${com.vidayretiroconh.jubimusica.data.Portadas.LADO}, ${jpg.size / 1024} KB). Así también se ve en la tele.")
+        } else aviso("No pude guardar la portada en la carpeta de la canción.")
+    }
+
+    fun cerrarPortadas() { _portadas.value = EstadoPortadas() }
 
     /** Afinar al instante (sin IA): lee la canción, escucha dónde entra la voz y acomoda la letra. Segundos. */
     private suspend fun afinarRapido(id: String) {

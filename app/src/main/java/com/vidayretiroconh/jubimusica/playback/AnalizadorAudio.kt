@@ -24,7 +24,15 @@ object AnalizadorAudio : TeeAudioProcessor.AudioBufferSink {
     private const val N = 1024
 
     /** Fuerza de cada banda, de 0 a 1 (suavizada para que se vea fluido). */
-    @Volatile var bandas = FloatArray(NUM_BANDAS); private set
+    @Volatile private var _bandas = FloatArray(NUM_BANDAS)
+    /** Fuerza de cada banda. Leerla avisa que hay algo en pantalla usándola. */
+    val bandas: FloatArray get() { visto = android.os.SystemClock.uptimeMillis(); return _bandas }
+    /**
+     * Última vez que algo en pantalla usó el análisis. Si nadie lo ve (pantalla apagada, app cerrada o
+     * efecto «Ninguno»), NO se calcula nada: cero gasto de batería.
+     */
+    @Volatile private var visto = 0L
+    private fun enUso() = android.os.SystemClock.uptimeMillis() - visto < 1500
     /** Volumen general de 0 a 1. */
     @Volatile var nivel = 0f; private set
     /** Golpe de graves (para "latidos"), de 0 a 1. */
@@ -79,6 +87,13 @@ object AnalizadorAudio : TeeAudioProcessor.AudioBufferSink {
     }
 
     override fun handleBuffer(buffer: ByteBuffer) {
+        if (!enUso()) {
+            // nadie lo está viendo: solo se lleva la cuenta del tiempo (para seguir sincronizado al volver)
+            val porCuadro = (if (codificacion == C.ENCODING_PCM_FLOAT) 4 else 2) * max(1, canales)
+            desdeMarca += buffer.remaining() / porCuadro
+            llenas = 0
+            return
+        }
         val b = buffer.duplicate().order(ByteOrder.nativeOrder())
         when (codificacion) {
             C.ENCODING_PCM_16BIT -> {
@@ -156,7 +171,7 @@ object AnalizadorAudio : TeeAudioProcessor.AudioBufferSink {
             suaves[bnd] = if (db > suaves[bnd]) suaves[bnd] * .35f + db * .65f else suaves[bnd] * .82f + db * .18f
             nuevas[bnd] = suaves[bnd]
         }
-        bandas = nuevas
+        _bandas = nuevas
         val rms = sqrt(energia / N)
         nivel = nivel * .7f + min(1f, rms * 3.2f) * .3f
         graves = (nuevas[0] + nuevas[1] + nuevas[2] + nuevas[3]) / 4f
@@ -213,6 +228,7 @@ object AnalizadorAudio : TeeAudioProcessor.AudioBufferSink {
      * (por ejemplo, justo al empezar), usa lo último que se analizó.
      */
     fun alOido(i: Instante) {
+        visto = android.os.SystemClock.uptimeMillis()
         val oido = oidoUs
         val ahora = if (oido >= 0) oido + (System.nanoTime() - oidoReloj) / 1000 else -1L
         synchronized(candado) {
@@ -246,7 +262,7 @@ object AnalizadorAudio : TeeAudioProcessor.AudioBufferSink {
     /** Cuando se pausa, las ondas se apagan poco a poco. */
     fun apagarSuave() {
         for (i in suaves.indices) suaves[i] *= .9f
-        bandas = suaves.copyOf()
+        _bandas = suaves.copyOf()
         nivel *= .9f; graves *= .9f
     }
 }

@@ -42,7 +42,7 @@ data class Ajustes(
     val nombre: String = "",
     val escalaLetra: Float = 1f,         // letra de toda la app (0.8 a 1.6)
     val tamanoLetraCancion: Float = 1f,  // letra de las canciones (0.5 a 2)
-    val conexion: Conexion = Conexion.TODAS,
+    val conexion: Conexion = Conexion.WIFI,      // por defecto: solo Wi-Fi (tus datos móviles no se tocan)
     val buscarLetrasAlAgregar: Boolean = true,
     val bienvenidaHecha: Boolean = false,
     // ── Reproductor ──
@@ -154,7 +154,9 @@ class Preferencias(context: Context) {
             nombre = sp.getString("nombre", "") ?: "",
             escalaLetra = sp.getFloat("escalaLetra", d.escalaLetra),
             tamanoLetraCancion = sp.getFloat("tamanoLetraCancion", d.tamanoLetraCancion),
-            conexion = if (sp.contains("conexion")) enumDe("conexion", d.conexion) else conexionVieja,
+            // v10.1: todos empiezan en «Solo Wi-Fi»; si alguien luego escoge datos, eso se respeta
+            conexion = if (sp.contains("conexion") && sp.getBoolean("conexionV10", false)) enumDe("conexion", d.conexion)
+                else if (conexionVieja == Conexion.NUNCA || (sp.contains("conexion") && enumDe("conexion", d.conexion) == Conexion.NUNCA)) Conexion.NUNCA else Conexion.WIFI,
             buscarLetrasAlAgregar = sp.getBoolean("buscarLetrasAlAgregar", d.buscarLetrasAlAgregar),
             bienvenidaHecha = sp.getBoolean("bienvenidaHecha", d.bienvenidaHecha),
             pantallaCompleta = sp.getBoolean("pantallaCompleta", d.pantallaCompleta),
@@ -257,6 +259,7 @@ class Preferencias(context: Context) {
             .putFloat("escalaLetra", n.escalaLetra)
             .putFloat("tamanoLetraCancion", n.tamanoLetraCancion)
             .putString("conexion", n.conexion.name)
+            .putBoolean("conexionV10", true)
             .putBoolean("buscarLetrasAlAgregar", n.buscarLetrasAlAgregar)
             .putBoolean("bienvenidaHecha", n.bienvenidaHecha)
             .putBoolean("pantallaCompleta", n.pantallaCompleta)

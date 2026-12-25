@@ -213,6 +213,16 @@ class CapturasTest {
         foto("p32_sonido") { com.vidayretiroconh.jubimusica.ui.screens.HojaSonido(v.ajustes.value, v) }
     }
     // ── v10 ──
+    @Test @Config(qualifiers = LARGO) fun v10_portada_alta_calidad() {
+        val v = vm(); amb(v, "noche_neon")
+        val P = com.vidayretiroconh.jubimusica.data.Portadas
+        val st = com.vidayretiroconh.jubimusica.ui.AppViewModel.EstadoPortadas("x", opciones = listOf(
+            P.Opcion(canciones[0].titulo, canciones[0].artista, "Éxitos (Edición especial)", "", "a", 3f),
+            P.Opcion(canciones[0].titulo, canciones[0].artista, "En vivo desde el Auditorio", "", "b", 2f),
+            P.Opcion(canciones[0].titulo, canciones[0].artista, "Sencillo", "", "c", 1f),
+        ))
+        foto("v10_portada_alta_calidad") { com.vidayretiroconh.jubimusica.ui.screens.HojaPortadaHD(canciones[0], st, com.vidayretiroconh.jubimusica.data.Conexion.WIFI, Modifier, {}, {}, {}) }
+    }
     @Test @Config(qualifiers = LARGO) fun v10_ecualizador_manual() {
         val v = vm(); v.cambiarAjustes { it.copy(eqManual = listOf(4f, 3f, 1f, 0f, -1f, 0f, 1f, 2f, 3f, 4f), eqBandas = listOf(4f, 3f, 1f, 0f, -1f, 0f, 1f, 2f, 3f, 4f), eqElegido = "Manual") }
         foto("v10_ecualizador_manual") { com.vidayretiroconh.jubimusica.ui.screens.HojaSonido(v.ajustes.value, v) }

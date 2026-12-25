@@ -400,7 +400,7 @@ fun Portada(c: Cancion?, modifier: Modifier = Modifier, redondez: Dp = 14.dp) {
             }
         }
         if (c?.portadaUri == null) vacia() else SubcomposeAsyncImage(
-            model = c.portadaUri,
+            model = pedirFoto(androidx.compose.ui.platform.LocalContext.current, c.portadaUri),
             contentDescription = null,
             contentScale = ContentScale.Crop,
             modifier = Modifier.fillMaxSize(),

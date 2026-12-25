@@ -241,8 +241,23 @@ fun PantallaAjustes(vm: AppViewModel) {
         }
 
         // ───────── Internet ─────────
-        Seccion("Internet", "Jubi solo usa internet para buscar las letras de tus canciones") {
-            Titulo("¿Cuándo puede Jubi usar internet?")
+        Seccion("Internet y datos", "Tú decides si la app puede usar internet y por dónde. Tu música nunca lo necesita.") {
+            // cómo estás conectado ahorita (para que se vea claro)
+            val ctxRed = androidx.compose.ui.platform.LocalContext.current
+            val ahora = remember(a.conexion) { com.vidayretiroconh.jubimusica.data.Red.tipo(ctxRed) }
+            Text(
+                "Ahorita estás con: " + when (ahora) {
+                    com.vidayretiroconh.jubimusica.data.TipoRed.WIFI -> "📶 Wi-Fi"
+                    com.vidayretiroconh.jubimusica.data.TipoRed.DATOS -> "📱 datos móviles"
+                    com.vidayretiroconh.jubimusica.data.TipoRed.NINGUNA -> "sin conexión"
+                } + " · la app " + when {
+                    a.conexion == Conexion.NUNCA -> "NO usa internet"
+                    a.conexion == Conexion.WIFI && ahora != com.vidayretiroconh.jubimusica.data.TipoRed.WIFI -> "NO usa internet (solo Wi-Fi)"
+                    else -> "puede usar internet"
+                },
+                fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = Jc.Texto, modifier = Modifier.padding(bottom = 8.dp),
+            )
+            Titulo("¿Cuándo puede usar internet?")
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 listOf(Conexion.NUNCA to "Nunca", Conexion.WIFI to "Solo Wi-Fi", Conexion.TODAS to "Wi-Fi y datos").forEach { (cx, t) ->
                     ChipElegir(t, a.conexion == cx, Modifier.weight(1f)) { vibrar(Toque.LIGERO); vm.cambiarAjustes { it.copy(conexion = cx) } }
@@ -250,12 +265,25 @@ fun PantallaAjustes(vm: AppViewModel) {
             }
             Text(
                 when (a.conexion) {
-                    Conexion.NUNCA -> "Jubi nunca se conecta. Tus canciones y las letras que ya tienes funcionan igual."
-                    Conexion.WIFI -> "Busca letras solo cuando estés conectado a un Wi-Fi. Tus datos móviles no se tocan."
-                    Conexion.TODAS -> "Busca letras con Wi-Fi o con tus datos móviles. Cada letra pesa muy poco."
+                    Conexion.NUNCA -> "La app nunca se conecta. Tus canciones, el karaoke, las letras que ya tienes y la tele siguen funcionando igual."
+                    Conexion.WIFI -> "✅ Recomendado. Solo usa un Wi-Fi con internet; tus datos móviles NUNCA se tocan, aunque el Wi-Fi se caiga a medio camino."
+                    Conexion.TODAS -> "Usa el Wi-Fi primero y, solo si no hay, tus datos móviles. Si tus datos están apagados, no los usa."
                 },
                 fontSize = 13.sp, lineHeight = 19.sp, color = Jc.Oro, modifier = Modifier.padding(top = 6.dp),
             )
+            // qué usa internet y cuánto (sin letra chiquita)
+            Column(Modifier.padding(top = 12.dp).fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Jc.Cristal).padding(14.dp)) {
+                Text("Lo ÚNICO que usa internet", fontSize = 15.sp, fontWeight = FontWeight.Bold, color = Jc.Texto)
+                listOf(
+                    "🎤 Buscar letras (LRCLIB): unos 5–20 KB por canción.",
+                    "🖼️ Portadas en alta calidad (Apple Music): ≈15 KB al buscar y 300–600 KB por portada, solo cuando tú la pides.",
+                    "🎵 Saber el género de artistas nuevos (Apple Music): unos pocos KB.",
+                    "🌍 Traductor: baja cada idioma UNA vez (≈30 MB); después traduce sin internet.",
+                ).forEach { Text(it, fontSize = 13.sp, lineHeight = 18.sp, color = Jc.TextoSuave, modifier = Modifier.padding(top = 5.dp)) }
+                Text("Nunca usa internet", fontSize = 15.sp, fontWeight = FontWeight.Bold, color = Jc.Texto, modifier = Modifier.padding(top = 10.dp))
+                Text("Tu música, el karaoke con IA, afinar la letra, el ecualizador, los efectos, los widgets y mandar a la tele (eso usa el Wi-Fi de la casa, no internet). Sin anuncios y sin rastreo.",
+                    fontSize = 13.sp, lineHeight = 18.sp, color = Jc.TextoSuave, modifier = Modifier.padding(top = 5.dp))
+            }
             if (!a.sinInternet) {
                 Spacer(Modifier.height(10.dp))
                 FilaInterruptor("Buscar letras al agregar", "Cuando agregas canciones, Jubi busca su letra en ese momento.", a.buscarLetrasAlAgregar) { v ->

@@ -436,7 +436,7 @@ class Biblioteca(private val ctx: Context, private val prefs: Preferencias) {
         return aJpg(bmp)
     }
 
-    private fun aJpg(bmp: Bitmap, lado: Int = 720): ByteArray {
+    private fun aJpg(bmp: Bitmap, lado: Int = 1200): ByteArray {
         val escala = minOf(1f, lado.toFloat() / maxOf(bmp.width, bmp.height))
         val b = if (escala < 1f) Bitmap.createScaledBitmap(bmp, (bmp.width * escala).toInt(), (bmp.height * escala).toInt(), true) else bmp
         return ByteArrayOutputStream().also { b.compress(Bitmap.CompressFormat.JPEG, 90, it) }.toByteArray()
@@ -504,6 +504,19 @@ class Biblioteca(private val ctx: Context, private val prefs: Preferencias) {
             guardarSinCandado()
         }
         r
+    }
+
+    /** Cambia la portada de una canción (p. ej. por la oficial en alta calidad). Se guarda en su carpeta. */
+    suspend fun cambiarPortadaCancion(id: String, jpg: ByteArray): Boolean = withContext(Dispatchers.IO) {
+        mutex.withLock {
+            val t = tree ?: return@withLock false
+            val c = _estado.value.canciones.firstOrNull { it.id == id } ?: return@withLock false
+            val u = runCatching { Saf.escribir(cr, t, Uri.parse(c.carpetaUri), PORTADA, jpg) }.getOrNull() ?: return@withLock false
+            // la marca de tiempo hace que todas las pantallas vean la nueva (no la que tenían guardada)
+            actualizar(id) { it.copy(portadaUri = u.toString() + "#" + System.currentTimeMillis()) }?.let(::guardarInfo)
+            guardarSinCandado()
+            true
+        }
     }
 
     /** Guarda una letra hecha o corregida a mano (editor "toca al ritmo" o ajustes de tiempo). */

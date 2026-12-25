@@ -31,6 +31,8 @@ object BuscadorLetras {
 
     /** ¿Puede usarse internet ahora, según lo que eligió el usuario (nunca / solo Wi-Fi / siempre)? */
     fun permitido(context: Context, conexion: Conexion): Boolean {
+        if (Red.app == null) Red.app = context.applicationContext
+        Red.politica = conexion
         if (conexion == Conexion.NUNCA) return false
         val cm = context.getSystemService(ConnectivityManager::class.java) ?: return false
         val caps = cm.getNetworkCapabilities(cm.activeNetwork) ?: return false
@@ -135,7 +137,7 @@ object BuscadorLetras {
     }
 
     private fun pedir(url: String): String? {
-        val c = URL(url).openConnection() as HttpURLConnection
+        val c = Red.abrirHttp(url)
         c.connectTimeout = 12_000
         c.readTimeout = 15_000
         c.setRequestProperty("User-Agent", AGENTE)
