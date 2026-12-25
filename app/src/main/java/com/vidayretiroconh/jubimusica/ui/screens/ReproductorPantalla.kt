@@ -93,6 +93,7 @@ import androidx.compose.material.icons.rounded.ScreenLockRotation
 import androidx.compose.material.icons.rounded.ScreenRotation
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Image
+import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.Shuffle
@@ -252,6 +253,7 @@ fun PantallaReproductor(vm: AppViewModel) {
     LaunchedEffect(pedirKaraoke) { if (pedirKaraoke) { hojaKaraoke = true; vm.karaokePedidoAtendido() } }
     var hojaVelocidad by remember { mutableStateOf(false) }
     var hojaPortada by remember { mutableStateOf(false) }
+    var compartirEn by remember { mutableStateOf<Long?>(null) }   // el momento de la canción que se va a compartir
     val c = r.cancion?.let { rc -> e.canciones.firstOrNull { it.id == rc.id } ?: rc }
     val vibrar = LocalVibrar.current
     val ctx = LocalContext.current
@@ -653,6 +655,7 @@ fun PantallaReproductor(vm: AppViewModel) {
                         "buscar" -> c?.let { vm.buscarLetra(it.id) }
                         "sincronizar" -> c?.let { vm.ir(Pantalla.Sincronizar(it.id)) }
                         "portada" -> c?.let { hojaPortada = true; vm.buscarPortadas(it.id) }
+                        "compartir" -> if (c != null) compartirEn = r.posicionMs
                         "giro" -> { actividad?.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED; giroFijo = false }
                     }
                 },
@@ -691,6 +694,10 @@ fun PantallaReproductor(vm: AppViewModel) {
         }
     }
     // ── Hoja: portada en alta calidad ──
+    compartirEn?.let { momento ->
+        if (c != null) com.vidayretiroconh.jubimusica.ui.compartir.PantallaCompartir(c, letra, momento, r.duracionMs.takeIf { it > 0 } ?: c.duracionMs) { compartirEn = null; tocado() }
+        else compartirEn = null
+    }
     if (hojaPortada && c != null) {
         val hoja = rememberModalBottomSheetState(skipPartiallyExpanded = true)
         ModalBottomSheet(onDismissRequest = { hojaPortada = false; vm.cerrarPortadas(); tocado() }, sheetState = hoja, containerColor = Jc.Fondo2) {
@@ -1657,6 +1664,7 @@ private fun MenuReproductor(
         if (c != null) {
             OpcionMenu(Icons.Rounded.Search, "Buscar la letra en internet") { alElegir("buscar") }
             OpcionMenu(Icons.Rounded.TouchApp, "Sincronizar letra: «Toca al ritmo»") { alElegir("sincronizar") }
+            OpcionMenu(Icons.Rounded.Share, "Compartir en redes (imagen con tu línea)") { alElegir("compartir") }
             OpcionMenu(Icons.Rounded.Image, "Portada en alta calidad (oficial)") { alElegir("portada") }
         }
         OpcionMenu(Icons.Rounded.Settings, "Todos los ajustes") { alElegir("ajustes") }

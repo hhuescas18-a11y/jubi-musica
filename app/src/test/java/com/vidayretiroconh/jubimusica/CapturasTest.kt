@@ -329,6 +329,30 @@ class CapturasTest {
         }
     }
     /** Los widgets se arman igual que en la pantalla de inicio y se fotografían. */
+    /** Las 15 imágenes para compartir en redes (12 diseños + 3 de estrofa), con una portada inventada. */
+    @Test @Config(qualifiers = DE_PIE) fun z01_compartir_todos() {
+        val ctx = ApplicationProvider.getApplicationContext<android.content.Context>()
+        val port = Bitmap.createBitmap(600, 600, Bitmap.Config.ARGB_8888)
+        val lz = Canvas(port)
+        val pinta = android.graphics.Paint().apply { shader = android.graphics.LinearGradient(0f, 0f, 600f, 600f, 0xFF0F6F8F.toInt(), 0xFFFF5A8A.toInt(), android.graphics.Shader.TileMode.CLAMP) }
+        lz.drawRect(0f, 0f, 600f, 600f, pinta)
+        pinta.shader = null; pinta.color = 0xFFFFF1B8.toInt(); lz.drawCircle(420f, 180f, 80f, pinta)
+        val onda = FloatArray(160) { i -> (.2f + .8f * kotlin.math.abs(kotlin.math.sin(i * .21f)) * (if (i in 40..70 || i in 100..130) 1f else .55f)) }
+        val d = com.vidayretiroconh.jubimusica.ui.compartir.Tarjetas.Datos(
+            titulo = "Mar de Fondo", artista = "Los Del Puerto", linea = "Me llevas como la marea",
+            antes = "Te vi llegar de madrugada", despues = "Y no me quiero regresar", posMs = 112_000, durMs = 224_000,
+            portada = port, onda = onda, estrofa = listOf("Te vi llegar de madrugada", "Me llevas como la marea", "Y no me quiero regresar", "Contigo hasta que salga el sol"),
+            actual = 1, acento = 0xFFDFBE7A.toInt(),
+        )
+        val dir = File("build/capturas").apply { mkdirs() }
+        com.vidayretiroconh.jubimusica.ui.compartir.Tarjetas.Diseno.entries.forEachIndexed { i, dis ->
+            val b = com.vidayretiroconh.jubimusica.ui.compartir.Tarjetas.dibujar(ctx, dis, d, com.vidayretiroconh.jubimusica.ui.compartir.Tarjetas.Edicion(), 540, 960)
+            FileOutputStream(File(dir, "z%02d_compartir_%s.png".format(i + 1, dis.name.lowercase()))).use { b.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        }
+        val b = com.vidayretiroconh.jubimusica.ui.compartir.Tarjetas.dibujar(ctx, com.vidayretiroconh.jubimusica.ui.compartir.Tarjetas.Diseno.VINILO, d, com.vidayretiroconh.jubimusica.ui.compartir.Tarjetas.Edicion(), 540, 675)
+        FileOutputStream(File(dir, "z16_compartir_publicacion.png")).use { b.compress(Bitmap.CompressFormat.PNG, 100, it) }
+    }
+
     private fun fotoWidget(nombre: String, lay: Int, wDp: Int, hDp: Int, id: String) {
         val ctx = ApplicationProvider.getApplicationContext<android.content.Context>()
         val p = com.vidayretiroconh.jubimusica.data.Ambiente.presets.first { it.id == id }
