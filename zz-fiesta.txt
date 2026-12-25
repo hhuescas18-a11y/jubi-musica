@@ -1,0 +1,12 @@
+Aparato que solo puede brincar (aprende su retraso):
+   Solo brinco                  desfase promedio  22.6 ms · peor  37.6 ms · brinco aprendido  413 ms
+Roku de líder (no brinca) con dos Nest que la siguen:
+   Nest Audio                   desfase promedio   5.0 ms · peor  13.4 ms · brinco aprendido  257 ms
+   Nest Hub                     desfase promedio   4.9 ms · peor  14.8 ms · brinco aprendido  319 ms
+Tres aparatos de Google (arrancan 90, 260 y 410 ms tarde; relojes ±0.05 %):
+   Nest Audio                   desfase promedio   2.6 ms · peor   6.5 ms · brinco aprendido  220 ms
+   Nest Hub                     desfase promedio   3.0 ms · peor  10.6 ms · brinco aprendido  220 ms
+   Chromecast                   desfase promedio   3.0 ms · peor   9.4 ms · brinco aprendido  220 ms
+Tele Samsung (DLNA, lee segundos) con un Nest Audio:
+   Tele Samsung                 desfase promedio   4.7 ms · peor  10.5 ms · brinco aprendido  858 ms
+   Nest Audio                   desfase promedio   2.5 ms · peor   8.0 ms · brinco aprendido  220 ms

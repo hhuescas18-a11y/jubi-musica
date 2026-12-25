@@ -1,0 +1,826 @@
+Recorrido «acostado»: 33 estados distintos, 164 toques, 0 fallas, 0 caminos sin visitar
+
+[1] Reproduciendo
+     · Regresar
+     · Bloquear la pantalla
+     · Karaoke
+     · Vista: cómo acomodar video y letra
+     · Girar pantalla
+     · Más opciones
+     · Esconder controles
+     · 3:37
+     · Aleatorio apagado
+     · Anterior
+     · Reproducir
+     · Siguiente
+     · No repetir
+     · Favorita
+     (foto 001)
+
+[2] Inicio › Regresar
+     · Buscar canción o un pedazo de la letra
+     · Ajustes
+     · 👑 Dorado Jubi
+     · Agregar canciones
+     · 📥 Por acomodar 1
+     · 🎶 Todas mis canciones 6
+     · ❤️ Favoritas 2
+     · 🔥 Las que más escucho 5
+     · ✨ Recién agregadas 6
+     · 🎬 Videos 3
+     · ➕ Crear mi mezcla Tú pones las reglas: géneros, ritmo y energía
+     · 🏋️ Pesas Mucha energía y golpe fuerte
+     · 🏃 Cardio Ritmo rápido y constante
+     · 💃 Para bailar Salsa, cumbia, bachata y más
+     · 😌 Tranquilas Baladas y canciones suaves
+     · 🎺 Banda 2 canciones
+     · 🪕 Sierreño 1 canción
+     · 🎸 Rock 1 canción
+     · 🤠 Corridos 1 canción
+     · ❔ Sin género 1 canción · ponles uno
+     · Te Metiste Ariel Camacho y Los Plebes Del Rancho
+     · Reproducir
+     · Siguiente
+     (foto 002)
+
+[3] Reproduciendo › Karaoke
+     · (sin nombre)
+     · Karaoke
+     · Con guía
+     · Original
+     · Voz al frente
+     · Solo voz
+     · Solo música
+     · Preparar también mis 4 más escuchadas
+     · (sin nombre) #2
+     · Borrar el karaoke de esta canción
+     (foto 003)
+
+[4] Reproduciendo › Vista: cómo acomodar video y letra
+     · Solo video
+     · Con subtítulo
+     · Video y letra
+     · Solo letra
+     · Ajustar
+     · 50 %
+     · 75 %
+     · 100 %
+     · Ninguno
+     · Sombra
+     · Cápsula
+     · Resplandor
+     · Ninguno #2
+     · Concierto
+     · Onda de choque
+     · Fiesta de confeti
+     · Agua
+     · Aurora
+     · Seda
+     · Halo
+     · Polvo de estrellas
+     · Cristal
+     · Eclipse
+     · Tu color
+     · Dúo
+     · Arcoíris
+     · Apagada
+     · Suave
+     · Viva
+     · Máxima
+     (foto 004)
+
+[5] Reproduciendo › Más opciones
+     · 📺 Mandar a la tele o bocina Nest Hub, Chromecast, Google TV, teles Sa
+     · Letra Sincronizada · Relleno
+     · Karaoke Listo para cantar
+     · Sonido Plano
+     · Dormir Apagado
+     · Velocidad 1×
+     · Lo que sigue 4 canciones
+     · Agregar a carpeta Está en: 🚗 Para el camino, 🤠 Corridos
+     · Ambiente vivo 👑 Dorado Jubi
+     · Buscar la letra en internet
+     · Sincronizar letra: «Toca al ritmo»
+     · Todos los ajustes
+     (foto 005)
+
+[6] Reproduciendo › Esconder controles
+     · Mostrar controles
+     (foto 006)
+
+[7] Reproduciendo › 3:37
+     · Regresar
+     · Bloquear la pantalla
+     · Karaoke
+     · Vista: cómo acomodar video y letra
+     · Girar pantalla
+     · Más opciones
+     · Esconder controles
+     · -3:10
+     · Aleatorio apagado
+     · Anterior
+     · Reproducir
+     · Siguiente
+     · No repetir
+     · Favorita
+     (foto 007)
+
+[8] Buscar › Regresar › Buscar canción o un pedazo de la letra
+     · Buscar canción o un pedazo de la letra
+     · Ajustes
+     · 👑 Dorado Jubi
+     · Agregar canciones
+     · 📥 Por acomodar 1
+     · 🎶 Todas mis canciones 6
+     · ❤️ Favoritas 1
+     · 🔥 Las que más escucho 5
+     · ✨ Recién agregadas 6
+     · 🎬 Videos 3
+     · ➕ Crear mi mezcla Tú pones las reglas: géneros, ritmo y energía
+     · 🏋️ Pesas Mucha energía y golpe fuerte
+     · 🏃 Cardio Ritmo rápido y constante
+     · 💃 Para bailar Salsa, cumbia, bachata y más
+     · 😌 Tranquilas Baladas y canciones suaves
+     · 🎺 Banda 2 canciones
+     · 🪕 Sierreño 1 canción
+     · 🎸 Rock 1 canción
+     · 🤠 Corridos 1 canción
+     · ❔ Sin género 1 canción · ponles uno
+     · Te Metiste Ariel Camacho y Los Plebes Del Rancho
+     · Reproducir
+     · Siguiente
+     (foto 008)
+
+[9] Ajustes › Regresar › Ajustes
+     · Buscar canción o un pedazo de la letra
+     · Ajustes
+     · 👑 Dorado Jubi
+     · Agregar canciones
+     · 📥 Por acomodar 1
+     · 🎶 Todas mis canciones 6
+     · ❤️ Favoritas 1
+     · 🔥 Las que más escucho 5
+     · ✨ Recién agregadas 6
+     · 🎬 Videos 3
+     · ➕ Crear mi mezcla Tú pones las reglas: géneros, ritmo y energía
+     · 🏋️ Pesas Mucha energía y golpe fuerte
+     · 🏃 Cardio Ritmo rápido y constante
+     · 💃 Para bailar Salsa, cumbia, bachata y más
+     · 😌 Tranquilas Baladas y canciones suaves
+     · 🎺 Banda 2 canciones
+     · 🪕 Sierreño 1 canción
+     · 🎸 Rock 1 canción
+     · 🤠 Corridos 1 canción
+     · ❔ Sin género 1 canción · ponles uno
+     · Te Metiste Ariel Camacho y Los Plebes Del Rancho
+     · Reproducir
+     · Siguiente
+     (foto 009)
+
+[10] Ambiente › Regresar › 👑 Dorado Jubi
+     · Buscar canción o un pedazo de la letra
+     · Ajustes
+     · 👑 Dorado Jubi
+     · Agregar canciones
+     · 📥 Por acomodar 1
+     · 🎶 Todas mis canciones 6
+     · ❤️ Favoritas 1
+     · 🔥 Las que más escucho 5
+     · ✨ Recién agregadas 6
+     · 🎬 Videos 3
+     · ➕ Crear mi mezcla Tú pones las reglas: géneros, ritmo y energía
+     · 🏋️ Pesas Mucha energía y golpe fuerte
+     · 🏃 Cardio Ritmo rápido y constante
+     · 💃 Para bailar Salsa, cumbia, bachata y más
+     · 😌 Tranquilas Baladas y canciones suaves
+     · 🎺 Banda 2 canciones
+     · 🪕 Sierreño 1 canción
+     · 🎸 Rock 1 canción
+     · 🤠 Corridos 1 canción
+     · ❔ Sin género 1 canción · ponles uno
+     · Te Metiste Ariel Camacho y Los Plebes Del Rancho
+     · Reproducir
+     · Siguiente
+     (foto 010)
+
+[11] Inicio › Regresar › Agregar canciones
+     · Buscar canción o un pedazo de la letra
+     · Ajustes
+     · 👑 Dorado Jubi
+     · Agregar canciones
+     · 📥 Por acomodar 1
+     · 🎶 Todas mis canciones 6
+     · ❤️ Favoritas 1
+     · 🔥 Las que más escucho 5
+     · ✨ Recién agregadas 6
+     · 🎬 Videos 3
+     · ➕ Crear mi mezcla Tú pones las reglas: géneros, ritmo y energía
+     · 🏋️ Pesas Mucha energía y golpe fuerte
+     · 🏃 Cardio Ritmo rápido y constante
+     · 💃 Para bailar Salsa, cumbia, bachata y más
+     · 😌 Tranquilas Baladas y canciones suaves
+     · 🎺 Banda 2 canciones
+     · 🪕 Sierreño 1 canción
+     · 🎸 Rock 1 canción
+     · 🤠 Corridos 1 canción
+     · ❔ Sin género 1 canción · ponles uno
+     · Te Metiste Ariel Camacho y Los Plebes Del Rancho
+     · Reproducir
+     · Siguiente
+     (foto 011)
+
+[12] VerCarpeta › Regresar › 🎶 Todas mis canciones 6
+     · Buscar canción o un pedazo de la letra
+     · Ajustes
+     · 👑 Dorado Jubi
+     · Agregar canciones
+     · 📥 Por acomodar 1
+     · 🎶 Todas mis canciones 6
+     · ❤️ Favoritas 1
+     · 🔥 Las que más escucho 5
+     · ✨ Recién agregadas 6
+     · 🎬 Videos 3
+     · ➕ Crear mi mezcla Tú pones las reglas: géneros, ritmo y energía
+     · 🏋️ Pesas Mucha energía y golpe fuerte
+     · 🏃 Cardio Ritmo rápido y constante
+     · 💃 Para bailar Salsa, cumbia, bachata y más
+     · 😌 Tranquilas Baladas y canciones suaves
+     · 🎺 Banda 2 canciones
+     · 🪕 Sierreño 1 canción
+     · 🎸 Rock 1 canción
+     · 🤠 Corridos 1 canción
+     · ❔ Sin género 1 canción · ponles uno
+     · Te Metiste Ariel Camacho y Los Plebes Del Rancho
+     · Reproducir
+     · Siguiente
+     (foto 012)
+
+[13] Reproduciendo › Regresar › Te Metiste Ariel Camacho y Los Plebes Del Rancho
+     · Buscar canción o un pedazo de la letra
+     · Ajustes
+     · 👑 Dorado Jubi
+     · Agregar canciones
+     · 📥 Por acomodar 1
+     · 🎶 Todas mis canciones 6
+     · ❤️ Favoritas 1
+     · 🔥 Las que más escucho 5
+     · ✨ Recién agregadas 6
+     · 🎬 Videos 3
+     · ➕ Crear mi mezcla Tú pones las reglas: géneros, ritmo y energía
+     · 🏋️ Pesas Mucha energía y golpe fuerte
+     · 🏃 Cardio Ritmo rápido y constante
+     · 💃 Para bailar Salsa, cumbia, bachata y más
+     · 😌 Tranquilas Baladas y canciones suaves
+     · 🎺 Banda 2 canciones
+     · 🪕 Sierreño 1 canción
+     · 🎸 Rock 1 canción
+     · 🤠 Corridos 1 canción
+     · ❔ Sin género 1 canción · ponles uno
+     · Te Metiste Ariel Camacho y Los Plebes Del Rancho
+     · Reproducir
+     · Siguiente
+     (foto 013)
+
+[14] Reproduciendo › Karaoke › (sin nombre)
+     · Close sheet
+     · (sin nombre)
+     · Karaoke
+     · Con guía
+     · Original
+     · Voz al frente
+     · Solo voz
+     · Solo música
+     · Preparar también mis 4 más escuchadas
+     · (sin nombre) #2
+     · Borrar el karaoke de esta canción
+     (foto 014)
+
+[15] Reproduciendo › Vista: cómo acomodar video y letra › Solo video
+     · Close sheet
+     · Solo video
+     · Con subtítulo
+     · Video y letra
+     · Solo letra
+     · Ajustar
+     · 50 %
+     · 75 %
+     · 100 %
+     · Ninguno
+     · Concierto
+     · Onda de choque
+     · Fiesta de confeti
+     · Agua
+     · Aurora
+     · Seda
+     · Halo
+     · Polvo de estrellas
+     · Cristal
+     · Eclipse
+     · Tu color
+     · Dúo
+     · Arcoíris
+     · Apagada
+     · Suave
+     · Viva
+     · Máxima
+     (foto 015)
+
+[16] Reproduciendo › Vista: cómo acomodar video y letra › Con subtítulo
+     · Close sheet
+     · Solo video
+     · Con subtítulo
+     · Video y letra
+     · Solo letra
+     · Ajustar
+     · 50 %
+     · 75 %
+     · 100 %
+     · Ninguno
+     · Sombra
+     · Cápsula
+     · Resplandor
+     · Ninguno #2
+     · Concierto
+     · Onda de choque
+     · Fiesta de confeti
+     · Agua
+     · Aurora
+     · Seda
+     · Halo
+     · Polvo de estrellas
+     · Cristal
+     · Eclipse
+     · Tu color
+     · Dúo
+     · Arcoíris
+     · Apagada
+     · Suave
+     · Viva
+     · Máxima
+     (foto 016)
+
+[17] Reproduciendo › Vista: cómo acomodar video y letra › Video y letra
+     · Close sheet
+     · Solo video
+     · Con subtítulo
+     · Video y letra
+     · Solo letra
+     · 50 / 50
+     · 60 / 40
+     · 70 / 30
+     · Izquierdo
+     · Derecho
+     · Ninguno
+     · Sombra
+     · Cápsula
+     · Resplandor
+     · Ninguno #2
+     · Concierto
+     · Onda de choque
+     · Fiesta de confeti
+     · Agua
+     · Aurora
+     · Seda
+     · Halo
+     · Polvo de estrellas
+     · Cristal
+     · Eclipse
+     · Tu color
+     · Dúo
+     · Arcoíris
+     · Apagada
+     · Suave
+     · Viva
+     · Máxima
+     (foto 017)
+
+[18] Reproduciendo › Vista: cómo acomodar video y letra › Solo letra
+     · Close sheet
+     · Solo video
+     · Con subtítulo
+     · Video y letra
+     · Solo letra
+     · Ninguno
+     · Sombra
+     · Cápsula
+     · Resplandor
+     · Ninguno #2
+     · Concierto
+     · Onda de choque
+     · Fiesta de confeti
+     · Agua
+     · Aurora
+     · Seda
+     · Halo
+     · Polvo de estrellas
+     · Cristal
+     · Eclipse
+     · Tu color
+     · Dúo
+     · Arcoíris
+     · Apagada
+     · Suave
+     · Viva
+     · Máxima
+     (foto 018)
+
+[19] Reproduciendo › Vista: cómo acomodar video y letra › Ninguno #2
+     · Close sheet
+     · Solo video
+     · Con subtítulo
+     · Video y letra
+     · Solo letra
+     · Ajustar
+     · 50 %
+     · 75 %
+     · 100 %
+     · Ninguno
+     · Sombra
+     · Cápsula
+     · Resplandor
+     · Ninguno #2
+     · Concierto
+     · Onda de choque
+     · Fiesta de confeti
+     · Agua
+     · Aurora
+     · Seda
+     · Halo
+     · Polvo de estrellas
+     · Cristal
+     · Eclipse
+     · Apagada
+     · Suave
+     · Viva
+     · Máxima
+     (foto 019)
+
+[20] Reproduciendo › Más opciones › 📺 Mandar a la tele o bocina Nest Hub, Chromecast, Google TV, teles Sa
+     · Buscar otra vez
+     · Aquí suena | 📱 Este celular Aquí suena ahora
+     · 🔵 Bluetooth: Alexa, bocinas y audífonos Echo Dot y bocinas se conecta
+     · Buscar otra vez #2
+     (foto 020)
+
+[21] Reproduciendo › Más opciones › Letra Sincronizada · Relleno
+     · Empezar a tocar
+     · Afinar ahora
+     · Te quiero Relleno
+     · Te quiero Palabra
+     · Te quiero Brinco
+     · Te quiero Arcoíris
+     · Te quiero Línea
+     · Aa Moderna
+     · Aa Suave
+     · Aa Clásica
+     · Aa A mano
+     · Aa Fiesta
+     · A
+     · (sin nombre)
+     · (sin nombre) #2
+     · (sin nombre) #3
+     · (sin nombre) #4
+     · (sin nombre) #5
+     · (sin nombre) #6
+     · (sin nombre) #7
+     · (sin nombre) #8
+     · (sin nombre) #9
+     · (sin nombre) #10
+     · Al centro
+     · A la izquierda
+     · Original y abajo traducida
+     · Traducida y abajo original
+     · Solo traducida
+     · Solo original
+     · (sin nombre) #11
+     · Qué es esto
+     · « 0.5
+     · ‹ 0.1
+     · 0.1 ›
+     · 0.5 »
+     (foto 021)
+
+[22] Reproduciendo › Más opciones › Sonido Plano
+     · (sin nombre)
+     · Plano
+     · Banda sinaloense
+     · Norteño
+     · Corridos tumbados
+     · Mariachi
+     · (sin nombre) #2
+     · Sin
+     · 3 s
+     · 6 s
+     · 9 s
+     · 12 s
+     · Efectos de tu Samsung
+     (foto 022)
+
+[23] Reproduciendo › Más opciones › Dormir Apagado
+     · 3 min
+     · 10 min
+     · 15 min
+     · 30 min
+     · 45 min
+     · 50 min
+     · 60 min
+     · Menos
+     · Más
+     · Menos #2
+     · Más #2
+     · Empezar 20:00
+     · Esta
+     · 2
+     · 3
+     · 4
+     · 5
+     · 6
+     · 7
+     · 8
+     · 9
+     · 10
+     · (sin nombre)
+     · 10 s
+     · 30 s
+     · 1 min
+     · 2 min
+     · 5 min
+     · 0 %
+     · 20 %
+     · 30 %
+     · Pausar
+     · Pausar y cerrar
+     · Seguir bajito
+     (foto 023)
+
+[24] Reproduciendo › Más opciones › Velocidad 1×
+     · Más lento
+     · Más rápido
+     · 0.25×
+     · 0.5×
+     · 0.75×
+     · 1×
+     · 1.25×
+     · 1.5×
+     · 2×
+     · 3×
+     · Natural
+     · De disco
+     (foto 024)
+
+[25] Reproduciendo › Más opciones › Lo que sigue 4 canciones
+     · 1 Sonne Rammstein
+     · Bajar
+     · Quitar de la cola
+     · 2 Ya Supérame Grupo Firme
+     · Subir
+     · Bajar #2
+     · Quitar de la cola #2
+     · 3 Te Hubieras Ido Antes Julión Álvarez y su Norteño Banda
+     · Subir #2
+     · Bajar #3
+     · Quitar de la cola #3
+     · 4 Amor Tumbado Natanael Cano
+     · Subir #3
+     · Quitar de la cola #4
+     (foto 025)
+
+[26] Reproduciendo › Más opciones › Agregar a carpeta Está en: 🚗 Para el camino, 🤠 Corridos
+     · Crear carpeta nueva
+     · 🚗 Para el camino 3 canciones
+     · 🤠 Corridos 2 canciones
+     · Cerrar
+     (foto 026)
+
+[27] Ambiente › Más opciones › Ambiente vivo 👑 Dorado Jubi
+     · Regresar
+     · Ver mi día en 12 segundos
+     · 🕒 Por horario Tú pones las horas
+     · ☀️ Según el sol Sale y se mete en tu ciudad
+     · 🎨 Un solo tema Todo el día igual
+     · 🌤️ Mañana 🌸 Rosa Fiesta
+     · 6:00 a. m.
+     · 🌇 Tarde 🌅 Atardecer Tapatío
+     · 5:00 p. m.
+     · 🌃 Noche 🌙 Noche Neón
+     · 8:00 p. m.
+     · (sin nombre)
+     · Crear mi propio tema
+     · Apagado
+     · Del ambiente
+     · Un color
+     · Varios colores
+     · (sin nombre) #2
+     (foto 027)
+
+[28] Sincronizar › Más opciones › Sincronizar letra: «Toca al ritmo»
+     · Regresar
+     · Cómo funciona
+     · (sin nombre)
+     · Por renglón
+     · Palabra por palabra
+     · Normal
+     · 0.75×
+     · 0.5× (lenta)
+     (foto 028)
+
+[29] Ajustes › Más opciones › Todos los ajustes
+     · Regresar
+     · 👑 Ambiente vivo ✨ Ahorita: Dorado Jubi. Temas por hora, según el sol,
+     · (sin nombre)
+     · (sin nombre) #2
+     · (sin nombre) #3
+     · (sin nombre) #4
+     · (sin nombre) #5
+     · (sin nombre) #6
+     · (sin nombre) #7
+     · (sin nombre) #8
+     · (sin nombre) #9
+     · (sin nombre) #10
+     · (sin nombre) #11
+     · (sin nombre) #12
+     · Personalizar con la rueda de color
+     · Ninguno
+     · Concierto
+     · Onda de choque
+     · Fiesta de confeti
+     · Agua
+     · Aurora
+     · Seda
+     · Halo
+     · Polvo de estrellas
+     · Cristal
+     · Eclipse
+     · Tu color
+     · Dúo
+     · Arcoíris
+     · Ninguno #2
+     · Sombra
+     · Cápsula
+     · Resplandor
+     · Apagada
+     · Suave
+     · Viva
+     · Máxima
+     · (sin nombre) #13
+     · Plano
+     · Banda sinaloense
+     · Norteño
+     · Corridos tumbados
+     · Mariachi
+     · Baladas
+     · Urbano y reggaetón
+     · (sin nombre) #14
+     · Sin
+     · 3 s
+     · 6 s
+     · 9 s
+     · 12 s
+     · Efectos de tu Samsung
+     · Te quiero Relleno
+     · Te quiero Palabra
+     · Te quiero Brinco
+     · Te quiero Arcoíris
+     · Te quiero Línea
+     · Aa Moderna
+     · Aa Suave
+     · Aa Clásica
+     · Aa A mano
+     · Aa Fiesta
+     · A
+     · (sin nombre) #15
+     · (sin nombre) #16
+     · (sin nombre) #17
+     · (sin nombre) #18
+     · (sin nombre) #19
+     · (sin nombre) #20
+     · (sin nombre) #21
+     · (sin nombre) #22
+     · (sin nombre) #23
+     · (sin nombre) #24
+     · Al centro
+     · A la izquierda
+     · Original y abajo traducida
+     · Traducida y abajo original
+     · Solo traducida
+     · Solo original
+     · (sin nombre) #25
+     · Solo video
+     · Con subtítulo
+     · Video y letra
+     · Solo letra
+     · Chico
+     · Auto
+     · 40 %
+     · 60 %
+     · 75 %
+     · 90 %
+     · Solo video #2
+     · Con subtítulo #2
+     · Video y letra #2
+     · Solo letra #2
+     · Ajustar
+     · 50 %
+     · 75 % #2
+     · 100 %
+     · (sin nombre) #26
+     · Nunca
+     · 1 s
+     · 2 s
+     · 3 s #2
+     · 5 s
+     · 7 s
+     · 10 s
+     · (sin nombre) #27
+     · (sin nombre) #28
+     · 5 s #2
+     · 10 s #2
+     · 15 s
+     · 30 s
+     · Menos
+     · Más
+     · (sin nombre) #29
+     · (sin nombre) #30
+     · (sin nombre) #31
+     · Aleatorio
+     · Anterior
+     · Pausa
+     · Siguiente
+     · Repetir
+     · Apagada #2
+     · Suave #2
+     · Normal
+     · Fuerte
+     · Nunca #2
+     · Solo Wi-Fi
+     · Wi-Fi y datos
+     · (sin nombre) #32
+     · (sin nombre) #33
+     · Buscar canciones repetidas
+     · Revisar mi carpeta otra vez
+     · Usar otra carpeta
+     · Novedades de cada versión
+     (foto 029)
+
+[30] Reproduciendo › Esconder controles › Mostrar controles
+     · Regresar
+     · Bloquear la pantalla
+     · Karaoke encendido
+     · Vista: cómo acomodar video y letra
+     · Girar pantalla
+     · Más opciones
+     · Esconder controles
+     · 3:37
+     · Aleatorio apagado
+     · Anterior
+     · Reproducir
+     · Siguiente
+     · No repetir
+     · Favorita
+     (foto 030)
+
+[31] Reproduciendo › 3:37 › Bloquear la pantalla
+     (foto 031)
+
+[32] Reproduciendo › 3:37 › Girar pantalla
+     · Regresar
+     · Bloquear la pantalla
+     · Karaoke encendido
+     · Vista: cómo acomodar video y letra
+     · Girar pantalla
+     · Más opciones
+     · Esconder controles
+     · -3:10
+     · Aleatorio apagado
+     · Anterior
+     · Reproducir
+     · Siguiente
+     · No repetir
+     · Favorita
+     (foto 032)
+
+[33] Reproduciendo › 3:37 › Más opciones
+     · 📺 Mandar a la tele o bocina Nest Hub, Chromecast, Google TV, teles Sa
+     · Letra Sincronizada · Relleno
+     · Karaoke Encendido · voz 0 %
+     · Sonido Plano
+     · Dormir Apagado
+     · Velocidad 1×
+     · Lo que sigue 4 canciones
+     · Agregar a carpeta Está en: 🚗 Para el camino, 🤠 Corridos
+     · Ambiente vivo 👑 Dorado Jubi
+     · Buscar la letra en internet
+     · Sincronizar letra: «Toca al ritmo»
+     · Todos los ajustes
+     (foto 033)
+
+Al azar (semilla 3): 250 pasos
+
+
+══════ TEXTOS QUE NO CABEN O SE CORTAN (1) ══════
+CORTADO «…»: Tú pones las reglas: géneros, ritmo y energía
+      en: Inicio › Regresar
+
+══════ VENTANAS CON CAMPO DE TEXTO (se prueban en el celular virtual): Regresar ══════
+
+══════ FALLAS (0) ══════

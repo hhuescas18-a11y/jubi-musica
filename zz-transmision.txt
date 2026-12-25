@@ -1,0 +1,7 @@
+Tele DLNA de prueba: descripción en trozos ✔, Stop→SetAVTransportURI→Play ✔, nombres con acentos y apóstrofo ✔, estado/posición/volumen ✔, adelantar a 2:05 ✔
+SSDP y tiempos ✔; se niega a hablar fuera de tu red ✔
+Servidor: completo 200 ✔, rango 206 ✔, final 206 ✔, HEAD ✔, llave falsa 404 ✔, apagado ✔
+Temporizador en la tele: baja 0.8 → 0.4 → 0.2, respeta tu cambio de volumen y regresa a tu volumen al terminar ✔
+Aparato de Google directo (simulado): conectar, abrir reproductor, cargar en pausa, leer posición 0:12.5, velocidad 1.0225, volumen, brincar y cerrar ✔
+Tele Roku de prueba: nombre «40" HKPRO Roku TV» ✔, abrir canción en «Play on Roku» con acentos ✔, estado play 0:12 de 3:20 ✔, pausa y volumen ✔
+Karaoke para la tele: 4 canales → 2 de solo música, sin la voz ✔

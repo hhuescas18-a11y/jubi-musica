@@ -1,0 +1,18 @@
+Recorrido «bienvenida»: 2 estados distintos, 4 toques, 0 fallas, 0 caminos sin visitar
+
+[1] Bienvenida
+     · (sin nombre)
+     · Continuar
+     (foto 001)
+
+[2] Bienvenida › Continuar
+     · Elegir mi carpeta
+     (foto 002)
+
+
+══════ TEXTOS QUE NO CABEN O SE CORTAN (0) ══════
+
+
+══════ VENTANAS CON CAMPO DE TEXTO (se prueban en el celular virtual):  ══════
+
+══════ FALLAS (0) ══════

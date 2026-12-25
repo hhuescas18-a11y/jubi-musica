@@ -1,0 +1,1863 @@
+Recorrido «reproductor»: 85 estados distintos, 1156 toques, 0 fallas, 0 caminos sin visitar
+
+[1] Reproduciendo
+     · Para quedarte siempre, siempre junto a mí
+     · Y te metiste así como no queriendo
+     · Me ilusionaste, me enamoraste y hoy soy solo para ti
+     · Tú te entregas totalmente
+     · Me demuestras que eres solo para mí
+     · ¿Cómo te digo?
+     · Regresar
+     · Bloquear la pantalla
+     · Karaoke
+     · Vista: cómo acomodar video y letra
+     · Girar pantalla
+     · Más opciones
+     · Esconder controles
+     · 3:37
+     · Aleatorio apagado
+     · Anterior
+     · Reproducir
+     · Siguiente
+     · No repetir
+     · Quitar de favoritas
+     (foto 001)
+
+[2] Reproduciendo › Para quedarte siempre, siempre junto a mí
+     · No hay un momento que no esté pensando en ti
+     · Y te metiste como el agua entre mis manos
+     · Para quedarte siempre, siempre junto a mí
+     · Y te metiste así como no queriendo
+     · Me ilusionaste, me enamoraste y hoy soy solo para ti
+     · Tú te entregas totalmente
+     · Regresar
+     · Bloquear la pantalla
+     · Karaoke
+     · Vista: cómo acomodar video y letra
+     · Girar pantalla
+     · Más opciones
+     · Esconder controles
+     · 3:37
+     · Aleatorio apagado
+     · Anterior
+     · Reproducir
+     · Siguiente
+     · No repetir
+     · Quitar de favoritas
+     (foto 002)
+
+[3] Reproduciendo › Y te metiste así como no queriendo
+     · No hay un momento que no esté pensando en ti
+     · Y te metiste como el agua entre mis manos
+     · Para quedarte siempre, siempre junto a mí
+     · Y te metiste así como no queriendo
+     · Me ilusionaste, me enamoraste y hoy soy solo para ti
+     · Tú te entregas totalmente
+     · Me demuestras que eres solo para mí
+     · Regresar
+     · Bloquear la pantalla
+     · Karaoke
+     · Vista: cómo acomodar video y letra
+     · Girar pantalla
+     · Más opciones
+     · Esconder controles
+     · 3:37
+     · Aleatorio apagado
+     · Anterior
+     · Reproducir
+     · Siguiente
+     · No repetir
+     · Quitar de favoritas
+     (foto 003)
+
+[4] Reproduciendo › Me ilusionaste, me enamoraste y hoy soy solo para ti
+     · Y te metiste como el agua entre mis manos
+     · Para quedarte siempre, siempre junto a mí
+     · Y te metiste así como no queriendo
+     · Me ilusionaste, me enamoraste y hoy soy solo para ti
+     · Tú te entregas totalmente
+     · Me demuestras que eres solo para mí
+     · Regresar
+     · Bloquear la pantalla
+     · Karaoke
+     · Vista: cómo acomodar video y letra
+     · Girar pantalla
+     · Más opciones
+     · Esconder controles
+     · 3:37
+     · Aleatorio apagado
+     · Anterior
+     · Reproducir
+     · Siguiente
+     · No repetir
+     · Quitar de favoritas
+     (foto 004)
+
+[5] Reproduciendo › Tú te entregas totalmente
+     · Para quedarte siempre, siempre junto a mí
+     · Y te metiste así como no queriendo
+     · Me ilusionaste, me enamoraste y hoy soy solo para ti
+     · Tú te entregas totalmente
+     · Me demuestras que eres solo para mí
+     · ¿Cómo te digo?
+     · ¿Cómo te pago todas las noches?
+     · Todas las veces que me has hecho tan feliz
+     · Regresar
+     · Bloquear la pantalla
+     · Karaoke
+     · Vista: cómo acomodar video y letra
+     · Girar pantalla
+     · Más opciones
+     · Esconder controles
+     · 3:37
+     · Aleatorio apagado
+     · Anterior
+     · Reproducir
+     · Siguiente
+     · No repetir
+     · Quitar de favoritas
+     (foto 005)
+
+[6] Reproduciendo › Me demuestras que eres solo para mí
+     · Y te metiste así como no queriendo
+     · Me ilusionaste, me enamoraste y hoy soy solo para ti
+     · Tú te entregas totalmente
+     · Me demuestras que eres solo para mí
+     · ¿Cómo te digo?
+     · ¿Cómo te pago todas las noches?
+     · Todas las veces que me has hecho tan feliz
+     · Regresar
+     · Bloquear la pantalla
+     · Karaoke
+     · Vista: cómo acomodar video y letra
+     · Girar pantalla
+     · Más opciones
+     · Esconder controles
+     · 3:37
+     · Aleatorio apagado
+     · Anterior
+     · Reproducir
+     · Siguiente
+     · No repetir
+     · Quitar de favoritas
+     (foto 006)
+
+[7] Reproduciendo › ¿Cómo te digo?
+     · Me ilusionaste, me enamoraste y hoy soy solo para ti
+     · Tú te entregas totalmente
+     · Me demuestras que eres solo para mí
+     · ¿Cómo te digo?
+     · ¿Cómo te pago todas las noches?
+     · Todas las veces que me has hecho tan feliz
+     · Regresar
+     · Bloquear la pantalla
+     · Karaoke
+     · Vista: cómo acomodar video y letra
+     · Girar pantalla
+     · Más opciones
+     · Esconder controles
+     · 3:37
+     · Aleatorio apagado
+     · Anterior
+     · Reproducir
+     · Siguiente
+     · No repetir
+     · Quitar de favoritas
+     (foto 007)
+
+[8] Inicio › Regresar
+     · Buscar canción o un pedazo de la letra
+     · Ajustes
+     · 👑 Dorado Jubi
+     · Agregar canciones
+     · 📥 Por acomodar 1
+     · 🎶 Todas mis canciones 6
+     · ❤️ Favoritas 2
+     · ➕ Crear mi mezcla Tú pones las reglas: géneros, ritmo y energía
+     · 🏋️ Pesas Mucha energía y golpe fuerte
+     · 🏃 Cardio Ritmo rápido y constante
+     · 🎺 Banda 2 canciones
+     · 🪕 Sierreño 1 canción
+     · 🎸 Rock 1 canción
+     · ✨ Tu Resumen 2 h 23 min de música · tu nº 1: Te Metiste Tus canciones,
+     · Te Metiste Ariel Camacho y Los Plebes Del Rancho
+     · Reproducir
+     · Siguiente
+     (foto 008)
+
+[9] Reproduciendo › Karaoke
+     · (sin nombre)
+     · Karaoke
+     · Con guía
+     · Original
+     · Voz al frente
+     · Solo voz
+     · Solo música
+     · Preparar también mis 4 más escuchadas
+     · (sin nombre) #2
+     · Borrar el karaoke de esta canción
+     (foto 009)
+
+[10] Reproduciendo › Vista: cómo acomodar video y letra
+     · Solo video
+     · Con subtítulo
+     · Video y letra
+     · Solo letra
+     · Chico
+     · Auto
+     · 40 %
+     · 60 %
+     · 75 %
+     · 90 %
+     · Ninguno
+     · Sombra
+     · Cápsula
+     · Resplandor
+     · Ninguno #2
+     · Concierto
+     · Onda de choque
+     · Fiesta de confeti
+     · Agua
+     · Aurora
+     · Seda
+     · Halo
+     · Polvo de estrellas
+     · Cristal
+     · Eclipse
+     · Tu color
+     · Dúo
+     · Arcoíris
+     · Apagada
+     · Suave
+     · Viva
+     · Máxima
+     (foto 010)
+
+[11] Reproduciendo › Más opciones
+     · 📺 Mandar a la tele o bocina Nest Hub, Chromecast, Google TV, teles Sa
+     · Letra Sincronizada · Relleno
+     · Karaoke Listo para cantar
+     · Sonido Plano
+     · Dormir Apagado
+     · Velocidad 1×
+     · Lo que sigue 4 canciones
+     · Agregar a carpeta Está en: 🚗 Para el camino, 🤠 Corridos
+     · Ambiente vivo 👑 Dorado Jubi
+     · Buscar la letra en internet
+     · Sincronizar letra: «Toca al ritmo»
+     · Todos los ajustes
+     (foto 011)
+
+[12] Reproduciendo › Esconder controles
+     · Para quedarte siempre, siempre junto a mí
+     · Y te metiste así como no queriendo
+     · Me ilusionaste, me enamoraste y hoy soy solo para ti
+     · Tú te entregas totalmente
+     · Me demuestras que eres solo para mí
+     · ¿Cómo te digo?
+     · ¿Cómo te pago todas las noches?
+     · Todas las veces que me has hecho tan feliz
+     · Mostrar controles
+     (foto 012)
+
+[13] Reproduciendo › 3:37
+     · Me ilusionaste, me enamoraste y hoy soy solo para ti
+     · Tú te entregas totalmente
+     · Me demuestras que eres solo para mí
+     · ¿Cómo te digo?
+     · ¿Cómo te pago todas las noches?
+     · Todas las veces que me has hecho tan feliz
+     · Regresar
+     · Bloquear la pantalla
+     · Karaoke
+     · Vista: cómo acomodar video y letra
+     · Girar pantalla
+     · Más opciones
+     · Esconder controles
+     · -2:55
+     · Aleatorio apagado
+     · Anterior
+     · Reproducir
+     · Siguiente
+     · No repetir
+     · Quitar de favoritas
+     (foto 013)
+
+[14] Reproduciendo › Quitar de favoritas
+     · Me ilusionaste, me enamoraste y hoy soy solo para ti
+     · Tú te entregas totalmente
+     · Me demuestras que eres solo para mí
+     · ¿Cómo te digo?
+     · ¿Cómo te pago todas las noches?
+     · Todas las veces que me has hecho tan feliz
+     · Regresar
+     · Bloquear la pantalla
+     · Karaoke
+     · Vista: cómo acomodar video y letra
+     · Girar pantalla
+     · Más opciones
+     · Esconder controles
+     · 3:37
+     · Aleatorio apagado
+     · Anterior
+     · Reproducir
+     · Siguiente
+     · No repetir
+     · Agregar a favoritas
+     (foto 014)
+
+[15] Reproduciendo › Me ilusionaste, me enamoraste y hoy soy solo para ti › Y te metiste como el agua entre mis manos
+     · No hay un momento que no esté pensando en ti
+     · Y te metiste como el agua entre mis manos
+     · Para quedarte siempre, siempre junto a mí
+     · Y te metiste así como no queriendo
+     · Me ilusionaste, me enamoraste y hoy soy solo para ti
+     · Regresar
+     · Bloquear la pantalla
+     · Karaoke
+     · Vista: cómo acomodar video y letra
+     · Girar pantalla
+     · Más opciones
+     · Esconder controles
+     · 3:37
+     · Aleatorio apagado
+     · Anterior
+     · Reproducir
+     · Siguiente
+     · No repetir
+     · Agregar a favoritas
+     (foto 015)
+
+[16] Reproduciendo › Me ilusionaste, me enamoraste y hoy soy solo para ti › Para quedarte siempre, siempre junto a mí
+     · No hay un momento que no esté pensando en ti
+     · Y te metiste como el agua entre mis manos
+     · Para quedarte siempre, siempre junto a mí
+     · Y te metiste así como no queriendo
+     · Me ilusionaste, me enamoraste y hoy soy solo para ti
+     · Tú te entregas totalmente
+     · Regresar
+     · Bloquear la pantalla
+     · Karaoke
+     · Vista: cómo acomodar video y letra
+     · Girar pantalla
+     · Más opciones
+     · Esconder controles
+     · 3:37
+     · Aleatorio apagado
+     · Anterior
+     · Reproducir
+     · Siguiente
+     · No repetir
+     · Agregar a favoritas
+     (foto 016)
+
+[17] Reproduciendo › Me ilusionaste, me enamoraste y hoy soy solo para ti › Y te metiste así como no queriendo
+     · No hay un momento que no esté pensando en ti
+     · Y te metiste como el agua entre mis manos
+     · Para quedarte siempre, siempre junto a mí
+     · Y te metiste así como no queriendo
+     · Me ilusionaste, me enamoraste y hoy soy solo para ti
+     · Tú te entregas totalmente
+     · Me demuestras que eres solo para mí
+     · Regresar
+     · Bloquear la pantalla
+     · Karaoke
+     · Vista: cómo acomodar video y letra
+     · Girar pantalla
+     · Más opciones
+     · Esconder controles
+     · 3:37
+     · Aleatorio apagado
+     · Anterior
+     · Reproducir
+     · Siguiente
+     · No repetir
+     · Agregar a favoritas
+     (foto 017)
+
+[18] Reproduciendo › Me ilusionaste, me enamoraste y hoy soy solo para ti › Me ilusionaste, me enamoraste y hoy soy solo para ti
+     · Y te metiste como el agua entre mis manos
+     · Para quedarte siempre, siempre junto a mí
+     · Y te metiste así como no queriendo
+     · Me ilusionaste, me enamoraste y hoy soy solo para ti
+     · Tú te entregas totalmente
+     · Me demuestras que eres solo para mí
+     · Regresar
+     · Bloquear la pantalla
+     · Karaoke
+     · Vista: cómo acomodar video y letra
+     · Girar pantalla
+     · Más opciones
+     · Esconder controles
+     · 3:37
+     · Aleatorio apagado
+     · Anterior
+     · Reproducir
+     · Siguiente
+     · No repetir
+     · Agregar a favoritas
+     (foto 018)
+
+[19] Reproduciendo › Me ilusionaste, me enamoraste y hoy soy solo para ti › Tú te entregas totalmente
+     · Para quedarte siempre, siempre junto a mí
+     · Y te metiste así como no queriendo
+     · Me ilusionaste, me enamoraste y hoy soy solo para ti
+     · Tú te entregas totalmente
+     · Me demuestras que eres solo para mí
+     · ¿Cómo te digo?
+     · ¿Cómo te pago todas las noches?
+     · Todas las veces que me has hecho tan feliz
+     · Regresar
+     · Bloquear la pantalla
+     · Karaoke
+     · Vista: cómo acomodar video y letra
+     · Girar pantalla
+     · Más opciones
+     · Esconder controles
+     · 3:37
+     · Aleatorio apagado
+     · Anterior
+     · Reproducir
+     · Siguiente
+     · No repetir
+     · Agregar a favoritas
+     (foto 019)
+
+[20] Reproduciendo › Me ilusionaste, me enamoraste y hoy soy solo para ti › Me demuestras que eres solo para mí
+     · Y te metiste así como no queriendo
+     · Me ilusionaste, me enamoraste y hoy soy solo para ti
+     · Tú te entregas totalmente
+     · Me demuestras que eres solo para mí
+     · ¿Cómo te digo?
+     · ¿Cómo te pago todas las noches?
+     · Todas las veces que me has hecho tan feliz
+     · Regresar
+     · Bloquear la pantalla
+     · Karaoke
+     · Vista: cómo acomodar video y letra
+     · Girar pantalla
+     · Más opciones
+     · Esconder controles
+     · 3:37
+     · Aleatorio apagado
+     · Anterior
+     · Reproducir
+     · Siguiente
+     · No repetir
+     · Agregar a favoritas
+     (foto 020)
+
+[21] Inicio › Me ilusionaste, me enamoraste y hoy soy solo para ti › Regresar
+     · Buscar canción o un pedazo de la letra
+     · Ajustes
+     · 👑 Dorado Jubi
+     · Agregar canciones
+     · 📥 Por acomodar 1
+     · 🎶 Todas mis canciones 6
+     · ❤️ Favoritas 1
+     · ➕ Crear mi mezcla Tú pones las reglas: géneros, ritmo y energía
+     · 🏋️ Pesas Mucha energía y golpe fuerte
+     · 🏃 Cardio Ritmo rápido y constante
+     · 🎺 Banda 2 canciones
+     · 🪕 Sierreño 1 canción
+     · 🎸 Rock 1 canción
+     · ✨ Tu Resumen 2 h 23 min de música · tu nº 1: Te Metiste Tus canciones,
+     · Te Metiste Ariel Camacho y Los Plebes Del Rancho
+     · Reproducir
+     · Siguiente
+     (foto 021)
+
+[22] Reproduciendo › Me ilusionaste, me enamoraste y hoy soy solo para ti › Girar pantalla
+     · Para quedarte siempre, siempre junto a mí
+     · Y te metiste así como no queriendo
+     · Me ilusionaste, me enamoraste y hoy soy solo para ti
+     · Tú te entregas totalmente
+     · Me demuestras que eres solo para mí
+     · ¿Cómo te digo?
+     · Regresar
+     · Bloquear la pantalla
+     · Karaoke
+     · Vista: cómo acomodar video y letra
+     · Girar pantalla
+     · Más opciones
+     · Esconder controles
+     · 3:37
+     · Aleatorio apagado
+     · Anterior
+     · Reproducir
+     · Siguiente
+     · No repetir
+     · Agregar a favoritas
+     (foto 022)
+
+[23] Reproduciendo › Me ilusionaste, me enamoraste y hoy soy solo para ti › Esconder controles
+     · No hay un momento que no esté pensando en ti
+     · Y te metiste como el agua entre mis manos
+     · Para quedarte siempre, siempre junto a mí
+     · Y te metiste así como no queriendo
+     · Me ilusionaste, me enamoraste y hoy soy solo para ti
+     · Tú te entregas totalmente
+     · Me demuestras que eres solo para mí
+     · ¿Cómo te digo?
+     · ¿Cómo te pago todas las noches?
+     · Todas las veces que me has hecho tan feliz
+     · Mostrar controles
+     (foto 023)
+
+[24] Reproduciendo › Me ilusionaste, me enamoraste y hoy soy solo para ti › 3:37
+     · Para quedarte siempre, siempre junto a mí
+     · Y te metiste así como no queriendo
+     · Me ilusionaste, me enamoraste y hoy soy solo para ti
+     · Tú te entregas totalmente
+     · Me demuestras que eres solo para mí
+     · ¿Cómo te digo?
+     · Regresar
+     · Bloquear la pantalla
+     · Karaoke
+     · Vista: cómo acomodar video y letra
+     · Girar pantalla
+     · Más opciones
+     · Esconder controles
+     · -3:13
+     · Aleatorio apagado
+     · Anterior
+     · Reproducir
+     · Siguiente
+     · No repetir
+     · Agregar a favoritas
+     (foto 024)
+
+[25] Reproduciendo › Tú te entregas totalmente › Todas las veces que me has hecho tan feliz
+     · Tú te entregas totalmente
+     · Me demuestras que eres solo para mí
+     · ¿Cómo te digo?
+     · ¿Cómo te pago todas las noches?
+     · Todas las veces que me has hecho tan feliz
+     · Regresar
+     · Bloquear la pantalla
+     · Karaoke
+     · Vista: cómo acomodar video y letra
+     · Girar pantalla
+     · Más opciones
+     · Esconder controles
+     · 3:37
+     · Aleatorio apagado
+     · Anterior
+     · Reproducir
+     · Siguiente
+     · No repetir
+     · Agregar a favoritas
+     (foto 025)
+
+[26] Reproduciendo › Tú te entregas totalmente › Esconder controles
+     · Y te metiste como el agua entre mis manos
+     · Para quedarte siempre, siempre junto a mí
+     · Y te metiste así como no queriendo
+     · Me ilusionaste, me enamoraste y hoy soy solo para ti
+     · Tú te entregas totalmente
+     · Me demuestras que eres solo para mí
+     · ¿Cómo te digo?
+     · ¿Cómo te pago todas las noches?
+     · Todas las veces que me has hecho tan feliz
+     · Mostrar controles
+     (foto 026)
+
+[27] Reproduciendo › Tú te entregas totalmente › 3:37
+     · Para quedarte siempre, siempre junto a mí
+     · Y te metiste así como no queriendo
+     · Me ilusionaste, me enamoraste y hoy soy solo para ti
+     · Tú te entregas totalmente
+     · Me demuestras que eres solo para mí
+     · ¿Cómo te digo?
+     · ¿Cómo te pago todas las noches?
+     · Todas las veces que me has hecho tan feliz
+     · Regresar
+     · Bloquear la pantalla
+     · Karaoke
+     · Vista: cómo acomodar video y letra
+     · Girar pantalla
+     · Más opciones
+     · Esconder controles
+     · -3:07
+     · Aleatorio apagado
+     · Anterior
+     · Reproducir
+     · Siguiente
+     · No repetir
+     · Agregar a favoritas
+     (foto 027)
+
+[28] Reproduciendo › Me demuestras que eres solo para mí › 3:37
+     · Y te metiste así como no queriendo
+     · Me ilusionaste, me enamoraste y hoy soy solo para ti
+     · Tú te entregas totalmente
+     · Me demuestras que eres solo para mí
+     · ¿Cómo te digo?
+     · ¿Cómo te pago todas las noches?
+     · Todas las veces que me has hecho tan feliz
+     · Regresar
+     · Bloquear la pantalla
+     · Karaoke
+     · Vista: cómo acomodar video y letra
+     · Girar pantalla
+     · Más opciones
+     · Esconder controles
+     · -3:01
+     · Aleatorio apagado
+     · Anterior
+     · Reproducir
+     · Siguiente
+     · No repetir
+     · Agregar a favoritas
+     (foto 028)
+
+[29] Reproduciendo › ¿Cómo te digo? › 3:37
+     · Me ilusionaste, me enamoraste y hoy soy solo para ti
+     · Tú te entregas totalmente
+     · Me demuestras que eres solo para mí
+     · ¿Cómo te digo?
+     · ¿Cómo te pago todas las noches?
+     · Todas las veces que me has hecho tan feliz
+     · Regresar
+     · Bloquear la pantalla
+     · Karaoke
+     · Vista: cómo acomodar video y letra
+     · Girar pantalla
+     · Más opciones
+     · Esconder controles
+     · -2:55
+     · Aleatorio apagado
+     · Anterior
+     · Reproducir
+     · Siguiente
+     · No repetir
+     · Agregar a favoritas
+     (foto 029)
+
+[30] Buscar › Regresar › Buscar canción o un pedazo de la letra
+     · Buscar canción o un pedazo de la letra
+     · Ajustes
+     · 👑 Dorado Jubi
+     · Agregar canciones
+     · 📥 Por acomodar 1
+     · 🎶 Todas mis canciones 6
+     · ❤️ Favoritas 1
+     · ➕ Crear mi mezcla Tú pones las reglas: géneros, ritmo y energía
+     · 🏋️ Pesas Mucha energía y golpe fuerte
+     · 🏃 Cardio Ritmo rápido y constante
+     · 🎺 Banda 2 canciones
+     · 🪕 Sierreño 1 canción
+     · 🎸 Rock 1 canción
+     · ✨ Tu Resumen 2 h 23 min de música · tu nº 1: Te Metiste Tus canciones,
+     · Te Metiste Ariel Camacho y Los Plebes Del Rancho
+     · Reproducir
+     · Siguiente
+     (foto 030)
+
+[31] Ajustes › Regresar › Ajustes
+     · Buscar canción o un pedazo de la letra
+     · Ajustes
+     · 👑 Dorado Jubi
+     · Agregar canciones
+     · 📥 Por acomodar 1
+     · 🎶 Todas mis canciones 6
+     · ❤️ Favoritas 1
+     · ➕ Crear mi mezcla Tú pones las reglas: géneros, ritmo y energía
+     · 🏋️ Pesas Mucha energía y golpe fuerte
+     · 🏃 Cardio Ritmo rápido y constante
+     · 🎺 Banda 2 canciones
+     · 🪕 Sierreño 1 canción
+     · 🎸 Rock 1 canción
+     · ✨ Tu Resumen 2 h 23 min de música · tu nº 1: Te Metiste Tus canciones,
+     · Te Metiste Ariel Camacho y Los Plebes Del Rancho
+     · Reproducir
+     · Siguiente
+     (foto 031)
+
+[32] Ambiente › Regresar › 👑 Dorado Jubi
+     · Buscar canción o un pedazo de la letra
+     · Ajustes
+     · 👑 Dorado Jubi
+     · Agregar canciones
+     · 📥 Por acomodar 1
+     · 🎶 Todas mis canciones 6
+     · ❤️ Favoritas 1
+     · ➕ Crear mi mezcla Tú pones las reglas: géneros, ritmo y energía
+     · 🏋️ Pesas Mucha energía y golpe fuerte
+     · 🏃 Cardio Ritmo rápido y constante
+     · 🎺 Banda 2 canciones
+     · 🪕 Sierreño 1 canción
+     · 🎸 Rock 1 canción
+     · ✨ Tu Resumen 2 h 23 min de música · tu nº 1: Te Metiste Tus canciones,
+     · Te Metiste Ariel Camacho y Los Plebes Del Rancho
+     · Reproducir
+     · Siguiente
+     (foto 032)
+
+[33] VerCarpeta › Regresar › 🎶 Todas mis canciones 6
+     · Buscar canción o un pedazo de la letra
+     · Ajustes
+     · 👑 Dorado Jubi
+     · Agregar canciones
+     · 📥 Por acomodar 1
+     · 🎶 Todas mis canciones 6
+     · ❤️ Favoritas 1
+     · ➕ Crear mi mezcla Tú pones las reglas: géneros, ritmo y energía
+     · 🏋️ Pesas Mucha energía y golpe fuerte
+     · 🏃 Cardio Ritmo rápido y constante
+     · 🎺 Banda 2 canciones
+     · 🪕 Sierreño 1 canción
+     · 🎸 Rock 1 canción
+     · ✨ Tu Resumen 2 h 23 min de música · tu nº 1: Te Metiste Tus canciones,
+     · Te Metiste Ariel Camacho y Los Plebes Del Rancho
+     · Reproducir
+     · Siguiente
+     (foto 033)
+
+[34] Resumen › Regresar › ✨ Tu Resumen 2 h 23 min de música · tu nº 1: Te Metiste Tus canciones,
+     · Buscar canción o un pedazo de la letra
+     · Ajustes
+     · 👑 Dorado Jubi
+     · Agregar canciones
+     · 📥 Por acomodar 1
+     · 🎶 Todas mis canciones 6
+     · ❤️ Favoritas 1
+     · ➕ Crear mi mezcla Tú pones las reglas: géneros, ritmo y energía
+     · 🏋️ Pesas Mucha energía y golpe fuerte
+     · 🏃 Cardio Ritmo rápido y constante
+     · 🎺 Banda 2 canciones
+     · 🪕 Sierreño 1 canción
+     · 🎸 Rock 1 canción
+     · ✨ Tu Resumen 2 h 23 min de música · tu nº 1: Te Metiste Tus canciones,
+     · Te Metiste Ariel Camacho y Los Plebes Del Rancho
+     · Reproducir
+     · Siguiente
+     (foto 034)
+
+[35] Reproduciendo › Regresar › Te Metiste Ariel Camacho y Los Plebes Del Rancho
+     · Buscar canción o un pedazo de la letra
+     · Ajustes
+     · 👑 Dorado Jubi
+     · Agregar canciones
+     · 📥 Por acomodar 1
+     · 🎶 Todas mis canciones 6
+     · ❤️ Favoritas 1
+     · ➕ Crear mi mezcla Tú pones las reglas: géneros, ritmo y energía
+     · 🏋️ Pesas Mucha energía y golpe fuerte
+     · 🏃 Cardio Ritmo rápido y constante
+     · 🎺 Banda 2 canciones
+     · 🪕 Sierreño 1 canción
+     · 🎸 Rock 1 canción
+     · ✨ Tu Resumen 2 h 23 min de música · tu nº 1: Te Metiste Tus canciones,
+     · Te Metiste Ariel Camacho y Los Plebes Del Rancho
+     · Reproducir
+     · Siguiente
+     (foto 035)
+
+[36] Reproduciendo › Karaoke › (sin nombre)
+     · Close sheet
+     · (sin nombre)
+     · Karaoke
+     · Con guía
+     · Original
+     · Voz al frente
+     · Solo voz
+     · Solo música
+     · Preparar también mis 4 más escuchadas
+     · (sin nombre) #2
+     · Borrar el karaoke de esta canción
+     (foto 036)
+
+[37] Reproduciendo › Vista: cómo acomodar video y letra › Solo video
+     · Close sheet
+     · Solo video
+     · Con subtítulo
+     · Video y letra
+     · Solo letra
+     · Ajustar
+     · 50 %
+     · 75 %
+     · 100 %
+     · Ninguno
+     · Concierto
+     · Onda de choque
+     · Fiesta de confeti
+     · Agua
+     · Aurora
+     · Seda
+     · Halo
+     · Polvo de estrellas
+     · Cristal
+     · Eclipse
+     · Tu color
+     · Dúo
+     · Arcoíris
+     · Apagada
+     · Suave
+     · Viva
+     · Máxima
+     (foto 037)
+
+[38] Reproduciendo › Vista: cómo acomodar video y letra › Con subtítulo
+     · Close sheet
+     · Solo video
+     · Con subtítulo
+     · Video y letra
+     · Solo letra
+     · Ajustar
+     · 50 %
+     · 75 %
+     · 100 %
+     · Ninguno
+     · Sombra
+     · Cápsula
+     · Resplandor
+     · Ninguno #2
+     · Concierto
+     · Onda de choque
+     · Fiesta de confeti
+     · Agua
+     · Aurora
+     · Seda
+     · Halo
+     · Polvo de estrellas
+     · Cristal
+     · Eclipse
+     · Tu color
+     · Dúo
+     · Arcoíris
+     · Apagada
+     · Suave
+     · Viva
+     · Máxima
+     (foto 038)
+
+[39] Reproduciendo › Vista: cómo acomodar video y letra › Video y letra
+     · Close sheet
+     · Solo video
+     · Con subtítulo
+     · Video y letra
+     · Solo letra
+     · Chico
+     · Auto
+     · 40 %
+     · 60 %
+     · 75 %
+     · 90 %
+     · Ninguno
+     · Sombra
+     · Cápsula
+     · Resplandor
+     · Ninguno #2
+     · Concierto
+     · Onda de choque
+     · Fiesta de confeti
+     · Agua
+     · Aurora
+     · Seda
+     · Halo
+     · Polvo de estrellas
+     · Cristal
+     · Eclipse
+     · Tu color
+     · Dúo
+     · Arcoíris
+     · Apagada
+     · Suave
+     · Viva
+     · Máxima
+     (foto 039)
+
+[40] Reproduciendo › Vista: cómo acomodar video y letra › Solo letra
+     · Close sheet
+     · Solo video
+     · Con subtítulo
+     · Video y letra
+     · Solo letra
+     · Ninguno
+     · Sombra
+     · Cápsula
+     · Resplandor
+     · Ninguno #2
+     · Concierto
+     · Onda de choque
+     · Fiesta de confeti
+     · Agua
+     · Aurora
+     · Seda
+     · Halo
+     · Polvo de estrellas
+     · Cristal
+     · Eclipse
+     · Tu color
+     · Dúo
+     · Arcoíris
+     · Apagada
+     · Suave
+     · Viva
+     · Máxima
+     (foto 040)
+
+[41] Reproduciendo › Vista: cómo acomodar video y letra › Ninguno #2
+     · Close sheet
+     · Solo video
+     · Con subtítulo
+     · Video y letra
+     · Solo letra
+     · Chico
+     · Auto
+     · 40 %
+     · 60 %
+     · 75 %
+     · 90 %
+     · Ninguno
+     · Sombra
+     · Cápsula
+     · Resplandor
+     · Ninguno #2
+     · Concierto
+     · Onda de choque
+     · Fiesta de confeti
+     · Agua
+     · Aurora
+     · Seda
+     · Halo
+     · Polvo de estrellas
+     · Cristal
+     · Eclipse
+     · Apagada
+     · Suave
+     · Viva
+     · Máxima
+     (foto 041)
+
+[42] Reproduciendo › Más opciones › 📺 Mandar a la tele o bocina Nest Hub, Chromecast, Google TV, teles Sa
+     · Buscar otra vez
+     · Aquí suena | 📱 Este celular Aquí suena ahora
+     · 🔵 Bluetooth: Alexa, bocinas y audífonos Echo Dot y bocinas se conecta
+     · Buscar otra vez #2
+     (foto 042)
+
+[43] Reproduciendo › Más opciones › Letra Sincronizada · Relleno
+     · Empezar a tocar
+     · Afinar ahora
+     · Te quiero Relleno
+     · Te quiero Palabra
+     · Te quiero Brinco
+     · Te quiero Arcoíris
+     · Te quiero Línea
+     · Aa Moderna
+     · Aa Suave
+     · Aa Clásica
+     · Aa A mano
+     · Aa Fiesta
+     · A
+     · (sin nombre)
+     · (sin nombre) #2
+     · (sin nombre) #3
+     · (sin nombre) #4
+     · (sin nombre) #5
+     · (sin nombre) #6
+     · (sin nombre) #7
+     · (sin nombre) #8
+     · (sin nombre) #9
+     · (sin nombre) #10
+     · Al centro
+     · A la izquierda
+     · Original y abajo traducida
+     · Traducida y abajo original
+     · Solo traducida
+     · Solo original
+     · (sin nombre) #11
+     · Qué es esto
+     · « 0.5
+     · ‹ 0.1
+     · 0.1 ›
+     · 0.5 »
+     (foto 043)
+
+[44] Reproduciendo › Más opciones › Sonido Plano
+     · (sin nombre)
+     · Plano
+     · Banda sinaloense
+     · Norteño
+     · Corridos tumbados
+     · (sin nombre) #2
+     · Sin
+     · 3 s
+     · 6 s
+     · 9 s
+     · 12 s
+     · Efectos de tu Samsung
+     (foto 044)
+
+[45] Reproduciendo › Más opciones › Dormir Apagado
+     · 3 min
+     · 10 min
+     · 15 min
+     · 30 min
+     · 45 min
+     · 50 min
+     · 60 min
+     · Menos
+     · Más
+     · Menos #2
+     · Más #2
+     · Empezar 20:00
+     · Esta
+     · 2
+     · 3
+     · 4
+     · 5
+     · 6
+     · 7
+     · 8
+     · 9
+     · 10
+     · (sin nombre)
+     · 10 s
+     · 30 s
+     · 1 min
+     · 2 min
+     · 5 min
+     · 0 %
+     · 20 %
+     · 30 %
+     · Pausar
+     · Pausar y cerrar
+     · Seguir bajito
+     (foto 045)
+
+[46] Reproduciendo › Más opciones › Velocidad 1×
+     · Más lento
+     · Más rápido
+     · 0.25×
+     · 0.5×
+     · 0.75×
+     · 1×
+     · 1.25×
+     · 1.5×
+     · 2×
+     · 3×
+     · Natural
+     · De disco
+     (foto 046)
+
+[47] Reproduciendo › Más opciones › Lo que sigue 4 canciones
+     · 1 Sonne Rammstein
+     · Bajar
+     · Quitar de la cola
+     · 2 Ya Supérame Grupo Firme
+     · Subir
+     · Bajar #2
+     · Quitar de la cola #2
+     · 3 Te Hubieras Ido Antes Julión Álvarez y su Norteño Banda
+     · Subir #2
+     · Bajar #3
+     · Quitar de la cola #3
+     · 4 Amor Tumbado Natanael Cano
+     · Subir #3
+     · Quitar de la cola #4
+     (foto 047)
+
+[48] Reproduciendo › Más opciones › Agregar a carpeta Está en: 🚗 Para el camino, 🤠 Corridos
+     · Crear carpeta nueva
+     · 🚗 Para el camino 3 canciones
+     · 🤠 Corridos 2 canciones
+     · 🎤 Para cantar 2 canciones
+     · 🌙 De noche 1 canción
+     · Cerrar
+     (foto 048)
+
+[49] Ambiente › Más opciones › Ambiente vivo 👑 Dorado Jubi
+     · Regresar
+     · Ver mi día en 12 segundos
+     · 🕒 Por horario Tú pones las horas
+     · ☀️ Según el sol Sale y se mete en tu ciudad
+     · 🎨 Un solo tema Todo el día igual
+     · 🌤️ Mañana 🌸 Rosa Fiesta
+     · 6:00 a. m.
+     · 🌇 Tarde 🌅 Atardecer Tapatío
+     · 5:00 p. m.
+     · 🌃 Noche 🌙 Noche Neón
+     · 8:00 p. m.
+     · (sin nombre)
+     · Crear mi propio tema
+     · Apagado
+     · Del ambiente
+     · Un color
+     · Varios colores
+     · (sin nombre) #2
+     (foto 049)
+
+[50] Sincronizar › Más opciones › Sincronizar letra: «Toca al ritmo»
+     · Regresar
+     · Cómo funciona
+     · (sin nombre)
+     · Por renglón
+     · Palabra por palabra
+     · Normal
+     · 0.75×
+     · 0.5× (lenta)
+     (foto 050)
+
+[51] Ajustes › Más opciones › Todos los ajustes
+     · Regresar
+     · 👑 Ambiente vivo ✨ Ahorita: Dorado Jubi. Temas por hora, según el sol,
+     · (sin nombre)
+     · (sin nombre) #2
+     · (sin nombre) #3
+     · (sin nombre) #4
+     · (sin nombre) #5
+     · (sin nombre) #6
+     · (sin nombre) #7
+     · (sin nombre) #8
+     · (sin nombre) #9
+     · (sin nombre) #10
+     · (sin nombre) #11
+     · (sin nombre) #12
+     · Personalizar con la rueda de color
+     · Ninguno
+     · Concierto
+     · Onda de choque
+     · Fiesta de confeti
+     · Agua
+     · Aurora
+     · Seda
+     · Halo
+     · Polvo de estrellas
+     · Cristal
+     · Eclipse
+     · Tu color
+     · Dúo
+     · Arcoíris
+     · Ninguno #2
+     · Sombra
+     · Cápsula
+     · Resplandor
+     · Apagada
+     · Suave
+     · Viva
+     · Máxima
+     · (sin nombre) #13
+     · Plano
+     · Banda sinaloense
+     · Norteño
+     · (sin nombre) #14
+     · Sin
+     · 3 s
+     · 6 s
+     · 9 s
+     · 12 s
+     · Efectos de tu Samsung
+     · Te quiero Relleno
+     · Te quiero Palabra
+     · Te quiero Brinco
+     · Te quiero Arcoíris
+     · Te quiero Línea
+     · Aa Moderna
+     · Aa Suave
+     · Aa Clásica
+     · Aa A mano
+     · Aa Fiesta
+     · A
+     · (sin nombre) #15
+     · (sin nombre) #16
+     · (sin nombre) #17
+     · (sin nombre) #18
+     · (sin nombre) #19
+     · (sin nombre) #20
+     · (sin nombre) #21
+     · (sin nombre) #22
+     · (sin nombre) #23
+     · (sin nombre) #24
+     · Al centro
+     · A la izquierda
+     · Original y abajo traducida
+     · Traducida y abajo original
+     · Solo traducida
+     · Solo original
+     · (sin nombre) #25
+     · Solo video
+     · Con subtítulo
+     · Video y letra
+     · Solo letra
+     · Chico
+     · Auto
+     · 40 %
+     · 60 %
+     · 75 %
+     · 90 %
+     · Solo video #2
+     · Con subtítulo #2
+     · Video y letra #2
+     · Solo letra #2
+     · Ajustar
+     · 50 %
+     · 75 % #2
+     · 100 %
+     · (sin nombre) #26
+     · Nunca
+     · 1 s
+     · 2 s
+     · 3 s #2
+     · 5 s
+     · 7 s
+     · 10 s
+     · (sin nombre) #27
+     · (sin nombre) #28
+     · 5 s #2
+     · 10 s #2
+     · 15 s
+     · 30 s
+     · Menos
+     · Más
+     · (sin nombre) #29
+     · (sin nombre) #30
+     · (sin nombre) #31
+     · Aleatorio
+     · Anterior
+     · Pausa
+     · Siguiente
+     · Repetir
+     · Apagada #2
+     · Suave #2
+     · Normal
+     · Fuerte
+     · Nunca #2
+     · Solo Wi-Fi
+     · Wi-Fi y datos
+     · (sin nombre) #32
+     · (sin nombre) #33
+     · Buscar canciones repetidas
+     · Revisar mi carpeta otra vez
+     · Usar otra carpeta
+     · Novedades de cada versión
+     (foto 051)
+
+[52] Reproduciendo › Esconder controles › Para quedarte siempre, siempre junto a mí
+     · No hay un momento que no esté pensando en ti
+     · Y te metiste como el agua entre mis manos
+     · Para quedarte siempre, siempre junto a mí
+     · Y te metiste así como no queriendo
+     · Me ilusionaste, me enamoraste y hoy soy solo para ti
+     · Tú te entregas totalmente
+     · Me demuestras que eres solo para mí
+     · Mostrar controles
+     (foto 052)
+
+[53] Reproduciendo › Esconder controles › Y te metiste así como no queriendo
+     · No hay un momento que no esté pensando en ti
+     · Y te metiste como el agua entre mis manos
+     · Para quedarte siempre, siempre junto a mí
+     · Y te metiste así como no queriendo
+     · Me ilusionaste, me enamoraste y hoy soy solo para ti
+     · Tú te entregas totalmente
+     · Me demuestras que eres solo para mí
+     · ¿Cómo te digo?
+     · ¿Cómo te pago todas las noches?
+     · Mostrar controles
+     (foto 053)
+
+[54] Reproduciendo › Esconder controles › ¿Cómo te pago todas las noches?
+     · Y te metiste así como no queriendo
+     · Me ilusionaste, me enamoraste y hoy soy solo para ti
+     · Tú te entregas totalmente
+     · Me demuestras que eres solo para mí
+     · ¿Cómo te digo?
+     · ¿Cómo te pago todas las noches?
+     · Todas las veces que me has hecho tan feliz
+     · Mostrar controles
+     (foto 054)
+
+[55] Reproduciendo › Esconder controles › Todas las veces que me has hecho tan feliz
+     · Me ilusionaste, me enamoraste y hoy soy solo para ti
+     · Tú te entregas totalmente
+     · Me demuestras que eres solo para mí
+     · ¿Cómo te digo?
+     · ¿Cómo te pago todas las noches?
+     · Todas las veces que me has hecho tan feliz
+     · Mostrar controles
+     (foto 055)
+
+[56] Reproduciendo › Esconder controles › Mostrar controles
+     · Me demuestras que eres solo para mí
+     · ¿Cómo te digo?
+     · ¿Cómo te pago todas las noches?
+     · Todas las veces que me has hecho tan feliz
+     · Regresar
+     · Bloquear la pantalla
+     · Karaoke encendido
+     · Vista: cómo acomodar video y letra
+     · Girar pantalla
+     · Más opciones
+     · Esconder controles
+     · 3:37
+     · Aleatorio apagado
+     · Anterior
+     · Reproducir
+     · Siguiente
+     · No repetir
+     · Agregar a favoritas
+     (foto 056)
+
+[57] Reproduciendo › 3:37 › Tú te entregas totalmente
+     · Para quedarte siempre, siempre junto a mí
+     · Y te metiste así como no queriendo
+     · Me ilusionaste, me enamoraste y hoy soy solo para ti
+     · Tú te entregas totalmente
+     · Me demuestras que eres solo para mí
+     · ¿Cómo te digo?
+     · ¿Cómo te pago todas las noches?
+     · Todas las veces que me has hecho tan feliz
+     · Regresar
+     · Bloquear la pantalla
+     · Karaoke encendido
+     · Vista: cómo acomodar video y letra
+     · Girar pantalla
+     · Más opciones
+     · Esconder controles
+     · -3:07
+     · Aleatorio apagado
+     · Anterior
+     · Reproducir
+     · Siguiente
+     · No repetir
+     · Agregar a favoritas
+     (foto 057)
+
+[58] Reproduciendo › 3:37 › Me demuestras que eres solo para mí
+     · Y te metiste así como no queriendo
+     · Me ilusionaste, me enamoraste y hoy soy solo para ti
+     · Tú te entregas totalmente
+     · Me demuestras que eres solo para mí
+     · ¿Cómo te digo?
+     · ¿Cómo te pago todas las noches?
+     · Todas las veces que me has hecho tan feliz
+     · Regresar
+     · Bloquear la pantalla
+     · Karaoke encendido
+     · Vista: cómo acomodar video y letra
+     · Girar pantalla
+     · Más opciones
+     · Esconder controles
+     · -3:01
+     · Aleatorio apagado
+     · Anterior
+     · Reproducir
+     · Siguiente
+     · No repetir
+     · Agregar a favoritas
+     (foto 058)
+
+[59] Reproduciendo › 3:37 › ¿Cómo te digo?
+     · Me ilusionaste, me enamoraste y hoy soy solo para ti
+     · Tú te entregas totalmente
+     · Me demuestras que eres solo para mí
+     · ¿Cómo te digo?
+     · ¿Cómo te pago todas las noches?
+     · Todas las veces que me has hecho tan feliz
+     · Regresar
+     · Bloquear la pantalla
+     · Karaoke encendido
+     · Vista: cómo acomodar video y letra
+     · Girar pantalla
+     · Más opciones
+     · Esconder controles
+     · -2:55
+     · Aleatorio apagado
+     · Anterior
+     · Reproducir
+     · Siguiente
+     · No repetir
+     · Agregar a favoritas
+     (foto 059)
+
+[60] Reproduciendo › 3:37 › ¿Cómo te pago todas las noches?
+     · Me ilusionaste, me enamoraste y hoy soy solo para ti
+     · Tú te entregas totalmente
+     · Me demuestras que eres solo para mí
+     · ¿Cómo te digo?
+     · ¿Cómo te pago todas las noches?
+     · Todas las veces que me has hecho tan feliz
+     · Regresar
+     · Bloquear la pantalla
+     · Karaoke encendido
+     · Vista: cómo acomodar video y letra
+     · Girar pantalla
+     · Más opciones
+     · Esconder controles
+     · -2:49
+     · Aleatorio apagado
+     · Anterior
+     · Reproducir
+     · Siguiente
+     · No repetir
+     · Agregar a favoritas
+     (foto 060)
+
+[61] Reproduciendo › 3:37 › Todas las veces que me has hecho tan feliz
+     · Tú te entregas totalmente
+     · Me demuestras que eres solo para mí
+     · ¿Cómo te digo?
+     · ¿Cómo te pago todas las noches?
+     · Todas las veces que me has hecho tan feliz
+     · Regresar
+     · Bloquear la pantalla
+     · Karaoke encendido
+     · Vista: cómo acomodar video y letra
+     · Girar pantalla
+     · Más opciones
+     · Esconder controles
+     · -2:43
+     · Aleatorio apagado
+     · Anterior
+     · Reproducir
+     · Siguiente
+     · No repetir
+     · Agregar a favoritas
+     (foto 061)
+
+[62] Reproduciendo › 3:37 › Bloquear la pantalla
+     · Me ilusionaste, me enamoraste y hoy soy solo para ti
+     · Tú te entregas totalmente
+     · Me demuestras que eres solo para mí
+     · ¿Cómo te digo?
+     · ¿Cómo te pago todas las noches?
+     · Todas las veces que me has hecho tan feliz
+     (foto 062)
+
+[63] Reproduciendo › 3:37 › Más opciones
+     · 📺 Mandar a la tele o bocina Nest Hub, Chromecast, Google TV, teles Sa
+     · Letra Sincronizada · Relleno
+     · Karaoke Encendido · voz 0 %
+     · Sonido Plano
+     · Dormir Apagado
+     · Velocidad 1×
+     · Lo que sigue 4 canciones
+     · Agregar a carpeta Está en: 🚗 Para el camino, 🤠 Corridos
+     · Ambiente vivo 👑 Dorado Jubi
+     · Buscar la letra en internet
+     · Sincronizar letra: «Toca al ritmo»
+     · Todos los ajustes
+     (foto 063)
+
+[64] Reproduciendo › Tú te entregas totalmente › Todas las veces que me has hecho tan feliz › Tú te entregas totalmente
+     · Para quedarte siempre, siempre junto a mí
+     · Y te metiste así como no queriendo
+     · Me ilusionaste, me enamoraste y hoy soy solo para ti
+     · Tú te entregas totalmente
+     · Me demuestras que eres solo para mí
+     · ¿Cómo te digo?
+     · ¿Cómo te pago todas las noches?
+     · Todas las veces que me has hecho tan feliz
+     · Regresar
+     · Bloquear la pantalla
+     · Karaoke encendido
+     · Vista: cómo acomodar video y letra
+     · Girar pantalla
+     · Más opciones
+     · Esconder controles
+     · 3:37
+     · Aleatorio apagado
+     · Anterior
+     · Reproducir
+     · Siguiente
+     · No repetir
+     · Agregar a favoritas
+     (foto 064)
+
+[65] Reproduciendo › Tú te entregas totalmente › Todas las veces que me has hecho tan feliz › Me demuestras que eres solo para mí
+     · Y te metiste así como no queriendo
+     · Me ilusionaste, me enamoraste y hoy soy solo para ti
+     · Tú te entregas totalmente
+     · Me demuestras que eres solo para mí
+     · ¿Cómo te digo?
+     · ¿Cómo te pago todas las noches?
+     · Todas las veces que me has hecho tan feliz
+     · Regresar
+     · Bloquear la pantalla
+     · Karaoke encendido
+     · Vista: cómo acomodar video y letra
+     · Girar pantalla
+     · Más opciones
+     · Esconder controles
+     · 3:37
+     · Aleatorio apagado
+     · Anterior
+     · Reproducir
+     · Siguiente
+     · No repetir
+     · Agregar a favoritas
+     (foto 065)
+
+[66] Reproduciendo › Tú te entregas totalmente › Todas las veces que me has hecho tan feliz › ¿Cómo te digo?
+     · Me ilusionaste, me enamoraste y hoy soy solo para ti
+     · Tú te entregas totalmente
+     · Me demuestras que eres solo para mí
+     · ¿Cómo te digo?
+     · ¿Cómo te pago todas las noches?
+     · Todas las veces que me has hecho tan feliz
+     · Regresar
+     · Bloquear la pantalla
+     · Karaoke encendido
+     · Vista: cómo acomodar video y letra
+     · Girar pantalla
+     · Más opciones
+     · Esconder controles
+     · 3:37
+     · Aleatorio apagado
+     · Anterior
+     · Reproducir
+     · Siguiente
+     · No repetir
+     · Agregar a favoritas
+     (foto 066)
+
+[67] Reproduciendo › Tú te entregas totalmente › Todas las veces que me has hecho tan feliz › Todas las veces que me has hecho tan feliz
+     · Tú te entregas totalmente
+     · Me demuestras que eres solo para mí
+     · ¿Cómo te digo?
+     · ¿Cómo te pago todas las noches?
+     · Todas las veces que me has hecho tan feliz
+     · Regresar
+     · Bloquear la pantalla
+     · Karaoke encendido
+     · Vista: cómo acomodar video y letra
+     · Girar pantalla
+     · Más opciones
+     · Esconder controles
+     · 3:37
+     · Aleatorio apagado
+     · Anterior
+     · Reproducir
+     · Siguiente
+     · No repetir
+     · Agregar a favoritas
+     (foto 067)
+
+[68] Reproduciendo › Tú te entregas totalmente › Todas las veces que me has hecho tan feliz › Agregar a favoritas
+     · Tú te entregas totalmente
+     · Me demuestras que eres solo para mí
+     · ¿Cómo te digo?
+     · ¿Cómo te pago todas las noches?
+     · Todas las veces que me has hecho tan feliz
+     · Regresar
+     · Bloquear la pantalla
+     · Karaoke encendido
+     · Vista: cómo acomodar video y letra
+     · Girar pantalla
+     · Más opciones
+     · Esconder controles
+     · 3:37
+     · Aleatorio apagado
+     · Anterior
+     · Reproducir
+     · Siguiente
+     · No repetir
+     · Quitar de favoritas
+     (foto 068)
+
+[69] Reproduciendo › Tú te entregas totalmente › Esconder controles › Y te metiste como el agua entre mis manos
+     · No hay un momento que no esté pensando en ti
+     · Y te metiste como el agua entre mis manos
+     · Para quedarte siempre, siempre junto a mí
+     · Y te metiste así como no queriendo
+     · Me ilusionaste, me enamoraste y hoy soy solo para ti
+     · Tú te entregas totalmente
+     · Mostrar controles
+     (foto 069)
+
+[70] Buscar › Regresar › Buscar canción o un pedazo de la letra › Buscar canción o un pedazo de la letra
+     · Regresar
+     · (sin nombre)
+     (foto 070)
+
+[71] VerCarpeta › Regresar › Buscar canción o un pedazo de la letra › 📥 Por acomodar 1
+     · Regresar
+     · Portada de la carpeta: foto o video
+     · Color de la carpeta
+     · Reproducir
+     · Al azar
+     · Mi Vecinita Plan B Letra Video 3:25
+     · Agregar a favoritas
+     · Más opciones
+     · Te Metiste Ariel Camacho y Los Plebes Del Rancho
+     · Reproducir #2
+     · Siguiente
+     (foto 071)
+
+[72] VerCarpeta › Regresar › Buscar canción o un pedazo de la letra › 🎶 Todas mis canciones 6
+     · Regresar
+     · Portada de la carpeta: foto o video
+     · Color de la carpeta
+     · Reproducir
+     · Al azar
+     · Amor Tumbado Natanael Cano Letra 2:54
+     · Agregar a favoritas
+     · Más opciones
+     · Mi Vecinita Plan B Letra Video 3:25
+     · Agregar a favoritas #2
+     · Más opciones #2
+     · Sonne Rammstein Letra Video 4:32
+     · Agregar a favoritas #3
+     · Más opciones #3
+     · Te Hubieras Ido Antes Julión Álvarez y su Norteño Banda Letra 3:51
+     · Agregar a favoritas #4
+     · Más opciones #4
+     · Te Metiste Ariel Camacho y Los Plebes Del Rancho Letra Video 3:37
+     · Quitar de favoritas
+     · Más opciones #5
+     · Ya Supérame Grupo Firme Letra 3:18
+     · Quitar de favoritas #2
+     · Más opciones #6
+     · Te Metiste Ariel Camacho y Los Plebes Del Rancho
+     · Reproducir #2
+     · Siguiente
+     (foto 072)
+
+[73] VerCarpeta › Regresar › Buscar canción o un pedazo de la letra › 🏋️ Pesas Mucha energía y golpe fuerte
+     · Regresar
+     · Portada de la carpeta: foto o video
+     · Color de la carpeta
+     · Al azar
+     · Agregar canciones
+     · Portada
+     · Te Metiste Ariel Camacho y Los Plebes Del Rancho
+     · Reproducir
+     · Siguiente
+     (foto 073)
+
+[74] VerCarpeta › Regresar › Buscar canción o un pedazo de la letra › 🎺 Banda 2 canciones
+     · Regresar
+     · Portada de la carpeta: foto o video
+     · Color de la carpeta
+     · Reproducir
+     · Al azar
+     · Guardarla como mi carpeta
+     · Agregar canciones
+     · Portada
+     · Ya Supérame Grupo Firme Letra 3:18
+     · Quitar de favoritas
+     · Más opciones
+     · Te Hubieras Ido Antes Julión Álvarez y su Norteño Banda Letra 3:51
+     · Agregar a favoritas
+     · Más opciones #2
+     · Te Metiste Ariel Camacho y Los Plebes Del Rancho
+     · Reproducir #2
+     · Siguiente
+     (foto 074)
+
+[75] VerCarpeta › Regresar › Buscar canción o un pedazo de la letra › 🪕 Sierreño 1 canción
+     · Regresar
+     · Portada de la carpeta: foto o video
+     · Color de la carpeta
+     · Reproducir
+     · Al azar
+     · Guardarla como mi carpeta
+     · Agregar canciones
+     · Portada
+     · Te Metiste Ariel Camacho y Los Plebes Del Rancho Letra Video 3:37
+     · Quitar de favoritas
+     · Más opciones
+     · Te Metiste Ariel Camacho y Los Plebes Del Rancho
+     · Reproducir #2
+     · Siguiente
+     (foto 075)
+
+[76] VerCarpeta › Regresar › Buscar canción o un pedazo de la letra › 🎸 Rock 1 canción
+     · Regresar
+     · Portada de la carpeta: foto o video
+     · Color de la carpeta
+     · Reproducir
+     · Al azar
+     · Guardarla como mi carpeta
+     · Agregar canciones
+     · Portada
+     · Sonne Rammstein Letra Video 4:32
+     · Agregar a favoritas
+     · Más opciones
+     · Te Metiste Ariel Camacho y Los Plebes Del Rancho
+     · Reproducir #2
+     · Siguiente
+     (foto 076)
+
+[77] Resumen › Regresar › Buscar canción o un pedazo de la letra › ✨ Tu Resumen 2 h 23 min de música · tu nº 1: Te Metiste Tus canciones,
+     · Regresar
+     · Semana
+     · Mes
+     · Año
+     · Siempre
+     (foto 077)
+
+[78] Reproduciendo › Regresar › Buscar canción o un pedazo de la letra › Te Metiste Ariel Camacho y Los Plebes Del Rancho
+     · No hay un momento que no esté pensando en ti
+     · Y te metiste como el agua entre mis manos
+     · Para quedarte siempre, siempre junto a mí
+     · Y te metiste así como no queriendo
+     · Me ilusionaste, me enamoraste y hoy soy solo para ti
+     · Regresar
+     · Bloquear la pantalla
+     · Karaoke encendido
+     · Vista: cómo acomodar video y letra
+     · Girar pantalla
+     · Más opciones
+     · Esconder controles
+     · 3:37
+     · Aleatorio apagado
+     · Anterior
+     · Reproducir
+     · Siguiente
+     · No repetir
+     · Quitar de favoritas
+     (foto 078)
+
+[79] Reproduciendo › Vista: cómo acomodar video y letra › Solo video › Close sheet
+     · Regresar
+     · Bloquear la pantalla
+     · Karaoke encendido
+     · Vista: cómo acomodar video y letra
+     · Girar pantalla
+     · Más opciones
+     · Esconder controles
+     · 3:37
+     · Aleatorio apagado
+     · Anterior
+     · Reproducir
+     · Siguiente
+     · No repetir
+     · Quitar de favoritas
+     (foto 079)
+
+[80] Reproduciendo › Vista: cómo acomodar video y letra › Solo video › Ninguno
+     · Close sheet
+     · Solo video
+     · Con subtítulo
+     · Video y letra
+     · Solo letra
+     · Ajustar
+     · 50 %
+     · 75 %
+     · 100 %
+     · Ninguno
+     · Concierto
+     · Onda de choque
+     · Fiesta de confeti
+     · Agua
+     · Aurora
+     · Seda
+     · Halo
+     · Polvo de estrellas
+     · Cristal
+     · Eclipse
+     · Apagada
+     · Suave
+     · Viva
+     · Máxima
+     (foto 080)
+
+[81] Reproduciendo › Vista: cómo acomodar video y letra › Con subtítulo › Ninguno #2
+     · Close sheet
+     · Solo video
+     · Con subtítulo
+     · Video y letra
+     · Solo letra
+     · Ajustar
+     · 50 %
+     · 75 %
+     · 100 %
+     · Ninguno
+     · Sombra
+     · Cápsula
+     · Resplandor
+     · Ninguno #2
+     · Concierto
+     · Onda de choque
+     · Fiesta de confeti
+     · Agua
+     · Aurora
+     · Seda
+     · Halo
+     · Polvo de estrellas
+     · Cristal
+     · Eclipse
+     · Apagada
+     · Suave
+     · Viva
+     · Máxima
+     (foto 081)
+
+[82] Reproduciendo › Vista: cómo acomodar video y letra › Solo letra › Close sheet
+     · No hay un momento que no esté pensando en ti
+     · Y te metiste como el agua entre mis manos
+     · Para quedarte siempre, siempre junto a mí
+     · Y te metiste así como no queriendo
+     · Me ilusionaste, me enamoraste y hoy soy solo para ti
+     · Tú te entregas totalmente
+     · Regresar
+     · Bloquear la pantalla
+     · Karaoke encendido
+     · Vista: cómo acomodar video y letra
+     · Girar pantalla
+     · Más opciones
+     · Esconder controles
+     · 3:37
+     · Aleatorio apagado
+     · Anterior
+     · Reproducir
+     · Siguiente
+     · No repetir
+     · Quitar de favoritas
+     (foto 082)
+
+[83] Reproduciendo › Vista: cómo acomodar video y letra › Solo letra › Ninguno #2
+     · Close sheet
+     · Solo video
+     · Con subtítulo
+     · Video y letra
+     · Solo letra
+     · Ninguno
+     · Sombra
+     · Cápsula
+     · Resplandor
+     · Ninguno #2
+     · Concierto
+     · Onda de choque
+     · Fiesta de confeti
+     · Agua
+     · Aurora
+     · Seda
+     · Halo
+     · Polvo de estrellas
+     · Cristal
+     · Eclipse
+     · Apagada
+     · Suave
+     · Viva
+     · Máxima
+     (foto 083)
+
+[84] Reproduciendo › Más opciones › 📺 Mandar a la tele o bocina Nest Hub, Chromecast, Google TV, teles Sa › Buscar otra vez
+     · Close sheet
+     · Buscar otra vez
+     · Aquí suena | 📱 Este celular Aquí suena ahora
+     · 🔵 Bluetooth: Alexa, bocinas y audífonos Echo Dot y bocinas se conecta
+     · Buscar otra vez #2
+     (foto 084)
+
+[85] Reproduciendo › Más opciones › Letra Sincronizada · Relleno › Empezar a tocar
+     · Listo
+     (foto 085)
+
+Al azar (semilla 2): 350 pasos
+
+
+══════ TEXTOS QUE NO CABEN O SE CORTAN (2) ══════
+CORTADO «…»: Tú pones las reglas: géneros, ritmo y energía
+      en: Inicio › Regresar
+CORTADO «…»: Ariel Camacho y Los Plebes Del Rancho
+      en: Inicio › Regresar
+
+══════ VENTANAS CON CAMPO DE TEXTO (se prueban en el celular virtual): Corregir nombre y artista, Más opciones #2 ══════
+
+══════ FALLAS (0) ══════
