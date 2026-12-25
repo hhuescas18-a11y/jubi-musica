@@ -120,6 +120,10 @@ data class Ajustes(
     val acento: Long = 0xFFDFBE7A,
     val coloresRecientes: List<Long> = emptyList(),
     val coloresEspeciales: Map<String, Long> = emptyMap(),
+    // ── Widget de la pantalla de inicio ──
+    val widgetOpacidad: Float = 1f,           // 0.3 = casi transparente, 1 = sólido
+    val widgetLetra: Boolean = true,          // enseñar la línea de la letra que suena
+    val widgetFondoPortada: Boolean = false,  // la portada de la canción (borrosa) de fondo en vez del ambiente
     // ── Orden de las canciones en cada carpeta ──
     val ordenCarpetas: Map<String, OrdenCanciones> = emptyMap(),   // las que tienen su propio orden
     val ordenTodas: OrdenCanciones = OrdenCanciones.MANUAL,        // el de todas las demás (y las nuevas)
@@ -243,6 +247,9 @@ class Preferencias(context: Context) {
                 .mapNotNull { par -> par.split('=').takeIf { it.size == 2 }?.let { (k, v) -> runCatching { OrdenCanciones.valueOf(v) }.getOrNull()?.let { k to it } } }
                 .toMap(),
             ordenTodas = enumDe("ordenTodas", d.ordenTodas),
+            widgetOpacidad = sp.getFloat("widgetOpacidad", d.widgetOpacidad),
+            widgetLetra = sp.getBoolean("widgetLetra", d.widgetLetra),
+            widgetFondoPortada = sp.getBoolean("widgetFondoPortada", d.widgetFondoPortada),
             ambienteModo = enumDe("ambienteModo", d.ambienteModo),
             ambienteManana = sp.getString("ambienteManana", d.ambienteManana) ?: d.ambienteManana,
             ambienteTarde = sp.getString("ambienteTarde", d.ambienteTarde) ?: d.ambienteTarde,
@@ -339,6 +346,9 @@ class Preferencias(context: Context) {
             .putString("coloresEspeciales", n.coloresEspeciales.entries.joinToString(";") { "${it.key}=${it.value}" })
             .putString("ordenCarpetas", n.ordenCarpetas.entries.joinToString(";") { "${it.key}=${it.value.name}" })
             .putString("ordenTodas", n.ordenTodas.name)
+            .putFloat("widgetOpacidad", n.widgetOpacidad)
+            .putBoolean("widgetLetra", n.widgetLetra)
+            .putBoolean("widgetFondoPortada", n.widgetFondoPortada)
             .putString("ambienteModo", n.ambienteModo.name)
             .putString("horariosExtra", n.horariosExtra.joinToString(";") { "${it.first}:${it.second}" })
             .putString("ambienteManana", n.ambienteManana)

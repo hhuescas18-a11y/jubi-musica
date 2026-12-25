@@ -55,7 +55,8 @@ class WidgetCocoteando : AppWidgetProvider() {
 
     override fun onReceive(ctx: Context, intent: Intent) {
         when (intent.action) {
-            Widgets.TOCAR, Widgets.SIGUIENTE, Widgets.ANTERIOR -> Widgets.mandar(ctx, intent.action!!, goAsync())
+            Widgets.TOCAR, Widgets.SIGUIENTE, Widgets.ANTERIOR, Widgets.ATRAS10, Widgets.ADELANTE10 -> Widgets.mandar(ctx, intent.action!!, goAsync())
+            Widgets.BUSCAR -> Widgets.mandar(ctx, Widgets.BUSCAR, goAsync(), intent.getIntExtra(Widgets.EXTRA_PARTE, 0))
             Widgets.RELOJ -> Widgets.actualizar(ctx)
             else -> super.onReceive(ctx, intent)
         }
@@ -67,6 +68,11 @@ object Widgets {
     const val SIGUIENTE = "com.vidayretiroconh.jubimusica.widget.SIGUIENTE"
     const val ANTERIOR = "com.vidayretiroconh.jubimusica.widget.ANTERIOR"
     const val RELOJ = "com.vidayretiroconh.jubimusica.widget.RELOJ"
+    const val ATRAS10 = "com.vidayretiroconh.jubimusica.widget.ATRAS10"
+    const val ADELANTE10 = "com.vidayretiroconh.jubimusica.widget.ADELANTE10"
+    const val BUSCAR = "com.vidayretiroconh.jubimusica.widget.BUSCAR"
+    const val EXTRA_PARTE = "parte"
+    private val segmentos = intArrayOf(R.id.w_s0, R.id.w_s1, R.id.w_s2, R.id.w_s3, R.id.w_s4, R.id.w_s5, R.id.w_s6, R.id.w_s7, R.id.w_s8, R.id.w_s9)
     const val EXTRA_DESTINO = "widget_destino"
 
     private val alcance = MainScope()
@@ -92,12 +98,18 @@ object Widgets {
     }
 
     /** Los botones del widget mandan la orden por la sesión de música (así arranca bien aunque la app esté cerrada). */
-    fun mandar(ctx: Context, accion: String, pendiente: android.content.BroadcastReceiver.PendingResult) {
+    fun mandar(ctx: Context, accion: String, pendiente: android.content.BroadcastReceiver.PendingResult, parte: Int = 0) {
         val app = ctx.applicationContext
         val tv = com.vidayretiroconh.jubimusica.playback.Transmision
         if (tv.activa) {
             // suena en la tele: los botones del widget le mandan la orden a la tele
-            when (accion) { TOCAR -> tv.playPausa(); SIGUIENTE -> tv.siguiente(); ANTERIOR -> tv.anterior() }
+            val dur = tv.estado.value.duracionMs
+            when (accion) {
+                TOCAR -> tv.playPausa(); SIGUIENTE -> tv.siguiente(); ANTERIOR -> tv.anterior()
+                ATRAS10 -> tv.irA((tv.posicionAhora() - 10_000).coerceAtLeast(0))
+                ADELANTE10 -> tv.irA(if (dur > 0) (tv.posicionAhora() + 10_000).coerceAtMost(dur - 1000) else tv.posicionAhora() + 10_000)
+                BUSCAR -> if (dur > 0) tv.irA(dur * parte.coerceIn(0, 9) / 10)
+            }
             actualizar(app); pendiente.finish(); return
         }
         val p = Reproductor.siExiste()
@@ -115,6 +127,9 @@ object Widgets {
                     TOCAR -> if (c.isPlaying) c.pause() else { if (c.playbackState == Player.STATE_IDLE) c.prepare(); c.play() }
                     SIGUIENTE -> c.seekToNextMediaItem()
                     ANTERIOR -> if (c.currentPosition > 3000) c.seekTo(0) else c.seekToPreviousMediaItem()
+                    ATRAS10 -> c.seekTo((c.currentPosition - 10_000).coerceAtLeast(0))
+                    ADELANTE10 -> { val d = c.duration; c.seekTo(if (d > 0) (c.currentPosition + 10_000).coerceAtMost(d - 1000) else c.currentPosition + 10_000) }
+                    BUSCAR -> { val d = c.duration; if (d > 0) c.seekTo(d * parte.coerceIn(0, 9) / 10) }
                 }
                 c.release()
             }
@@ -123,12 +138,15 @@ object Widgets {
         }, MoreExecutors.directExecutor())
     }
 
-    private fun abrir(ctx: Context, codigo: Int, destino: String): PendingIntent =
+    internal fun abrir(ctx: Context, codigo: Int, destino: String): PendingIntent =
         PendingIntent.getActivity(
             ctx, 100 + codigo,
             Intent(ctx, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP).putExtra(EXTRA_DESTINO, destino),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
+
+    private fun buscar(ctx: Context, parte: Int): PendingIntent =
+        PendingIntent.getBroadcast(ctx, 40 + parte, Intent(ctx, WidgetCocoteando::class.java).setAction(BUSCAR).putExtra(EXTRA_PARTE, parte), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
 
     private fun orden(ctx: Context, accion: String, codigo: Int): PendingIntent =
         PendingIntent.getBroadcast(ctx, codigo, Intent(ctx, WidgetCocoteando::class.java).setAction(accion), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
@@ -144,6 +162,7 @@ object Widgets {
         val mgr = AppWidgetManager.getInstance(app)
         val datos = runCatching { leerDatos(app) }.getOrNull() ?: return
         for (id in todos) runCatching { mgr.updateAppWidget(id, vistas(app, mgr, id, datos)) }
+        WidgetsCarpetas.actualizar(app)
     }
 
     /** Solo la letra y la barra (cada segundo mientras suena y la pantalla está prendida). */
@@ -163,7 +182,7 @@ object Widgets {
             if (lay == R.layout.widget_chico) return@runCatching
             val v = RemoteViews(app.packageName, lay)
             v.setProgressBar(R.id.w_progreso, 1000, d.progreso, false)
-            if (cambioLinea) {
+            if (cambioLinea && d.conLetra) {
                 v.setTextViewText(R.id.w_letra, d.textoLinea)
                 if (lay == R.layout.widget_grande) v.setTextViewText(R.id.w_letra2, d.textoSiguiente)
             }
@@ -176,6 +195,7 @@ object Widgets {
         val titulo: String, val artista: String, val sonando: Boolean, val hay: Boolean,
         val textoLinea: String, val textoSiguiente: String, val linea: Int, val progreso: Int, val hora: String,
         val paleta: Paleta, val carpetas: List<Triple<String, String, Long>>,
+        val opacidad: Float = 1f, val conLetra: Boolean = true, val fondoPortada: Boolean = false,
     )
 
     private fun leerDatos(app: Context): Datos {
@@ -224,6 +244,7 @@ object Widgets {
             sonando = if (enTele) tv.estado.value.sonando else p?.isPlaying == true, hay = item != null || rec != null,
             textoLinea = txt, textoSiguiente = sig, linea = linea, progreso = prog, hora = hora,
             paleta = paleta, carpetas = carpetas,
+            opacidad = (ajustes?.widgetOpacidad ?: 1f).coerceIn(.2f, 1f), conLetra = ajustes?.widgetLetra ?: true, fondoPortada = ajustes?.widgetFondoPortada ?: false,
         )
     }
 
@@ -262,7 +283,9 @@ object Widgets {
         val v = RemoteViews(app.packageName, lay)
         val dens = app.resources.displayMetrics.density
         val escala = min(1f, 360f / (max(wDp, hDp) * dens))   // imágenes chicas: el widget tiene límite de memoria
-        v.setImageViewBitmap(R.id.w_fondo, fondo(d.paleta, (wDp * dens * escala).toInt().coerceAtLeast(60), (hDp * dens * escala).toInt().coerceAtLeast(60), 22 * dens * escala))
+        val fw = (wDp * dens * escala).toInt().coerceAtLeast(60); val fh = (hDp * dens * escala).toInt().coerceAtLeast(60)
+        v.setImageViewBitmap(R.id.w_fondo, fondo(d.paleta, fw, fh, 22 * dens * escala, if (d.fondoPortada) portada else null))
+        v.setInt(R.id.w_fondo, "setImageAlpha", (d.opacidad * 255).toInt().coerceIn(40, 255))
         v.setImageViewBitmap(R.id.w_portada, redonda(app, portada, d.paleta, 200))
         v.setTextViewText(R.id.w_titulo, d.titulo)
         v.setTextViewText(R.id.w_marca, "🥥 Cocoteando ATM · ${d.paleta.emoji} ${d.paleta.nombre}")
@@ -276,13 +299,19 @@ object Widgets {
         if (lay != R.layout.widget_chico) {
             v.setTextViewText(R.id.w_artista, d.artista)
             v.setTextViewText(R.id.w_letra, d.textoLinea)
+            v.setViewVisibility(R.id.w_letra, if (d.conLetra) android.view.View.VISIBLE else android.view.View.INVISIBLE)
             v.setProgressBar(R.id.w_progreso, 1000, d.progreso, false)
+            // la barra se toca para brincar: 10 pedacitos (0 %, 10 %, … 90 %)
+            segmentos.forEachIndexed { i, s -> v.setOnClickPendingIntent(s, buscar(app, i)) }
+            v.setOnClickPendingIntent(R.id.w_atras10, orden(app, ATRAS10, 4))
+            v.setOnClickPendingIntent(R.id.w_adelante10, orden(app, ADELANTE10, 5))
             v.setOnClickPendingIntent(R.id.w_siguiente, orden(app, SIGUIENTE, 2))
             v.setOnClickPendingIntent(R.id.w_anterior, orden(app, ANTERIOR, 3))
             v.setOnClickPendingIntent(R.id.w_karaoke, abrir(app, 1, "karaoke"))
         }
         if (lay == R.layout.widget_grande) {
             v.setTextViewText(R.id.w_letra2, d.textoSiguiente)
+            v.setViewVisibility(R.id.w_letra2, if (d.conLetra) android.view.View.VISIBLE else android.view.View.GONE)
             v.setTextViewText(R.id.w_hora, d.hora)
             val celdas = listOf(R.id.w_c1, R.id.w_c2, R.id.w_c3)
             celdas.forEachIndexed { i, celda ->
@@ -305,13 +334,23 @@ object Widgets {
     }
 
     /** Fondo: el cielo del ambiente de la hora, un velo oscuro abajo para leer y el contorno de neón. */
-    private fun fondo(p: Paleta, w: Int, h: Int, radio: Float): Bitmap {
+    internal fun fondo(p: Paleta, w: Int, h: Int, radio: Float, foto: Bitmap? = null): Bitmap {
         val b = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
         val cv = Canvas(b)
         val r = RectF(0f, 0f, w.toFloat(), h.toFloat())
         val pinta = Paint(Paint.ANTI_ALIAS_FLAG)
-        pinta.shader = LinearGradient(0f, 0f, w * .35f, h.toFloat(), intArrayOf(p.cielo[0].toInt(), p.cielo[1].toInt(), p.cielo[2].toInt()), null, Shader.TileMode.CLAMP)
-        cv.drawRoundRect(r, radio, radio, pinta)
+        if (foto != null) {
+            // la portada borrosa (se encoge mucho y se vuelve a estirar) recortada con esquinas redondas
+            val chica = Bitmap.createScaledBitmap(foto, 12, (12f * h / w).toInt().coerceAtLeast(6), true)
+            val grande = Bitmap.createScaledBitmap(chica, w, h, true)
+            pinta.shader = BitmapShader(grande, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP)
+            cv.drawRoundRect(r, radio, radio, pinta)
+            pinta.shader = null; pinta.color = 0x59000000
+            cv.drawRoundRect(r, radio, radio, pinta)
+        } else {
+            pinta.shader = LinearGradient(0f, 0f, w * .35f, h.toFloat(), intArrayOf(p.cielo[0].toInt(), p.cielo[1].toInt(), p.cielo[2].toInt()), null, Shader.TileMode.CLAMP)
+            cv.drawRoundRect(r, radio, radio, pinta)
+        }
         pinta.shader = LinearGradient(0f, h * .35f, 0f, h.toFloat(), intArrayOf(0x00000000, 0x8C0C0B0A.toInt()), null, Shader.TileMode.CLAMP)
         cv.drawRoundRect(r, radio, radio, pinta)
         // neón
@@ -329,7 +368,7 @@ object Widgets {
         return b
     }
 
-    private fun circulo(c: Long, tam: Int): Bitmap {
+    internal fun circulo(c: Long, tam: Int): Bitmap {
         val b = Bitmap.createBitmap(tam, tam, Bitmap.Config.ARGB_8888)
         val p = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = c.toInt() }
         Canvas(b).drawCircle(tam / 2f, tam / 2f, tam / 2f - 1, p)
@@ -363,7 +402,7 @@ object Widgets {
 
     private var jubi: Bitmap? = null
 
-    private fun cargarPortada(ctx: Context, uri: Uri): Bitmap? = runCatching {
+    internal fun cargarPortada(ctx: Context, uri: Uri): Bitmap? = runCatching {
         val op = BitmapFactory.Options().apply { inJustDecodeBounds = true }
         ctx.contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, op) }
         var s = 1

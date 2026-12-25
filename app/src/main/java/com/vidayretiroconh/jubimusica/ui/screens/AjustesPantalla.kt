@@ -159,6 +159,27 @@ fun PantallaAjustes(vm: AppViewModel) {
             if (a.escenaHorizontal == Escena.SOLO_VIDEO || a.escenaHorizontal == Escena.SUBTITULO) { Spacer(Modifier.height(10.dp)); OpcionesTamanoVideo(a, true, vm) }
         }
 
+        // ───────── Widgets ─────────
+        Seccion("Widgets", "Los de tu pantalla de inicio: «Cocoteando ATM» (música) y «Tus carpetas». Mantén el dedo en la pantalla de inicio → Widgets para agregarlos.") {
+            val ctxW = androidx.compose.ui.platform.LocalContext.current
+            fun refrescar() = com.vidayretiroconh.jubimusica.widget.Widgets.actualizar(ctxW)
+            Titulo("Qué tan sólido se ve el fondo")
+            Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                listOf(1f to "Sólido", .8f to "80 %", .6f to "60 %", .4f to "40 %", .25f to "Casi nada").forEach { (o, t) ->
+                    ChipElegir(t, kotlin.math.abs(a.widgetOpacidad - o) < .03f, Modifier.weight(if (o == 1f || o == .25f) 1.4f else 1f)) {
+                        vibrar(Toque.LIGERO); vm.cambiarAjustes { it.copy(widgetOpacidad = o) }; refrescar()
+                    }
+                }
+            }
+            Spacer(Modifier.height(10.dp))
+            FilaInterruptor("Letra en el widget", "La línea que se está cantando, en vivo (solo con la pantalla prendida: no gasta batería con la pantalla apagada).", a.widgetLetra) { v ->
+                vibrar(Toque.LIGERO); vm.cambiarAjustes { it.copy(widgetLetra = v) }; refrescar()
+            }
+            FilaInterruptor("Portada de fondo", "La portada de la canción, borrosa, de fondo del widget en vez de los colores del ambiente.", a.widgetFondoPortada) { v ->
+                vibrar(Toque.LIGERO); vm.cambiarAjustes { it.copy(widgetFondoPortada = v) }; refrescar()
+            }
+        }
+
         // ───────── Reproductor ─────────
         Seccion("Reproductor", "Controles, gestos y toques") {
             FilaInterruptor("Pantalla completa", "Esconde la barra de la hora y los botones de Android mientras escuchas.", a.pantallaCompleta) { v ->

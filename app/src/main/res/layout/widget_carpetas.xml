@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/w_raiz" android:layout_width="match_parent" android:layout_height="match_parent">
+    <ImageView android:id="@+id/w_fondo" android:layout_width="match_parent" android:layout_height="match_parent"
+        android:scaleType="fitXY" android:importantForAccessibility="no" />
+    <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent"
+        android:orientation="vertical" android:padding="12dp">
+        <TextView android:id="@+id/w_marca" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:textColor="#E6FFFFFF" android:textSize="12sp" android:textStyle="bold" android:maxLines="1" android:ellipsize="end"
+            android:layout_marginBottom="8dp" android:text="Tus carpetas · Cocoteando ATM" />
+        <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="horizontal">
+            <FrameLayout android:id="@+id/wc_0" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent">
+                <ImageView android:id="@+id/wc_0_img" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="centerCrop" android:importantForAccessibility="no" />
+                <TextView android:id="@+id/wc_0_txt" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_gravity="bottom"
+                    android:padding="8dp" android:textColor="#FFFFFFFF" android:textSize="13sp" android:textStyle="bold" android:maxLines="2" android:ellipsize="end"
+                    android:shadowColor="#CC000000" android:shadowRadius="6" android:shadowDy="2" />
+            </FrameLayout>
+            <FrameLayout android:id="@+id/wc_1" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent" android:layout_marginStart="8dp">
+                <ImageView android:id="@+id/wc_1_img" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="centerCrop" android:importantForAccessibility="no" />
+                <TextView android:id="@+id/wc_1_txt" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_gravity="bottom"
+                    android:padding="8dp" android:textColor="#FFFFFFFF" android:textSize="13sp" android:textStyle="bold" android:maxLines="2" android:ellipsize="end"
+                    android:shadowColor="#CC000000" android:shadowRadius="6" android:shadowDy="2" />
+            </FrameLayout>
+        </LinearLayout>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="horizontal" android:layout_marginTop="8dp">
+            <FrameLayout android:id="@+id/wc_2" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent">
+                <ImageView android:id="@+id/wc_2_img" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="centerCrop" android:importantForAccessibility="no" />
+                <TextView android:id="@+id/wc_2_txt" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_gravity="bottom"
+                    android:padding="8dp" android:textColor="#FFFFFFFF" android:textSize="13sp" android:textStyle="bold" android:maxLines="2" android:ellipsize="end"
+                    android:shadowColor="#CC000000" android:shadowRadius="6" android:shadowDy="2" />
+            </FrameLayout>
+            <FrameLayout android:id="@+id/wc_3" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent" android:layout_marginStart="8dp">
+                <ImageView android:id="@+id/wc_3_img" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="centerCrop" android:importantForAccessibility="no" />
+                <TextView android:id="@+id/wc_3_txt" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_gravity="bottom"
+                    android:padding="8dp" android:textColor="#FFFFFFFF" android:textSize="13sp" android:textStyle="bold" android:maxLines="2" android:ellipsize="end"
+                    android:shadowColor="#CC000000" android:shadowRadius="6" android:shadowDy="2" />
+            </FrameLayout>
+        </LinearLayout>
+    </LinearLayout>
+</FrameLayout>

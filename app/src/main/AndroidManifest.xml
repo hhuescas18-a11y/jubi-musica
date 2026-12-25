@@ -113,6 +113,19 @@
                 android:resource="@xml/widget_info" />
         </receiver>
 
+        <!-- Widget de tus carpetas (las que más escuchas, con su portada) -->
+        <receiver
+            android:name=".widget.WidgetCarpetas"
+            android:exported="false"
+            android:label="Tus carpetas">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_carpetas_info" />
+        </receiver>
+
         <!-- Mantiene viva la conexión mientras la música suena en la tele (con su notificación) -->
         <service
             android:name=".playback.ServicioTele"
