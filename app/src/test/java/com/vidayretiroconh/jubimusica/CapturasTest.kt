@@ -435,10 +435,11 @@ class CapturasTest {
             com.vidayretiroconh.jubimusica.playback.Transmision.Paso("Wi-Fi", true, "Tu celular está en la red 192.168.1.71 (/24)"),
             com.vidayretiroconh.jubimusica.playback.Transmision.Paso("Búsqueda en el Wi-Fi", true, "Contestaron 6 aparato(s) de tu red. 1 es Roku."),
             com.vidayretiroconh.jubimusica.playback.Transmision.Paso("Puerta de las Roku (8060)", true, "Abierta en: 192.168.1.80"),
-            com.vidayretiroconh.jubimusica.playback.Transmision.Paso("40\" HKPRO Roku TV", true, "HKPRO 40\" Roku TV · sistema 14.5.4 · control por apps: limited"),
+            com.vidayretiroconh.jubimusica.playback.Transmision.Paso("40\" HKPRO Roku TV", true, "HKPRO 40\" Roku TV · sistema 14.5.4 · control por apps: enabled"),
+            com.vidayretiroconh.jubimusica.playback.Transmision.Paso("Media Assistant", false, "Falta el canal GRATIS «Media Assistant» (Roku cerró su reproductor viejo a otras apps en 2022). Toca «Instalar Media Assistant»: se abre la tienda en la tele y le das «Agregar canal»."),
             com.vidayretiroconh.jubimusica.playback.Transmision.Paso("Ver dónde va la canción", false, "La tele no deja preguntar dónde va la canción (modo limitado). La música sí suena; para controlarla al 100 % pon «Control por aplicaciones móviles» en Activado."),
-        ), false, "", listOf(com.vidayretiroconh.jubimusica.playback.Roku.Revision("http://192.168.1.80:8060", 200, "40\" HKPRO Roku TV", "HKPRO", "14.5.4", "limited", true, 403)),
-            "Tu Roku se ve bien. Toca «Probar sonido en la tele» para confirmar que suena.")
+        ), false, "", listOf(com.vidayretiroconh.jubimusica.playback.Roku.Revision("http://192.168.1.80:8060", 200, "40\" HKPRO Roku TV", "HKPRO", "14.5.4", "limited", false, 403)),
+            "Encontré tu Roku, ya acepta a la app, pero le falta el canal gratis «Media Assistant». Toca «Instalar Media Assistant», agrégalo con el control y luego «Probar sonido en la tele».")
         foto("t05_revisar_mi_tele") { com.vidayretiroconh.jubimusica.ui.screens.ContenidoRevisarTele(d, Modifier, {}, {}, {}, {}, {}) }
     }
     @Test @Config(qualifiers = LARGO) fun t02_mandar_buscando() {

@@ -671,7 +671,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     fun diagnosticarTele() = Transmision.diagnosticar(getApplication<Application>())
     fun diagnosticoVisto() = Transmision.diagnosticoVisto()
     fun probarSonidoRoku(base: String) = Transmision.probarSonidoRoku(base)
-    fun instalarPlayOnRoku(base: String) = Transmision.instalarPlayOnRoku(base)
+    fun instalarAsistenteRoku(base: String) = Transmision.instalarAsistente(base)
 
     fun volumenTele(paso: Float) = Transmision.subirVolumen(paso)
     fun ponerVolumenTele(v: Float) = Transmision.ponerVolumen(v)

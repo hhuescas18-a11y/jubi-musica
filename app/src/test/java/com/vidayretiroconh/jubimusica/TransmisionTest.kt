@@ -187,6 +187,7 @@ class TransmisionTest {
                     rutas += primera.substringBefore(' ') + " " + ruta
                     val cuerpo = when {
                         ruta == "/query/device-info" -> "<device-info><device-id>X1</device-id><vendor-name>HKPRO</vendor-name><friendly-model-name>40\" Roku TV</friendly-model-name><user-device-name>40\" HKPRO Roku TV</user-device-name><is-tv>true</is-tv></device-info>"
+                        ruta == "/query/apps" -> "<apps><app id=\"12\" type=\"appl\" version=\"5.2\">Netflix</app><app id=\"782875\" type=\"appl\" version=\"1.3\">Media Assistant</app></apps>"
                         ruta == "/query/media-player" -> "<player error=\"false\" state=\"play\"><plugin id=\"15985\" name=\"Play on Roku\"/><position>12345 ms</position><duration>200000 ms</duration></player>"
                         else -> ""
                     }.toByteArray()
@@ -199,17 +200,20 @@ class TransmisionTest {
         assertNotNull(t); t!!
         assertEquals("40\" HKPRO Roku TV", t.nombre); assertEquals("HKPRO 40\" Roku TV", t.modelo)
         assertTrue(Roku.tocar(t, "http://192.168.1.5:4000/m/abc/Hecha Pa' Mí.m4a", "audio/mp4", "Hecha Pa' Mí", "Grupo Frontera", "http://192.168.1.5:4000/m/d/p.jpg"))
-        val orden = rutas.last { it.startsWith("POST /input/15985") }
+        // la música va por «Media Assistant» (782875), no por el viejo «Play on Roku»
+        val orden = rutas.last { it.startsWith("POST /launch/782875") }
         assertTrue(orden, orden.contains("t=a") && orden.contains("songFormat=aac") && orden.contains("songName=Hecha+Pa%27+M%C3%AD"))
         assertTrue(orden.contains("u=http%3A%2F%2F192.168.1.5%3A4000%2Fm%2Fabc%2FHecha+Pa%27+M%C3%AD.m4a"))
-        assertTrue(orden.contains("albumArtUrl="))
+        assertTrue(orden.contains("albumArt="))
+        assertTrue(rutas.none { it.startsWith("POST /input/15985") })
+        assertTrue(Roku.esViejo("11.0.0") && Roku.esViejo("9.4.0") && !Roku.esViejo("11.5.0") && !Roku.esViejo("14.5.4"))
         val e = Roku.estado(t)
         assertEquals(Roku.Estado("play", 12345, 200000), e)
         assertTrue(Roku.playPausa(t)); assertTrue(Roku.volumen(t, true))
         assertTrue(rutas.contains("POST /keypress/Play") && rutas.contains("POST /keypress/VolumeUp"))
         assertEquals("mp4", Roku.formato("video/mp4")); assertEquals("mp3", Roku.formato("audio/mpeg")); assertEquals("wav", Roku.formato("audio/wav"))
         srv.close()
-        anota("Tele Roku de prueba: nombre «40\" HKPRO Roku TV» ✔, abrir canción en «Play on Roku» con acentos ✔, estado play 0:12 de 3:20 ✔, pausa y volumen ✔")
+        anota("Tele Roku de prueba: nombre «40\" HKPRO Roku TV» ✔, abrir canción en «Media Assistant» con acentos y portada ✔, estado play 0:12 de 3:20 ✔, pausa y volumen ✔")
     }
 
     @Test fun roku_en_modo_limitado_se_explica() {
@@ -237,14 +241,16 @@ class TransmisionTest {
         val base = "http://127.0.0.1:${srv.localPort}"
         val r = Roku.revisar(base)
         assertEquals(200, r.codigoInfo); assertEquals("Sala", r.nombre); assertEquals("limited", r.modoControl)
-        assertEquals(false, r.tienePlayOnRoku); assertEquals(403, r.codigoReproductor); assertEquals("14.5.4", r.version)
+        assertEquals(false, r.tieneAsistente); assertEquals(403, r.codigoReproductor); assertEquals("14.5.4", r.version)
         val t = Roku.Tele("X1", "Sala", "Roku", base)
         assertEquals(403, Roku.teclaCodigo(t, "Play"))
         assertEquals(403 to null, Roku.consultar(t))
-        assertEquals(200, Roku.instalarPlayOnRoku(t))
+        assertEquals(200, Roku.instalarAsistente(t))
+        // sin «Media Assistant» (y sistema nuevo): se avisa que falta el canal, en vez de fallar callado
+        assertEquals(Roku.FALTA_ASISTENTE, Roku.tocarCodigo(t, "http://192.168.1.5:4000/m/a.mp3", "audio/mpeg", "A", "B", null))
         srv.close()
         assertEquals(-1, Roku.teclaCodigo(t, "Play"))       // apagada: no contesta
-        anota("Roku en modo limitado: se detecta el bloqueo (403), la falta de Play on Roku y el sistema 14.5.4; si no contesta, se distingue (−1) ✔")
+        anota("Roku en modo limitado: se detecta el bloqueo (403), la falta de Media Assistant (y se abre su tienda) y el sistema 14.5.4; si no contesta, se distingue (−1) ✔")
     }
 
     @Test fun temporizador_baja_el_volumen_de_la_tele() {

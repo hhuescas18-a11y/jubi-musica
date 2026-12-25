@@ -513,7 +513,12 @@ object Transmision {
 
     private var roku: Roku.Tele? = null
 
+    private var tiendaAbierta = false
+    /** La última canción no entró a la tele (p. ej. faltaba el canal): ▶ la vuelve a mandar. */
+    private var rokuPendiente = false
+
     private fun conectarRoku(a: Aparato) {
+        tiendaAbierta = false
         val t = rokus[a.id.removePrefix("r:")] ?: run { _estado.value = Estado(); _aviso.value = "No encontré esa tele Roku. Vuelve a buscar."; return }
         roku = t
         tocarRoku(0)
@@ -581,11 +586,14 @@ object Transmision {
                     Roku.tocarCodigo(t, url, mimeDe(p), p.cancion.titulo, p.cancion.artista, portadaDe(p.cancion))
                 }.getOrDefault(-1)
             }
+            rokuPendiente = cod !in 200..299
             if (cod in 200..299) {
                 // la tele aceptó: se cuenta desde ya (si luego dice dónde va, se corrige con eso)
                 _estado.value = _estado.value.copy(conectando = false, sonando = true, posicionMs = 0, medidoEn = SystemClock.elapsedRealtime())
             } else {
                 _estado.value = _estado.value.copy(conectando = false, sonando = false)
+                // si le falta el canal, se le abre la tienda en la tele de una vez (solo una vez por conexión)
+                if (cod == Roku.FALTA_ASISTENTE && !tiendaAbierta) { tiendaAbierta = true; withContext(Dispatchers.IO) { Roku.instalarAsistente(t) } }
                 _aviso.value = mensajeRoku(cod, p.cancion.titulo)
             }
         }
@@ -594,7 +602,7 @@ object Transmision {
     /** Qué decirle a Horacio según lo que contestó la Roku. */
     private fun mensajeRoku(cod: Int, titulo: String): String = when (cod) {
         403 -> "La tele Roku está bloqueando a las apps. En la tele: Configuración → Sistema → Configuración avanzada del sistema → Control por aplicaciones móviles → Activado (o «Acceso a la red: Predeterminado»). Luego vuelve a tocar la tele aquí."
-        404 -> "A tu tele le falta «Play on Roku» (el canal que recibe la música). Abre «Revisar mi tele» y toca «Instalar Play on Roku»."
+        Roku.FALTA_ASISTENTE, 404 -> "Tu Roku necesita el canal GRATIS «Media Assistant» para recibir música de otras apps (Roku cerró su reproductor viejo en 2022). Mira la tele: te abrí la tienda en ese canal; dale «Agregar canal» con el control y vuelve a tocar la tele aquí."
         -1 -> "La tele no contestó. Revisa que esté prendida (no en reposo) y en el mismo Wi-Fi, y vuelve a intentar."
         -2 -> "No pude preparar «$titulo» para mandarla."
         else -> "La tele Roku no aceptó «$titulo» (respondió $cod). Abre «Revisar mi tele» para ver qué pasa."
@@ -657,7 +665,11 @@ object Transmision {
                     r.codigoInfo == 403 -> pasos += Paso(nom, false, "La tele CONTESTA pero BLOQUEA a las apps (403). En la tele: Configuración → Sistema → Configuración avanzada del sistema → Control por aplicaciones móviles → Activado.")
                     else -> pasos += Paso(nom, false, "La tele no contestó bien (${r.codigoInfo}).")
                 }
-                if (r.tienePlayOnRoku == false) pasos += Paso("Play on Roku", false, "A esta tele le falta «Play on Roku», el canal que recibe la música. Toca «Instalar Play on Roku».")
+                when (r.tieneAsistente) {
+                    true -> pasos += Paso("Media Assistant", true, "La tele tiene el canal que recibe la música.")
+                    false -> pasos += Paso("Media Assistant", false, "Falta el canal GRATIS «Media Assistant» (Roku cerró su reproductor viejo a otras apps en 2022). Toca «Instalar Media Assistant»: se abre la tienda en la tele y le das «Agregar canal».")
+                    null -> pasos += Paso("Media Assistant", null, "No pude ver la lista de canales de la tele. Si no suena, instala «Media Assistant».")
+                }
                 if (r.codigoReproductor == 403 && r.codigoInfo == 200) pasos += Paso("Ver dónde va la canción", false, "La tele no deja preguntar dónde va la canción (modo limitado). La música sí suena; para controlarla al 100 % pon «Control por aplicaciones móviles» en Activado.")
             }
             val conclusion = when {
@@ -665,7 +677,7 @@ object Transmision {
                 bases.isEmpty() && todos.isEmpty() -> "Tu celular no ve a NINGÚN aparato: casi seguro el módem separa los aparatos (red de invitados o aislamiento). Conecta el celular a la red principal, no a la de invitados."
                 bases.isEmpty() -> "Tu celular ve otros aparatos, pero ninguna Roku. Prende la tele con el control (que no esté en reposo) y revisa que esté en este mismo Wi-Fi: en la tele, Configuración → Red → Acerca de."
                 revisiones.any { it.codigoInfo == 403 } -> "Encontré tu Roku pero bloquea a las apps. Cambia «Control por aplicaciones móviles» a Activado y toca «Probar sonido en la tele»."
-                revisiones.any { it.tienePlayOnRoku == false } -> "Encontré tu Roku pero le falta «Play on Roku». Toca «Instalar Play on Roku»."
+                revisiones.any { it.tieneAsistente == false } -> "Encontré tu Roku, ya acepta a la app, pero le falta el canal gratis «Media Assistant». Toca «Instalar Media Assistant», agrégalo con el control y luego «Probar sonido en la tele»."
                 else -> "Tu Roku se ve bien. Toca «Probar sonido en la tele» para confirmar que suena."
             }
             // las Roku que se encontraron quedan en la lista para escogerlas
@@ -689,11 +701,11 @@ object Transmision {
         }
     }
 
-    fun instalarPlayOnRoku(base: String) {
+    fun instalarAsistente(base: String) {
         alcance.launch(Dispatchers.IO) {
             val t = rokus[base] ?: Roku.Tele(base, "Tele Roku", "Roku", base)
-            val cod = Roku.instalarPlayOnRoku(t)
-            _aviso.value = if (cod in 200..299) "Mira la tele: se abrió la tienda en «Play on Roku». Dale «Agregar canal» con el control y vuelve a probar."
+            val cod = Roku.instalarAsistente(t)
+            _aviso.value = if (cod in 200..299) "Mira la tele: se abrió la tienda en «Media Assistant». Dale «Agregar canal» con el control y luego toca «Probar sonido en la tele»."
             else mensajeRoku(cod, "la instalación")
         }
     }
@@ -739,6 +751,7 @@ object Transmision {
                 alcance.launch(Dispatchers.IO) { runCatching { if (e.sonando) Dlna.pausa(t) else Dlna.play(t) } }
             }
             Tipo.ROKU -> roku?.let { t ->
+                if (rokuPendiente) { tocarRoku(indice); return }
                 _estado.value = e.copy(sonando = !e.sonando, posicionMs = posicionAhora(), medidoEn = SystemClock.elapsedRealtime())
                 ordenPropiaHasta = SystemClock.elapsedRealtime() + 2500
                 alcance.launch(Dispatchers.IO) {

@@ -99,7 +99,7 @@ private fun HojaRevisarTele(vm: AppViewModel, ctx: android.content.Context, alCe
             d, Modifier.navigationBarsPadding().verticalScroll(rememberScrollState()),
             alOtraVez = { vm.diagnosticarTele() },
             alProbar = { vm.probarSonidoRoku(it) },
-            alInstalar = { vm.instalarPlayOnRoku(it) },
+            alInstalar = { vm.instalarAsistenteRoku(it) },
             alSmartView = { abrirSmartView(ctx) },
             alCopiar = {
                 val texto = d.pasos.joinToString("\n") { (if (it.bien == true) "✓ " else if (it.bien == false) "✗ " else "• ") + it.titulo + ": " + it.detalle } + "\n→ " + d.conclusion
@@ -146,7 +146,7 @@ fun ContenidoRevisarTele(
             d.rokus.filter { it.codigoInfo != -1 }.forEach { r ->
                 Text(r.nombre ?: r.base.removePrefix("http://"), fontSize = 15.sp, fontWeight = FontWeight.Bold, color = Jc.Oro, modifier = Modifier.padding(top = 12.dp))
                 com.vidayretiroconh.jubimusica.ui.components.BotonOro("🔔 Probar sonido en la tele", null, Modifier.fillMaxWidth().padding(top = 6.dp)) { alProbar(r.base) }
-                if (r.tienePlayOnRoku != true) BotonBorde("Instalar Play on Roku", null, Modifier.fillMaxWidth().padding(top = 8.dp)) { alInstalar(r.base) }
+                if (r.tieneAsistente != true) BotonBorde("Instalar Media Assistant (gratis)", null, Modifier.fillMaxWidth().padding(top = 8.dp)) { alInstalar(r.base) }
             }
             Spacer(Modifier.height(12.dp))
             BotonBorde("📱 Plan B: duplicar pantalla (Smart View)", null, Modifier.fillMaxWidth()) { alSmartView() }

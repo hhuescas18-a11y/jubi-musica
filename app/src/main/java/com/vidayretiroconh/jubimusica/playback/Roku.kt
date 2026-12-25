@@ -4,15 +4,22 @@ import java.net.URLEncoder
 
 /**
  * Teles Roku (Hisense, TCL, HKPRO, Sharp con Roku…). No usan el sistema de Google ni DLNA:
- * tienen su propio control por Wi-Fi (ECP, puerto 8060). La música se abre en el reproductor
- * «Play on Roku» que traen todas. Solo se habla con aparatos de tu casa.
+ * tienen su propio control por Wi-Fi (ECP, puerto 8060). Desde 2022 Roku cerró su reproductor
+ * «Play on Roku» a las apps de otras empresas, así que la música se abre en «Media Assistant»:
+ * un canal GRATIS de la tienda de Roku (de código abierto) que recibe canciones por dirección.
+ * Las teles viejas que todavía traen «Play on Roku» siguen funcionando con él.
+ * Solo se habla con aparatos de tu casa.
  */
 object Roku {
 
     data class Tele(val id: String, val nombre: String, val modelo: String, val base: String)
 
-    /** Canal «Play on Roku» que viene en todas las Roku. */
+    /** Canal «Play on Roku» (solo teles viejas, antes del sistema 11.5). */
     private const val CANAL = "15985"
+    /** Canal «Media Assistant» de la tienda de Roku: el que recibe la música hoy. */
+    const val ASISTENTE = "782875"
+    /** Código especial: a la tele le falta «Media Assistant». */
+    const val FALTA_ASISTENTE = 412
 
     fun buscar(ms: Int = 3000, alEncontrar: (Tele) -> Unit) =
         Dlna.ssdp("roku:ecp", ms) { loc -> describir(loc)?.let(alEncontrar) }
@@ -103,12 +110,39 @@ object Roku {
         else "/input/$CANAL?t=a&u=${e(url)}&k=(null)&songName=${e(titulo)}&artistName=${e(artista)}&songFormat=${formato(mime)}" +
             (portada?.let { "&albumArtUrl=${e(it)}" } ?: "")
 
+    /** La orden para «Media Assistant» (nombre, artista y portada en la pantalla de la tele). */
+    fun ordenAsistente(url: String, mime: String, titulo: String, artista: String, portada: String?): String =
+        if (mime.startsWith("video")) "/launch/$ASISTENTE?u=${e(url)}&t=v&videoName=${e(titulo)}&videoFormat=${formato(mime)}"
+        else "/launch/$ASISTENTE?u=${e(url)}&t=a&songName=${e(titulo)}&artistName=${e(artista)}&songFormat=${formato(mime)}" +
+            (portada?.let { "&albumArt=${e(it)}" } ?: "")
+
+    /** Qué canales tiene la tele (código de la pregunta y los números de canal). */
+    fun canales(t: Tele): Pair<Int, Set<String>> = runCatching {
+        val r = Dlna.http(t.base + "/query/apps", "GET", emptyMap(), null)
+        r.codigo to (if (r.codigo == 200) Regex("<app[^>]*\\sid=\"([^\"]+)\"").findAll(r.cuerpo).map { it.groupValues[1] }.toSet() else emptySet())
+    }.getOrDefault(-1 to emptySet())
+
     fun tocar(t: Tele, url: String, mime: String, titulo: String, artista: String, portada: String?): Boolean =
         tocarCodigo(t, url, mime, titulo, artista, portada) in 200..299
 
-    /** Igual que [tocar] pero dice QUÉ contestó la tele: 200 bien, 403 la tele bloquea a las apps, −1 no contestó. */
-    fun tocarCodigo(t: Tele, url: String, mime: String, titulo: String, artista: String, portada: String?): Int =
-        codigo(t, ordenTocar(url, mime, titulo, artista, portada))
+    /**
+     * Abre la canción en la tele y dice QUÉ pasó: 200 bien, 403 la tele bloquea a las apps,
+     * [FALTA_ASISTENTE] le falta el canal «Media Assistant», −1 no contestó.
+     */
+    fun tocarCodigo(t: Tele, url: String, mime: String, titulo: String, artista: String, portada: String?): Int {
+        val (cod, ids) = canales(t)
+        if (ASISTENTE in ids) return codigo(t, ordenAsistente(url, mime, titulo, artista, portada))
+        if (cod == 200) {
+            // sabemos qué canales tiene: si es una tele vieja con «Play on Roku», por ahí; si no, falta el canal
+            return if (CANAL in ids && sistemaViejo(t)) codigo(t, ordenTocar(url, mime, titulo, artista, portada)) else FALTA_ASISTENTE
+        }
+        if (cod == -1) return -1
+        // no deja ver la lista de canales: se intenta con «Media Assistant» y, si no, con el viejo
+        val a = codigo(t, ordenAsistente(url, mime, titulo, artista, portada))
+        if (a in 200..299) return a
+        val b = codigo(t, ordenTocar(url, mime, titulo, artista, portada))
+        return if (b in 200..299) b else if (a == 403 || b == 403) 403 else FALTA_ASISTENTE
+    }
 
     /** Play y pausa es el mismo botón en la Roku. */
     fun playPausa(t: Tele) = tecla(t, "Play")
@@ -124,13 +158,29 @@ object Roku {
         Dlna.http(t.base + ruta, metodo, emptyMap(), if (metodo == "POST") ByteArray(0) else null).codigo
     }.getOrDefault(-1)
 
-    /** Abre en la tele la página para instalar «Play on Roku» (el canal que recibe la música). */
-    fun instalarPlayOnRoku(t: Tele) = codigo(t, "/launch/11?contentID=$CANAL")
+    private val viejas = java.util.concurrent.ConcurrentHashMap<String, Boolean>()
+
+    /** ¿La tele tiene un sistema anterior al 11.5 (cuando «Play on Roku» todavía aceptaba otras apps)? */
+    fun sistemaViejo(t: Tele): Boolean = viejas.getOrPut(t.base) {
+        val v = runCatching { Dlna.http(t.base + "/query/device-info", "GET", emptyMap(), null) }.getOrNull()
+            ?.takeIf { it.codigo == 200 }?.let { Dlna.etiqueta(it.cuerpo, "software-version") } ?: return@getOrPut false
+        esViejo(v)
+    }
+
+    /** «11.0.0» → viejo; «11.5.0», «14.5.4» → nuevo. */
+    fun esViejo(version: String): Boolean {
+        val p = version.split('.').mapNotNull { it.trim().toIntOrNull() }
+        val may = p.getOrNull(0) ?: return false; val men = p.getOrNull(1) ?: 0
+        return may < 11 || (may == 11 && men < 5)
+    }
+
+    /** Abre en la tele la tienda de Roku justo en «Media Assistant» (el canal gratis que recibe la música). */
+    fun instalarAsistente(t: Tele) = codigo(t, "/launch/11?contentID=$ASISTENTE")
 
     /** Revisión completa de una Roku para el diagnóstico. */
     data class Revision(
         val base: String, val codigoInfo: Int, val nombre: String?, val modelo: String?, val version: String?,
-        val modoControl: String?, val tienePlayOnRoku: Boolean?, val codigoReproductor: Int,
+        val modoControl: String?, val tieneAsistente: Boolean?, val codigoReproductor: Int,
     )
 
     fun revisar(base: String): Revision {
@@ -138,13 +188,14 @@ object Roku {
         val x = info?.takeIf { it.codigo == 200 }?.cuerpo
         fun t(n: String) = x?.let { Dlna.etiqueta(it, n)?.takeIf { v -> v.isNotBlank() } }
         val rep = runCatching { Dlna.http("$base/query/media-player", "GET", emptyMap(), null).codigo }.getOrDefault(-1)
+        val (codApps, ids) = canales(Tele(base, "", "", base))
         return Revision(
             base, info?.codigo ?: -1,
             t("user-device-name") ?: t("friendly-device-name") ?: t("default-device-name"),
             listOfNotNull(t("vendor-name"), t("friendly-model-name") ?: t("model-name")).joinToString(" ").ifBlank { null },
             t("software-version"),
             t("ecp-setting-mode") ?: t("ecp-mode"),
-            t("has-play-on-roku")?.equals("true", true),
+            if (codApps == 200) (ASISTENTE in ids || CANAL in ids) else null,
             rep,
         )
     }
