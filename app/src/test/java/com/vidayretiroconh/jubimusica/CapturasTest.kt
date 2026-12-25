@@ -110,11 +110,31 @@ class CapturasTest {
                 // permite dibujar los efectos de la tarjeta gráfica (RuntimeShader) en el simulador
                 runCatching { lienzo.javaClass.getMethod("setHwFeaturesInSwModeEnabled", Boolean::class.javaPrimitiveType).invoke(lienzo, true) }
                 vista.draw(lienzo)
+                // hojas y ventanitas (agregar, borrar, acomodar) viven en otras ventanas: se dibujan encima
+                for (o in otrasVentanas()) if (o !== vista && o.width > 0) {
+                    val pos = IntArray(2).also { o.getLocationOnScreen(it) }
+                    lienzo.save(); lienzo.translate(pos[0].toFloat(), pos[1].toFloat()); runCatching { o.draw(lienzo) }; lienzo.restore()
+                }
             }
         }
         val img = bmp ?: return
         val dir = File("build/capturas").apply { mkdirs() }
         FileOutputStream(File(dir, "$nombre.png")).use { img.compress(Bitmap.CompressFormat.PNG, 100, it) }
+    }
+
+    @Suppress("UNCHECKED_CAST")
+    private fun otrasVentanas(): List<android.view.View> = runCatching {
+        val c = Class.forName("android.view.WindowManagerGlobal")
+        val g = c.getMethod("getInstance").invoke(null)
+        val f = c.getDeclaredField("mViews").apply { isAccessible = true }
+        (f.get(g) as List<android.view.View>).toList()
+    }.getOrDefault(emptyList())
+
+    /** Lo mismo pero con la letra del celular en grande (como la usan muchas personas). */
+    @Composable
+    private fun LetraGrande(escala: Float, contenido: @Composable () -> Unit) {
+        val d = androidx.compose.ui.platform.LocalDensity.current
+        CompositionLocalProvider(androidx.compose.ui.platform.LocalDensity provides androidx.compose.ui.unit.Density(d.density, escala)) { contenido() }
     }
 
     private fun escena(v: AppViewModel, vertical: Escena? = null, horizontal: Escena? = null) =
@@ -286,6 +306,30 @@ class CapturasTest {
     @Test @Config(qualifiers = DE_PIE) fun p35_buscar() { val v = vm(); foto("p35_buscar") { com.vidayretiroconh.jubimusica.ui.screens.PantallaBuscar(v, "enamoraste") } }
     @Test @Config(qualifiers = DE_PIE) fun p36_cola() { val v = vm(); foto("p36_cola") { com.vidayretiroconh.jubimusica.ui.screens.HojaCola(v) } }
     @Test @Config(qualifiers = LARGO) fun p37_inicio_completo() { val v = vm(); foto("p37_inicio_completo") { PantallaInicio(v, 110) } }
+
+    // ── v11: agregar desde cualquier carpeta, borrar y acomodar carpetas ──
+    @Test @Config(qualifiers = DE_PIE) fun q01_agregar_copiar_o_mover() {
+        val v = vm(); foto("q01_agregar_copiar_o_mover") { com.vidayretiroconh.jubimusica.ui.screens.HojaAgregarCanciones(v, "d", "De noche", setOf("4"), true, {}, { _, _, _ -> }) }
+    }
+    @Test @Config(qualifiers = DE_PIE) fun q02_agregar_por_carpeta() {
+        val v = vm(); foto("q02_agregar_por_carpeta") { com.vidayretiroconh.jubimusica.ui.screens.HojaAgregarCanciones(v, "d", "De noche", setOf("4"), false, {}, { _, _, _ -> }) }
+    }
+    @Test @Config(qualifiers = DE_PIE) fun q03_agregar_letra_grande() {
+        val v = vm(); foto("q03_agregar_letra_grande") { LetraGrande(1.5f) { com.vidayretiroconh.jubimusica.ui.screens.HojaAgregarCanciones(v, "d", "De noche", setOf("4"), false, {}, { _, _, _ -> }) } }
+    }
+    @Test @Config(qualifiers = DE_PIE) fun q04_borrar_carpeta() {
+        val v = vm(); foto("q04_borrar_carpeta") { com.vidayretiroconh.jubimusica.ui.screens.DialogoBorrarCarpeta(v, carpetas[0]) {} }
+    }
+    @Test @Config(qualifiers = DE_PIE) fun q05_lugar_de_la_carpeta() {
+        val v = vm(); foto("q05_lugar_de_la_carpeta") { com.vidayretiroconh.jubimusica.ui.screens.DialogoLugarCarpeta(v, "b") {} }
+    }
+    @Test @Config(qualifiers = DE_PIE) fun q06_inicio_letra_grande() {
+        val v = vm(); foto("q06_inicio_letra_grande") { LetraGrande(1.5f) { PantallaInicio(v, 110) } }
+    }
+    @Test @Config(qualifiers = LARGO) fun q07_sonido_manual_letra_grande() {
+        val v = vm(); v.cambiarAjustes { it.copy(eqEncendido = true, eqElegido = com.vidayretiroconh.jubimusica.data.Presets.MANUAL) }
+        foto("q07_sonido_manual_letra_grande") { LetraGrande(1.5f) { com.vidayretiroconh.jubimusica.ui.screens.HojaSonido(v.ajustes.value, v) } }
+    }
 
     // ── v7: karaoke con IA ──
     @Test @Config(qualifiers = LARGO) fun p38_karaoke_mezclador() {

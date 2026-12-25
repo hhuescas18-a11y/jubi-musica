@@ -1,3 +1,5 @@
+@file:OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
+
 package com.vidayretiroconh.jubimusica.ui.screens
 
 import androidx.compose.material.icons.rounded.PlayArrow
@@ -9,6 +11,7 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.aspectRatio
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -137,7 +140,7 @@ fun ParaTiEnLaRed(canciones: List<Cancion>) {
     val vibrar = LocalVibrar.current
     var elegida by remember { mutableStateOf<Sugerencia?>(null) }
     Column {
-        Text("Para ti en la red", fontFamily = Titulos, fontSize = 20.sp, fontWeight = FontWeight.SemiBold, color = Jc.Oro)
+        Text("🌐 Para ti en la red", fontFamily = com.vidayretiroconh.jubimusica.ui.theme.Caricatura, fontSize = 21.sp, color = Color(0xFFFFE3F3))
         Text("Según lo que más escuchas: cada monitor te lleva directo a YouTube (en Brave, sin anuncios).", fontSize = 13.sp, color = Jc.TextoSuave)
         Spacer(Modifier.height(8.dp))
         LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp), contentPadding = PaddingValues(end = 8.dp)) {
@@ -219,8 +222,8 @@ private fun Monitor(s: Sugerencia, alTocar: () -> Unit) {
                             Box(Modifier.fillMaxWidth(.35f).height(2.dp).background(Color(0xFFFF0033)))
                         }
                     }
-                    Text(s.titulo, fontSize = 10.sp, lineHeight = 12.sp, fontWeight = FontWeight.Bold, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 4.dp))
+                    Text(s.titulo, fontSize = 10.sp, lineHeight = 12.sp, fontWeight = FontWeight.Bold, color = Color.White, maxLines = 1,
+                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 4.dp).basicMarquee(iterations = Int.MAX_VALUE, initialDelayMillis = 3000, repeatDelayMillis = 3000))
                 }
             }
             // el foquito de encendido
@@ -230,7 +233,7 @@ private fun Monitor(s: Sugerencia, alTocar: () -> Unit) {
         Box(Modifier.width(26.dp).height(14.dp).background(Brush.horizontalGradient(listOf(Color(0xFF26262E), Color(0xFF4A4A55), Color(0xFF26262E)))))
         Box(Modifier.width(92.dp).height(6.dp).clip(RoundedCornerShape(topStart = 6.dp, topEnd = 6.dp, bottomStart = 3.dp, bottomEnd = 3.dp)).background(Brush.horizontalGradient(listOf(Color(0xFF2A2A33), Color(0xFF5A5A66), Color(0xFF2A2A33)))))
         Spacer(Modifier.height(6.dp))
-        Text(s.titulo, fontSize = 14.sp, lineHeight = 17.sp, fontWeight = FontWeight.Bold, color = Jc.Texto, maxLines = 2, overflow = TextOverflow.Ellipsis)
-        Text(s.detalle, fontSize = 11.sp, lineHeight = 14.sp, color = Jc.TextoSuave, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(s.titulo, fontSize = 14.sp, lineHeight = 17.sp, fontWeight = FontWeight.Bold, color = Jc.Texto, maxLines = 3, overflow = TextOverflow.Ellipsis)
+        Text(s.detalle, fontSize = 11.sp, lineHeight = 14.sp, color = Jc.TextoSuave, maxLines = 2, overflow = TextOverflow.Ellipsis)
     }
 }
