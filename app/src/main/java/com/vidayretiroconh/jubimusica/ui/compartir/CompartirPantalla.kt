@@ -146,6 +146,7 @@ fun PantallaCompartir(c: Cancion, letra: Letra?, posMs: Long, durMs: Long, captu
     val ctx = LocalContext.current
     val vibrar = LocalVibrar.current
     val alcance = rememberCoroutineScope()
+    var mensajeGuardado by remember { mutableStateOf<String?>(null) }
     // todo se congela aquí: aunque cambie la canción, esta imagen es de ESTE momento
     val lineas = remember { letra?.lineas?.map { it.texto.trim() }?.filter { it.isNotBlank() }.orEmpty() }
     val actual = remember {
@@ -449,8 +450,12 @@ fun PantallaCompartir(c: Cancion, letra: Letra?, posMs: Long, durMs: Long, captu
                     alcance.launch {
                         val ok = withContext(Dispatchers.IO) { guardarEnGaleria(ctx, final(), c.titulo) }
                         ocupado = false
-                        android.widget.Toast.makeText(ctx, if (ok) "Guardada en tu galería (carpeta Cocoteando)." else "No pude guardarla. Intenta otra vez.", android.widget.Toast.LENGTH_SHORT).show()
+                        mensajeGuardado = if (ok) "✅ Guardada en tu galería (carpeta Cocoteando)." else "No pude guardarla. Intenta otra vez."
                     }
+                }
+                mensajeGuardado?.let { m ->
+                    LaunchedEffect(m) { kotlinx.coroutines.delay(3500); mensajeGuardado = null }
+                    Text(m, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = Jc.Oro, modifier = Modifier.fillMaxWidth().padding(top = 2.dp), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
                 }
             }
         }

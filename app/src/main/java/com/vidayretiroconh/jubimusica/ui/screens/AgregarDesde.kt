@@ -114,7 +114,7 @@ fun HojaAgregarCanciones(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 if (paso > (if (permiteMover) 0 else 1)) IconButton(onClick = { paso-- }) { Icon(Icons.Rounded.ArrowBack, "Atrás", tint = Jc.Oro) }
                 Column(Modifier.weight(1f)) {
-                    Text("Agregar a «$destinoNombre»", fontFamily = Titulos, fontSize = 22.sp, color = Jc.Texto, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text("Agregar a «$destinoNombre»", fontFamily = Titulos, fontSize = 22.sp, color = Jc.Texto, maxLines = 2, overflow = TextOverflow.Ellipsis)
                     Text(
                         when (paso) { 0 -> "Paso 1 de 3: ¿copiar o mover?"; 1 -> "Paso 2 de 3: ¿de dónde?"; else -> "Paso 3 de 3: elige" },
                         fontSize = 13.sp, color = Jc.TextoSuave,
@@ -157,9 +157,9 @@ fun HojaAgregarCanciones(
                                     Text(o.emoji, fontSize = 28.sp)
                                     Spacer(Modifier.width(12.dp))
                                     Column(Modifier.weight(1f)) {
-                                        Text(o.nombre, fontSize = 17.sp, fontWeight = FontWeight.Bold, color = Jc.Texto, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                        Text(o.nombre, fontSize = 17.sp, fontWeight = FontWeight.Bold, color = Jc.Texto, maxLines = 2, overflow = TextOverflow.Ellipsis)
                                         Text((if (o.tuya) "Tu carpeta · " else "Tu género · ") + plural(o.canciones.size, "canción", "canciones") + if (nuevas < o.canciones.size) " · $nuevas nuevas aquí" else "",
-                                            fontSize = 13.sp, color = Jc.TextoSuave, maxLines = 1)
+                                            fontSize = 13.sp, color = Jc.TextoSuave, maxLines = 2, overflow = TextOverflow.Ellipsis)
                                     }
                                 }
                             }
@@ -174,8 +174,8 @@ fun HojaAgregarCanciones(
                                     Portada(c, Modifier.size(46.dp), 10.dp)
                                     Spacer(Modifier.width(10.dp))
                                     Column(Modifier.weight(1f)) {
-                                        Text(c.titulo, fontSize = 17.sp, fontWeight = FontWeight.Bold, color = Jc.Texto, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                        if (c.artista.isNotBlank()) Text(c.artista, fontSize = 14.sp, color = Jc.TextoSuave, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                        Text(c.titulo, fontSize = 17.sp, fontWeight = FontWeight.Bold, color = Jc.Texto, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                                        if (c.artista.isNotBlank()) Text(c.artista, fontSize = 14.sp, color = Jc.TextoSuave, maxLines = 2, overflow = TextOverflow.Ellipsis)
                                     }
                                 }
                             }
@@ -296,7 +296,7 @@ fun DialogoLugarCarpeta(vm: AppViewModel, id: String, alCerrar: () -> Unit) {
                             Text("${lista.indexOf(c) + 1}.", fontSize = 15.sp, color = Jc.TextoSuave, modifier = Modifier.width(28.dp))
                             Text(c.emoji, fontSize = 20.sp)
                             Spacer(Modifier.width(8.dp))
-                            Text(c.nombre, fontSize = 16.sp, fontWeight = if (esta) FontWeight.Bold else FontWeight.Normal, color = Jc.Texto, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Text(c.nombre, fontSize = 16.sp, fontWeight = if (esta) FontWeight.Bold else FontWeight.Normal, color = Jc.Texto, maxLines = 2, overflow = TextOverflow.Ellipsis)
                         }
                     }
                 }

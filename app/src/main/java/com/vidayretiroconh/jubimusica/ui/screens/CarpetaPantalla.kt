@@ -412,8 +412,8 @@ fun PantallaCarpeta(vm: AppViewModel, id: String, espacioAbajo: Int) {
                         Portada(c, Modifier.size(52.dp))
                         Spacer(Modifier.width(12.dp))
                         Column(Modifier.weight(1f)) {
-                            Text(c.titulo, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = Jc.Texto, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                            Text(c.artista, fontSize = 13.sp, color = Jc.Oro, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Text(c.titulo, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = Jc.Texto, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                            Text(c.artista, fontSize = 13.sp, color = Jc.Oro, maxLines = 2, overflow = TextOverflow.Ellipsis)
                         }
                     }
                 }
@@ -513,7 +513,7 @@ fun PantallaCarpeta(vm: AppViewModel, id: String, espacioAbajo: Int) {
                         Spacer(Modifier.width(12.dp))
                         Column(Modifier.weight(1f)) {
                             Text(c.titulo, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = Jc.Texto, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                            Text(c.artista, fontSize = 13.sp, color = Jc.Oro, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Text(c.artista, fontSize = 13.sp, color = Jc.Oro, maxLines = 2, overflow = TextOverflow.Ellipsis)
                         }
                         TextButton(onClick = { vm.regresarAAutomatica(id, c.id); if (quitadas.size <= 1) verQuitadas = false }) {
                             Text("Regresarla", color = Jc.Oro, fontWeight = FontWeight.Bold, fontSize = 15.sp)
@@ -585,9 +585,9 @@ fun FilaCancion(
         Column(Modifier.weight(1f)) {
             Text(
                 c.titulo, fontFamily = Titulos, fontSize = 17.sp, fontWeight = FontWeight.SemiBold, color = if (sonando) Jc.OroClaro else Jc.Texto,
-                maxLines = 1, overflow = TextOverflow.Ellipsis,
+                maxLines = 2, overflow = TextOverflow.Ellipsis,
             )
-            if (c.artista.isNotBlank()) Text(c.artista, fontSize = 13.sp, color = Jc.TextoSuave, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            if (c.artista.isNotBlank()) Text(c.artista, fontSize = 13.sp, color = Jc.TextoSuave, maxLines = 2, overflow = TextOverflow.Ellipsis)
             if (ranking) {
                 Text(
                     tiempoLargo(c.msEscuchado) + " · " + (if (c.vecesEscuchada == 1) "1 vez" else "${c.vecesEscuchada} veces"),
@@ -679,8 +679,8 @@ fun DialogoElegirCanciones(todas: List<Cancion>, alCerrar: () -> Unit, alListo: 
                             Portada(c, Modifier.size(46.dp), 10.dp)
                             Spacer(Modifier.width(10.dp))
                             Column(Modifier.weight(1f)) {
-                                Text(c.titulo, fontSize = 17.sp, fontWeight = FontWeight.Bold, color = Jc.Texto, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                if (c.artista.isNotBlank()) Text(c.artista, fontSize = 14.sp, color = Jc.TextoSuave, maxLines = 1)
+                                Text(c.titulo, fontSize = 17.sp, fontWeight = FontWeight.Bold, color = Jc.Texto, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                                if (c.artista.isNotBlank()) Text(c.artista, fontSize = 14.sp, color = Jc.TextoSuave, maxLines = 2, overflow = TextOverflow.Ellipsis)
                             }
                         }
                     }

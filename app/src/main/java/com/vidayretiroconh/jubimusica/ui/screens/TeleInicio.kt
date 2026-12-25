@@ -1,3 +1,5 @@
+@file:OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
+
 package com.vidayretiroconh.jubimusica.ui.screens
 
 import androidx.compose.animation.core.LinearEasing
@@ -9,6 +11,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -39,6 +42,14 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -86,6 +97,12 @@ fun TeleInicio(vm: AppViewModel, saludo: String, cuantas: Int, alAgregar: () -> 
     val momento = when (hora) { in 6..16 -> 0; in 17..19 -> 1; else -> 2 }   // día, atardecer, noche
     val anim = rememberInfiniteTransition(label = "playa")
     val t by anim.animateFloat(0f, 1f, infiniteRepeatable(tween(9000, easing = LinearEasing), RepeatMode.Restart), label = "t")
+    // dónde quedó cada cosa, para que el sol o la luna salgan en el hueco libre y nunca detrás de un texto o del ambiente
+    var pantallaRaiz by remember { mutableStateOf(Offset.Zero) }
+    var textosIzq by remember { mutableFloatStateOf(0f) }
+    var anchoSaludo by remember { mutableFloatStateOf(0f) }
+    var anchoCuenta by remember { mutableFloatStateOf(0f) }
+    var cajaAmbiente by remember { mutableStateOf(Rect.Zero) }
 
     Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
         // antenas
@@ -109,19 +126,34 @@ fun TeleInicio(vm: AppViewModel, saludo: String, cuantas: Int, alAgregar: () -> 
             Row(verticalAlignment = Alignment.CenterVertically) {
                 // la pantalla
                 val pantalla = RoundedCornerShape(22.dp)
-                Box(Modifier.weight(1f).clip(pantalla).border(1.dp, Color.Black.copy(alpha = .6f), pantalla)) {
-                    Canvas(Modifier.matchParentSize()) { playa(momento, t, Color(pal.acento)) }
+                Box(Modifier.weight(1f).clip(pantalla).border(1.dp, Color.Black.copy(alpha = .6f), pantalla).onGloballyPositioned { pantallaRaiz = it.positionInRoot() }) {
+                    Canvas(Modifier.matchParentSize()) {
+                        // el hueco entre tus textos y el ambiente: ahí va el astro, del tamaño que quepa
+                        val chip = cajaAmbiente.translate(-pantallaRaiz.x, -pantallaRaiz.y)
+                        val izq = textosIzq - pantallaRaiz.x + maxOf(anchoSaludo, anchoCuenta) + 10.dp.toPx()
+                        val der = chip.left - 10.dp.toPx()
+                        val radio = minOf(size.height * .075f, (der - izq) / 2f)
+                        val astro = when {
+                            cajaAmbiente == Rect.Zero -> null
+                            radio >= 9.dp.toPx() -> Astro(Offset((izq + der) / 2f, chip.center.y), radio, true)
+                            else -> Astro(chip.center, size.height * .075f, false)   // sin espacio: solo su luz detrás del ambiente
+                        }
+                        playa(momento, t, Color(pal.acento), astro)
+                    }
                     Column(Modifier.fillMaxWidth().padding(14.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Column(Modifier.weight(1f)) {
+                            Column(Modifier.weight(1f).onGloballyPositioned { textosIzq = it.positionInRoot().x }) {
                                 Text(saludo, fontFamily = Titulos, fontSize = 20.sp, color = Color.White, maxLines = 2, overflow = TextOverflow.Ellipsis,
-                                    style = androidx.compose.ui.text.TextStyle(shadow = androidx.compose.ui.graphics.Shadow(Color.Black.copy(alpha = .6f), Offset(0f, 3f), 8f)))
+                                    style = androidx.compose.ui.text.TextStyle(shadow = androidx.compose.ui.graphics.Shadow(Color.Black.copy(alpha = .6f), Offset(0f, 3f), 8f)),
+                                    onTextLayout = { lay -> anchoSaludo = (0 until lay.lineCount).maxOfOrNull { lay.getLineRight(it) } ?: 0f })
                                 Text(if (cuantas == 0) "Vamos a llenar tu rocola" else "$cuantas ${if (cuantas == 1) "canción guardada" else "canciones guardadas"}",
-                                    fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = Color.White.copy(alpha = .9f))
+                                    fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = Color.White.copy(alpha = .9f),
+                                    onTextLayout = { lay -> anchoCuenta = (0 until lay.lineCount).maxOfOrNull { lay.getLineRight(it) } ?: 0f })
                             }
                             // el ambiente de ahorita: toca para cambiarlo
                             Column(
-                                Modifier.clip(RoundedCornerShape(14.dp)).background(Color.Black.copy(alpha = .32f))
+                                Modifier.onGloballyPositioned { cajaAmbiente = it.boundsInRoot() }
+                                    .clip(RoundedCornerShape(14.dp)).background(Color.Black.copy(alpha = .32f))
                                     .border(1.dp, Color.White.copy(alpha = .25f), RoundedCornerShape(14.dp))
                                     .clickable { vm.ir(Pantalla.Ambiente) }.padding(horizontal = 9.dp, vertical = 5.dp),
                                 horizontalAlignment = Alignment.CenterHorizontally,
@@ -142,8 +174,10 @@ fun TeleInicio(vm: AppViewModel, saludo: String, cuantas: Int, alAgregar: () -> 
                             else Image(painterResource(R.drawable.logo_cocoteando), "Cocoteando ATM", Modifier.size(58.dp).clip(RoundedCornerShape(12.dp)), contentScale = ContentScale.Crop)
                             Spacer(Modifier.width(10.dp))
                             Column(Modifier.weight(1f)) {
-                                Text(c?.titulo ?: "Cocoteando ATM", fontSize = 15.sp, fontWeight = FontWeight.Bold, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                Text(c?.artista?.ifBlank { null } ?: if (c == null) "Tu rocola en la playa" else "", fontSize = 12.sp, color = Jc.OroClaro, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                Text(c?.titulo ?: "Cocoteando ATM", fontSize = 15.sp, fontWeight = FontWeight.Bold, color = Color.White, maxLines = 1,
+                                    modifier = Modifier.basicMarquee(iterations = Int.MAX_VALUE, initialDelayMillis = 2500, repeatDelayMillis = 3000))
+                                Text(c?.artista?.ifBlank { null } ?: if (c == null) "Tu rocola en la playa" else "", fontSize = 12.sp, color = Jc.OroClaro, maxLines = 1,
+                                    modifier = Modifier.basicMarquee(iterations = Int.MAX_VALUE, initialDelayMillis = 3500, repeatDelayMillis = 3000))
                             }
                             if (r.cancion != null) {
                                 BotonTele(Icons.Rounded.SkipPrevious, "Anterior", 38.dp, r.hayAnterior) { vm.anterior() }
@@ -207,7 +241,10 @@ private fun BotonTele(icono: ImageVector, desc: String, tam: Dp, activo: Boolean
 }
 
 /** La playa viva: cielo por hora, sol o luna, mar con olas que se mueven, arena y palmeras. */
-private fun DrawScope.playa(momento: Int, t: Float, acento: Color) {
+/** Dónde va el sol o la luna; [disco] = false cuando no cabe: entonces solo se ve su luz. */
+private class Astro(val centro: Offset, val radio: Float, val disco: Boolean)
+
+private fun DrawScope.playa(momento: Int, t: Float, acento: Color, astroLugar: Astro?) {
     val w = size.width; val h = size.height
     val cielo = when (momento) {
         0 -> listOf(Color(0xFF39B6FF), Color(0xFF8ED8FF), Color(0xFFFFE6F3))
@@ -222,10 +259,21 @@ private fun DrawScope.playa(momento: Int, t: Float, acento: Color) {
         drawCircle(Color.White.copy(alpha = .4f + .4f * sin((t * 2 * PI + i).toFloat()).coerceAtLeast(0f)), 1.6f, Offset(x, y))
     }
     // sol o luna
-    val astro = Offset(w * .78f, horizonte * (if (momento == 1) .78f else .32f))
+    val astro = astroLugar?.centro ?: Offset(w * .62f, horizonte * .3f)
     val colAstro = when (momento) { 0 -> Color(0xFFFFF3B0); 1 -> Color(0xFFFFB347); else -> Color(0xFFF4F1FF) }
-    drawCircle(Brush.radialGradient(listOf(colAstro.copy(alpha = .55f), Color.Transparent), astro, h * .35f), h * .35f, astro)
-    drawCircle(colAstro, h * .085f, astro)
+    if (astroLugar != null) {
+        val rr = astroLugar.radio
+        drawCircle(Brush.radialGradient(listOf(colAstro.copy(alpha = if (astroLugar.disco) .5f else .38f), Color.Transparent), astro, rr * 3.6f), rr * 3.6f, astro)
+        if (astroLugar.disco) {
+            drawCircle(Brush.radialGradient(listOf(Color.White, colAstro), Offset(astro.x - rr * .3f, astro.y - rr * .3f), rr * 1.3f), rr, astro)
+            if (momento == 2) {
+                // cráteres suaves de la luna
+                drawCircle(Color(0xFFD9D3F0), rr * .22f, Offset(astro.x + rr * .25f, astro.y - rr * .15f))
+                drawCircle(Color(0xFFDCD6F2), rr * .14f, Offset(astro.x - rr * .3f, astro.y + rr * .3f))
+                drawCircle(Color(0xFFE2DDF5), rr * .1f, Offset(astro.x + rr * .05f, astro.y + rr * .45f))
+            }
+        }
+    }
     // mar
     val mar = when (momento) { 0 -> listOf(Color(0xFF1597D8), Color(0xFF0B6FA8)); 1 -> listOf(Color(0xFFB0476A), Color(0xFF3E2A6E)); else -> listOf(Color(0xFF1B1446), Color(0xFF0A0820)) }
     drawRect(Brush.verticalGradient(mar, horizonte, h * .82f), Offset(0f, horizonte), Size(w, h * .82f - horizonte))

@@ -89,7 +89,7 @@ class CapturasTest {
         Jc.ponerAjustesAmbiente(v.ajustes.value)
     }
 
-    private fun foto(nombre: String, contenido: @Composable () -> Unit) {
+    private fun foto(nombre: String, respiros: Int = 3, contenido: @Composable () -> Unit) {
         // las ondas se animan sin fin: el reloj avanza a mano para poder tomar la foto
         regla.mainClock.autoAdvance = false
         regla.setContent {
@@ -101,7 +101,7 @@ class CapturasTest {
         }
         regla.mainClock.advanceTimeBy(1600)
         // un respiro para que terminen de cargar las imágenes
-        repeat(3) { Thread.sleep(150); regla.mainClock.advanceTimeBy(100) }
+        repeat(respiros) { Thread.sleep(150); regla.mainClock.advanceTimeBy(100) }
         var bmp: Bitmap? = null
         regla.runOnUiThread {
             val vista = regla.activity.window.decorView
@@ -281,7 +281,7 @@ class CapturasTest {
     }
     @Test @Config(qualifiers = LARGO) fun p34_resumen() {
         val v = vm(); v.demoEstadisticas(estadisticas())
-        foto("p34_resumen") { com.vidayretiroconh.jubimusica.ui.screens.PantallaResumen(v) }
+        foto("p34_resumen", respiros = 16) { com.vidayretiroconh.jubimusica.ui.screens.PantallaResumen(v) }
     }
     @Test @Config(qualifiers = DE_PIE) fun p35_buscar() { val v = vm(); foto("p35_buscar") { com.vidayretiroconh.jubimusica.ui.screens.PantallaBuscar(v, "enamoraste") } }
     @Test @Config(qualifiers = DE_PIE) fun p36_cola() { val v = vm(); foto("p36_cola") { com.vidayretiroconh.jubimusica.ui.screens.HojaCola(v) } }

@@ -176,8 +176,8 @@ fun PantallaResumen(vm: AppViewModel) {
                                     Spacer(Modifier.width(12.dp))
                                     Column(Modifier.weight(1f)) {
                                         Text("Tu canción número 1", fontSize = 12.sp, color = Color.White.copy(alpha = .75f))
-                                        Text(t.cancion.titulo, fontFamily = Titulos, fontSize = 19.sp, fontWeight = FontWeight.SemiBold, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                        Text(t.cancion.artista, fontSize = 13.sp, color = Color.White.copy(alpha = .8f), maxLines = 1)
+                                        Text(t.cancion.titulo, fontFamily = Titulos, fontSize = 19.sp, fontWeight = FontWeight.SemiBold, color = Color.White, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                                        Text(t.cancion.artista, fontSize = 13.sp, color = Color.White.copy(alpha = .8f), maxLines = 2, overflow = TextOverflow.Ellipsis)
                                     }
                                 }
                             }
@@ -215,7 +215,7 @@ fun PantallaResumen(vm: AppViewModel) {
                                 Row(Modifier.padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                                     Text("${i + 1}", fontFamily = Titulos, fontSize = 18.sp, fontWeight = FontWeight.Bold, color = if (i < 3) Jc.OroClaro else Jc.TextoSuave, modifier = Modifier.width(30.dp))
                                     Column(Modifier.weight(1f)) {
-                                        Text(t.cancion.titulo, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = Jc.Texto, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                        Text(t.cancion.titulo, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = Jc.Texto, maxLines = 2, overflow = TextOverflow.Ellipsis)
                                         Barra(t.ms.toFloat() / max)
                                     }
                                     Spacer(Modifier.width(10.dp))
@@ -231,7 +231,7 @@ fun PantallaResumen(vm: AppViewModel) {
                                 Row(Modifier.padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                                     Text("${i + 1}", fontFamily = Titulos, fontSize = 18.sp, fontWeight = FontWeight.Bold, color = if (i == 0) Jc.OroClaro else Jc.TextoSuave, modifier = Modifier.width(30.dp))
                                     Column(Modifier.weight(1f)) {
-                                        Text(ar.nombre, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = Jc.Texto, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                        Text(ar.nombre, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = Jc.Texto, maxLines = 2, overflow = TextOverflow.Ellipsis)
                                         Text("${ar.canciones} ${if (ar.canciones == 1) "canción" else "canciones"}", fontSize = 12.sp, color = Jc.TextoSuave)
                                         Barra(ar.ms.toFloat() / max)
                                     }

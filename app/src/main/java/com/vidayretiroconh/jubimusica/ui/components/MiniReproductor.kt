@@ -1,6 +1,9 @@
+@file:OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
+
 package com.vidayretiroconh.jubimusica.ui.components
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -63,8 +66,11 @@ fun MiniReproductor(vm: AppViewModel, modifier: Modifier = Modifier) {
             Portada(c, Modifier.size(58.dp), 12.dp)
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
-                Text(c.titulo, fontSize = 18.sp, fontWeight = FontWeight.Bold, color = Jc.Texto, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                if (c.artista.isNotBlank()) Text(c.artista, fontSize = 15.sp, color = Jc.Oro, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                // nombres largos: se deslizan completos en vez de cortarse
+                Text(c.titulo, fontSize = 18.sp, fontWeight = FontWeight.Bold, color = Jc.Texto, maxLines = 1,
+                    modifier = Modifier.basicMarquee(iterations = Int.MAX_VALUE, initialDelayMillis = 2500, repeatDelayMillis = 3000))
+                if (c.artista.isNotBlank()) Text(c.artista, fontSize = 15.sp, color = Jc.Oro, maxLines = 1,
+                    modifier = Modifier.basicMarquee(iterations = Int.MAX_VALUE, initialDelayMillis = 3500, repeatDelayMillis = 3000))
             }
             BotonRedondo(Icons.Rounded.SkipPrevious, "Anterior", 46.dp, activo = r.hayAnterior) { vm.anterior() }
             Spacer(Modifier.width(6.dp))

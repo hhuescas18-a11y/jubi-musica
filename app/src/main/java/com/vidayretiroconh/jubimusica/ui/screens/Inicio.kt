@@ -379,16 +379,18 @@ private fun Titulo(t: String, sub: String) {
 
 @Composable
 private fun TarjetaAuto(emoji: String, nombre: String, detalle: String, color: Color, onClick: () -> Unit) {
+    // con letra grande la tarjeta crece en vez de cortar el texto
+    val escala = androidx.compose.ui.platform.LocalDensity.current.fontScale.coerceIn(1f, 2f)
     Box(
-        Modifier.width(156.dp).height(128.dp).contornoNeon(22.dp).clip(RoundedCornerShape(22.dp))
+        Modifier.width(156.dp * (1f + (escala - 1f) * .5f)).height(146.dp * escala).contornoNeon(22.dp).clip(RoundedCornerShape(22.dp))
             .background(Brush.linearGradient(listOf(color.copy(alpha = .9f), color.copy(alpha = .3f), Jc.Tarjeta)))
             .clickable(onClick = onClick),
     ) {
         Column(Modifier.matchParentSize().padding(14.dp), verticalArrangement = Arrangement.SpaceBetween) {
-            Text(emoji, fontSize = 30.sp)
+            Text(emoji, fontSize = 28.sp)
             Column {
                 Text(nombre, fontWeight = FontWeight.Bold, fontSize = 16.sp, lineHeight = 19.sp, color = Color.White, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                Text(detalle, fontSize = 12.sp, lineHeight = 15.sp, color = Color.White.copy(alpha = .85f), maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Text(detalle, fontSize = 12.sp, lineHeight = 15.sp, color = Color.White.copy(alpha = .85f), maxLines = 3, overflow = TextOverflow.Ellipsis)
             }
         }
     }

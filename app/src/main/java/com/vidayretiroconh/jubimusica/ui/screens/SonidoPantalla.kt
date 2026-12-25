@@ -184,26 +184,29 @@ fun PanelSonido(a: Ajustes, vm: AppViewModel) {
                 }
             }
             Spacer(Modifier.height(8.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                if (esMio) BotonOro("Guardar «$nombreEd»", Icons.Rounded.Check, Modifier.weight(1f)) {
+            val guardarMio: @Composable (Modifier) -> Unit = { m ->
+                BotonOro("Guardar «$nombreEd»", Icons.Rounded.Check, m) {
                     vibrar(Toque.EXITO); val v = bandas
                     vm.cambiarAjustes { it.copy(misSonidos = it.misSonidos + (nombreEd to v), eqBandas = v, eqElegido = nombreEd) }
                     editando = null; vm.aviso("«$nombreEd» guardado.")
                 }
-                BotonOro("Guardar como nuevo", Icons.Rounded.SaveAlt, Modifier.weight(1f)) { pedirNombre = bandas }
             }
+            val guardarNuevo: @Composable (Modifier) -> Unit = { m -> BotonOro("Guardar como nuevo", Icons.Rounded.SaveAlt, m) { pedirNombre = bandas } }
+            ParDeBotones(if (esMio) guardarMio else null, guardarNuevo)
         }
     } else if (a.eqEncendido) {
-        Row(Modifier.padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            if (!enManual) BotonBorde("✏️ Editar «$elegido»", null, Modifier.weight(1f)) {
-                vibrar(Toque.CLIC); original = Presets.valoresDe(elegido, a) ?: bandas; bandas = original; editando = elegido
-            } else {
-                BotonBorde("Restablecer (plano)", Icons.Rounded.Restore, Modifier.weight(1f)) {
+        Spacer(Modifier.height(10.dp))
+        if (!enManual) BotonBorde("✏️ Editar «$elegido»", null, Modifier.fillMaxWidth()) {
+            vibrar(Toque.CLIC); original = Presets.valoresDe(elegido, a) ?: bandas; bandas = original; editando = elegido
+        } else {
+            val restablecer: @Composable (Modifier) -> Unit = { m ->
+                BotonBorde("Restablecer (plano)", Icons.Rounded.Restore, m) {
                     vibrar(Toque.CLIC); val cero = List(10) { 0f }; bandas = cero
                     vm.cambiarAjustes { it.copy(eqBandas = cero, eqManual = cero, eqElegido = Presets.MANUAL) }
                 }
-                BotonBorde("Guardar como nuevo", Icons.Rounded.SaveAlt, Modifier.weight(1f)) { pedirNombre = bandas }
             }
+            val guardarNuevo: @Composable (Modifier) -> Unit = { m -> BotonBorde("Guardar como nuevo", Icons.Rounded.SaveAlt, m) { pedirNombre = bandas } }
+            ParDeBotones(restablecer, guardarNuevo)
         }
     }
 
@@ -608,4 +611,15 @@ private fun DialogoNombreSonido(sugerido: String, ocupados: Collection<String>, 
         confirmButton = { androidx.compose.material3.TextButton(enabled = limpio.isNotBlank() && !repetido, onClick = { alGuardar(limpio) }) { Text("Guardar", color = Jc.Oro) } },
         dismissButton = { androidx.compose.material3.TextButton(onClick = alCerrar) { Text("Cancelar", color = Jc.TextoSuave) } },
     )
+}
+
+/** Dos botones lado a lado; con letra grande van uno abajo del otro para que su texto nunca se corte. */
+@Composable
+private fun ParDeBotones(vararg botones: (@Composable (Modifier) -> Unit)?) {
+    val lista = botones.filterNotNull()
+    if (androidx.compose.ui.platform.LocalDensity.current.fontScale >= 1.15f || lista.size == 1) {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) { lista.forEach { it(Modifier.fillMaxWidth()) } }
+    } else {
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { lista.forEach { it(Modifier.weight(1f)) } }
+    }
 }

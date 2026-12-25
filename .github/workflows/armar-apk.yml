@@ -103,10 +103,8 @@ jobs:
         env:
           MENSAJE: ${{ github.event.head_commit.message }}
         run: |
-          # el recorrido completo del robot tarda: solo corre cuando el cambio lo pide con [auditoria]
-          EXTRA=""
-          case "$MENSAJE" in *"[auditoria]"*) EXTRA="--tests *RecorridoTest*";; esac
-          timeout 1800 gradle --no-daemon testDebugUnitTest --tests '*CapturasTest*' --tests '*SeparadorTest*' --tests '*SonidoTest*' --tests '*AfinadorTest*' --tests '*TransmisionTest*' --tests '*FiestaTest*' $EXTRA > /tmp/pruebas.txt 2>&1 || true
+          # el recorrido completo del robot va aparte (trabajo «recorrido», en 3 partes al mismo tiempo)
+          timeout 1800 gradle --no-daemon testDebugUnitTest --tests '*CapturasTest*' --tests '*SeparadorTest*' --tests '*SonidoTest*' --tests '*AfinadorTest*' --tests '*TransmisionTest*' --tests '*FiestaTest*' > /tmp/pruebas.txt 2>&1 || true
 
       - name: Subir fotos y registros a la rama capturas-${{ github.ref_name }}
         if: always() && github.ref_name != 'main'
@@ -126,6 +124,64 @@ jobs:
           git add -A
           git commit -qm "Capturas ${{ github.ref_name }} · armado ${{ github.run_number }}" || true
           git push -f origin HEAD:refs/heads/capturas-${{ github.ref_name }}
+
+  # ─────────────────────────────────────────────────────────────────────────────
+  # El robot recorre TODAS las pantallas y opciones (con letra normal, grande y enorme, acostado y sin canciones).
+  # Va en 3 partes al mismo tiempo para que ninguna se quede sin terminar. Resultados en «recorrido-<parte>-<rama>».
+  recorrido:
+    if: github.ref_name != 'main' && contains(github.event.head_commit.message, '[auditoria]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      matrix:
+        parte: [uno, dos, tres]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.11.1'
+
+      - name: Bajar el modelo de IA del karaoke (y revisar que sea el auténtico)
+        run: |
+          mkdir -p app/src/main/assets/mdx
+          curl -sSL --retry 3 -o app/src/main/assets/mdx/voc_ft.onnx https://github.com/k2-fsa/sherpa-onnx/releases/download/source-separation-models/UVR-MDX-NET-Voc_FT.onnx
+          echo "e411182ce2c53541fefdcc99a8f46f2fe03978eb22038b9497c1d9d95a00fad4  app/src/main/assets/mdx/voc_ft.onnx" | sha256sum -c -
+
+      - name: Recorrido del robot (parte ${{ matrix.parte }})
+        continue-on-error: true
+        run: |
+          case "${{ matrix.parte }}" in
+            uno) F="--tests *RecorridoTest.r1*";;
+            dos) F="--tests *RecorridoTest.r2* --tests *RecorridoTest.r3*";;
+            *)   F="--tests *RecorridoTest.r4* --tests *RecorridoTest.r5* --tests *RecorridoTest.r6* --tests *RecorridoTest.r7* --tests *RecorridoTest.r8*";;
+          esac
+          timeout 3600 gradle --no-daemon testDebugUnitTest $F > /tmp/recorrido.txt 2>&1 || true
+          tail -60 /tmp/recorrido.txt
+
+      - name: Subir resultados a la rama recorrido-${{ matrix.parte }}-${{ github.ref_name }}
+        if: always()
+        continue-on-error: true
+        run: |
+          rm -rf /tmp/rec && mkdir -p /tmp/rec
+          cp -r app/build/capturas/recorrido-* /tmp/rec/ 2>/dev/null || true
+          cp app/build/capturas/zz-recorrido-*.txt /tmp/rec/ 2>/dev/null || true
+          cp /tmp/recorrido.txt /tmp/rec/ 2>/dev/null || true
+          git config user.name "Recorrido Jubi"
+          git config user.email "noreply@github.com"
+          git checkout --orphan recorrido-tmp
+          git rm -rf . -q
+          git clean -fdxq
+          cp -r /tmp/rec/. .
+          git add -A
+          git commit -qm "Recorrido ${{ matrix.parte }} ${{ github.ref_name }} · armado ${{ github.run_number }}" || true
+          git push -f origin HEAD:refs/heads/recorrido-${{ matrix.parte }}-${{ github.ref_name }}
 
   # ─────────────────────────────────────────────────────────────────────────────
   # Prueba en un celular virtual con la versión real (código revuelto con R8 y firmada con la llave oficial).
