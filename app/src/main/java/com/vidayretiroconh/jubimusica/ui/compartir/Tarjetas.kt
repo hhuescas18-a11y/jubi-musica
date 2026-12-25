@@ -89,7 +89,14 @@ object Tarjetas {
         if (manrope == null) manrope = runCatching { ResourcesCompat.getFont(ctx, R.font.manrope) }.getOrNull() ?: Typeface.DEFAULT
         if (logo == null) logo = runCatching { BitmapFactory.decodeResource(ctx.resources, R.drawable.jubi_fiesta) }.getOrNull()
     }
-    private fun peso(t: Typeface?, w: Int, italica: Boolean = false): Typeface = Typeface.create(t ?: Typeface.DEFAULT, w, italica)
+    /** Una letra con su grosor real: Outfit y Manrope son fuentes variables (el grosor se elige con 'wght'). */
+    class Fuente(val tf: Typeface, val w: Int, val italica: Boolean)
+    private fun peso(t: Typeface?, w: Int, italica: Boolean = false) = Fuente(t ?: Typeface.DEFAULT, w, italica)
+    private fun aplicar(p: Paint, f: Fuente) {
+        p.typeface = f.tf
+        runCatching { p.fontVariationSettings = "'wght' ${f.w}" }
+        p.textSkewX = if (f.italica) -.18f else 0f
+    }
 
     /** Vivo, oscuro y claro sacados de la portada. */
     private class Paleta(val vivo: Int, val oscuro: Int, val claro: Int)
@@ -131,10 +138,14 @@ object Tarjetas {
         val p = d.portada
         when {
             ed.fondo == Fondo.PORTADA && p != null -> {
-                val chico = Bitmap.createBitmap(max(8, W / 18), max(8, H / 18), Bitmap.Config.ARGB_8888)
+                val chico = Bitmap.createBitmap(max(16, W / 12), max(16, H / 12), Bitmap.Config.ARGB_8888)
                 portadaEn(Canvas(chico), p, RectF(0f, 0f, chico.width.toFloat(), chico.height.toFloat()))
-                val medio = Bitmap.createScaledBitmap(chico, W / 6, H / 6, true)
-                c.drawBitmap(medio, null, RectF(0f, 0f, W.toFloat(), H.toFloat()), Paint(Paint.FILTER_BITMAP_FLAG))
+                desenfocar(chico, max(3, chico.width / 14))
+                val medio = Bitmap.createScaledBitmap(chico, W / 4, H / 4, true)
+                val grande = Bitmap.createScaledBitmap(medio, W / 2, H / 2, true)
+                // un poco más de color, como en las muestras
+                val viveza = Paint(Paint.FILTER_BITMAP_FLAG); viveza.colorFilter = android.graphics.ColorMatrixColorFilter(android.graphics.ColorMatrix().apply { setSaturation(1.3f) })
+                c.drawBitmap(grande, null, RectF(0f, 0f, W.toFloat(), H.toFloat()), viveza)
                 c.drawColor(alfa(Color.BLACK, oscuro))
             }
             ed.fondo == Fondo.NEGRO -> c.drawColor(Color.rgb(10, 8, 14))
@@ -149,6 +160,26 @@ object Tarjetas {
         }
     }
 
+    /** Desenfoque de caja (3 pasadas ≈ gaussiano) sobre una imagen chiquita. */
+    private fun desenfocar(b: Bitmap, r: Int) {
+        val w = b.width; val h = b.height
+        val px = IntArray(w * h); b.getPixels(px, 0, w, 0, 0, w, h)
+        val tmp = IntArray(w * h)
+        repeat(3) {
+            for (y in 0 until h) for (x in 0 until w) {
+                var rr = 0; var gg = 0; var bb = 0; var n = 0
+                for (k in -r..r) { val xx = (x + k).coerceIn(0, w - 1); val c = px[y * w + xx]; rr += (c shr 16) and 255; gg += (c shr 8) and 255; bb += c and 255; n++ }
+                tmp[y * w + x] = (255 shl 24) or ((rr / n) shl 16) or ((gg / n) shl 8) or (bb / n)
+            }
+            for (y in 0 until h) for (x in 0 until w) {
+                var rr = 0; var gg = 0; var bb = 0; var n = 0
+                for (k in -r..r) { val yy = (y + k).coerceIn(0, h - 1); val c = tmp[yy * w + x]; rr += (c shr 16) and 255; gg += (c shr 8) and 255; bb += c and 255; n++ }
+                px[y * w + x] = (255 shl 24) or ((rr / n) shl 16) or ((gg / n) shl 8) or (bb / n)
+            }
+        }
+        b.setPixels(px, 0, w, 0, 0, w, h)
+    }
+
     private fun luz(c: Canvas, x: Float, y: Float, r: Float, col: Int, a: Float) {
         val p = Paint(); p.shader = RadialGradient(x, y, r, alfa(col, a), alfa(col, 0f), Shader.TileMode.CLAMP)
         c.drawCircle(x, y, r, p)
@@ -156,6 +187,10 @@ object Tarjetas {
 
     private fun texto(tam: Float, color: Int, tf: Typeface, neon: Int? = null, radio: Float = 0f) = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
         textSize = tam; this.color = color; typeface = tf
+        if (neon != null && radio > 0f) setShadowLayer(radio, 0f, 0f, neon)
+    }
+    private fun texto(tam: Float, color: Int, f: Fuente, neon: Int? = null, radio: Float = 0f) = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
+        textSize = tam; this.color = color; aplicar(this, f)
         if (neon != null && radio > 0f) setShadowLayer(radio, 0f, 0f, neon)
     }
 
@@ -292,9 +327,9 @@ object Tarjetas {
             c.restore()
         }
         if (ed.textoPropio.isNotBlank()) {
-            val tf = when (ed.textoFuente) { 0 -> titan ?: Typeface.DEFAULT_BOLD; 1 -> peso(outfit, 800); 2 -> peso(outfit, 300, true); else -> peso(manrope, 700) }
+            val f = when (ed.textoFuente) { 0 -> Fuente(titan ?: Typeface.DEFAULT_BOLD, 400, false); 1 -> peso(outfit, 800); 2 -> peso(outfit, 300, true); else -> peso(manrope, 700) }
             val tp = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
-                textSize = ed.textoTam * W; color = ed.textoColor; typeface = tf
+                textSize = ed.textoTam * W; color = ed.textoColor; aplicar(this, f)
                 setShadowLayer(ed.textoTam * W * .12f, 0f, ed.textoTam * W * .05f, Color.argb(170, 0, 0, 0))
             }
             val ancho = (W * .86f).toInt()
@@ -381,8 +416,8 @@ object Tarjetas {
         val x = W * .09f; val ancho = W * .82f
         var y = H * .22f
         if (d.antes.isNotBlank()) y += parrafo(c, d.antes, x, y, ancho, texto(40f * k * t, Color.argb(110, 255, 255, 255), peso(outfit, 500)), 2, Layout.Alignment.ALIGN_NORMAL) + 40f * k
-        val pc = texto(120f * k, pal.vivo, titan ?: Typeface.DEFAULT_BOLD)
-        c.drawText("“", x - 6f * k, y + 70f * k, pc)
+        val pc = texto(150f * k, pal.vivo, peso(outfit, 800))
+        c.drawText("“", x - 6f * k, y + 100f * k, pc)
         y += 60f * k
         val pl = texto(86f * k * t, Color.WHITE, peso(outfit, 800), if (neon) pal.vivo else null, 28f * k)
         y += parrafo(c, d.linea, x, y, ancho, pl, 5, Layout.Alignment.ALIGN_NORMAL, 1.0f) + 44f * k
@@ -707,7 +742,7 @@ object Tarjetas {
     private fun cita(c: Canvas, d: Datos, ed: Edicion, pal: Paleta, W: Int, H: Int, k: Float, alto: Float, t: Float, neon: Boolean) {
         fondo(c, d, ed, pal, W, H, .7f)
         luz(c, W * .2f, H * .3f, W * .8f, pal.vivo, .3f)
-        c.drawText("“", W * .07f, H * .2f, texto(260f * k, alfa(pal.vivo, .9f), titan ?: Typeface.DEFAULT_BOLD))
+        c.drawText("“", W * .07f, H * .2f, texto(300f * k, alfa(pal.vivo, .9f), peso(outfit, 800)))
         var y = H * .22f
         val lineas = lineasEstrofa(d)
         val tam = when { lineas.size <= 2 -> 72f; lineas.size <= 4 -> 58f; else -> 46f }
