@@ -64,4 +64,4 @@ con Storage Access Framework · letras: lrclib.net. Sin servidores, sin cuentas,
 - Fase 4: modo fiesta, widget, Android Auto, respaldo con un botón.
 
 ---
-Todos los derechos reservados © 2026 Horacio Huescas García. Ver [LICENCIA.md](LICENCIA.md).
+Todos los derechos reservados © 2026 Horacio Huescas. Ver [LICENCIA.md](LICENCIA.md).
