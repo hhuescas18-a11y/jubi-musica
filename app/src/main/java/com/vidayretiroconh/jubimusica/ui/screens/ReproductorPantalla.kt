@@ -832,6 +832,14 @@ private fun Controles(vm: AppViewModel, r: EstadoReproduccion, c: Cancion, a: Aj
     val dur = r.duracionMs.coerceAtLeast(1)
     val progreso = (r.posicionMs.toFloat() / dur).coerceIn(0f, 1f)
     val vibrar = LocalVibrar.current
+    val ctxOnda = LocalContext.current
+    val eb = a.estiloBotones
+    // la huella real del sonido de la canción (se calcula una vez por canción, fuera del hilo principal)
+    val onda by androidx.compose.runtime.produceState<FloatArray?>(null, c.id, a.estiloBarra) {
+        value = if (a.estiloBarra == com.vidayretiroconh.jubimusica.data.EstiloBarra.ONDA)
+            kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { com.vidayretiroconh.jubimusica.ui.compartir.CargaCompartir.onda(ctxOnda, c) }
+        else null
+    }
 
     Column(Modifier.fillMaxWidth().padding(horizontal = if (horizontal) 28.dp else 18.dp).padding(bottom = 8.dp)) {
         // ── como en Spotify: la foto, el nombre y el corazón arriba de la barra (lejos del dedo al salir) ──
@@ -846,7 +854,7 @@ private fun Controles(vm: AppViewModel, r: EstadoReproduccion, c: Cancion, a: Aj
         }
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(tiempo(r.posicionMs), fontSize = (13 * k).sp, color = Jc.TextoSuave, modifier = Modifier.widthIn(min = 44.dp))
-            BarraProgreso(progreso, r.duracionMs, k, Modifier.weight(1f)) { f -> alTocar(); vm.irA((f * dur).toLong()) }
+            BarraProgreso(progreso, r.duracionMs, k, Modifier.weight(1f), estilo = a.estiloBarra, onda = onda) { f -> alTocar(); vm.irA((f * dur).toLong()) }
             Text(
                 if (a.tiempoRestante) "-" + tiempo((r.duracionMs - r.posicionMs).coerceAtLeast(0)) else tiempo(r.duracionMs),
                 fontSize = (13 * k).sp, color = if (a.tiempoRestante) Jc.Oro else Jc.TextoSuave, textAlign = TextAlign.End,
@@ -860,21 +868,21 @@ private fun Controles(vm: AppViewModel, r: EstadoReproduccion, c: Cancion, a: Aj
             horizontalArrangement = Arrangement.spacedBy(if (horizontal) 22.dp else 6.dp, Alignment.CenterHorizontally),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            BotonRedondo(Icons.Rounded.Shuffle, if (r.aleatorio) "Aleatorio encendido" else "Aleatorio apagado", 46.dp * k, encendido = r.aleatorio) { alTocar(); vm.alternarAleatorio() }
+            BotonRedondo(Icons.Rounded.Shuffle, if (r.aleatorio) "Aleatorio encendido" else "Aleatorio apagado", 46.dp * k, encendido = r.aleatorio, estilo = eb) { alTocar(); vm.alternarAleatorio() }
             if (!horizontal) Spacer(Modifier.weight(1f))
-            BotonRedondo(Icons.Rounded.SkipPrevious, "Anterior", 58.dp * k) { alTocar(); vm.anterior() }
+            BotonRedondo(Icons.Rounded.SkipPrevious, "Anterior", 58.dp * k, estilo = eb) { alTocar(); vm.anterior() }
             if (!horizontal) Spacer(Modifier.width(10.dp))
             Box(contentAlignment = Alignment.Center) {
-                BotonRedondo(if (r.sonando) Icons.Rounded.Pause else Icons.Rounded.PlayArrow, if (r.sonando) "Pausa" else "Reproducir", 76.dp * k, principal = true) { alTocar(); vm.playPausa() }
+                BotonRedondo(if (r.sonando) Icons.Rounded.Pause else Icons.Rounded.PlayArrow, if (r.sonando) "Pausa" else "Reproducir", 76.dp * k, principal = true, estilo = eb, anillo = progreso) { alTocar(); vm.playPausa() }
                 if (r.cargando) CircularProgressIndicator(color = Jc.OroClaro, modifier = Modifier.size(84.dp * k), strokeWidth = 2.dp)
             }
             if (!horizontal) Spacer(Modifier.width(10.dp))
-            BotonRedondo(Icons.Rounded.SkipNext, "Siguiente", 58.dp * k, activo = r.haySiguiente) { alTocar(); vm.siguiente() }
+            BotonRedondo(Icons.Rounded.SkipNext, "Siguiente", 58.dp * k, activo = r.haySiguiente, estilo = eb) { alTocar(); vm.siguiente() }
             if (!horizontal) Spacer(Modifier.weight(1f))
             BotonRedondo(
                 if (r.repetir == Player.REPEAT_MODE_ONE) Icons.Rounded.RepeatOne else Icons.Rounded.Repeat,
                 when (r.repetir) { Player.REPEAT_MODE_ONE -> "Repetir esta canción"; Player.REPEAT_MODE_ALL -> "Repetir todo"; else -> "No repetir" },
-                46.dp * k, encendido = r.repetir != Player.REPEAT_MODE_OFF,
+                46.dp * k, encendido = r.repetir != Player.REPEAT_MODE_OFF, estilo = eb,
             ) { alTocar(); vm.alternarRepetir() }
         }
         val modo = when {

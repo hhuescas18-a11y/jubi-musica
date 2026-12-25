@@ -182,6 +182,25 @@ fun PantallaAjustes(vm: AppViewModel) {
 
         // ───────── Reproductor ─────────
         Seccion("Reproductor", "Controles, gestos y toques") {
+            Titulo("Estilo de los botones")
+            com.vidayretiroconh.jubimusica.data.EstiloBotones.entries.forEach { est ->
+                FilaEstilo(est.nombre, est.detalle, a.estiloBotones == est, {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                        com.vidayretiroconh.jubimusica.ui.components.BotonRedondo(Icons.Rounded.SkipPrevious, "Anterior", 38.dp, estilo = est) {}
+                        com.vidayretiroconh.jubimusica.ui.components.BotonRedondo(Icons.Rounded.Pause, "Pausa", 50.dp, principal = true, estilo = est, anillo = .42f) {}
+                        com.vidayretiroconh.jubimusica.ui.components.BotonRedondo(Icons.Rounded.SkipNext, "Siguiente", 38.dp, estilo = est) {}
+                    }
+                }) { vibrar(Toque.LIGERO); vm.cambiarAjustes { it.copy(estiloBotones = est) } }
+            }
+            Linea()
+            Titulo("Línea del tiempo")
+            com.vidayretiroconh.jubimusica.data.EstiloBarra.entries.forEach { est ->
+                FilaEstilo(est.nombre, est.detalle, a.estiloBarra == est, {
+                    val muestra = remember { FloatArray(160) { i -> (.25f + .75f * kotlin.math.abs(kotlin.math.sin(i * .37f))) * (if (i in 45..80 || i in 105..140) 1f else .55f) } }
+                    com.vidayretiroconh.jubimusica.ui.components.BarraProgreso(.42f, 271_000, .8f, Modifier.width(150.dp), estilo = est, onda = muestra) {}
+                }) { vibrar(Toque.LIGERO); vm.cambiarAjustes { it.copy(estiloBarra = est) } }
+            }
+            Linea()
             FilaInterruptor("Pantalla completa", "Esconde la barra de la hora y los botones de Android mientras escuchas.", a.pantallaCompleta) { v ->
                 vibrar(Toque.LIGERO); vm.cambiarAjustes { it.copy(pantallaCompleta = v) }
             }
@@ -481,6 +500,21 @@ private fun TarjetaAmbiente(onClick: () -> Unit) {
             Text("Ahorita: ${p.nombre}. Temas por hora, según el sol, los tuyos y el neón de las carpetas.", fontSize = 13.sp, lineHeight = 17.sp, color = Color.White.copy(alpha = .9f))
         }
         Icon(Icons.Rounded.ChevronRight, null, tint = Color.White, modifier = Modifier.size(28.dp))
+    }
+}
+
+/** Una opción de estilo con su vista en miniatura (se toca toda la fila para elegirla). */
+@Composable
+private fun FilaEstilo(titulo: String, detalle: String, elegido: Boolean, vista: @Composable () -> Unit, alElegir: () -> Unit) {
+    Column(
+        Modifier.fillMaxWidth().padding(vertical = 4.dp).clip(RoundedCornerShape(16.dp))
+            .border(if (elegido) 2.dp else 1.dp, if (elegido) Jc.Oro else Jc.Texto.copy(alpha = .12f), RoundedCornerShape(16.dp))
+            .clickable(onClick = alElegir).padding(12.dp),
+    ) {
+        Text((if (elegido) "✓ " else "") + titulo, fontSize = 17.sp, fontWeight = FontWeight.Bold, color = if (elegido) Jc.Oro else Jc.Texto)
+        Text(detalle, fontSize = 13.sp, lineHeight = 17.sp, color = Jc.TextoSuave)
+        Spacer(Modifier.height(8.dp))
+        Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { vista() }
     }
 }
 

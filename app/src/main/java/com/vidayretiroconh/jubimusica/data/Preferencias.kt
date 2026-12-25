@@ -34,6 +34,23 @@ enum class Traduccion { ORIGINAL, TRADUCIDA, AMBAS, AMBAS_INVERTIDA }
 /** Qué pasa cuando termina el temporizador. */
 enum class AlTerminar { PAUSAR, CERRAR, BAJITO }
 
+/** Cómo se ven los botones del reproductor. */
+enum class EstiloBotones(val nombre: String, val detalle: String) {
+    JOYA("Joya dorada", "Oro pulido con reflejo y aros finos"),
+    CRISTAL("Cristal", "Vidrio esmerilado con resplandor del ambiente"),
+    MINIMAL("Minimal", "Solo iconos finos; el anillo del botón es la canción"),
+    NEON("Neón", "Aros de neón con los colores de la hora"),
+}
+
+/** Cómo se ve la línea del tiempo de la canción. */
+enum class EstiloBarra(val nombre: String, val detalle: String) {
+    ONDA("Onda de tu canción", "La huella real del sonido: ves dónde viene el coro"),
+    HILO("Hilo de oro", "Fina y elegante, perilla con brillo"),
+    CAPSULA("Cápsula de cristal", "Gruesa, fácil de tocar, con reflejo"),
+    NEON("Neón", "Línea de luz con chispitas en la punta"),
+    PERLAS("Perlas", "Puntitos que se encienden; la actual brilla"),
+}
+
 /** Cómo se ordenan las canciones dentro de una carpeta. */
 enum class OrdenCanciones { MANUAL, AZ, ZA, NUEVAS, VIEJAS }
 
@@ -120,6 +137,9 @@ data class Ajustes(
     val acento: Long = 0xFFDFBE7A,
     val coloresRecientes: List<Long> = emptyList(),
     val coloresEspeciales: Map<String, Long> = emptyMap(),
+    // ── Botones y línea del tiempo del reproductor ──
+    val estiloBotones: EstiloBotones = EstiloBotones.JOYA,
+    val estiloBarra: EstiloBarra = EstiloBarra.ONDA,
     // ── Widget de la pantalla de inicio ──
     val widgetOpacidad: Float = 1f,           // 0.3 = casi transparente, 1 = sólido
     val widgetLetra: Boolean = true,          // enseñar la línea de la letra que suena
@@ -247,6 +267,8 @@ class Preferencias(context: Context) {
                 .mapNotNull { par -> par.split('=').takeIf { it.size == 2 }?.let { (k, v) -> runCatching { OrdenCanciones.valueOf(v) }.getOrNull()?.let { k to it } } }
                 .toMap(),
             ordenTodas = enumDe("ordenTodas", d.ordenTodas),
+            estiloBotones = enumDe("estiloBotones", d.estiloBotones),
+            estiloBarra = enumDe("estiloBarra", d.estiloBarra),
             widgetOpacidad = sp.getFloat("widgetOpacidad", d.widgetOpacidad),
             widgetLetra = sp.getBoolean("widgetLetra", d.widgetLetra),
             widgetFondoPortada = sp.getBoolean("widgetFondoPortada", d.widgetFondoPortada),
@@ -346,6 +368,8 @@ class Preferencias(context: Context) {
             .putString("coloresEspeciales", n.coloresEspeciales.entries.joinToString(";") { "${it.key}=${it.value}" })
             .putString("ordenCarpetas", n.ordenCarpetas.entries.joinToString(";") { "${it.key}=${it.value.name}" })
             .putString("ordenTodas", n.ordenTodas.name)
+            .putString("estiloBotones", n.estiloBotones.name)
+            .putString("estiloBarra", n.estiloBarra.name)
             .putFloat("widgetOpacidad", n.widgetOpacidad)
             .putBoolean("widgetLetra", n.widgetLetra)
             .putBoolean("widgetFondoPortada", n.widgetFondoPortada)
