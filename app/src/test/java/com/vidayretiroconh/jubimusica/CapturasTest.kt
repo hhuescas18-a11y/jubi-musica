@@ -458,66 +458,6 @@ class CapturasTest {
         finally { com.vidayretiroconh.jubimusica.playback.Transmision.demo(emptyList(), com.vidayretiroconh.jubimusica.playback.Transmision.Estado()) }
     }
 
-    @Test @Config(qualifiers = LARGO) fun f01_armar_fiesta() {
-        val v = vm(); amb(v, "antro")
-        foto("f01_armar_fiesta") {
-            com.vidayretiroconh.jubimusica.ui.screens.ContenidoTransmitir(demoAparatos, false, com.vidayretiroconh.jubimusica.playback.Transmision.Estado(), Modifier, {}, {}, {}, {},
-                armandoInicial = true, escogidosIniciales = setOf("g:1", "g:3", "t:4"))
-        }
-    }
-    @Test @Config(qualifiers = LARGO) fun f02_fiesta_andando() {
-        val v = vm(); amb(v, "noche_neon")
-        val e = com.vidayretiroconh.jubimusica.playback.Fiesta.Estado(true, listOf(
-            com.vidayretiroconh.jubimusica.playback.Fiesta.EstadoMiembro("g:1", "Oficina", "🖼️", 3, .6f, 0, false, true, com.vidayretiroconh.jubimusica.playback.Fiesta.Fase.JUNTOS),
-            com.vidayretiroconh.jubimusica.playback.Fiesta.EstadoMiembro("g:3", "Habitación principal 2", "🔊", -27, .45f, 40, false, true, com.vidayretiroconh.jubimusica.playback.Fiesta.Fase.AFINANDO),
-            com.vidayretiroconh.jubimusica.playback.Fiesta.EstadoMiembro("r:9", "40\" HKPRO Roku TV", "📺", 0, .5f, -60, true, true, com.vidayretiroconh.jubimusica.playback.Fiesta.Fase.JUNTOS),
-            com.vidayretiroconh.jubimusica.playback.Fiesta.EstadoMiembro("t:4", "[TV] Samsung 7 Series (55)", "📺", null, .3f, 120, false, true, com.vidayretiroconh.jubimusica.playback.Fiesta.Fase.SONANDO),
-        ))
-        val fiestaAparato = com.vidayretiroconh.jubimusica.playback.Transmision.Aparato("fiesta", "Fiesta: 4 aparatos", "", com.vidayretiroconh.jubimusica.playback.Transmision.Tipo.FIESTA, true)
-        foto("f02_fiesta_andando") {
-            com.vidayretiroconh.jubimusica.ui.screens.ContenidoTransmitir(emptyList(), false, com.vidayretiroconh.jubimusica.playback.Transmision.Estado(aparato = fiestaAparato, sonando = true), Modifier, {}, {}, {}, {}, fiesta = e)
-        }
-    }
-
-    @Test @Config(qualifiers = LARGO) fun f03_fiesta_listos_2_de_3() {
-        val v = vm(); amb(v, "noche_neon")
-        val e = com.vidayretiroconh.jubimusica.playback.Fiesta.Estado(true, listOf(
-            com.vidayretiroconh.jubimusica.playback.Fiesta.EstadoMiembro("g:1", "Oficina", "🖼️", null, .6f, 0, false, true, com.vidayretiroconh.jubimusica.playback.Fiesta.Fase.LISTO),
-            com.vidayretiroconh.jubimusica.playback.Fiesta.EstadoMiembro("g:3", "Habitación principal 2", "🔊", null, .45f, 40, false, true, com.vidayretiroconh.jubimusica.playback.Fiesta.Fase.CARGANDO),
-            com.vidayretiroconh.jubimusica.playback.Fiesta.EstadoMiembro("g:5", "Sala", "🔊", null, .5f, 0, false, true, com.vidayretiroconh.jubimusica.playback.Fiesta.Fase.LISTO),
-        ), preparando = true, listos = 2)
-        val fa = com.vidayretiroconh.jubimusica.playback.Transmision.Aparato("fiesta", "Fiesta: 3 aparatos", "", com.vidayretiroconh.jubimusica.playback.Transmision.Tipo.FIESTA, true)
-        foto("f03_fiesta_listos_2_de_3") {
-            com.vidayretiroconh.jubimusica.ui.screens.ContenidoTransmitir(emptyList(), false, com.vidayretiroconh.jubimusica.playback.Transmision.Estado(aparato = fa, conectando = true), Modifier, {}, {}, {}, {}, fiesta = e)
-        }
-    }
-    @Test @Config(qualifiers = LARGO) fun f04_fiesta_calibrada() {
-        val v = vm(); amb(v, "antro")
-        val e = com.vidayretiroconh.jubimusica.playback.Fiesta.Estado(true, listOf(
-            com.vidayretiroconh.jubimusica.playback.Fiesta.EstadoMiembro("g:1", "Oficina", "🖼️", 2, .6f, 0, false, true, com.vidayretiroconh.jubimusica.playback.Fiesta.Fase.JUNTOS),
-            com.vidayretiroconh.jubimusica.playback.Fiesta.EstadoMiembro("g:3", "Habitación principal 2", "🔊", -4, .45f, 63, false, true, com.vidayretiroconh.jubimusica.playback.Fiesta.Fase.JUNTOS),
-        ))
-        val r = listOf(
-            com.vidayretiroconh.jubimusica.playback.Fiesta.Calibracion("g:1", "Oficina", 118, "Su bocina tarda 118 ms en sacar el sonido."),
-            com.vidayretiroconh.jubimusica.playback.Fiesta.Calibracion("g:3", "Habitación principal 2", 181, "Su bocina tarda 181 ms en sacar el sonido."),
-        )
-        val fa = com.vidayretiroconh.jubimusica.playback.Transmision.Aparato("fiesta", "Fiesta: 2 aparatos", "", com.vidayretiroconh.jubimusica.playback.Transmision.Tipo.FIESTA, true)
-        foto("f04_fiesta_calibrada") {
-            com.vidayretiroconh.jubimusica.ui.screens.ContenidoTransmitir(emptyList(), false, com.vidayretiroconh.jubimusica.playback.Transmision.Estado(aparato = fa, sonando = true), Modifier, {}, {}, {}, {}, fiesta = e, calibracion = r)
-        }
-    }
-    @Test @Config(qualifiers = LARGO) fun f05_fiesta_calibrando() {
-        val v = vm(); amb(v, "noche_neon")
-        val e = com.vidayretiroconh.jubimusica.playback.Fiesta.Estado(true, listOf(
-            com.vidayretiroconh.jubimusica.playback.Fiesta.EstadoMiembro("g:1", "Oficina", "🖼️", null, .6f, 0, false, true, com.vidayretiroconh.jubimusica.playback.Fiesta.Fase.PAUSA),
-            com.vidayretiroconh.jubimusica.playback.Fiesta.EstadoMiembro("g:3", "Habitación principal 2", "🔊", null, .45f, 0, false, true, com.vidayretiroconh.jubimusica.playback.Fiesta.Fase.PAUSA),
-        ), calibrando = "🎤 Escuchando a Habitación principal 2 (2 de 2)…")
-        val fa = com.vidayretiroconh.jubimusica.playback.Transmision.Aparato("fiesta", "Fiesta: 2 aparatos", "", com.vidayretiroconh.jubimusica.playback.Transmision.Tipo.FIESTA, true)
-        foto("f05_fiesta_calibrando") {
-            com.vidayretiroconh.jubimusica.ui.screens.ContenidoTransmitir(emptyList(), false, com.vidayretiroconh.jubimusica.playback.Transmision.Estado(aparato = fa), Modifier, {}, {}, {}, {}, fiesta = e)
-        }
-    }
-
     @Test @Config(qualifiers = DE_PIE) fun c04_dialogo_genero() { val v = vm(); amb(v, "noche_neon"); org(v); foto("c04_dialogo_genero") { com.vidayretiroconh.jubimusica.ui.screens.DialogoGenero(canciones[0], null, {}) { _, _ -> } } }
 
     @Test fun a20_ambiente_horas() {

@@ -8,8 +8,6 @@
     <!-- «Mandar a…»: encontrar teles y bocinas en tu mismo Wi-Fi -->
     <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
     <uses-permission android:name="android.permission.CHANGE_WIFI_MULTICAST_STATE" />
-    <!-- solo para calibrar la fiesta: escucha unos segundos los golpes de cada bocina; no se guarda nada -->
-    <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <!-- Seguir sonando con la pantalla apagada y mostrar controles en la pantalla de bloqueo -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
