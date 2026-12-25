@@ -50,6 +50,8 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import com.vidayretiroconh.jubimusica.data.EstiloBarra
+import com.vidayretiroconh.jubimusica.data.EstiloBotones
 import kotlin.math.abs
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -184,13 +186,12 @@ fun BotonRedondo(
     principal: Boolean = false,
     activo: Boolean = true,
     encendido: Boolean = false,   // para aleatorio/repetir: brilla cuando está activo
-    estilo: com.vidayretiroconh.jubimusica.data.EstiloBotones = com.vidayretiroconh.jubimusica.data.EstiloBotones.JOYA,
+    estilo: EstiloBotones = EstiloBotones.JOYA,
     anillo: Float? = null,
     onClick: () -> Unit,
 ) {
     val vibrar = LocalVibrar.current
     val fuente = remember { MutableInteractionSource() }
-    val E = com.vidayretiroconh.jubimusica.data.EstiloBotones
     val neon = Jc.Neon.ifEmpty { listOf(Jc.OroClaro, Jc.Oro) }
     val colNeon = if (principal) neon.first() else neon.getOrElse(1) { neon.first() }
     Box(
@@ -199,7 +200,7 @@ fun BotonRedondo(
             .size(tamano)
             .then(
                 when {
-                    estilo == E.JOYA && principal -> Modifier.shadow(18.dp, CircleShape, ambientColor = Jc.OroFuerte, spotColor = Jc.OroFuerte)
+                    estilo == EstiloBotones.JOYA && principal -> Modifier.shadow(18.dp, CircleShape, ambientColor = Jc.OroFuerte, spotColor = Jc.OroFuerte)
                     else -> Modifier
                 },
             )
@@ -207,7 +208,7 @@ fun BotonRedondo(
                 val r = size.minDimension / 2f
                 val c = Offset(size.width / 2f, size.height / 2f)
                 when (estilo) {
-                    E.JOYA -> {
+                    EstiloBotones.JOYA -> {
                         if (principal) {
                             drawCircle(Brush.radialGradient(listOf(Jc.OroClaro, Jc.Oro, Jc.OroOscuro), Offset(c.x - r * .35f, c.y - r * .4f), r * 1.25f), r, c)
                             drawCircle(Color.White.copy(alpha = .35f), r - 2.dp.toPx(), c, style = Stroke(1.5.dp.toPx()))
@@ -220,20 +221,20 @@ fun BotonRedondo(
                         }
                         drawCircle(Brush.verticalGradient(listOf(Color.White.copy(alpha = if (principal) .30f else .07f), Color.Transparent), endY = size.height * .6f), r * .96f, c)
                     }
-                    E.CRISTAL -> {
+                    EstiloBotones.CRISTAL -> {
                         if (principal) drawCircle(Brush.radialGradient(listOf(colNeon.copy(alpha = .45f), Color.Transparent), c, r * 1.9f), r * 1.9f, c)
                         drawCircle(Brush.verticalGradient(listOf(Color.White.copy(alpha = if (principal) .30f else .14f), Color.White.copy(alpha = if (principal) .10f else .05f))), r, c)
                         drawCircle(Color.White.copy(alpha = if (principal) .55f else if (encendido) .7f else .32f), r - .7.dp.toPx(), c, style = Stroke(if (principal) 2.dp.toPx() else 1.3.dp.toPx()))
                         drawCircle(Brush.verticalGradient(listOf(Color.White.copy(alpha = .45f), Color.Transparent), startY = c.y - r, endY = c.y), r * .62f, Offset(c.x, c.y - r * .38f))
                     }
-                    E.MINIMAL -> {
+                    EstiloBotones.MINIMAL -> {
                         if (principal) {
                             drawCircle(Color.White.copy(alpha = .16f), r - 2.dp.toPx(), c, style = Stroke(2.dp.toPx()))
                             val a = (anillo ?: 0f).coerceIn(0f, 1f)
                             if (a > 0f) drawArc(Jc.Oro, -90f, 360f * a, false, Offset(c.x - r + 2.dp.toPx(), c.y - r + 2.dp.toPx()), Size((r - 2.dp.toPx()) * 2, (r - 2.dp.toPx()) * 2), style = Stroke(3.5.dp.toPx(), cap = StrokeCap.Round))
                         } else if (encendido) drawCircle(Jc.Oro, 2.5.dp.toPx(), Offset(c.x, c.y + r * .78f))
                     }
-                    E.NEON -> {
+                    EstiloBotones.NEON -> {
                         val col = if (encendido) Jc.OroClaro else colNeon
                         drawCircle(Brush.radialGradient(listOf(col.copy(alpha = .16f), Color.Transparent), c, r), r, c)
                         for ((ancho, alfa) in listOf(10f to .10f, 6f to .22f, 2.2f to .95f)) drawCircle(col.copy(alpha = alfa), r - 6.dp.toPx(), c, style = Stroke(ancho.dp.toPx() * if (principal) 1f else .8f))
@@ -251,10 +252,10 @@ fun BotonRedondo(
             icono, descripcion,
             tint = when {
                 !activo -> Jc.TextoSuave.copy(alpha = .35f)
-                estilo == E.JOYA && principal -> Jc.sobre(Jc.Oro)
-                estilo == E.NEON -> androidx.compose.ui.graphics.lerp(if (encendido) Jc.OroClaro else colNeon, Color.White, .55f)
+                estilo == EstiloBotones.JOYA && principal -> Jc.sobre(Jc.Oro)
+                estilo == EstiloBotones.NEON -> androidx.compose.ui.graphics.lerp(if (encendido) Jc.OroClaro else colNeon, Color.White, .55f)
                 encendido -> Jc.OroClaro
-                estilo == E.MINIMAL && !principal -> Jc.Texto.copy(alpha = .85f)
+                estilo == EstiloBotones.MINIMAL && !principal -> Jc.Texto.copy(alpha = .85f)
                 else -> Jc.Texto
             },
             modifier = Modifier.size(tamano * if (principal) .48f else .44f),
@@ -273,7 +274,7 @@ fun BarraProgreso(
     duracionMs: Long,
     escala: Float = 1f,
     modifier: Modifier = Modifier,
-    estilo: com.vidayretiroconh.jubimusica.data.EstiloBarra = com.vidayretiroconh.jubimusica.data.EstiloBarra.HILO,
+    estilo: EstiloBarra = EstiloBarra.HILO,
     onda: FloatArray? = null,
     alSoltar: (Float) -> Unit,
 ) {
@@ -283,13 +284,12 @@ fun BarraProgreso(
     val soltar by rememberUpdatedState(alSoltar)
     val mostrado = if (arrastrando) valor else progreso.coerceIn(0f, 1f)
     val radio by animateDpAsState(if (arrastrando) 13.dp * escala else 8.dp * escala, label = "perilla")
-    val E = com.vidayretiroconh.jubimusica.data.EstiloBarra
-    val tipo = if (estilo == E.ONDA && (onda == null || onda.isEmpty())) E.HILO else estilo
+    val tipo = if (estilo == EstiloBarra.ONDA && (onda == null || onda.isEmpty())) EstiloBarra.HILO else estilo
     val barras = remember(onda) { onda?.takeIf { it.isNotEmpty() }?.let { com.vidayretiroconh.jubimusica.ui.compartir.Tarjetas.muestrear(it, 56) } }
     val neon = Jc.Neon.ifEmpty { listOf(Jc.OroClaro, Jc.Oro) }
     val alto = 6.dp * escala
 
-    BoxWithConstraints(modifier.fillMaxWidth().height((if (tipo == E.ONDA) 56.dp else 48.dp) * escala)) {
+    BoxWithConstraints(modifier.fillMaxWidth().height((if (tipo == EstiloBarra.ONDA) 56.dp else 48.dp) * escala)) {
         val anchoPx = with(LocalDensity.current) { maxWidth.toPx() }
         Canvas(
             Modifier.fillMaxSize()
@@ -305,7 +305,7 @@ fun BarraProgreso(
             val r = radio.toPx()
             val x = (mostrado * size.width).coerceIn(r, size.width - r)
             when (tipo) {
-                E.ONDA -> {
+                EstiloBarra.ONDA -> {
                     val v = barras ?: FloatArray(0)
                     val n = v.size.coerceAtLeast(1)
                     val paso = size.width / n
@@ -321,20 +321,20 @@ fun BarraProgreso(
                     drawRect(Color.White, Offset(x - 1.5.dp.toPx(), y - size.height * .42f), Size(3.dp.toPx(), size.height * .84f))
                     drawCircle(Color.White, (if (arrastrando) 7.dp else 5.dp).toPx(), Offset(x, y - size.height * .42f))
                 }
-                E.HILO -> {
+                EstiloBarra.HILO -> {
                     drawRoundRect(Color(0xFF3A332A), Offset(0f, y - h / 2), Size(size.width, h), CornerRadius(h / 2))
                     drawRoundRect(Brush.horizontalGradient(listOf(Jc.OroOscuro, Jc.OroFuerte, Jc.OroClaro), endX = x.coerceAtLeast(1f)), Offset(0f, y - h / 2), Size(x, h), CornerRadius(h / 2))
                     drawCircle(Jc.OroClaro.copy(alpha = if (arrastrando) .22f else .12f), r * 2.1f, Offset(x, y))
                     drawCircle(Brush.radialGradient(listOf(Color.White, Jc.OroClaro, Jc.OroFuerte), Offset(x - r * .3f, y - r * .3f), r * 1.4f), r, Offset(x, y))
                 }
-                E.CAPSULA -> {
+                EstiloBarra.CAPSULA -> {
                     val ch = 22.dp.toPx() * escala
                     drawRoundRect(Color.White.copy(alpha = .10f), Offset(0f, y - ch / 2), Size(size.width, ch), CornerRadius(ch / 2))
                     drawRoundRect(Brush.horizontalGradient(listOf(Jc.OroOscuro.copy(alpha = .75f), Jc.OroClaro), endX = x.coerceAtLeast(ch)), Offset(0f, y - ch / 2), Size(x.coerceAtLeast(ch), ch), CornerRadius(ch / 2))
                     drawRoundRect(Color.White.copy(alpha = .28f), Offset(ch * .3f, y - ch * .36f), Size((x - ch * .6f).coerceAtLeast(0f), ch * .22f), CornerRadius(ch * .11f))
                     drawRoundRect(Color.White.copy(alpha = .32f), Offset(0f, y - ch / 2), Size(size.width, ch), CornerRadius(ch / 2), style = Stroke(1.dp.toPx()))
                 }
-                E.NEON -> {
+                EstiloBarra.NEON -> {
                     val a = neon.getOrElse(1) { neon.first() }; val b = neon.first()
                     drawLine(Color.White.copy(alpha = .12f), Offset(0f, y), Offset(size.width, y), 2.dp.toPx(), StrokeCap.Round)
                     for ((ancho, alfa) in listOf(10f to .10f, 5f to .25f, 2.5f to 1f)) {
@@ -344,7 +344,7 @@ fun BarraProgreso(
                     drawCircle(Color.White, r * .55f, Offset(x, y))
                     for ((dx, dy, rr) in listOf(Triple(-1.7f, -.9f, .22f), Triple(-2.6f, .7f, .16f), Triple(-1.2f, 1.1f, .18f))) drawCircle(lerpColor(b, Color.White, .6f).copy(alpha = .8f), r * rr, Offset(x + r * dx, y + r * dy))
                 }
-                E.PERLAS -> {
+                EstiloBarra.PERLAS -> {
                     val n = (size.width / (9.dp.toPx() * escala)).toInt().coerceIn(12, 48)
                     val paso = size.width / (n - 1)
                     for (i in 0 until n) {
