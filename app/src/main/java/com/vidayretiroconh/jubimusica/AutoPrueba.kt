@@ -140,7 +140,7 @@ object AutoPrueba {
         // 4) deja la app con canciones de ejemplo para que el «robot» de toques la recorra
         vm.demo(DEMO, CARPETAS, DEMO[0], LETRA, 20_000, sonando = false)
         // sin efectos de fondo: el celular virtual no tiene tarjeta gráfica y los dibuja lentísimo
-        vm.cambiarAjustes { it.copy(nombre = "Horacio", bienvenidaHecha = true, ultimaVersionVista = com.vidayretiroconh.jubimusica.ui.screens.Versiones.actual.numero, efecto = com.vidayretiroconh.jubimusica.data.Efecto.NINGUNO) }
+        vm.cambiarAjustes { it.copy(nombre = "Ana", bienvenidaHecha = true, ultimaVersionVista = com.vidayretiroconh.jubimusica.ui.screens.Versiones.actual.numero, efecto = com.vidayretiroconh.jubimusica.data.Efecto.NINGUNO) }
         vm.pila.clear(); vm.pila += Pantalla.Inicio
         log(if (errores == 0) "FIN TODO BIEN" else "FIN CON $errores ERRORES")
     }

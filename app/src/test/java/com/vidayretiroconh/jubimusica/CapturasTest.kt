@@ -72,7 +72,7 @@ class CapturasTest {
         Thread.sleep(400) // deja terminar la carga inicial (sin carpeta) antes de poner los datos de ejemplo
         regla.waitForIdle()
         v.demo(canciones, carpetas, actual, l, pos, sonando = false, traduccion = trad, idioma = if (trad != null) "de" else null)
-        v.cambiarAjustes { it.copy(nombre = "Horacio", efecto = Efecto.AGUA, resalte = Resalte.SOMBRA) }
+        v.cambiarAjustes { it.copy(nombre = "Ana", efecto = Efecto.AGUA, resalte = Resalte.SOMBRA) }
         amb(v, "dorado_jubi")
         return v
     }

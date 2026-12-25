@@ -86,7 +86,7 @@ class RecorridoTest {
         else vm.demo(Demo.canciones, Demo.carpetas, actual, Demo.letra, 26_500, sonando = false)
         vm.cambiarAjustes {
             it.copy(
-                nombre = "Horacio", efecto = Efecto.AGUA, resalte = Resalte.SOMBRA, bienvenidaHecha = true,
+                nombre = "Ana", efecto = Efecto.AGUA, resalte = Resalte.SOMBRA, bienvenidaHecha = true,
                 ultimaVersionVista = Versiones.actual.numero, escenaVertical = Escena.VIDEO_LETRA,
             )
         }

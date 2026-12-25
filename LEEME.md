@@ -62,3 +62,6 @@ con Storage Access Framework · letras: lrclib.net. Sin servidores, sin cuentas,
   cambio de tono, repetir un pedazo (A-B), grabarse cantando.
 - Fase 3: subtítulos y traducción al español sin internet para canciones en inglés.
 - Fase 4: modo fiesta, widget, Android Auto, respaldo con un botón.
+
+---
+Todos los derechos reservados © 2026 Horacio Huescas García. Ver [LICENCIA.md](LICENCIA.md).
