@@ -28,6 +28,7 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.SwapVert
 import androidx.compose.material.icons.rounded.CreateNewFolder
 import androidx.compose.material.icons.rounded.Category
 import androidx.compose.material.icons.rounded.ArrowBack
@@ -190,6 +191,7 @@ fun PantallaCarpeta(vm: AppViewModel, id: String, espacioAbajo: Int) {
     var borrarCancion by remember { mutableStateOf<Cancion?>(null) }
     var datosDe by remember { mutableStateOf<Cancion?>(null) }
     var deBiblioteca by remember { mutableStateOf(false) }
+    var lugarCarpeta by remember { mutableStateOf(false) }
 
     val agregarArchivos = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
         vm.agregar(uris, aCarpeta = id)
@@ -274,7 +276,7 @@ fun PantallaCarpeta(vm: AppViewModel, id: String, espacioAbajo: Int) {
                             },
                             fontSize = 13.sp, lineHeight = 18.sp, color = Color.White.copy(alpha = .85f),
                         )
-                        if (id != Especial.ACOMODAR && id != Especial.SIN_GENERO && todas.isNotEmpty() && miMezcla == null) {
+                        if (id != Especial.ACOMODAR && id != Especial.SIN_GENERO && !id.startsWith(Especial.GENERO) && todas.isNotEmpty() && miMezcla == null) {
                             Spacer(Modifier.height(10.dp))
                             BotonBorde("Guardarla como mi carpeta", Icons.Rounded.CreateNewFolder, Modifier.fillMaxWidth()) {
                                 vm.guardarComoCarpeta(id, titulo, emoji, color.toArgb().toLong() and 0xFFFFFFFF)
@@ -293,11 +295,10 @@ fun PantallaCarpeta(vm: AppViewModel, id: String, espacioAbajo: Int) {
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 modifier = Modifier.padding(bottom = 6.dp),
             ) {
-                item { AccionChip(Icons.Rounded.PlaylistAdd, "Desde mi app") { deBiblioteca = true } }
+                item { AccionChip(Icons.Rounded.PlaylistAdd, "Agregar canciones") { deBiblioteca = true } }
                 item { AccionChip(Icons.Rounded.LibraryAdd, "Archivos") { agregarArchivos.launch(arrayOf("audio/*", "video/*")) } }
                 item { AccionChip(Icons.Rounded.Wallpaper, "Portada") { hojaPortada = true } }
-                item { AccionChip(Icons.Rounded.ArrowUpward, "Subir") { vm.moverCarpeta(carpeta.id, -1) } }
-                item { AccionChip(Icons.Rounded.ArrowDownward, "Bajar") { vm.moverCarpeta(carpeta.id, 1) } }
+                item { AccionChip(Icons.Rounded.SwapVert, "Su lugar en Mis carpetas") { lugarCarpeta = true } }
             }
         }
 
@@ -486,13 +487,7 @@ fun PantallaCarpeta(vm: AppViewModel, id: String, espacioAbajo: Int) {
             vm.editarCarpeta(carpeta.id, n, col, em)
         }
     }
-    if (borrarCarpeta && carpeta != null) {
-        DialogoConfirmar(
-            "¿Borrar la carpeta «${carpeta.nombre}»?",
-            "Solo se borra la carpeta. Tus canciones NO se borran: siguen en «Todas mis canciones».",
-            "Borrar carpeta", { borrarCarpeta = false },
-        ) { vm.borrarCarpeta(carpeta.id) }
-    }
+    if (borrarCarpeta && carpeta != null) DialogoBorrarCarpeta(vm, carpeta) { borrarCarpeta = false }
     borrarCancion?.let { c ->
         DialogoConfirmar(
             "¿Borrar «${c.titulo}»?",
@@ -502,11 +497,9 @@ fun PantallaCarpeta(vm: AppViewModel, id: String, espacioAbajo: Int) {
     }
     datosDe?.let { c -> DialogoDatos(c.titulo, c.artista, { datosDe = null }) { t, a -> vm.editarDatos(c.id, t, a) } }
     if (deBiblioteca && ajustable) {
-        val ya = todas.map { it.id }.toSet()
-        DialogoElegirCanciones(
-            todas = e.canciones.filterNot { it.id in ya }.sortedBy { it.titulo.lowercase() },
-            alCerrar = { deBiblioteca = false },
-        ) { ids -> vm.agregarAAutomatica(id, ids) }
+        HojaAgregarCanciones(vm, id, titulo, todas.map { it.id }.toSet(), permiteMover = false, alCerrar = { deBiblioteca = false }) { ids, _, _ ->
+            vm.agregarAAutomatica(id, ids)
+        }
     }
     if (verQuitadas) {
         val estadoHoja = rememberModalBottomSheetState(skipPartiallyExpanded = true)
@@ -548,11 +541,11 @@ fun PantallaCarpeta(vm: AppViewModel, id: String, espacioAbajo: Int) {
         ) { vm.borrarMezclaPropia(miMezcla.id) }
     }
     if (deBiblioteca && carpeta != null) {
-        DialogoElegirCanciones(
-            todas = e.canciones.filterNot { it.id in carpeta.canciones }.sortedBy { it.titulo.lowercase() },
-            alCerrar = { deBiblioteca = false },
-        ) { ids -> vm.agregarACarpeta(carpeta, ids) }
+        HojaAgregarCanciones(vm, carpeta.id, carpeta.nombre, carpeta.canciones.toSet(), permiteMover = true, alCerrar = { deBiblioteca = false }) { ids, mover, origenes ->
+            vm.traerACarpeta(carpeta, ids, mover, origenes)
+        }
     }
+    if (lugarCarpeta && carpeta != null) DialogoLugarCarpeta(vm, carpeta.id) { lugarCarpeta = false }
 }
 
 

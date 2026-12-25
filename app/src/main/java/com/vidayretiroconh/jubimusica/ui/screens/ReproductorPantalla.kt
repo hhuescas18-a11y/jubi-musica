@@ -2,6 +2,8 @@
 
 package com.vidayretiroconh.jubimusica.ui.screens
 
+import kotlinx.coroutines.launch
+
 import androidx.compose.material.icons.rounded.AutoAwesome
 import android.app.Activity
 import android.content.Context
@@ -253,7 +255,8 @@ fun PantallaReproductor(vm: AppViewModel) {
     LaunchedEffect(pedirKaraoke) { if (pedirKaraoke) { hojaKaraoke = true; vm.karaokePedidoAtendido() } }
     var hojaVelocidad by remember { mutableStateOf(false) }
     var hojaPortada by remember { mutableStateOf(false) }
-    var compartirEn by remember { mutableStateOf<Long?>(null) }   // el momento de la canción que se va a compartir
+    // el momento que se va a compartir, CONGELADO al tocar compartir (aunque la canción cambie, la imagen no)
+    var compartirEn by remember { mutableStateOf<MomentoCompartir?>(null) }
     val c = r.cancion?.let { rc -> e.canciones.firstOrNull { it.id == rc.id } ?: rc }
     val vibrar = LocalVibrar.current
     val ctx = LocalContext.current
@@ -277,6 +280,16 @@ fun PantallaReproductor(vm: AppViewModel) {
 
     // ── Controles que se esconden solos ──
     var mostrar by remember { mutableStateOf(true) }
+    val alcanceCompartir = androidx.compose.runtime.rememberCoroutineScope()
+    fun abrirCompartir(cc: Cancion) {
+        val momento = MomentoCompartir(cc, letra, r.posicionMs, r.duracionMs.takeIf { it > 0 } ?: cc.duracionMs)
+        alcanceCompartir.launch {
+            mostrar = false
+            kotlinx.coroutines.delay(420)
+            val foto = capturarPantalla(actividad)
+            compartirEn = momento.copy(captura = foto)
+        }
+    }
     var ultimoToque by remember { mutableLongStateOf(System.currentTimeMillis()) }
     fun tocado() { ultimoToque = System.currentTimeMillis(); mostrar = true }
     LaunchedEffect(mostrar, ultimoToque, r.sonando, a.ocultarControlesSeg, menu, hojaVista) {
@@ -505,6 +518,7 @@ fun PantallaReproductor(vm: AppViewModel) {
                                     alGirar = { giroFijo = true; girar(actividad, horizontal) },
                                     alBloquear = { bloqueado = true; verCandado = System.currentTimeMillis() },
                                     karaoke = karaokeOn, alKaraoke = { hojaKaraoke = true },
+                                    alCompartir = { c?.let { cc -> abrirCompartir(cc) } },
                                     alAltoArriba = {}, alAltoAbajo = {},
                                 )
                             }
@@ -535,6 +549,7 @@ fun PantallaReproductor(vm: AppViewModel) {
                                     alGirar = { giroFijo = true; girar(actividad, horizontal) },
                                     alBloquear = { bloqueado = true; verCandado = System.currentTimeMillis() },
                                     karaoke = karaokeOn, alKaraoke = { hojaKaraoke = true },
+                                    alCompartir = { c?.let { cc -> abrirCompartir(cc) } },
                                     alAltoArriba = {}, alAltoAbajo = {},
                                 )
                             }
@@ -585,6 +600,7 @@ fun PantallaReproductor(vm: AppViewModel) {
                     alGirar = { giroFijo = true; girar(actividad, horizontal) },
                     alBloquear = { bloqueado = true; verCandado = System.currentTimeMillis() },
                                     karaoke = karaokeOn, alKaraoke = { hojaKaraoke = true },
+                                    alCompartir = { c?.let { cc -> abrirCompartir(cc) } },
                     alAltoArriba = { altoArribaPx = it }, alAltoAbajo = { altoAbajoPx = it },
                     alTele = { hojaTele = true },
                 )
@@ -655,7 +671,7 @@ fun PantallaReproductor(vm: AppViewModel) {
                         "buscar" -> c?.let { vm.buscarLetra(it.id) }
                         "sincronizar" -> c?.let { vm.ir(Pantalla.Sincronizar(it.id)) }
                         "portada" -> c?.let { hojaPortada = true; vm.buscarPortadas(it.id) }
-                        "compartir" -> if (c != null) compartirEn = r.posicionMs
+                        "compartir" -> if (c != null) abrirCompartir(c)
                         "giro" -> { actividad?.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED; giroFijo = false }
                     }
                 },
@@ -694,9 +710,8 @@ fun PantallaReproductor(vm: AppViewModel) {
         }
     }
     // ── Hoja: portada en alta calidad ──
-    compartirEn?.let { momento ->
-        if (c != null) com.vidayretiroconh.jubimusica.ui.compartir.PantallaCompartir(c, letra, momento, r.duracionMs.takeIf { it > 0 } ?: c.duracionMs) { compartirEn = null; tocado() }
-        else compartirEn = null
+    compartirEn?.let { m ->
+        com.vidayretiroconh.jubimusica.ui.compartir.PantallaCompartir(m.cancion, m.letra, m.ms, m.dur, m.captura) { compartirEn = null; tocado() }
     }
     if (hojaPortada && c != null) {
         val hoja = rememberModalBottomSheetState(skipPartiallyExpanded = true)
@@ -736,6 +751,7 @@ private fun BoxScope.Paneles(
     alAltoArriba: (Int) -> Unit, alAltoAbajo: (Int) -> Unit,
     karaoke: Boolean = false, alKaraoke: () -> Unit = {},
     alTele: () -> Unit = alMenu,
+    alCompartir: () -> Unit = {},
 ) {
     val vibrar = LocalVibrar.current
     AnimatedVisibility(
@@ -811,7 +827,7 @@ private fun BoxScope.Paneles(
                 Modifier.clip(RoundedCornerShape(50)).clickable { vibrar(Toque.LIGERO); alOcultar() }.padding(horizontal = 22.dp),
             ) { Icon(Icons.Rounded.KeyboardDoubleArrowDown, "Esconder controles", tint = Jc.Oro.copy(alpha = .75f), modifier = Modifier.size(26.dp)) }
             BarraTransmision(vm, alTele)
-            Controles(vm, r, c, a, horizontal, alTocar)
+            Controles(vm, r, c, a, horizontal, alTocar, alCompartir)
         }
     }
 }
@@ -827,7 +843,7 @@ private fun BotonBarra(icono: androidx.compose.ui.graphics.vector.ImageVector, d
 }
 
 @Composable
-private fun Controles(vm: AppViewModel, r: EstadoReproduccion, c: Cancion, a: Ajustes, horizontal: Boolean, alTocar: () -> Unit) {
+private fun Controles(vm: AppViewModel, r: EstadoReproduccion, c: Cancion, a: Ajustes, horizontal: Boolean, alTocar: () -> Unit, alCompartir: () -> Unit = {}) {
     val k = a.escalaControles.coerceIn(.5f, 1.3f) * if (horizontal) .88f else 1f
     val dur = r.duracionMs.coerceAtLeast(1)
     val progreso = (r.posicionMs.toFloat() / dur).coerceIn(0f, 1f)
@@ -851,6 +867,9 @@ private fun Controles(vm: AppViewModel, r: EstadoReproduccion, c: Cancion, a: Aj
                 if (c.artista.isNotBlank()) Text(c.artista, fontSize = (13 * k).sp, color = Jc.Oro, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
             CorazonFavorita(c.favorita, k) { vibrar(Toque.CLIC); alTocar(); vm.favorita(c.id) }
+            IconButton(onClick = { vibrar(Toque.CLIC); alTocar(); alCompartir() }, modifier = Modifier.size((48 * k).dp)) {
+                Icon(Icons.Rounded.Share, "Compartir este momento en redes", tint = Jc.Texto.copy(alpha = .85f), modifier = Modifier.size((27 * k).dp))
+            }
         }
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(tiempo(r.posicionMs), fontSize = (13 * k).sp, color = Jc.TextoSuave, modifier = Modifier.widthIn(min = 44.dp))
@@ -1630,7 +1649,8 @@ private fun MenuReproductor(
     alElegir: (String) -> Unit,
 ) {
     val vibrar = LocalVibrar.current
-    Column(Modifier.verticalScroll(rememberScrollState()).navigationBarsPadding().padding(horizontal = 16.dp).padding(bottom = 18.dp)) {
+    // alto FIJO: aunque cambien los textos (el temporizador cuenta cada segundo), la hoja no se mueve ni «vibra»
+    Column(Modifier.fillMaxHeight(.86f).verticalScroll(rememberScrollState()).navigationBarsPadding().padding(horizontal = 16.dp).padding(bottom = 18.dp)) {
         // encabezado: la canción
         if (c != null) Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(bottom = 14.dp)) {
             com.vidayretiroconh.jubimusica.ui.components.Portada(c, Modifier.size(54.dp), 12.dp)
@@ -1722,8 +1742,8 @@ private fun TarjetaMosaico(m: Mosaico, modifier: Modifier, onClick: () -> Unit) 
             contentAlignment = Alignment.Center,
         ) { Icon(m.icono, null, tint = if (m.activo) Jc.sobre(Jc.Oro) else Jc.Oro, modifier = Modifier.size(24.dp)) }
         Spacer(Modifier.height(10.dp))
-        Text(m.titulo, fontSize = 16.sp, lineHeight = 19.sp, fontWeight = FontWeight.Bold, color = Jc.Texto, maxLines = 2, overflow = TextOverflow.Ellipsis)
-        Text(m.estado, fontSize = 12.sp, lineHeight = 15.sp, color = if (m.activo) Jc.OroClaro else Jc.TextoSuave, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        Text(m.titulo, fontSize = 16.sp, lineHeight = 19.sp, fontWeight = FontWeight.Bold, color = Jc.Texto, minLines = 1, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        Text(m.estado, fontSize = 12.sp, lineHeight = 15.sp, color = if (m.activo) Jc.OroClaro else Jc.TextoSuave, minLines = 2, maxLines = 2, overflow = TextOverflow.Ellipsis)
     }
 }
 
@@ -1853,5 +1873,24 @@ fun HojaPortadaHD(
         if (!st.buscando && st.opciones.isNotEmpty())
             Text("Toca la correcta y se guarda en la carpeta de la canción (reemplaza la de ahorita).", fontSize = 12.sp, lineHeight = 17.sp, color = Jc.TextoSuave)
         @Suppress("UNUSED_VARIABLE") val x = ctx
+    }
+}
+
+/** El momento congelado que se comparte: la canción, su letra, el segundo exacto y la duración. */
+data class MomentoCompartir(val cancion: Cancion, val letra: com.vidayretiroconh.jubimusica.data.Letra?, val ms: Long, val dur: Long, val captura: android.graphics.Bitmap? = null)
+
+/** Una foto de lo que se ve en la pantalla (el efecto, el video y la letra) para usarla de fondo al compartir. */
+suspend fun capturarPantalla(actividad: android.app.Activity?): android.graphics.Bitmap? {
+    val ventana = actividad?.window ?: return null
+    val vista = ventana.decorView
+    val w = vista.width; val h = vista.height
+    if (w <= 0 || h <= 0) return null
+    val esc = (1080f / w).coerceAtMost(1f)
+    val bmp = runCatching { android.graphics.Bitmap.createBitmap((w * esc).toInt(), (h * esc).toInt(), android.graphics.Bitmap.Config.ARGB_8888) }.getOrNull() ?: return null
+    return kotlinx.coroutines.suspendCancellableCoroutine { cont ->
+        runCatching {
+            android.view.PixelCopy.request(ventana, bmp, { r -> if (cont.isActive) cont.resumeWith(Result.success(if (r == android.view.PixelCopy.SUCCESS) bmp else null)) },
+                android.os.Handler(android.os.Looper.getMainLooper()))
+        }.onFailure { if (cont.isActive) cont.resumeWith(Result.success(null)) }
     }
 }

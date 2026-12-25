@@ -1,6 +1,7 @@
 package com.vidayretiroconh.jubimusica.ui
 
 import com.vidayretiroconh.jubimusica.data.AdnActual
+import com.vidayretiroconh.jubimusica.data.AdnCancion
 import com.vidayretiroconh.jubimusica.data.ServicioAdn
 
 import kotlinx.coroutines.sync.withLock
@@ -1468,7 +1469,9 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     // ───────────── canciones y carpetas ─────────────
     fun favorita(id: String) = viewModelScope.launch(seguro) { biblio.alternarFavorita(id) }
-    fun borrarCancion(id: String) = viewModelScope.launch(seguro) {
+    fun borrarCancion(id: String) = viewModelScope.launch(seguro) { borrarCancionSilencio(id); refrescar(); aviso("Canción borrada de tu app.") }
+
+    private suspend fun borrarCancionSilencio(id: String) {
         // se quita del reproductor y de la cola (todas las veces que aparezca)
         val p = player
         for (i in p.mediaItemCount - 1 downTo 0) if (p.getMediaItemAt(i).mediaId == id) p.removeMediaItem(i)
@@ -1476,7 +1479,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         // y todo lo que se había preparado para ella: karaoke y traducción
         withContext(Dispatchers.IO) { SeparadorVoz.borrar(getApplication(), id); archivoTraduccion(id).delete() }
         _karaokeListos.value = _karaokeListos.value - id
-        biblio.borrarCancion(id); refrescar(); aviso("Canción borrada de tu app.")
+        withContext(Dispatchers.IO) { AdnCancion.archivo(getApplication(), id).delete() }
+        biblio.borrarCancion(id)
     }
     fun editarDatos(id: String, t: String, a: String) = viewModelScope.launch(seguro) { biblio.editarDatos(id, t, a); aviso("Datos actualizados.") }
     /** Corrige el nombre y vuelve a buscar la letra con él. */
@@ -1513,9 +1517,35 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             alTerminar(archivo != null)
         }
     fun borrarCarpeta(id: String) = viewModelScope.launch(seguro) {
-        biblio.borrarCarpeta(id); regresar(); aviso("Carpeta borrada. Tus canciones siguen en «Todas mis canciones».")
+        biblio.borrarCarpeta(id); regresar(); aviso("Carpeta borrada. Tus canciones siguen en tu app y en sus géneros.")
     }
     fun moverCarpeta(id: String, d: Int) = viewModelScope.launch(seguro) { biblio.moverCarpeta(id, d) }
+
+    /** Trae canciones a una carpeta tuya. Copiar = también aparecen aquí (el archivo no se duplica). Mover = salen de tus otras carpetas. */
+    fun traerACarpeta(destino: Carpeta, ids: List<String>, mover: Boolean, origenes: Set<String>) = viewModelScope.launch(seguro) {
+        if (ids.isEmpty()) return@launch
+        biblio.agregarACarpeta(destino.id, ids)
+        var salieron = 0
+        if (mover) {
+            val mias = biblio.estado.value.carpetas.filter { it.id != destino.id }
+            // por carpeta: salen de las carpetas que elegiste (si son tuyas); por canción: de todas tus otras carpetas
+            val de = if (origenes.isNotEmpty()) mias.filter { it.id in origenes } else mias
+            for (c in de) for (id in ids) if (id in c.canciones) { biblio.quitarDeCarpeta(c.id, id); salieron++ }
+        }
+        aviso((if (mover) "Movidas a «${destino.nombre}»: " else "Copiadas a «${destino.nombre}»: ") + plural(ids.size, "canción", "canciones") +
+            if (mover && salieron == 0) ". (Venían de carpetas automáticas: ahí siguen, porque Jubi las arma sola.)" else ".")
+    }
+
+    /** Borra una carpeta y sus canciones; las que también están en otra carpeta tuya se salvan. */
+    fun borrarCarpetaConCanciones(id: String) = viewModelScope.launch(seguro) {
+        val e = biblio.estado.value
+        val carpeta = e.carpetas.firstOrNull { it.id == id } ?: return@launch
+        val borrar = carpeta.canciones.filter { cid -> e.carpetas.none { it.id != id && cid in it.canciones } }
+        biblio.borrarCarpeta(id)
+        for (cid in borrar) borrarCancionSilencio(cid)
+        refrescar(); regresar()
+        aviso("Carpeta borrada con ${plural(borrar.size, "canción", "canciones")}." + if (borrar.size < carpeta.canciones.size) " Las que estaban en otras carpetas tuyas se salvaron." else "")
+    }
     fun agregarACarpeta(carpeta: Carpeta, ids: List<String>) = viewModelScope.launch(seguro) {
         biblio.agregarACarpeta(carpeta.id, ids); aviso("Agregada a «${carpeta.nombre}».")
     }

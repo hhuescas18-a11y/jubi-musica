@@ -83,6 +83,20 @@ internal class Biquad {
         poner((1 + c) / 2, -(1 + c), (1 + c) / 2, 1 + alfa, -2 * c, 1 - alfa)
     }
 
+    /** Pasa-bajos. */
+    fun pasaBajos(f: Double, fs: Double, q: Double = .707) {
+        val w = 2 * PI * f / fs
+        val c = cos(w); val alfa = sin(w) / (2 * q)
+        poner((1 - c) / 2, 1 - c, (1 - c) / 2, 1 + alfa, -2 * c, 1 - alfa)
+    }
+
+    /** Pasa-todo: no cambia el volumen de nada, solo «mueve» la fase (para abrir el estéreo sin eco). */
+    fun pasaTodo(f: Double, fs: Double, q: Double = .7) {
+        val w = 2 * PI * f / fs
+        val c = cos(w); val alfa = sin(w) / (2 * q)
+        poner(1 - alfa, -2 * c, 1 + alfa, 1 + alfa, -2 * c, 1 - alfa)
+    }
+
     /** Ganancia (dB) de este filtro en la frecuencia f. */
     fun respuestaDb(f: Double, fs: Double): Double {
         val w = 2 * PI * f / fs
@@ -135,6 +149,11 @@ class ProcesadorSonido : BaseAudioProcessor() {
     private var cuenta = 0
     // espacio: el lado (lo que es distinto entre izquierda y derecha) sin los graves
     private var ladoBajo = 0.0
+    // graves que se SIENTEN hasta en bocinas chicas: armónicos del bajo (el oído «completa» la nota grave)
+    private val bajoSolo = Biquad(); private val bajoSolo2 = Biquad(); private val armonicos = Biquad(); private val armonicos2 = Biquad()
+    // espacio: dos pasa-todo distintos (izquierda y derecha) abren canciones casi mono sin eco
+    private val decorIzq = Biquad(); private val decorDer = Biquad()
+    private var ladoEnergia = 0.0; private var medioEnergia = 1e-6
     // limitador con anticipación
     private var retraso = 176
     private var anillo = DoubleArray(176 * 2)
@@ -187,7 +206,12 @@ class ProcesadorSonido : BaseAudioProcessor() {
         // 2) graves: estante a 105 Hz (hasta +10 dB) y fuera lo que no se oye (debajo de 24 Hz)
         val gr = Sonido.graves * 10.0
         conGraves = gr > .1
-        if (conGraves) { bajo.estante(105.0, fs, gr, alto = false); sub.pasaAltos(24.0, fs) }
+        if (conGraves) {
+            bajo.estante(105.0, fs, gr * .7, alto = false); sub.pasaAltos(24.0, fs)
+            bajoSolo.pasaBajos(120.0, fs); bajoSolo2.pasaBajos(120.0, fs)
+            armonicos.pasaAltos(140.0, fs); armonicos2.pasaBajos(480.0, fs)
+        }
+        decorIzq.pasaTodo(700.0, fs, .5); decorDer.pasaTodo(1900.0, fs, .5)
         // 3) margen: la mitad del refuerzo más alto (lo demás lo cuida el limitador sin distorsionar)
         var pico = 0.0
         if (hayEq || conGraves) {
@@ -272,7 +296,13 @@ class ProcesadorSonido : BaseAudioProcessor() {
                 }
                 for (ch in 0 until nc) {
                     var x = cuadro[ch] * preamp
-                    if (conGraves) x = bajo.paso(sub.paso(x, ch), ch)
+                    if (conGraves) {
+                        // armónicos del bajo (2.º y 3.º) que las bocinas chicas sí pueden tocar
+                        val b = bajoSolo2.paso(bajoSolo.paso(x, ch), ch)
+                        val h = kotlin.math.tanh(b * 6.0) / 6.0 * 2.2 + abs(b) * 1.4
+                        val ha = armonicos2.paso(armonicos.paso(h, ch), ch)
+                        x = bajo.paso(sub.paso(x, ch), ch) + ha * Sonido.graves * 1.6
+                    }
                     for (i in 0 until 10) if (activos[i]) x = filtros[i].paso(x, ch)
                     cuadro[ch] = x
                 }
@@ -282,7 +312,12 @@ class ProcesadorSonido : BaseAudioProcessor() {
                     val d = (cuadro[0] - cuadro[1]) * .5
                     ladoBajo += (d - ladoBajo) * kLado
                     val dAlto = d - ladoBajo
-                    val nd = ladoBajo + dAlto * (1 + ancho)
+                    // si la canción viene casi en mono, se crea un «lado» nuevo con la fase (sin eco) para que sí se abra
+                    ladoEnergia += (dAlto * dAlto - ladoEnergia) * .0005; medioEnergia += (m * m - medioEnergia) * .0005
+                    val angosta = (1.0 - sqrt(ladoEnergia / (medioEnergia + 1e-9)) * 3.0).coerceIn(0.0, 1.0)
+                    val mAlto = m - (m - dAlto) * 0.0
+                    val sintetico = (decorIzq.paso(mAlto, 0) - decorDer.paso(mAlto, 1)) * .5 * Sonido.espacio * (.18 + .32 * angosta)
+                    val nd = ladoBajo + (dAlto + sintetico) * (1 + ancho)
                     val nm = m * (1 - Sonido.espacio * .12)
                     cuadro[0] = nm + nd; cuadro[1] = nm - nd
                 }
@@ -311,6 +346,7 @@ class ProcesadorSonido : BaseAudioProcessor() {
 
     override fun onFlush() {
         filtros.forEach { it.limpiar() }; bajo.limpiar(); sub.limpiar()
+        bajoSolo.limpiar(); bajoSolo2.limpiar(); armonicos.limpiar(); armonicos2.limpiar(); decorIzq.limpiar(); decorDer.limpiar()
         anillo.fill(0.0); posAnillo = 0; sostener = 1.0; quedan = 0; gLim = 1.0; ladoBajo = 0.0
     }
 

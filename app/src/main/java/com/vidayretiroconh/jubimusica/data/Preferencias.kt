@@ -237,7 +237,7 @@ class Preferencias(context: Context) {
             modoTraduccion = enumDe("modoTraduccion", d.modoTraduccion),
             traducirSolo = sp.getBoolean("traducirSolo", d.traducirSolo),
             eqEncendido = sp.getBoolean("eqEncendido", d.eqEncendido),
-            eqBandas = (sp.getString("eqBandas", "") ?: "").split(',').mapNotNull { it.toFloatOrNull() }.takeIf { it.size == 10 } ?: d.eqBandas,
+            eqBandas = ((sp.getString("eqBandas", "") ?: "").split(',').mapNotNull { it.toFloatOrNull() }.takeIf { it.size == 10 } ?: d.eqBandas).let { Presets.migrar(it) },
             eqManual = (sp.getString("eqManual", "") ?: "").split(',').mapNotNull { it.toFloatOrNull() }.takeIf { it.size == 10 } ?: d.eqManual,
             eqElegido = sp.getString("eqElegido", d.eqElegido) ?: d.eqElegido,
             refuerzoGraves = sp.getFloat("refuerzoGraves", d.refuerzoGraves),
@@ -403,23 +403,28 @@ class Preferencias(context: Context) {
 
 /** Ecualizaciones listas (dB en 31, 62, 125, 250, 500 Hz, 1, 2, 4, 8 y 16 kHz). */
 object Presets {
+    /** Más marcados que antes (×1.5): ahora se OYE la diferencia entre un estilo y otro. */
     val lista: List<Pair<String, List<Float>>> = listOf(
         "Plano" to listOf(0f, 0f, 0f, 0f, 0f, 0f, 0f, 0f, 0f, 0f),
-        "Banda sinaloense" to listOf(4f, 5f, 3f, 0f, -1f, 1f, 3f, 3f, 2f, 1f),
-        "Norteño" to listOf(2f, 3f, 2f, 1f, 0f, 2f, 3f, 2f, 1f, 0f),
-        "Corridos tumbados" to listOf(5f, 4f, 2f, -1f, -1f, 1f, 2f, 3f, 3f, 2f),
-        "Mariachi" to listOf(0f, 1f, 1f, 0f, 1f, 2f, 3f, 3f, 2f, 1f),
-        "Baladas" to listOf(1f, 1f, 0f, 0f, 1f, 2f, 2f, 1f, 1f, 0f),
-        "Urbano y reggaetón" to listOf(6f, 5f, 3f, 0f, -2f, -1f, 1f, 2f, 2f, 2f),
-        "Pop" to listOf(-1f, 1f, 2f, 3f, 2f, 0f, -1f, 1f, 2f, 2f),
-        "Rock" to listOf(4f, 3f, 1f, -1f, -2f, 0f, 2f, 3f, 4f, 4f),
-        "Electrónica" to listOf(6f, 5f, 2f, 0f, -1f, 0f, 1f, 2f, 4f, 5f),
-        "Voz clara" to listOf(-2f, -2f, -1f, 0f, 2f, 4f, 4f, 3f, 1f, 0f),
-        "Graves potentes" to listOf(8f, 7f, 5f, 2f, 0f, 0f, 0f, 0f, 0f, 0f),
-        "De noche (volumen bajo)" to listOf(5f, 4f, 2f, 0f, 0f, 0f, 1f, 2f, 3f, 3f),
-        "Audífonos" to listOf(2f, 2f, 1f, 0f, 0f, 0f, 1f, 2f, 2f, 1f),
-        "Bocina del celular" to listOf(-4f, -2f, 0f, 2f, 2f, 1f, 1f, 2f, 1f, 0f),
+        "Banda sinaloense" to listOf(6f, 7.5f, 4.5f, 0f, -1.5f, 1.5f, 4.5f, 4.5f, 3f, 1.5f),
+        "Norteño" to listOf(3f, 4.5f, 3f, 1.5f, 0f, 3f, 4.5f, 3f, 1.5f, 0f),
+        "Corridos tumbados" to listOf(7.5f, 6f, 3f, -1.5f, -1.5f, 1.5f, 3f, 4.5f, 4.5f, 3f),
+        "Mariachi" to listOf(0f, 1.5f, 1.5f, 0f, 1.5f, 3f, 4.5f, 4.5f, 3f, 1.5f),
+        "Baladas" to listOf(1.5f, 1.5f, 0f, 0f, 1.5f, 3f, 3f, 1.5f, 1.5f, 0f),
+        "Urbano y reggaetón" to listOf(9f, 7.5f, 4.5f, 0f, -3f, -1.5f, 1.5f, 3f, 3f, 3f),
+        "Pop" to listOf(-1.5f, 1.5f, 3f, 4.5f, 3f, 0f, -1.5f, 1.5f, 3f, 3f),
+        "Rock" to listOf(6f, 4.5f, 1.5f, -1.5f, -3f, 0f, 3f, 4.5f, 6f, 6f),
+        "Electrónica" to listOf(9f, 7.5f, 3f, 0f, -1.5f, 0f, 1.5f, 3f, 6f, 7.5f),
+        "Voz clara" to listOf(-3f, -3f, -1.5f, 0f, 3f, 6f, 6f, 4.5f, 1.5f, 0f),
+        "Graves potentes" to listOf(12f, 10.5f, 7.5f, 3f, 0f, 0f, 0f, 0f, 0f, 0f),
+        "De noche (volumen bajo)" to listOf(7.5f, 6f, 3f, 0f, 0f, 0f, 1.5f, 3f, 4.5f, 4.5f),
+        "Audífonos" to listOf(3f, 3f, 1.5f, 0f, 0f, 0f, 1.5f, 3f, 3f, 1.5f),
+        "Bocina del celular" to listOf(-6f, -3f, 0f, 3f, 3f, 1.5f, 1.5f, 3f, 1.5f, 0f),
     )
+
+    /** Si guardaste un estilo de la versión anterior (más suave), se pasa al nuevo. */
+    fun migrar(b: List<Float>): List<Float> =
+        lista.firstOrNull { (_, v) -> v.zip(b).all { (x, y) -> kotlin.math.abs(x / 1.5f - y) < .3f } && v.any { it != 0f } }?.second ?: b
 
     const val MANUAL = "Manual"
     const val MAXIMO_MIOS = 10

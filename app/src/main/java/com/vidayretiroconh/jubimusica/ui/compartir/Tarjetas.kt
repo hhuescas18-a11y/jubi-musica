@@ -37,15 +37,19 @@ object Tarjetas {
         VINILO("Vinilo neón"), LETRA("Tu línea"), BOLETO("Boleto"), POLAROID("Polaroid"),
         ONDA("Onda gigante"), CASETE("Casete"), REVISTA("Revista"), LETRERO("Letrero de neón"),
         LED("Marquesina"), ELEGANTE("Elegante"), STICKERS("Stickers"), RADIO("Radio Coco FM"),
-        HOJA("Hoja de letra", true), CITA("Cita", true), ESCENARIO("Escenario", true);
+        HOJA("Hoja de letra", true), CITA("Cita", true), ESCENARIO("Escenario", true),
+        MURO("Muro de letra", true), PANTALLA("Tu pantalla");
 
         companion object {
-            val sueltos = entries.filter { !it.estrofa }
-            val deEstrofa = entries.filter { it.estrofa }
+            val sueltos = entries.filter { !it.estrofa && it != PANTALLA }
+            val deEstrofa = entries.filter { it.estrofa && it != MURO }
         }
     }
 
-    enum class Fondo(val nombre: String) { PORTADA("Portada"), AMBIENTE("Mi ambiente"), DEGRADADO("Degradado"), NEGRO("Negro") }
+    enum class Fondo(val nombre: String) { PORTADA("Portada"), AMBIENTE("Mi ambiente"), DEGRADADO("Degradado"), NEGRO("Negro"), PANTALLA("Mi pantalla con el efecto") }
+
+    /** Cómo se pinta la letra: normal, neón, fiesta (arcoíris), degradado o con contorno. */
+    enum class EstiloLetra(val nombre: String) { NORMAL("Normal"), NEON("✨ Neón"), FIESTA("🎉 Fiesta"), DEGRADADO("Degradado"), CONTORNO("Contorno") }
 
     /** Un sticker pegado: posición y tamaño como fracción de la imagen (así se ve igual en la vista y en la final). */
     data class Pegado(val emoji: String, val x: Float, val y: Float, val tam: Float = .12f, val giro: Float = 0f)
@@ -56,6 +60,9 @@ object Tarjetas {
         val textoPropio: String = "", val textoX: Float = .5f, val textoY: Float = .5f, val textoTam: Float = .07f,
         val textoFuente: Int = 0, val textoColor: Int = Color.WHITE,
         val pegados: List<Pegado> = emptyList(),
+        // la marca: null = Jubi la pone sola donde no estorbe; si la mueves, se queda donde la dejes
+        val marcaX: Float? = null, val marcaY: Float? = null, val marcaEsc: Float = 1f, val marcaGiro: Float = 0f,
+        val estiloLetra: EstiloLetra = EstiloLetra.NORMAL,
     )
 
     val fuentesTexto = listOf("Gordita", "Moderna", "Elegante", "Sencilla")
@@ -68,6 +75,9 @@ object Tarjetas {
         val portada: Bitmap?, val onda: FloatArray,
         val estrofa: List<String>, val actual: Int,
         val acento: Int,
+        val captura: Bitmap? = null,          // la pantalla del reproductor (con el efecto y la letra) congelada al tocar compartir
+        val todas: List<String> = emptyList(), // toda la letra (para el «Muro de letra»)
+        val indiceTodas: Int = 0,
     ) { val avance get() = if (durMs > 0) (posMs.toFloat() / durMs).coerceIn(0f, 1f) else .35f }
 
     /** 3 diseños para esta canción (siempre los mismos para la misma canción; «Otros 3» avanza la tanda). */
@@ -133,10 +143,22 @@ object Tarjetas {
     }
 
     /** El fondo elegido en el editor (portada borrosa, el color de tu ambiente, degradado o negro). */
+    /** Dibuja [b] llenando todo el lienzo (recorta lo que sobra, sin deformar). */
+    private fun recortarLlenando(c: Canvas, b: Bitmap, W: Int, H: Int) {
+        val esc = max(W / b.width.toFloat(), H / b.height.toFloat())
+        val w = b.width * esc; val h = b.height * esc
+        c.drawBitmap(b, null, RectF((W - w) / 2, (H - h) / 2, (W + w) / 2, (H + h) / 2), Paint(Paint.FILTER_BITMAP_FLAG))
+    }
+
     private fun fondo(c: Canvas, d: Datos, ed: Edicion, pal: Paleta, W: Int, H: Int, oscuro: Float = .55f) {
         val base = ed.color ?: pal.vivo
         val p = d.portada
+        val cap = d.captura
         when {
+            (ed.fondo == Fondo.PANTALLA && cap != null) -> {
+                recortarLlenando(c, cap, W, H)
+                c.drawColor(alfa(Color.BLACK, oscuro * .55f))
+            }
             ed.fondo == Fondo.PORTADA && p != null -> {
                 val chico = Bitmap.createBitmap(max(16, W / 12), max(16, H / 12), Bitmap.Config.ARGB_8888)
                 portadaEn(Canvas(chico), p, RectF(0f, 0f, chico.width.toFloat(), chico.height.toFloat()))
@@ -188,10 +210,27 @@ object Tarjetas {
     private fun texto(tam: Float, color: Int, tf: Typeface, neon: Int? = null, radio: Float = 0f) = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
         textSize = tam; this.color = color; typeface = tf
         if (neon != null && radio > 0f) setShadowLayer(radio, 0f, 0f, neon)
+        estilizar(this)
     }
     private fun texto(tam: Float, color: Int, f: Fuente, neon: Int? = null, radio: Float = 0f) = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
         textSize = tam; this.color = color; aplicar(this, f)
         if (neon != null && radio > 0f) setShadowLayer(radio, 0f, 0f, neon)
+        estilizar(this)
+    }
+
+    // el estilo de letra que escogiste se aplica a los textos grandes (la letra y el título), no a los detalles chiquitos
+    private var estilo = EstiloLetra.NORMAL; private var estiloAcento = Color.WHITE; private var estiloW = 1080; private var estiloK = 1f
+    private fun estilizar(p: TextPaint) {
+        if (estilo == EstiloLetra.NORMAL || p.textSize < 38f * estiloK) return
+        val claro = Color.luminance(p.color) > .5f
+        when (estilo) {
+            EstiloLetra.NEON -> p.setShadowLayer(p.textSize * .45f, 0f, 0f, estiloAcento)
+            EstiloLetra.FIESTA -> if (claro) p.shader = LinearGradient(0f, 0f, estiloW.toFloat(), p.textSize * 2f,
+                intArrayOf(Color.rgb(255, 79, 163), Color.rgb(255, 226, 122), Color.rgb(77, 232, 176), Color.rgb(58, 215, 255), Color.rgb(166, 107, 255)), null, Shader.TileMode.MIRROR)
+            EstiloLetra.DEGRADADO -> if (claro) p.shader = LinearGradient(0f, 0f, 0f, p.textSize * 1.2f, Color.WHITE, estiloAcento, Shader.TileMode.MIRROR)
+            EstiloLetra.CONTORNO -> { p.style = Paint.Style.FILL_AND_STROKE; p.strokeWidth = p.textSize * .045f; p.setShadowLayer(p.textSize * .08f, 0f, p.textSize * .04f, Color.argb(230, 0, 0, 0)) }
+            else -> {}
+        }
     }
 
     /** Párrafo centrado (o alineado) que se achica hasta caber en [maxLineas]. Devuelve el alto usado. */
@@ -294,27 +333,75 @@ object Tarjetas {
     // ───────────────────────── dibujar ─────────────────────────
     /** La imagen final: el diseño, encima lo que agregaste (texto y stickers) y hasta arriba la marca. */
     fun dibujar(ctx: Context, dis: Diseno, d: Datos, ed: Edicion, W: Int, H: Int): Bitmap {
-        val (base, marcaSola) = capas(ctx, dis, d, ed, W, H)
+        val (base, lugar) = capas(ctx, dis, d, ed, W, H)
         val c = Canvas(base)
         encima(c, ed, W, H)
-        c.drawBitmap(marcaSola, 0f, 0f, null)
+        marcaEncima(c, ed, lugar, W, H)
         return base
     }
 
-    /** Para la vista previa del editor: el diseño sin marca y la marca sola (en su lugar exacto). */
+    /** Dónde va la marca si tú no la mueves: centro (fracción de la imagen) y tamaño. */
+    data class LugarMarca(val x: Float, val y: Float, val esc: Float)
+
+    /**
+     * Para el editor: el diseño sin marca y el lugar donde la marca NO estorba.
+     * Jubi prueba varios lugares (abajo, arriba, esquinas) y escoge el más tranquilo de la imagen (sin letra encima).
+     */
     @Synchronized
-    fun capas(ctx: Context, dis: Diseno, d: Datos, ed: Edicion, W: Int, H: Int): Pair<Bitmap, Bitmap> {
+    fun capas(ctx: Context, dis: Diseno, d: Datos, ed: Edicion, W: Int, H: Int): Pair<Bitmap, LugarMarca> {
         diferirMarca = true; marcaPendiente = null
-        val base = try { soloDiseno(ctx, dis, d, ed, W, H) } finally { diferirMarca = false }
-        val m = Bitmap.createBitmap(W, H, Bitmap.Config.ARGB_8888)
+        estilo = ed.estiloLetra; estiloAcento = ed.acento ?: paleta(d).vivo; estiloW = W; estiloK = W / 1080f
+        val base = try { soloDiseno(ctx, dis, d, ed, W, H) } finally { diferirMarca = false; estilo = EstiloLetra.NORMAL }
         val k = W / 1080f
-        val (cx, y, esc) = marcaPendiente ?: Triple(W / 2f, H - 220f * k, k * .8f)
-        // una sombra suave detrás de la marca para que se lea sobre cualquier sticker o foto
-        val cm = Canvas(m)
-        val sombra = Paint(Paint.ANTI_ALIAS_FLAG).apply { shader = RadialGradient(cx, y + 75f * esc, 520f * esc, Color.argb(110, 0, 0, 0), Color.TRANSPARENT, Shader.TileMode.CLAMP) }
-        cm.drawRect(cx - 560f * esc, y - 60f * esc, cx + 560f * esc, y + 230f * esc, sombra)
-        dibujarMarca(cm, cx, y, esc)
-        return base to m
+        val (cx0, y0, esc0) = marcaPendiente ?: Triple(W / 2f, H - 220f * k, k * .8f)
+        val anchoM = 760f * esc0; val altoM = 170f * esc0
+        // candidatos: donde la puso el diseño, abajo, arriba y las 4 esquinas (más chica)
+        val candidatos = listOf(
+            Triple(cx0, y0 + altoM / 2, esc0), Triple(W / 2f, H - 60f * k - altoM / 2, esc0), Triple(W / 2f, 60f * k + altoM / 2, esc0),
+            Triple(W * .27f, H - 50f * k - altoM * .35f, esc0 * .62f), Triple(W * .73f, H - 50f * k - altoM * .35f, esc0 * .62f),
+            Triple(W * .27f, 50f * k + altoM * .35f, esc0 * .62f), Triple(W * .73f, 50f * k + altoM * .35f, esc0 * .62f),
+        )
+        fun ocupado(cx: Float, cy: Float, e: Float): Float {
+            val w = 760f * e; val h = 170f * e
+            var suma = 0.0; var n = 0; var prev = -1f
+            val x0 = (cx - w / 2).toInt().coerceIn(0, W - 1); val x1 = (cx + w / 2).toInt().coerceIn(0, W - 1)
+            val ya = (cy - h / 2).toInt().coerceIn(0, H - 1); val yb = (cy + h / 2).toInt().coerceIn(0, H - 1)
+            val paso = max(2, (w / 40).toInt())
+            var y = ya
+            while (y <= yb) {
+                var x = x0; prev = -1f
+                while (x <= x1) {
+                    val px = base.getPixel(x, y)
+                    val l = (Color.red(px) * .3f + Color.green(px) * .59f + Color.blue(px) * .11f) / 255f
+                    if (prev >= 0f) { suma += abs(l - prev); n++ }   // bordes = letra o dibujo
+                    prev = l; x += paso
+                }
+                y += paso
+            }
+            val salirse = if (cx - w / 2 < 0 || cx + w / 2 > W || cy - h / 2 < 0 || cy + h / 2 > H) 10f else 0f
+            return (suma / max(1, n)).toFloat() + salirse
+        }
+        // el lugar del diseño tiene ventaja (se ve mejor ahí) si no tapa nada
+        val mejor = candidatos.withIndex().minBy { (i, t) -> ocupado(t.first, t.second, t.third) * (if (i == 0) .7f else 1f) }.value
+        return base to LugarMarca(mejor.first / W, mejor.second / H, mejor.third / k)
+    }
+
+    /** La marca, siempre hasta arriba: donde Jubi la acomodó o donde tú la dejaste (agrandada o girada). */
+    fun marcaEncima(c: Canvas, ed: Edicion, lugar: LugarMarca, W: Int, H: Int) {
+        val k = W / 1080f
+        val cx = (ed.marcaX ?: lugar.x) * W; val cy = (ed.marcaY ?: lugar.y) * H
+        val esc = lugar.esc * k * ed.marcaEsc.coerceAtLeast(1f)
+        c.save(); c.rotate(ed.marcaGiro, cx, cy)
+        val sombra = Paint(Paint.ANTI_ALIAS_FLAG).apply { shader = RadialGradient(cx, cy, 520f * esc, Color.argb(110, 0, 0, 0), Color.TRANSPARENT, Shader.TileMode.CLAMP) }
+        c.drawRect(cx - 560f * esc, cy - 150f * esc, cx + 560f * esc, cy + 150f * esc, sombra)
+        dibujarMarca(c, cx, cy - 75f * esc, esc)
+        c.restore()
+    }
+
+    /** Centro y tamaño (en fracción de la imagen) que ocupa la marca: para tocarla y moverla con el dedo. */
+    fun cajaMarca(ed: Edicion, lugar: LugarMarca, W: Int, H: Int): FloatArray {
+        val esc = lugar.esc * (W / 1080f) * ed.marcaEsc.coerceAtLeast(1f)
+        return floatArrayOf(ed.marcaX ?: lugar.x, ed.marcaY ?: lugar.y, 760f * esc / W, 170f * esc / H)
     }
 
     /** Lo que agregaste tú: tu texto y tus stickers. */
@@ -363,6 +450,8 @@ object Tarjetas {
             Diseno.HOJA -> hoja(c, d, ed, pal, W, H, k, alto, t)
             Diseno.CITA -> cita(c, d, ed, pal, W, H, k, alto, t, neon)
             Diseno.ESCENARIO -> escenario(c, d, ed, pal, W, H, k, alto, t, neon)
+            Diseno.MURO -> muro(c, d, ed, pal, W, H, k, alto, t, neon)
+            Diseno.PANTALLA -> pantalla(c, d, ed, pal, W, H, k, alto, t)
         }
         return bmp
     }
@@ -711,7 +800,7 @@ object Tarjetas {
     }
 
     // ───────────── estrofas (las líneas que escogiste) ─────────────
-    private fun lineasEstrofa(d: Datos) = d.estrofa.ifEmpty { listOf(d.linea) }.take(8)
+    private fun lineasEstrofa(d: Datos) = d.estrofa.ifEmpty { listOf(d.linea) }.take(12)
 
     // E1. HOJA DE LETRA: cuaderno con tus líneas; la que sonaba resaltada
     private fun hoja(c: Canvas, d: Datos, ed: Edicion, pal: Paleta, W: Int, H: Int, k: Float, alto: Float, t: Float) {
@@ -789,5 +878,40 @@ object Tarjetas {
         p.color = Color.argb(235, 0, 0, 0); c.drawRect(0f, H * .82f, W.toFloat(), H.toFloat(), p)
         tituloArtista(c, d, W / 2f, pan.bottom + 90f * k, W * .86f, k, t)
         marca(c, W / 2f, H - 200f * k * alto.coerceAtLeast(.7f), k * .75f)
+    }
+
+    // E4. MURO DE LETRA: toda la letra llena la imagen; la línea que sonaba brilla
+    private fun muro(c: Canvas, d: Datos, ed: Edicion, pal: Paleta, W: Int, H: Int, k: Float, alto: Float, t: Float, neon: Boolean) {
+        fondo(c, d, ed, pal, W, H, .78f)
+        val todas = d.todas.ifEmpty { lineasEstrofa(d) }
+        val actual = if (d.todas.isEmpty()) d.actual else d.indiceTodas
+        val arriba = 150f * k; val abajo = H - 330f * k * alto.coerceAtLeast(.7f)
+        // tamaño que hace caber TODA la letra (entre 18 y 64 puntos de 1080)
+        var tam = 64f
+        fun medir(tm: Float): Float { var h = 0f; todas.forEachIndexed { i, l -> val pt = texto(tm * k * t, Color.WHITE, peso(outfit, if (i == actual) 800 else 600)); h += StaticLayout.Builder.obtain(l, 0, l.length, pt, (W * .86f).toInt()).build().height + 8f * k }; return h }
+        while (tam > 18f && medir(tam) > abajo - arriba) tam -= 2f
+        c.drawText(d.titulo.take(34), W * .07f, arriba - 40f * k, texto(44f * k * t, pal.vivo, peso(outfit, 800)))
+        var y = arriba
+        todas.forEachIndexed { i, l ->
+            if (y > abajo) return@forEachIndexed
+            val es = i == actual
+            val pt = texto(tam * k * t * (if (es) 1.12f else 1f), if (es) Color.WHITE else Color.argb(150, 255, 255, 255), peso(outfit, if (es) 800 else 600), if (es && neon) pal.vivo else null, 18f * k)
+            if (es) { val p = Paint(Paint.ANTI_ALIAS_FLAG); p.color = alfa(pal.vivo, .28f); val h = StaticLayout.Builder.obtain(l, 0, l.length, pt, (W * .86f).toInt()).build().height; c.drawRoundRect(RectF(W * .05f, y - 6f * k, W * .95f, y + h + 6f * k), 14f * k, 14f * k, p) }
+            y += parrafo(c, l, W * .07f, y, W * .86f, pt, 3, Layout.Alignment.ALIGN_NORMAL, 1.0f) + 8f * k
+        }
+        marca(c, W / 2f, H - 210f * k * alto.coerceAtLeast(.7f), k * .75f)
+    }
+
+    // 13. TU PANTALLA: lo que estabas viendo (tu efecto y tu letra) congelado, con un marco elegante
+    private fun pantalla(c: Canvas, d: Datos, ed: Edicion, pal: Paleta, W: Int, H: Int, k: Float, alto: Float, t: Float) {
+        val cap = d.captura
+        if (cap == null) { fondo(c, d, ed, pal, W, H, .6f) } else {
+            recortarLlenando(c, cap, W, H)
+            val p = Paint(); p.shader = LinearGradient(0f, H * .6f, 0f, H.toFloat(), Color.TRANSPARENT, Color.argb(210, 0, 0, 0), Shader.TileMode.CLAMP)
+            c.drawRect(0f, 0f, W.toFloat(), H.toFloat(), p)
+        }
+        tituloArtista(c, d, W / 2f, H - 380f * k * alto.coerceAtLeast(.7f), W * .86f, k, t)
+        onda(c, d.onda, W * .12f, H - 290f * k * alto.coerceAtLeast(.7f), W * .76f, 50f * k, d.avance, pal.vivo, Color.argb(60, 255, 255, 255), n = 70)
+        marca(c, W / 2f, H - 200f * k * alto.coerceAtLeast(.7f), k * .7f)
     }
 }
