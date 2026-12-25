@@ -531,12 +531,28 @@ object Transmision {
             var antes: String? = null
             var ultimaPos = 0L; var ultimaDur = 0L
             var fallas = 0
+            var avisoLimitado = false
             while (isActive) {
                 delay(1000)
                 val tt = roku ?: break
-                val r = withContext(Dispatchers.IO) { Roku.estado(tt) }
-                if (r == null) { if (++fallas >= 8) { cortado("Se perdió la conexión con la tele Roku. La música regresó a tu celular."); break } else continue }
+                val (cod, r) = withContext(Dispatchers.IO) { Roku.consultar(tt) }
+                if (cod == -1) { if (++fallas >= 8) { cortado("Se perdió la conexión con la tele Roku. La música regresó a tu celular."); break } else continue }
                 fallas = 0
+                if (r == null) {
+                    // la tele contesta pero no deja preguntar dónde va (modo «limitado»): la app lleva la cuenta con su propio reloj
+                    if (!avisoLimitado && cod == 403) {
+                        avisoLimitado = true
+                        _aviso.value = "Tu Roku no deja que la app vea dónde va la canción. Suena igual; para controlarla al 100 %: en la tele, Configuración → Sistema → Configuración avanzada del sistema → Control por aplicaciones móviles → Activado."
+                    }
+                    val e = _estado.value
+                    if (e.sonando && !e.conectando) {
+                        val pos = e.posicionMs + (SystemClock.elapsedRealtime() - e.medidoEn)
+                        val dur = pistas.getOrNull(indice)?.cancion?.duracionMs ?: 0
+                        if (dur > 0 && pos >= dur + 1500) { if (indice + 1 < pistas.size) tocarRoku(indice + 1) else _estado.value = e.copy(sonando = false) }
+                        else _estado.value = e.copy(posicionMs = pos, medidoEn = SystemClock.elapsedRealtime())
+                    }
+                    continue
+                }
                 val propia = SystemClock.elapsedRealtime() < ordenPropiaHasta
                 if (r.posMs > 0) ultimaPos = r.posMs
                 if (r.durMs > 0) ultimaDur = r.durMs
@@ -567,17 +583,148 @@ object Transmision {
         _estado.value = _estado.value.copy(cancionId = p.cancion.id, posicionMs = 0, duracionMs = p.cancion.duracionMs, conectando = true, sonando = true, medidoEn = SystemClock.elapsedRealtime())
         alCambiarCancion?.invoke(p.cancion.id)
         alcance.launch {
-            val ok = withContext(Dispatchers.IO) {
+            val cod = withContext(Dispatchers.IO) {
                 runCatching {
-                    val url = urlDe(p) ?: return@runCatching false
-                    Roku.tocar(t, url, mimeDe(p), p.cancion.titulo, p.cancion.artista, portadaDe(p.cancion))
-                }.getOrDefault(false)
+                    val url = urlDe(p) ?: return@runCatching -2
+                    Roku.tocarCodigo(t, url, mimeDe(p), p.cancion.titulo, p.cancion.artista, portadaDe(p.cancion))
+                }.getOrDefault(-1)
             }
-            if (!ok) {
+            if (cod in 200..299) {
+                // la tele aceptó: se cuenta desde ya (si luego dice dónde va, se corrige con eso)
+                _estado.value = _estado.value.copy(conectando = false, sonando = true, posicionMs = 0, medidoEn = SystemClock.elapsedRealtime())
+            } else {
                 _estado.value = _estado.value.copy(conectando = false, sonando = false)
-                _aviso.value = "La tele Roku no aceptó «${p.cancion.titulo}». Revisa en la Roku: Configuración → Sistema → Configuración avanzada → Control por apps móviles → Acceso a la red: Predeterminado."
+                _aviso.value = mensajeRoku(cod, p.cancion.titulo)
             }
         }
+    }
+
+    /** Qué decirle a Horacio según lo que contestó la Roku. */
+    private fun mensajeRoku(cod: Int, titulo: String): String = when (cod) {
+        403 -> "La tele Roku está bloqueando a las apps. En la tele: Configuración → Sistema → Configuración avanzada del sistema → Control por aplicaciones móviles → Activado (o «Acceso a la red: Predeterminado»). Luego vuelve a tocar la tele aquí."
+        404 -> "A tu tele le falta «Play on Roku» (el canal que recibe la música). Abre «Revisar mi tele» y toca «Instalar Play on Roku»."
+        -1 -> "La tele no contestó. Revisa que esté prendida (no en reposo) y en el mismo Wi-Fi, y vuelve a intentar."
+        -2 -> "No pude preparar «$titulo» para mandarla."
+        else -> "La tele Roku no aceptó «$titulo» (respondió $cod). Abre «Revisar mi tele» para ver qué pasa."
+    }
+
+    // ───────────────────────── revisar mi tele (diagnóstico) ─────────────────────────
+
+    /** Un renglón del diagnóstico: ✓ (bien), ✗ (aquí está el problema) o • (dato). */
+    data class Paso(val titulo: String, val bien: Boolean?, val detalle: String)
+    data class Diagnostico(
+        val pasos: List<Paso> = emptyList(), val andando: Boolean = false, val avance: String = "",
+        val rokus: List<Roku.Revision> = emptyList(), val conclusion: String = "",
+    )
+
+    private val _diagnostico = MutableStateFlow(Diagnostico())
+    val diagnostico: StateFlow<Diagnostico> = _diagnostico.asStateFlow()
+
+    /** Revisa paso a paso por qué no aparece o no suena la tele, y dice qué hacer. */
+    fun diagnosticar(ctx: Context) {
+        if (_diagnostico.value.andando) return
+        app = ctx.applicationContext
+        val pasos = ArrayList<Paso>()
+        fun publicar(avance: String) { _diagnostico.value = Diagnostico(pasos.toList(), true, avance) }
+        publicar("Revisando tu Wi-Fi…")
+        alcance.launch(Dispatchers.IO) {
+            val ip = ServidorLocal.miIp()
+            val cm = app.getSystemService(Context.CONNECTIVITY_SERVICE) as? android.net.ConnectivityManager
+            val caps = runCatching { cm?.getNetworkCapabilities(cm.activeNetwork) }.getOrNull()
+            val vpn = caps?.hasTransport(android.net.NetworkCapabilities.TRANSPORT_VPN) == true
+            if (ip == null) {
+                pasos += Paso("Wi-Fi", false, "Tu celular no está en un Wi-Fi de casa. Conéctate al mismo Wi-Fi de la tele.")
+                _diagnostico.value = Diagnostico(pasos.toList(), false, "", conclusion = "Primero conéctate al Wi-Fi."); return@launch
+            }
+            val prefijo = runCatching { java.net.NetworkInterface.getByInetAddress(ip)?.interfaceAddresses?.firstOrNull { it.address == ip }?.networkPrefixLength?.toInt() }.getOrNull()
+            pasos += Paso("Wi-Fi", true, "Tu celular está en la red ${ip.hostAddress}" + (prefijo?.let { " (/$it)" } ?: ""))
+            if (vpn) pasos += Paso("VPN", false, "Tienes una VPN prendida: puede esconder los aparatos de tu casa. Apágala un momento y vuelve a revisar.")
+            publicar("Preguntando en el Wi-Fi quién está…")
+            val roku = java.util.Collections.synchronizedSet(LinkedHashSet<String>())
+            val todos = java.util.Collections.synchronizedSet(HashSet<String>())
+            val h1 = kotlin.concurrent.thread { Dlna.ssdp("roku:ecp", 3500) { loc -> roku += loc } }
+            val h2 = kotlin.concurrent.thread { Dlna.ssdp("ssdp:all", 3500) { loc -> todos += loc.substringAfter("//").substringBefore('/').substringBefore(':') } }
+            h1.join(); h2.join()
+            pasos += Paso("Búsqueda en el Wi-Fi", todos.isNotEmpty(),
+                if (todos.isEmpty()) "Nadie contestó la búsqueda. Tu módem puede estar bloqueando la búsqueda entre aparatos (aislamiento de clientes / red de invitados)."
+                else "Contestaron ${todos.size} aparato(s) de tu red." + (if (roku.isEmpty()) " Ninguno se presentó como Roku." else " ${roku.size} es Roku."))
+            publicar("Tocando la puerta de cada dirección de tu red…")
+            val puertas = Roku.puertasAbiertas()
+            val bases = (roku.map { it.trimEnd('/').let { u -> Regex("^(http://[^/]+)").find(u)?.groupValues?.get(1) ?: u } } +
+                puertas.map { "http://$it:8060" }).distinct()
+            pasos += Paso("Puerta de las Roku (8060)", puertas.isNotEmpty(),
+                if (puertas.isEmpty()) "Ningún aparato de tu red tiene abierta la puerta de las Roku. La tele está apagada/en reposo profundo, en otro Wi-Fi, o el módem separa los aparatos."
+                else "Abierta en: " + puertas.joinToString(", "))
+            val revisiones = ArrayList<Roku.Revision>()
+            for (b in bases) {
+                publicar("Revisando la Roku en ${b.removePrefix("http://")}…")
+                val r = Roku.revisar(b); revisiones += r
+                val nom = r.nombre ?: "Roku en ${b.removePrefix("http://")}"
+                when {
+                    r.codigoInfo == 200 -> pasos += Paso(nom, true, listOfNotNull(r.modelo, r.version?.let { "sistema $it" }, r.modoControl?.let { "control por apps: $it" }).joinToString(" · ").ifBlank { "Contesta bien" })
+                    r.codigoInfo == 403 -> pasos += Paso(nom, false, "La tele CONTESTA pero BLOQUEA a las apps (403). En la tele: Configuración → Sistema → Configuración avanzada del sistema → Control por aplicaciones móviles → Activado.")
+                    else -> pasos += Paso(nom, false, "La tele no contestó bien (${r.codigoInfo}).")
+                }
+                if (r.tienePlayOnRoku == false) pasos += Paso("Play on Roku", false, "A esta tele le falta «Play on Roku», el canal que recibe la música. Toca «Instalar Play on Roku».")
+                if (r.codigoReproductor == 403 && r.codigoInfo == 200) pasos += Paso("Ver dónde va la canción", false, "La tele no deja preguntar dónde va la canción (modo limitado). La música sí suena; para controlarla al 100 % pon «Control por aplicaciones móviles» en Activado.")
+            }
+            val conclusion = when {
+                vpn -> "Apaga la VPN y vuelve a revisar."
+                bases.isEmpty() && todos.isEmpty() -> "Tu celular no ve a NINGÚN aparato: casi seguro el módem separa los aparatos (red de invitados o aislamiento). Conecta el celular a la red principal, no a la de invitados."
+                bases.isEmpty() -> "Tu celular ve otros aparatos, pero ninguna Roku. Prende la tele con el control (que no esté en reposo) y revisa que esté en este mismo Wi-Fi: en la tele, Configuración → Red → Acerca de."
+                revisiones.any { it.codigoInfo == 403 } -> "Encontré tu Roku pero bloquea a las apps. Cambia «Control por aplicaciones móviles» a Activado y toca «Probar sonido en la tele»."
+                revisiones.any { it.tienePlayOnRoku == false } -> "Encontré tu Roku pero le falta «Play on Roku». Toca «Instalar Play on Roku»."
+                else -> "Tu Roku se ve bien. Toca «Probar sonido en la tele» para confirmar que suena."
+            }
+            // las Roku que se encontraron quedan en la lista para escogerlas
+            revisiones.filter { it.codigoInfo in 200..499 }.forEach { r ->
+                if (rokus.values.none { it.base == r.base }) rokus[r.base] = Roku.Tele(r.base, r.nombre ?: "Tele Roku (${r.base.removePrefix("http://").substringBefore(':')})", r.modelo ?: "Roku", r.base)
+            }
+            withContext(Dispatchers.Main) { juntar() }
+            _diagnostico.value = Diagnostico(pasos.toList(), false, "", revisiones, conclusion)
+        }
+    }
+
+    /** Suena un «ding» corto en la Roku para comprobar que sí llega el sonido. */
+    fun probarSonidoRoku(base: String) {
+        alcance.launch(Dispatchers.IO) {
+            val t = rokus[base] ?: Roku.Tele(base, "Tele Roku", "Roku", base)
+            val f = archivoDing(app)
+            val url = ServidorLocal.publicar("prueba.wav", ServidorLocal.Entrada("audio/wav", ServidorLocal.deArchivo(f)))
+            val cod = if (url == null) -2 else Roku.tocarCodigo(t, url, "audio/wav", "Prueba de Cocoteando", "Cocoteando ATM", null)
+            _aviso.value = if (cod in 200..299) "Listo: la tele aceptó la prueba. Debe sonar un «ding» en unos segundos. Si suena, ya puedes mandar tu música."
+            else mensajeRoku(cod, "la prueba")
+        }
+    }
+
+    fun instalarPlayOnRoku(base: String) {
+        alcance.launch(Dispatchers.IO) {
+            val t = rokus[base] ?: Roku.Tele(base, "Tele Roku", "Roku", base)
+            val cod = Roku.instalarPlayOnRoku(t)
+            _aviso.value = if (cod in 200..299) "Mira la tele: se abrió la tienda en «Play on Roku». Dale «Agregar canal» con el control y vuelve a probar."
+            else mensajeRoku(cod, "la instalación")
+        }
+    }
+
+    fun diagnosticoVisto() { if (!_diagnostico.value.andando) _diagnostico.value = Diagnostico() }
+
+    private fun archivoDing(ctx: Context): java.io.File {
+        val f = java.io.File(ctx.cacheDir, "prueba_ding.wav")
+        if (f.exists() && f.length() > 1000) return f
+        val tasa = 44100; val n = tasa * 3
+        val d = java.nio.ByteBuffer.allocate(44 + n * 4).order(java.nio.ByteOrder.LITTLE_ENDIAN)
+        d.put("RIFF".toByteArray()).putInt(36 + n * 4).put("WAVE".toByteArray()).put("fmt ".toByteArray()).putInt(16)
+            .putShort(1).putShort(2).putInt(tasa).putInt(tasa * 4).putShort(4).putShort(16).put("data".toByteArray()).putInt(n * 4)
+        for (i in 0 until n) {
+            val t = i.toDouble() / tasa
+            // dos campanitas (como el «ding-dong» de una tienda)
+            var v = 0.0
+            for ((ini, fr) in listOf(.3 to 1318.5, 1.0 to 1046.5)) if (t >= ini) { val x = t - ini; v += Math.exp(-x * 3.2) * (Math.sin(2 * Math.PI * fr * x) + .3 * Math.sin(4 * Math.PI * fr * x)) }
+            val s = (v * 9000).toInt().coerceIn(-32767, 32767).toShort()
+            d.putShort(s); d.putShort(s)
+        }
+        f.writeBytes(d.array())
+        return f
     }
 
     // ───────────────────────── fiesta en toda la casa ─────────────────────────
@@ -725,7 +872,15 @@ object Transmision {
             Tipo.ROKU -> roku?.let { t ->
                 _estado.value = e.copy(sonando = !e.sonando, posicionMs = posicionAhora(), medidoEn = SystemClock.elapsedRealtime())
                 ordenPropiaHasta = SystemClock.elapsedRealtime() + 2500
-                alcance.launch(Dispatchers.IO) { runCatching { Roku.playPausa(t) } }
+                alcance.launch(Dispatchers.IO) {
+                    val cod = Roku.teclaCodigo(t, "Play")
+                    if (cod !in 200..299) {
+                        // la tele no dejó: se regresa como estaba y se dice por qué
+                        _estado.value = _estado.value.copy(sonando = e.sonando, posicionMs = posicionAhora(), medidoEn = SystemClock.elapsedRealtime())
+                        _aviso.value = if (cod == 403) "Tu Roku no deja pausar desde apps. En la tele: Configuración → Sistema → Configuración avanzada del sistema → Control por aplicaciones móviles → Activado. Mientras, usa el control de la tele."
+                        else mensajeRoku(cod, "la pausa")
+                    }
+                }
             }
             Tipo.FIESTA -> alcance.launch { if (Fiesta.estaSonando()) Fiesta.pausar() else Fiesta.seguir() }
             null -> {}
@@ -816,7 +971,14 @@ object Transmision {
             return
         }
         if (_estado.value.aparato?.tipo == Tipo.ROKU) {
-            roku?.let { t -> alcance.launch(Dispatchers.IO) { repeat(2) { runCatching { Roku.volumen(t, paso > 0) } } } }
+            roku?.let { t ->
+                alcance.launch(Dispatchers.IO) {
+                    repeat(2) {
+                        val cod = Roku.teclaCodigo(t, if (paso > 0) "VolumeUp" else "VolumeDown")
+                        if (cod == 403) { _aviso.value = "Tu Roku no deja cambiar el volumen desde apps (Control por aplicaciones móviles → Activado). Usa el control de la tele."; return@launch }
+                    }
+                }
+            }
             return
         }
         val v = (if (atenuacion < 1f && volUsuario >= 0f) volUsuario else _estado.value.volumen).takeIf { it >= 0f } ?: .5f

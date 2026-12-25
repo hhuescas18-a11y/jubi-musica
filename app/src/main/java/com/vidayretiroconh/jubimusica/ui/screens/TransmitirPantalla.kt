@@ -69,6 +69,7 @@ fun HojaTransmitir(vm: AppViewModel, alCerrar: () -> Unit) {
     val fiesta by vm.fiesta.collectAsState()
     val ctx = androidx.compose.ui.platform.LocalContext.current
     val calibracion by vm.calibracion.collectAsState()
+    var revisando by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
     val pedirMicro = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.RequestPermission()) { si ->
         if (si) vm.calibrarFiesta() else vm.aviso("Sin el micrófono no puedo escuchar las bocinas. Puedes usar «Comprobar de oído» y mover el ajuste fino a mano.")
     }
@@ -98,7 +99,94 @@ fun HojaTransmitir(vm: AppViewModel, alCerrar: () -> Unit) {
             },
             calibracion = calibracion,
             alCalibracionVista = { vm.calibracionVista() },
+            alRevisar = { revisando = true; vm.diagnosticarTele() },
         )
+    }
+    if (revisando) HojaRevisarTele(vm, ctx) { revisando = false; vm.diagnosticoVisto() }
+}
+
+/** «Revisar mi tele»: paso a paso por qué no aparece o no suena, y qué hacer. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun HojaRevisarTele(vm: AppViewModel, ctx: android.content.Context, alCerrar: () -> Unit) {
+    val d by vm.diagnostico.collectAsState()
+    val hoja = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    ModalBottomSheet(onDismissRequest = alCerrar, sheetState = hoja, containerColor = Jc.Fondo2) {
+        ContenidoRevisarTele(
+            d, Modifier.navigationBarsPadding().verticalScroll(rememberScrollState()),
+            alOtraVez = { vm.diagnosticarTele() },
+            alProbar = { vm.probarSonidoRoku(it) },
+            alInstalar = { vm.instalarPlayOnRoku(it) },
+            alSmartView = { abrirSmartView(ctx) },
+            alCopiar = {
+                val texto = d.pasos.joinToString("\n") { (if (it.bien == true) "✓ " else if (it.bien == false) "✗ " else "• ") + it.titulo + ": " + it.detalle } + "\n→ " + d.conclusion
+                runCatching {
+                    (ctx.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager)
+                        .setPrimaryClip(android.content.ClipData.newPlainText("Revisión de mi tele", texto))
+                }
+                vm.aviso("Copiado. Pégalo en el chat para que lo revisemos.")
+            },
+        )
+    }
+}
+
+@Composable
+fun ContenidoRevisarTele(
+    d: Transmision.Diagnostico, modifier: Modifier,
+    alOtraVez: () -> Unit, alProbar: (String) -> Unit, alInstalar: (String) -> Unit, alSmartView: () -> Unit, alCopiar: () -> Unit,
+) {
+    val verde = Color(0xFF5BE38A)
+    Column(modifier.padding(horizontal = 18.dp).padding(bottom = 22.dp)) {
+        Text("🔍 Revisar mi tele", fontFamily = Titulos, fontSize = 24.sp, fontWeight = FontWeight.SemiBold, color = Jc.Texto)
+        Text("Reviso tu Wi-Fi paso a paso y te digo qué pasa y qué hacer.", fontSize = 13.sp, lineHeight = 17.sp, color = Jc.TextoSuave)
+        if (d.andando) {
+            LinearProgressIndicator(Modifier.fillMaxWidth().padding(top = 12.dp).clip(RoundedCornerShape(50)), color = Jc.Oro, trackColor = Jc.Linea)
+            Text(d.avance, fontSize = 14.sp, color = Jc.Texto, modifier = Modifier.padding(top = 6.dp))
+        }
+        Spacer(Modifier.height(10.dp))
+        d.pasos.forEach { p ->
+            val forma = RoundedCornerShape(16.dp)
+            Row(Modifier.fillMaxWidth().padding(vertical = 4.dp).clip(forma).background(Jc.Cristal).border(1.dp, when (p.bien) { true -> verde.copy(alpha = .5f); false -> Jc.Rojo.copy(alpha = .6f); null -> Jc.BordeCristal }, forma).padding(12.dp)) {
+                Text(when (p.bien) { true -> "✓"; false -> "✗"; null -> "•" }, fontSize = 20.sp, fontWeight = FontWeight.Bold, color = when (p.bien) { true -> verde; false -> Jc.Rojo; null -> Jc.TextoSuave }, modifier = Modifier.width(28.dp))
+                Column(Modifier.weight(1f)) {
+                    Text(p.titulo, fontSize = 15.sp, fontWeight = FontWeight.Bold, color = Jc.Texto)
+                    Text(p.detalle, fontSize = 13.sp, lineHeight = 18.sp, color = Jc.TextoSuave)
+                }
+            }
+        }
+        if (!d.andando && d.conclusion.isNotBlank()) {
+            val forma = RoundedCornerShape(18.dp)
+            Column(Modifier.padding(top = 10.dp).fillMaxWidth().clip(forma).background(Jc.Oro.copy(alpha = .14f)).border(1.dp, Jc.Oro.copy(alpha = .5f), forma).padding(14.dp)) {
+                Text("👉 Qué hacer", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = Jc.OroClaro)
+                Text(d.conclusion, fontSize = 14.sp, lineHeight = 19.sp, color = Jc.Texto, modifier = Modifier.padding(top = 4.dp))
+            }
+            d.rokus.filter { it.codigoInfo != -1 }.forEach { r ->
+                Text(r.nombre ?: r.base.removePrefix("http://"), fontSize = 15.sp, fontWeight = FontWeight.Bold, color = Jc.Oro, modifier = Modifier.padding(top = 12.dp))
+                com.vidayretiroconh.jubimusica.ui.components.BotonOro("🔔 Probar sonido en la tele", null, Modifier.fillMaxWidth().padding(top = 6.dp)) { alProbar(r.base) }
+                if (r.tienePlayOnRoku != true) BotonBorde("Instalar Play on Roku", null, Modifier.fillMaxWidth().padding(top = 8.dp)) { alInstalar(r.base) }
+            }
+            Spacer(Modifier.height(12.dp))
+            BotonBorde("📱 Plan B: duplicar pantalla (Smart View)", null, Modifier.fillMaxWidth()) { alSmartView() }
+            Text("Smart View manda tu pantalla completa (con el sonido) a la Roku. Siempre funciona en Samsung, aunque la app no pueda controlarla.",
+                fontSize = 12.sp, lineHeight = 17.sp, color = Jc.TextoSuave, modifier = Modifier.padding(top = 4.dp))
+            Row(Modifier.padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                BotonBorde("Revisar otra vez", Icons.Rounded.Refresh, Modifier.weight(1f)) { alOtraVez() }
+                BotonBorde("Copiar resultado", null, Modifier.weight(1f)) { alCopiar() }
+            }
+        }
+    }
+}
+
+/** Abre Smart View de Samsung (o la pantalla de transmitir de Android si no hay). */
+fun abrirSmartView(ctx: android.content.Context) {
+    val pm = ctx.packageManager
+    val intentos = listOfNotNull(
+        pm.getLaunchIntentForPackage("com.samsung.android.smartmirroring"),
+        android.content.Intent("android.settings.CAST_SETTINGS"),
+        android.content.Intent(android.provider.Settings.ACTION_WIRELESS_SETTINGS),
+    )
+    for (i in intentos) {
+        if (runCatching { ctx.startActivity(i.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)); true }.getOrDefault(false)) return
     }
 }
 
@@ -115,6 +203,7 @@ fun ContenidoTransmitir(
     alCalibrar: () -> Unit = {},
     calibracion: List<com.vidayretiroconh.jubimusica.playback.Fiesta.Calibracion>? = null,
     alCalibracionVista: () -> Unit = {},
+    alRevisar: () -> Unit = {},
     armandoInicial: Boolean = false,
     escogidosIniciales: Set<String> = emptySet(),
 ) {
@@ -203,6 +292,13 @@ fun ContenidoTransmitir(
             fontSize = 12.sp, lineHeight = 17.sp, color = Jc.TextoSuave, modifier = Modifier.padding(start = 6.dp, top = 2.dp, bottom = 4.dp),
         )
 
+        // ── revisar mi tele ──
+        FilaAparato(
+            emoji = "🔍", nombre = "¿No aparece o no suena tu tele? Revísala",
+            detalle = "Te digo paso a paso qué pasa en tu Wi-Fi y qué hacer (Roku, Samsung, LG…).",
+            marca = null, elegido = false, conectando = false, alTocar = alRevisar,
+        )
+
         // ── volumen del aparato ──
         AnimatedVisibility(estado.aparato != null && estado.volumen >= 0f) {
             Column(Modifier.padding(top = 12.dp)) {
@@ -237,7 +333,7 @@ fun ContenidoTransmitir(
                     "Revisa que tu celular y el aparato estén en el mismo Wi-Fi.",
                     "Prende la tele (no basta con el modo de espera en algunas).",
                     "En teles Samsung: Configuración → Conexión → Administrador de dispositivos externos → permite compartir contenido.",
-                    "En teles Roku: Configuración → Sistema → Configuración avanzada del sistema → Control por apps móviles → Acceso a la red: Predeterminado.",
+                    "En teles Roku: Configuración → Sistema → Configuración avanzada del sistema → Control por aplicaciones móviles → Activado (y «Acceso a la red: Predeterminado»).",
                     "Si nada funciona, usa Smart View desde la cortina de tu celular: se ve tu pantalla completa en la tele.",
                 ).forEach { Text("• $it", fontSize = 13.sp, lineHeight = 18.sp, color = Jc.TextoSuave, modifier = Modifier.padding(top = 6.dp)) }
                 Spacer(Modifier.height(10.dp))

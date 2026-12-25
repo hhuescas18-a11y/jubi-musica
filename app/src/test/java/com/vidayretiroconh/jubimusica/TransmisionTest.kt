@@ -212,6 +212,41 @@ class TransmisionTest {
         anota("Tele Roku de prueba: nombre «40\" HKPRO Roku TV» ✔, abrir canción en «Play on Roku» con acentos ✔, estado play 0:12 de 3:20 ✔, pausa y volumen ✔")
     }
 
+    @Test fun roku_en_modo_limitado_se_explica() {
+        // una Roku con «Control por aplicaciones móviles» limitado: contesta, pero rechaza teclas (403) y no tiene Play on Roku
+        val srv = ServerSocket(0, 10, InetAddress.getLoopbackAddress())
+        thread(isDaemon = true) {
+            while (!srv.isClosed) {
+                val c = runCatching { srv.accept() }.getOrNull() ?: break
+                c.use { s ->
+                    val i = BufferedInputStream(s.getInputStream())
+                    fun linea(): String { val b = StringBuilder(); while (true) { val x = i.read(); if (x < 0 || x == '\n'.code) break; b.append(x.toChar()) }; return b.toString().trimEnd('\r') }
+                    val primera = linea()
+                    while (linea().isNotEmpty()) {}
+                    val ruta = primera.split(" ")[1]
+                    val (cod, cuerpo) = when {
+                        ruta == "/query/device-info" -> 200 to "<device-info><device-id>X1</device-id><user-device-name>Sala</user-device-name><software-version>14.5.4</software-version><ecp-setting-mode>limited</ecp-setting-mode><has-play-on-roku>false</has-play-on-roku></device-info>"
+                        ruta.startsWith("/keypress") || ruta == "/query/media-player" -> 403 to ""
+                        else -> 200 to ""
+                    }
+                    val b = cuerpo.toByteArray()
+                    s.getOutputStream().write("HTTP/1.1 $cod X\r\nContent-Length: ${b.size}\r\n\r\n".toByteArray() + b)
+                }
+            }
+        }
+        val base = "http://127.0.0.1:${srv.localPort}"
+        val r = Roku.revisar(base)
+        assertEquals(200, r.codigoInfo); assertEquals("Sala", r.nombre); assertEquals("limited", r.modoControl)
+        assertEquals(false, r.tienePlayOnRoku); assertEquals(403, r.codigoReproductor); assertEquals("14.5.4", r.version)
+        val t = Roku.Tele("X1", "Sala", "Roku", base)
+        assertEquals(403, Roku.teclaCodigo(t, "Play"))
+        assertEquals(403 to null, Roku.consultar(t))
+        assertEquals(200, Roku.instalarPlayOnRoku(t))
+        srv.close()
+        assertEquals(-1, Roku.teclaCodigo(t, "Play"))       // apagada: no contesta
+        anota("Roku en modo limitado: se detecta el bloqueo (403), la falta de Play on Roku y el sistema 14.5.4; si no contesta, se distingue (−1) ✔")
+    }
+
     @Test fun temporizador_baja_el_volumen_de_la_tele() {
         val T = Transmision
         T.demo(emptyList(), Transmision.Estado(aparato = Transmision.Aparato("t:1", "Tele", "x", Transmision.Tipo.TELE, true), sonando = true, volumen = .8f))

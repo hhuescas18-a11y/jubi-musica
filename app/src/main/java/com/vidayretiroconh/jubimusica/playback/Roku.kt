@@ -43,20 +43,36 @@ object Roku {
      * Búsqueda profunda: toca la puerta 8060 de cada aparato de tu red (de 1 a 254), muchos a la vez.
      * Encuentra la Roku aunque el router no deje pasar el grito de búsqueda (SSDP). Tarda 1-2 segundos.
      */
-    fun buscarPorRed(alEncontrar: (Tele) -> Unit) {
-        val ip = ServidorLocal.miIp() ?: return
+    fun buscarPorRed(alEncontrar: (Tele) -> Unit) { puertasAbiertas().forEach { host -> describir("http://$host:8060/")?.let(alEncontrar) } }
+
+    /**
+     * Qué direcciones de tu red tienen abierta la puerta de las Roku (8060). Usa el tamaño REAL de tu red
+     * (algunos módems reparten direcciones en 192.168.0.x y 192.168.1.x a la vez), hasta 1,022 direcciones.
+     */
+    fun puertasAbiertas(puerto: Int = 8060): List<String> {
+        val ip = ServidorLocal.miIp() ?: return emptyList()
+        val prefijo = runCatching {
+            java.net.NetworkInterface.getByInetAddress(ip)?.interfaceAddresses?.firstOrNull { it.address == ip }?.networkPrefixLength?.toInt()
+        }.getOrNull() ?: 24
+        val bits = prefijo.coerceIn(22, 30)
         val b = ip.address
-        val pool = java.util.concurrent.Executors.newFixedThreadPool(48)
+        val propio = ((b[0].toInt() and 0xFF) shl 24) or ((b[1].toInt() and 0xFF) shl 16) or ((b[2].toInt() and 0xFF) shl 8) or (b[3].toInt() and 0xFF)
+        val mascara = (-1 shl (32 - bits))
+        val red = propio and mascara
+        val total = (1 shl (32 - bits)) - 2
+        val abiertos = java.util.Collections.synchronizedList(ArrayList<String>())
+        val pool = java.util.concurrent.Executors.newFixedThreadPool(64)
         try {
-            val tareas = (1..254).filter { it != (b[3].toInt() and 0xFF) }.map { n ->
+            val tareas = (1..total).map { red + it }.filter { it != propio }.map { n ->
                 pool.submit {
-                    val host = "${b[0].toInt() and 0xFF}.${b[1].toInt() and 0xFF}.${b[2].toInt() and 0xFF}.$n"
-                    val abierto = runCatching { java.net.Socket().use { it.connect(java.net.InetSocketAddress(host, 8060), 350); true } }.getOrDefault(false)
-                    if (abierto) describir("http://$host:8060/")?.let(alEncontrar)
+                    val host = "${(n ushr 24) and 0xFF}.${(n ushr 16) and 0xFF}.${(n ushr 8) and 0xFF}.${n and 0xFF}"
+                    val ok = runCatching { java.net.Socket().use { it.connect(java.net.InetSocketAddress(host, puerto), 400); true } }.getOrDefault(false)
+                    if (ok) abiertos += host
                 }
             }
-            tareas.forEach { runCatching { it.get(6, java.util.concurrent.TimeUnit.SECONDS) } }
+            tareas.forEach { runCatching { it.get(10, java.util.concurrent.TimeUnit.SECONDS) } }
         } finally { pool.shutdownNow() }
+        return abiertos.sorted()
     }
 
     fun leerInfo(xml: String, base: String): Tele {
@@ -88,17 +104,56 @@ object Roku {
             (portada?.let { "&albumArtUrl=${e(it)}" } ?: "")
 
     fun tocar(t: Tele, url: String, mime: String, titulo: String, artista: String, portada: String?): Boolean =
-        post(t, ordenTocar(url, mime, titulo, artista, portada))
+        tocarCodigo(t, url, mime, titulo, artista, portada) in 200..299
+
+    /** Igual que [tocar] pero dice QUÉ contestó la tele: 200 bien, 403 la tele bloquea a las apps, −1 no contestó. */
+    fun tocarCodigo(t: Tele, url: String, mime: String, titulo: String, artista: String, portada: String?): Int =
+        codigo(t, ordenTocar(url, mime, titulo, artista, portada))
 
     /** Play y pausa es el mismo botón en la Roku. */
     fun playPausa(t: Tele) = tecla(t, "Play")
     fun detener(t: Tele) = tecla(t, "Back")
     fun volumen(t: Tele, subir: Boolean) = tecla(t, if (subir) "VolumeUp" else "VolumeDown")
     fun tecla(t: Tele, k: String) = post(t, "/keypress/$k")
+    fun teclaCodigo(t: Tele, k: String) = codigo(t, "/keypress/$k")
 
-    private fun post(t: Tele, ruta: String): Boolean = runCatching {
-        Dlna.http(t.base + ruta, "POST", emptyMap(), ByteArray(0)).codigo in 200..299
-    }.getOrDefault(false)
+    private fun post(t: Tele, ruta: String): Boolean = codigo(t, ruta) in 200..299
+
+    /** Código de respuesta de la tele a una orden (−1 = no contestó). */
+    fun codigo(t: Tele, ruta: String, metodo: String = "POST"): Int = runCatching {
+        Dlna.http(t.base + ruta, metodo, emptyMap(), if (metodo == "POST") ByteArray(0) else null).codigo
+    }.getOrDefault(-1)
+
+    /** Abre en la tele la página para instalar «Play on Roku» (el canal que recibe la música). */
+    fun instalarPlayOnRoku(t: Tele) = codigo(t, "/launch/11?contentID=$CANAL")
+
+    /** Revisión completa de una Roku para el diagnóstico. */
+    data class Revision(
+        val base: String, val codigoInfo: Int, val nombre: String?, val modelo: String?, val version: String?,
+        val modoControl: String?, val tienePlayOnRoku: Boolean?, val codigoReproductor: Int,
+    )
+
+    fun revisar(base: String): Revision {
+        val info = runCatching { Dlna.http("$base/query/device-info", "GET", emptyMap(), null) }.getOrNull()
+        val x = info?.takeIf { it.codigo == 200 }?.cuerpo
+        fun t(n: String) = x?.let { Dlna.etiqueta(it, n)?.takeIf { v -> v.isNotBlank() } }
+        val rep = runCatching { Dlna.http("$base/query/media-player", "GET", emptyMap(), null).codigo }.getOrDefault(-1)
+        return Revision(
+            base, info?.codigo ?: -1,
+            t("user-device-name") ?: t("friendly-device-name") ?: t("default-device-name"),
+            listOfNotNull(t("vendor-name"), t("friendly-model-name") ?: t("model-name")).joinToString(" ").ifBlank { null },
+            t("software-version"),
+            t("ecp-setting-mode") ?: t("ecp-mode"),
+            t("has-play-on-roku")?.equals("true", true),
+            rep,
+        )
+    }
+
+    /** Estado y código de la pregunta (para saber si la tele no contesta o solo no deja preguntar). */
+    fun consultar(t: Tele): Pair<Int, Estado?> = runCatching {
+        val r = Dlna.http(t.base + "/query/media-player", "GET", emptyMap(), null)
+        r.codigo to (if (r.codigo == 200) leerEstado(r.cuerpo) else null)
+    }.getOrDefault(-1 to null)
 
     /** Estado: play, pause, buffer, startup, stop, close… con posición y duración en milisegundos. */
     data class Estado(val estado: String, val posMs: Long, val durMs: Long)

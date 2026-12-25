@@ -429,6 +429,18 @@ class CapturasTest {
         try { foto("t01_mandar_a") { com.vidayretiroconh.jubimusica.ui.screens.ContenidoTransmitir(com.vidayretiroconh.jubimusica.playback.Transmision.aparatos.value, false, com.vidayretiroconh.jubimusica.playback.Transmision.estado.value, Modifier, {}, {}, {}, {}) } }
         finally { com.vidayretiroconh.jubimusica.playback.Transmision.demo(emptyList(), com.vidayretiroconh.jubimusica.playback.Transmision.Estado()) }
     }
+    @Test @Config(qualifiers = LARGO) fun t05_revisar_mi_tele() {
+        val v = vm(); amb(v, "noche_neon")
+        val d = com.vidayretiroconh.jubimusica.playback.Transmision.Diagnostico(listOf(
+            com.vidayretiroconh.jubimusica.playback.Transmision.Paso("Wi-Fi", true, "Tu celular está en la red 192.168.1.71 (/24)"),
+            com.vidayretiroconh.jubimusica.playback.Transmision.Paso("Búsqueda en el Wi-Fi", true, "Contestaron 6 aparato(s) de tu red. 1 es Roku."),
+            com.vidayretiroconh.jubimusica.playback.Transmision.Paso("Puerta de las Roku (8060)", true, "Abierta en: 192.168.1.80"),
+            com.vidayretiroconh.jubimusica.playback.Transmision.Paso("40\" HKPRO Roku TV", true, "HKPRO 40\" Roku TV · sistema 14.5.4 · control por apps: limited"),
+            com.vidayretiroconh.jubimusica.playback.Transmision.Paso("Ver dónde va la canción", false, "La tele no deja preguntar dónde va la canción (modo limitado). La música sí suena; para controlarla al 100 % pon «Control por aplicaciones móviles» en Activado."),
+        ), false, "", listOf(com.vidayretiroconh.jubimusica.playback.Roku.Revision("http://192.168.1.80:8060", 200, "40\" HKPRO Roku TV", "HKPRO", "14.5.4", "limited", true, 403)),
+            "Tu Roku se ve bien. Toca «Probar sonido en la tele» para confirmar que suena.")
+        foto("t05_revisar_mi_tele") { com.vidayretiroconh.jubimusica.ui.screens.ContenidoRevisarTele(d, Modifier, {}, {}, {}, {}, {}) }
+    }
     @Test @Config(qualifiers = LARGO) fun t02_mandar_buscando() {
         val v = vm(); amb(v, "atardecer")
         com.vidayretiroconh.jubimusica.playback.Transmision.demo(emptyList(), com.vidayretiroconh.jubimusica.playback.Transmision.Estado(), buscando = true)

@@ -681,6 +681,11 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     fun fiestaAjuste(id: String, ms: Long) = com.vidayretiroconh.jubimusica.playback.Fiesta.ajuste(id, ms)
     fun pruebaAplausos(si: Boolean) = Transmision.pruebaAplausos(si)
     fun calibrarFiesta() = Transmision.calibrarFiesta()
+    val diagnostico = Transmision.diagnostico
+    fun diagnosticarTele() = Transmision.diagnosticar(getApplication<Application>())
+    fun diagnosticoVisto() = Transmision.diagnosticoVisto()
+    fun probarSonidoRoku(base: String) = Transmision.probarSonidoRoku(base)
+    fun instalarPlayOnRoku(base: String) = Transmision.instalarPlayOnRoku(base)
     val calibracion = Transmision.calibracion
     fun calibracionVista() = Transmision.calibracionVista()
 
