@@ -47,7 +47,19 @@ object Tarjetas {
 
     enum class Fondo(val nombre: String) { PORTADA("Portada"), AMBIENTE("Mi ambiente"), DEGRADADO("Degradado"), NEGRO("Negro") }
 
-    data class Edicion(val fondo: Fondo = Fondo.PORTADA, val neon: Boolean = true, val texto: Float = 1f, val color: Int? = null)
+    /** Un sticker pegado: posición y tamaño como fracción de la imagen (así se ve igual en la vista y en la final). */
+    data class Pegado(val emoji: String, val x: Float, val y: Float, val tam: Float = .12f, val giro: Float = 0f)
+
+    data class Edicion(
+        val fondo: Fondo = Fondo.PORTADA, val neon: Boolean = true, val texto: Float = 1f, val color: Int? = null,
+        val acento: Int? = null,                       // color principal del diseño (si no, el de la portada)
+        val textoPropio: String = "", val textoX: Float = .5f, val textoY: Float = .5f, val textoTam: Float = .07f,
+        val textoFuente: Int = 0, val textoColor: Int = Color.WHITE,
+        val pegados: List<Pegado> = emptyList(),
+    )
+
+    val fuentesTexto = listOf("Gordita", "Moderna", "Elegante", "Sencilla")
+    val stickers = listOf("🔥", "❤️", "⭐", "🎶", "🥥", "😍", "💃", "🎤", "✨", "👑", "🌴", "🍹", "🎉", "💯", "😭", "🙌")
 
     class Datos(
         val titulo: String, val artista: String,
@@ -201,8 +213,16 @@ object Tarjetas {
         return r
     }
 
-    /** Jubi + COCOTEANDO + ATM, centrado en [cx]. Va SIEMPRE. */
+    private var diferirMarca = false
+    private var marcaPendiente: Triple<Float, Float, Float>? = null
+
+    /** Jubi + COCOTEANDO + ATM, centrado en [cx]. Va SIEMPRE y SIEMPRE encima de lo que agregues. */
     private fun marca(c: Canvas, cx: Float, y: Float, esc: Float, claro: Boolean = true) {
+        if (diferirMarca) { marcaPendiente = Triple(cx, y, esc); return }
+        dibujarMarca(c, cx, y, esc, claro)
+    }
+
+    private fun dibujarMarca(c: Canvas, cx: Float, y: Float, esc: Float, claro: Boolean = true) {
         val lg = logo
         val lh = 150f * esc
         val lw = if (lg != null) lg.width * lh / lg.height else 0f
@@ -237,11 +257,57 @@ object Tarjetas {
     }
 
     // ───────────────────────── dibujar ─────────────────────────
+    /** La imagen final: el diseño, encima lo que agregaste (texto y stickers) y hasta arriba la marca. */
     fun dibujar(ctx: Context, dis: Diseno, d: Datos, ed: Edicion, W: Int, H: Int): Bitmap {
+        val (base, marcaSola) = capas(ctx, dis, d, ed, W, H)
+        val c = Canvas(base)
+        encima(c, ed, W, H)
+        c.drawBitmap(marcaSola, 0f, 0f, null)
+        return base
+    }
+
+    /** Para la vista previa del editor: el diseño sin marca y la marca sola (en su lugar exacto). */
+    @Synchronized
+    fun capas(ctx: Context, dis: Diseno, d: Datos, ed: Edicion, W: Int, H: Int): Pair<Bitmap, Bitmap> {
+        diferirMarca = true; marcaPendiente = null
+        val base = try { soloDiseno(ctx, dis, d, ed, W, H) } finally { diferirMarca = false }
+        val m = Bitmap.createBitmap(W, H, Bitmap.Config.ARGB_8888)
+        val k = W / 1080f
+        val (cx, y, esc) = marcaPendiente ?: Triple(W / 2f, H - 220f * k, k * .8f)
+        // una sombra suave detrás de la marca para que se lea sobre cualquier sticker o foto
+        val cm = Canvas(m)
+        val sombra = Paint(Paint.ANTI_ALIAS_FLAG).apply { shader = RadialGradient(cx, y + 75f * esc, 520f * esc, Color.argb(110, 0, 0, 0), Color.TRANSPARENT, Shader.TileMode.CLAMP) }
+        cm.drawRect(cx - 560f * esc, y - 60f * esc, cx + 560f * esc, y + 230f * esc, sombra)
+        dibujarMarca(cm, cx, y, esc)
+        return base to m
+    }
+
+    /** Lo que agregaste tú: tu texto y tus stickers. */
+    fun encima(c: Canvas, ed: Edicion, W: Int, H: Int) {
+        for (p in ed.pegados) {
+            val tp = TextPaint(Paint.ANTI_ALIAS_FLAG).apply { textSize = p.tam * W; setShadowLayer(p.tam * W * .08f, 0f, p.tam * W * .04f, Color.argb(120, 0, 0, 0)) }
+            val fm = tp.fontMetrics
+            c.save(); c.rotate(p.giro, p.x * W, p.y * H)
+            c.drawText(p.emoji, p.x * W - tp.measureText(p.emoji) / 2, p.y * H - (fm.ascent + fm.descent) / 2, tp)
+            c.restore()
+        }
+        if (ed.textoPropio.isNotBlank()) {
+            val tf = when (ed.textoFuente) { 0 -> titan ?: Typeface.DEFAULT_BOLD; 1 -> peso(outfit, 800); 2 -> peso(outfit, 300, true); else -> peso(manrope, 700) }
+            val tp = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
+                textSize = ed.textoTam * W; color = ed.textoColor; typeface = tf
+                setShadowLayer(ed.textoTam * W * .12f, 0f, ed.textoTam * W * .05f, Color.argb(170, 0, 0, 0))
+            }
+            val ancho = (W * .86f).toInt()
+            val lay = StaticLayout.Builder.obtain(ed.textoPropio, 0, ed.textoPropio.length, tp, ancho).setAlignment(Layout.Alignment.ALIGN_CENTER).setLineSpacing(0f, 1.02f).build()
+            c.save(); c.translate(ed.textoX * W - ancho / 2f, ed.textoY * H - lay.height / 2f); lay.draw(c); c.restore()
+        }
+    }
+
+    private fun soloDiseno(ctx: Context, dis: Diseno, d: Datos, ed: Edicion, W: Int, H: Int): Bitmap {
         fuentes(ctx)
         val bmp = Bitmap.createBitmap(W, H, Bitmap.Config.ARGB_8888)
         val c = Canvas(bmp)
-        val pal = paleta(d)
+        val pal = paleta(d).let { if (ed.acento != null) Paleta(ed.acento, it.oscuro, mezclar(ed.acento, Color.WHITE, .6f)) else it }
         val k = W / 1080f
         val alto = H / 1920f   // 1 en historia, ~0.7 en publicación
         val t = ed.texto
