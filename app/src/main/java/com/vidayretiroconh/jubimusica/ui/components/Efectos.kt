@@ -82,6 +82,10 @@ fun fraseEfecto(e: Efecto) = when (e) {
 /** Los efectos que usan la tarjeta gráfica (Android 13 en adelante). */
 private fun fuenteDe(e: Efecto): String? = when (e) {
     Efecto.FUEGO -> Sombreadores.FUEGO
+    Efecto.CONCIERTO -> Sombreadores.CONCIERTO
+    Efecto.SEDA -> Sombreadores.SEDA
+    Efecto.ESTRELLAS -> Sombreadores.ESTRELLAS
+    Efecto.AGUA -> Sombreadores.AGUA
     Efecto.AURORA -> Sombreadores.AURORA
     Efecto.LAVA -> Sombreadores.LAVA
     Efecto.ECLIPSE -> Sombreadores.ECLIPSE
@@ -129,6 +133,11 @@ class Musica {
     var gS = 0f; var mS = 0f; var aS = 0f
     /** Brillo del sonido: 0 = canción con mucho bajo, 1 = canción brillante (agudos). */
     var brillo = .5f; private set
+    /** Coro: positivo cuando la canción está más fuerte que su promedio de los últimos ~30 s (estrofa = negativo). */
+    var realce = 0f; private set
+    private var euforiaLarga = 0f
+    /** Cuánto "has viajado": avanza más rápido con la energía y en cada latido (para el viaje entre estrellas). */
+    var viaje = 0f; private set
     /** Va de 0 a 1 y de regreso cada compás (4 pulsos), suave: sirve para alternar colores con la canción. */
     var vaiven = 0f; private set
     private val intervalos = FloatArray(12); private var nIntervalos = 0; private var iIntervalo = 0
@@ -180,6 +189,9 @@ class Musica {
         val ritmo = (bpm / 110f).coerceIn(.6f, 1.6f)
         val vel = if (real) (.22f + 1.25f * euforia + .5f * latido) * (.55f + .45f * ritmo * (.4f + .6f * confianza)) else .18f
         tm += dt * vel
+        euforiaLarga += (e - euforiaLarga) * min(1f, dt * .04f)
+        realce = if (real) ((euforia - euforiaLarga) * 4f).coerceIn(-1f, 1f) else realce * (1f - min(1f, dt))
+        viaje += dt * (if (real) .05f + .25f * euforia + .9f * latido else .03f)
         val meta = if (confianza > .25f) ((pulsos / 4) % 2).toFloat() else (.5f + .5f * sin(tm * .2f))
         vaiven += (meta - vaiven) * min(1f, dt * 2.2f)
     }
@@ -295,6 +307,7 @@ fun FondoMusical(
     val confeti = remember(efecto) { if (efecto == Efecto.CONFETI) Confeti() else null }
     val agua = remember(efecto) { if (efecto == Efecto.AGUA) Agua() else null }
     val concierto = remember(efecto) { if (efecto == Efecto.CONCIERTO) Concierto() else null }
+    val gotas = remember(efecto) { if (efecto == Efecto.AGUA) GotasLago() else null }
     val chispas = remember(efecto) { if (efecto == Efecto.FUEGO) Chispas() else null }
     val neon = Jc.Neon.ifEmpty { Jc.paleta.neon.map { Color(it) } }
     val picos = remember(efecto) { FloatArray(33) }
@@ -308,8 +321,19 @@ fun FondoMusical(
         // la tarjeta gráfica solo puede usarse si la pantalla se dibuja con aceleración (siempre en el celular)
         val conGrafica = drawContext.canvas.nativeCanvas.isHardwareAccelerated || ModoCaptura.activo
         if (sombreador != null && Build.VERSION.SDK_INT >= 33 && conGrafica) {
+            // lo que cada efecto le manda aparte a la tarjeta gráfica
+            concierto?.let { co ->
+                co.mover(m)
+                runCatching { sombreador.setFloatUniform("angA", co.angulo(0), co.angulo(1), co.angulo(2), co.angulo(3)) }
+                runCatching { sombreador.setFloatUniform("angB", co.angulo(4), co.angulo(5), co.angulo(6), 0f) }
+            }
+            gotas?.let { g ->
+                g.avanzar(m)
+                for (i in 0 until 6) runCatching { sombreador.setFloatUniform("g$i", g.x[i], g.z[i], g.nace[i], g.fuerza[i]) }
+            }
             if (!dibujarSombreador(sombreador, m, c1, c2, k)) dibujarAuraSimple(m, c1, c2, k)
             chispas?.dibujar(this, m, c1, k)
+            concierto?.publico(this, m, k)
         } else when (efecto) {
             Efecto.AGUA -> agua?.dibujar(this, m, c1, c2, k)
             Efecto.FUEGO -> { dibujarAuraSimple(m, Color(0xFFFF6A1A), c1, k); chispas?.dibujar(this, m, c1, k) }
@@ -336,6 +360,7 @@ private fun DrawScope.dibujarSombreador(s: RuntimeShader, m: Musica, c1: Color, 
     f("graves", m.graves); f("medios", m.medios); f("agudos", m.agudos)
     f("graves", m.gS); f("medios", m.mS); f("agudos", m.aS)
     f("energia", max(m.nivel, m.euforia)); f("golpe", m.latido)
+    f("treal", m.t); f("fase", m.fase); f("realce", m.realce); f("vaiven", m.vaiven); f("viaje", m.viaje); f("chasquido", m.chasquido)
     return runCatching { drawRect(ShaderBrush(s)) }.isSuccess
 }
 
@@ -607,8 +632,8 @@ private class Concierto {
         }
     }
 
-    fun dibujar(d: DrawScope, m: Musica, c1: Color, c2: Color, k: Float) = with(d) {
-        val w = size.width; val h = size.height
+    /** Mueve los reflectores (en cada golpe, una figura nueva). Lo usa también la versión de la tarjeta gráfica. */
+    fun mover(m: Musica) {
         val dt = (m.t - antes).coerceIn(0f, .05f); antes = m.t
         val conRitmo = m.confianza > .3f
         if (conRitmo && m.pulsos != vistos) { vistos = m.pulsos; figura(m.pulsos, m.bpm > 140f) }
@@ -617,6 +642,12 @@ private class Concierto {
             val meta = if (conRitmo) objetivo[i] else sin(m.tm * (.35f + .08f * i) + i * 1.7f) * .55f + (i / (haces - 1f) - .5f) * .5f
             ang[i] += (meta - ang[i]) * min(1f, dt * rapidez)
         }
+    }
+    fun angulo(i: Int) = ang[i]
+
+    fun dibujar(d: DrawScope, m: Musica, c1: Color, c2: Color, k: Float) = with(d) {
+        val w = size.width; val h = size.height
+        mover(m)
         val cA = lerp(c1, c2, m.vaiven); val cB = lerp(c2, c1, m.vaiven)
         // humo del escenario
         drawRect(Brush.verticalGradient(listOf(Color.Transparent, cA.copy(alpha = .10f * k), lerp(cA, cB, .5f).copy(alpha = ((.20f + .22f * m.gS + .10f * m.latido) * k).coerceAtMost(1f))), h * .42f, h))
@@ -644,7 +675,15 @@ private class Concierto {
             val x1 = x0 + sin(an) * largo; val y1 = h - cos(an) * largo
             drawLine(Brush.linearGradient(listOf(cB.copy(alpha = (.08f + .3f * m.mS) * k), Color.Transparent), Offset(x0, h), Offset(x1, y1)), Offset(x0, h), Offset(x1, y1), w * .09f, StrokeCap.Round)
         }
-        // el público: siluetas que brincan con el ritmo (cada quien a su manera)
+        publico(d, m, k)
+        // estrobo: bombo (color) y tarola (blanco)
+        if (m.golpe > .55f) drawRect(cA.copy(alpha = (m.golpe - .55f) * .35f * k))
+        if (m.chasquido > .5f) drawRect(Color.White.copy(alpha = (m.chasquido - .5f) * .28f * k))
+    }
+
+    /** El público: siluetas que brincan con el ritmo (cada quien a su manera). Va encima de las luces. */
+    fun publico(d: DrawScope, m: Musica, k: Float) = with(d) {
+        val w = size.width; val h = size.height
         val base = h * 1.005f
         val cabeza = min(w, h) * .034f
         val sombra = Color.Black.copy(alpha = (.62f * k + .2f).coerceAtMost(.85f))
@@ -664,9 +703,6 @@ private class Concierto {
                 if (i % 3 == 0) drawLine(sombra, Offset(cx - r * 1.1f, cy + r * 1.3f), Offset(cx - r * 1.7f, cy - sube), r * .55f, StrokeCap.Round)
             }
         }
-        // estrobo: bombo (color) y tarola (blanco)
-        if (m.golpe > .55f) drawRect(cA.copy(alpha = (m.golpe - .55f) * .35f * k))
-        if (m.chasquido > .5f) drawRect(Color.White.copy(alpha = (m.chasquido - .5f) * .28f * k))
     }
 }
 
@@ -764,6 +800,24 @@ private class Agua {
             val x = sx[j] * w; val y = horizonte + (h - horizonte) * (sy[j] - .42f) / .58f
             drawCircle(lerp(c1, Color.White, .6f).copy(alpha = (sv[j] * .9f * k).coerceIn(0f, 1f)), (1.4f + 1.4f * sv[j]) * density, Offset(x, y))
         }
+    }
+}
+
+/** Las gotas que caen al lago en cada golpe (para la versión de la tarjeta gráfica del efecto Agua). */
+private class GotasLago {
+    val x = FloatArray(6); val z = FloatArray(6); val nace = FloatArray(6) { -100f }; val fuerza = FloatArray(6)
+    private var siguiente = 0
+    private var vistos = 0
+    private var vistosPulso = 0
+    private val azar = Random(21)
+    fun avanzar(m: Musica) {
+        val nueva = m.cuentaGolpes != vistos || (m.pulsos != vistosPulso && m.confianza > .6f && m.golpe < .15f)
+        val f = if (m.cuentaGolpes != vistos) m.golpe.coerceAtLeast(.45f) else .35f
+        vistos = m.cuentaGolpes; vistosPulso = m.pulsos
+        if (!nueva) return
+        val i = siguiente % 6; siguiente++
+        val zz = .5f + azar.nextFloat() * 2.2f
+        z[i] = zz; x[i] = (azar.nextFloat() - .5f) * .8f * zz; nace[i] = m.t; fuerza[i] = (f * (.7f + .5f * max(0f, m.realce))).coerceAtMost(1.2f)
     }
 }
 
