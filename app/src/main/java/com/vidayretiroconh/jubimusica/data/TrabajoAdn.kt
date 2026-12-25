@@ -36,6 +36,8 @@ import kotlin.coroutines.coroutineContext
  */
 object ServicioAdn {
     private val candado = Mutex()
+    /** En las pruebas automáticas (Robolectric) no hay sonido real que estudiar: no se hace nada. */
+    private val enPrueba = android.os.Build.FINGERPRINT?.contains("robolectric", ignoreCase = true) == true
 
     fun tiene(ctx: Context, id: String) = AdnCancion.archivo(ctx, id).exists()
     fun leer(ctx: Context, id: String): AdnCancion? = AdnCancion.leer(AdnCancion.archivo(ctx, id))
@@ -46,7 +48,7 @@ object ServicioAdn {
     }
 
     /** El ADN sin la voz (rápido). */
-    suspend fun basico(ctx: Context, c: Cancion): AdnCancion? = candado.withLock {
+    suspend fun basico(ctx: Context, c: Cancion): AdnCancion? = if (enPrueba) null else candado.withLock {
         withContext(Dispatchers.Default) {
             leer(ctx, c.id)?.let { return@withContext it }
             val pcm = runCatching { SeparadorVoz.decodificar(ctx, Uri.parse(c.mediaUri)) {} }.getOrNull() ?: return@withContext null
@@ -60,7 +62,7 @@ object ServicioAdn {
     }
 
     /** Agrega la fuerza de la voz (con la IA). Pesado: solo se llama cargando. */
-    suspend fun voz(ctx: Context, c: Cancion): Boolean = candado.withLock {
+    suspend fun voz(ctx: Context, c: Cancion): Boolean = if (enPrueba) false else candado.withLock {
         withContext(Dispatchers.Default) {
             val adn = leer(ctx, c.id) ?: return@withContext false
             if (adn.voz != null) return@withContext true
@@ -102,6 +104,7 @@ object ServicioAdn {
 
     /** Programa el trabajo en segundo plano (se llama al abrir la app y al importar canciones). */
     fun programar(ctx: Context, ahora: Boolean = false) {
+        if (enPrueba) return
         val wm = WorkManager.getInstance(ctx)
         val basico = OneTimeWorkRequestBuilder<TrabajoAdn>()
             .setConstraints(Constraints.Builder().setRequiresBatteryNotLow(true).build())

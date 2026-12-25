@@ -600,19 +600,36 @@ object Transmision {
             val cod = withContext(Dispatchers.IO) {
                 runCatching {
                     val url = urlDe(p) ?: return@runCatching -2
-                    Roku.tocarCodigo(t, url, mimeDe(p), p.cancion.titulo, p.cancion.artista, portadaDe(p.cancion), desde)
+                    Roku.tocarCodigo(t, url, mimeDe(p), p.cancion.titulo, p.cancion.artista, portadaDe(p.cancion))
                 }.getOrDefault(-1)
             }
             rokuPendiente = cod !in 200..299
             if (cod in 200..299) {
                 // la tele aceptó: se cuenta desde ya (si luego dice dónde va, se corrige con eso)
-                _estado.value = _estado.value.copy(conectando = false, sonando = true, posicionMs = desde, medidoEn = SystemClock.elapsedRealtime())
+                _estado.value = _estado.value.copy(conectando = false, sonando = true, posicionMs = 0, medidoEn = SystemClock.elapsedRealtime())
+                // si ibas a la mitad (por ejemplo, al pasar la canción a la tele), se adelanta con ⏩ (10 s cada toque)
+                if (desde >= 10_000) { delay(1800); adelantarRoku(t, desde, 0L) }
             } else {
                 _estado.value = _estado.value.copy(conectando = false, sonando = false)
                 // si le falta el canal, se le abre la tienda en la tele de una vez (solo una vez por conexión)
                 if (cod == Roku.FALTA_ASISTENTE && !tiendaAbierta) { tiendaAbierta = true; withContext(Dispatchers.IO) { Roku.instalarAsistente(t) } }
                 _aviso.value = mensajeRoku(cod, p.cancion.titulo)
             }
+        }
+    }
+
+    /** Lleva la canción de la tele de [desde] a [meta] con ⏩/⏪ (10 s por toque) y la deja sonando. */
+    private suspend fun adelantarRoku(t: Roku.Tele, meta: Long, desde: Long) {
+        val toques = Math.round((meta - desde) / 10_000.0).toInt()
+        if (toques == 0) return
+        ordenPropiaHasta = SystemClock.elapsedRealtime() + 4000
+        _estado.value = _estado.value.copy(posicionMs = (desde + toques * 10_000L).coerceAtLeast(0), medidoEn = SystemClock.elapsedRealtime())
+        withContext(Dispatchers.IO) {
+            repeat(kotlin.math.abs(toques).coerceAtMost(60)) { Roku.tecla(t, if (toques > 0) "Fwd" else "Rev"); delay(140) }
+            delay(900)
+            // Media Assistant se queda en pausa después de adelantar: se le da «play»
+            val est = Roku.estado(t)
+            if (est != null && est.estado == "pause" && !rokuPausaUsuario) Roku.tecla(t, "Play")
         }
     }
 
@@ -812,8 +829,10 @@ object Transmision {
     fun irA(ms: Long) {
         val e = _estado.value
         if (e.aparato?.tipo == Tipo.ROKU) {
-            // Media Assistant no tiene «brincar», pero sí «empieza en el segundo X»: se vuelve a mandar desde ahí
-            tocarRoku(indice, desdeMs = ms)
+            // Media Assistant adelanta y atrasa de 10 en 10 segundos (sin reiniciar la canción ni el canal)
+            val t = roku ?: return
+            val ahora = e.posicionMs + if (e.sonando) (SystemClock.elapsedRealtime() - e.medidoEn) else 0L
+            alcance.launch { adelantarRoku(t, ms, ahora) }
             return
         }
         _estado.value = e.copy(posicionMs = ms, medidoEn = SystemClock.elapsedRealtime())

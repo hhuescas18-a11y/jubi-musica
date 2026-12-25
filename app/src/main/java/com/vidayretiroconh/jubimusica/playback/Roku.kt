@@ -110,13 +110,23 @@ object Roku {
         else "/input/$CANAL?t=a&u=${e(url)}&k=(null)&songName=${e(titulo)}&artistName=${e(artista)}&songFormat=${formato(mime)}" +
             (portada?.let { "&albumArtUrl=${e(it)}" } ?: "")
 
-    /** La orden para «Media Assistant» (nombre, artista y portada en la pantalla de la tele). */
-    fun ordenAsistente(url: String, mime: String, titulo: String, artista: String, portada: String?, desdeMs: Long = 0): String =
-        (if (mime.startsWith("video")) "/launch/$ASISTENTE?u=${e(url)}&t=v&videoName=${e(titulo)}&videoFormat=${formato(mime)}"
-        else "/launch/$ASISTENTE?u=${e(url)}&t=a&songName=${e(titulo)}&artistName=${e(artista)}&songFormat=${formato(mime)}" +
-            (portada?.let { "&albumArt=${e(it)}" } ?: "")) +
-            // empezar en el segundo X (así se adelanta o atrasa, y se sigue donde ibas)
-            (if (desdeMs >= 1000) "&timeOffset=${desdeMs / 1000}" else "")
+    /**
+     * La orden para «Media Assistant» (nombre, artista y portada en la pantalla de la tele).
+     * Si el canal YA está abierto se usa «input» (cambia la canción sin reiniciar el canal); si no, «launch».
+     * OJO: su «timeOffset» NO adelanta la canción (solo cambia el reloj que se ve en la tele y apaga el adelantar):
+     * por eso ya no se usa; para adelantar o atrasar se usan las teclas ⏩ ⏪ (10 segundos cada una).
+     */
+    fun ordenAsistente(url: String, mime: String, titulo: String, artista: String, portada: String?, yaAbierto: Boolean = false): String =
+        (if (yaAbierto) "/input/$ASISTENTE?" else "/launch/$ASISTENTE?") +
+        (if (mime.startsWith("video")) "u=${e(url)}&t=v&videoName=${e(titulo)}&videoFormat=${formato(mime)}"
+        else "u=${e(url)}&t=a&songName=${e(titulo)}&artistName=${e(artista)}&songFormat=${formato(mime)}" +
+            (portada?.let { "&albumArt=${e(it)}" } ?: ""))
+
+    /** Qué canal está abierto ahorita en la tele (su número), o null si no contesta. */
+    fun canalActivo(t: Tele): String? = runCatching {
+        val r = Dlna.http(t.base + "/query/active-app", "GET", emptyMap(), null)
+        if (r.codigo != 200) null else Regex("<app[^>]*\\sid=\"([^\"]+)\"").find(r.cuerpo)?.groupValues?.get(1)
+    }.getOrNull()
 
     /** Qué canales tiene la tele (código de la pregunta y los números de canal). */
     fun canales(t: Tele): Pair<Int, Set<String>> = runCatching {
@@ -131,16 +141,21 @@ object Roku {
      * Abre la canción en la tele y dice QUÉ pasó: 200 bien, 403 la tele bloquea a las apps,
      * [FALTA_ASISTENTE] le falta el canal «Media Assistant», −1 no contestó.
      */
-    fun tocarCodigo(t: Tele, url: String, mime: String, titulo: String, artista: String, portada: String?, desdeMs: Long = 0): Int {
+    fun tocarCodigo(t: Tele, url: String, mime: String, titulo: String, artista: String, portada: String?): Int {
         val (cod, ids) = canales(t)
-        if (ASISTENTE in ids) return codigo(t, ordenAsistente(url, mime, titulo, artista, portada, desdeMs))
+        if (ASISTENTE in ids) {
+            // si Media Assistant ya está abierto, la canción nueva entra sin reiniciar el canal
+            val abierto = canalActivo(t) == ASISTENTE
+            val r = codigo(t, ordenAsistente(url, mime, titulo, artista, portada, yaAbierto = abierto))
+            return if (abierto && r !in 200..299) codigo(t, ordenAsistente(url, mime, titulo, artista, portada)) else r
+        }
         if (cod == 200) {
             // sabemos qué canales tiene: si es una tele vieja con «Play on Roku», por ahí; si no, falta el canal
             return if (CANAL in ids && sistemaViejo(t)) codigo(t, ordenTocar(url, mime, titulo, artista, portada)) else FALTA_ASISTENTE
         }
         if (cod == -1) return -1
         // no deja ver la lista de canales: se intenta con «Media Assistant» y, si no, con el viejo
-        val a = codigo(t, ordenAsistente(url, mime, titulo, artista, portada, desdeMs))
+        val a = codigo(t, ordenAsistente(url, mime, titulo, artista, portada))
         if (a in 200..299) return a
         val b = codigo(t, ordenTocar(url, mime, titulo, artista, portada))
         return if (b in 200..299) b else if (a == 403 || b == 403) 403 else FALTA_ASISTENTE
