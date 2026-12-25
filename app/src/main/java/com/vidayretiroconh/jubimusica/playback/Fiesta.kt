@@ -570,7 +570,7 @@ object Fiesta {
             val cero = Sincronizador.ceroDe(muestras, temprano = !m.puedePreparar)
                 ?: return Calibracion(m.id, m.nombre, null, "No me dijo bien dónde iba la canción.")
             val audio = g.copia()
-            val retrasos = Microfono.golpesMs.mapNotNull { c ->
+            val retrasos = Microfono.golpesMs.toList().mapNotNull { c ->
                 val desde = g.muestraDe(cero + c - 120)
                 val hasta = g.muestraDe(cero + c + 900)
                 if (desde < 1 || hasta > audio.size) return@mapNotNull null
