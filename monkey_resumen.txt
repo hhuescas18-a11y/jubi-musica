@@ -1,0 +1,16 @@
+// NOT RESPONDING: com.android.systemui (pid 8036)
+** Monkey aborted due to error.
+Events injected: 442
+// NOT RESPONDING: com.google.android.inputmethod.latin (pid 1638)
+** Monkey aborted due to error.
+Events injected: 150
+Events injected: 600
+Events injected: 600
+// NOT RESPONDING: system (pid 560)
+** Monkey aborted due to error.
+Events injected: 155
+// NOT RESPONDING: com.google.android.googlequicksearchbox:search (pid 1996)
+** Monkey aborted due to error.
+Events injected: 501
+Events injected: 600
+Events injected: 600

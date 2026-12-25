@@ -1,0 +1,18 @@
+--------- beginning of main
+12-25 00:49:31.564  3779  3779 W JUBI_AUTOPRUEBA: INICIO
+12-25 00:49:42.500  3779  3900 W JUBI_AUTOPRUEBA: avance Leyendo la canción 0%
+12-25 00:58:39.425  3779  3900 W JUBI_AUTOPRUEBA: avance Separando la voz de la música 80%
+12-25 00:59:41.894  3779  3900 W JUBI_AUTOPRUEBA: avance ¡Listo! 100%
+12-25 00:59:44.748  3779  3779 W JUBI_AUTOPRUEBA: karaoke normal (1 pasada): 602.2 s para 25 s de canción · error=null
+12-25 00:59:45.650  3779  3779 W JUBI_AUTOPRUEBA: OK karaoke en 602.2 s · archivo 8613 KB · energía voz 0.0006 · música 0.1995
+12-25 00:59:51.556  3779  3779 W JUBI_AUTOPRUEBA: [canción] reproductor: estado=3 sonando=true sonido elegido=4ch audio/raw canales al procesador=4 error=null
+12-25 00:59:54.214  3779  3779 W JUBI_AUTOPRUEBA: [canción] barras movidas: sin errores=true
+12-25 00:59:56.510  3779  3779 W JUBI_AUTOPRUEBA: [canción] regreso a la original: canales=2
+12-25 01:00:01.055  3779  3779 W JUBI_AUTOPRUEBA: [video] reproductor: estado=3 sonando=true sonido elegido=4ch audio/raw canales al procesador=4 error=null
+12-25 01:00:03.895  3779  3779 W JUBI_AUTOPRUEBA: [video] barras movidas: sin errores=true
+12-25 01:00:06.250  3779  3779 W JUBI_AUTOPRUEBA: [video] regreso a la original: canales=2
+12-25 01:00:06.727  3779  3779 W JUBI_AUTOPRUEBA: afinador: env=2500 cuadros · 4 ms · líneas 1000, 4333, 7666, 10999, 14332, 17665
+12-25 01:00:11.154  3779  3779 W JUBI_AUTOPRUEBA: huella: 2120 cuadros en 1512 ms · misma=1.0 · distinta=null
+12-25 01:00:11.235  3779  3779 W JUBI_AUTOPRUEBA: tele: servidor en 10.0.2.16 respondió 206 con 1000 bytes
+12-25 01:00:13.707  3779  3779 W JUBI_AUTOPRUEBA: tele: servicios de Google=true · teles DLNA encontradas=0
+12-25 01:00:13.708  3779  3779 W JUBI_AUTOPRUEBA: FIN TODO BIEN
