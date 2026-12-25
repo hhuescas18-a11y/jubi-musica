@@ -47,6 +47,7 @@ import androidx.compose.material.icons.rounded.RemoveCircleOutline
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Shuffle
 import androidx.compose.material.icons.rounded.TouchApp
+import androidx.compose.material.icons.rounded.Sort
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CheckboxDefaults
@@ -164,7 +165,9 @@ fun PantallaCarpeta(vm: AppViewModel, id: String, espacioAbajo: Int) {
     var busqueda by remember { mutableStateOf("") }
     val org by vm.organizacion.collectAsState()
     val (titulo, emoji, color) = datosCarpeta(id, carpeta, ajustes, org.propias)
-    val todas = remember(id, e, org) { vm.cancionesDe(id, e) }
+    val ordenActual = vm.ordenDe(id, ajustes)
+    val todas = remember(id, e, org, ordenActual) { vm.cancionesDe(id, e) }
+    var hojaOrden by remember { mutableStateOf(false) }
     val automatica = id == Especial.ACOMODAR || id == Especial.SIN_GENERO || Especial.ajustable(id)
     val ajustable = Especial.ajustable(id)
     val fijas = org.fijas[id].orEmpty().toSet()
@@ -245,6 +248,18 @@ fun PantallaCarpeta(vm: AppViewModel, id: String, espacioAbajo: Int) {
                         BotonOro("Reproducir", Icons.Rounded.PlayArrow, Modifier.weight(1f), habilitado = lista.isNotEmpty()) { vm.tocar(lista, 0) }
                         BotonBorde("Al azar", Icons.Rounded.Shuffle, Modifier.weight(1f)) {
                             if (lista.isNotEmpty()) vm.tocar(lista, lista.indices.random(), aleatorio = true)
+                        }
+                    }
+                    if (vm.sePuedeOrdenar(id) && todas.size > 1) {
+                        Spacer(Modifier.height(10.dp))
+                        Row(
+                            Modifier.clip(RoundedCornerShape(50)).background(Color.Black.copy(alpha = .32f))
+                                .clickable { hojaOrden = true }.heightIn(min = 48.dp).padding(horizontal = 16.dp, vertical = 10.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Icon(Icons.Rounded.Sort, null, tint = Jc.Oro, modifier = Modifier.size(22.dp))
+                            Spacer(Modifier.width(8.dp))
+                            Text("Orden: " + com.vidayretiroconh.jubimusica.data.nombreOrden(ordenActual), fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = Color.White)
                         }
                     }
                     if (automatica) {
@@ -339,6 +354,21 @@ fun PantallaCarpeta(vm: AppViewModel, id: String, espacioAbajo: Int) {
                 onMenu = { menuDe = c },
             )
         }
+    }
+
+    // ── Ordenar las canciones (aquí, en todas o en las que escojas) ──
+    if (hojaOrden) {
+        val especiales = listOf(Especial.TODAS, Especial.FAVORITAS, Especial.VIDEOS)
+        val todasLasCarpetas = e.carpetas.sortedBy { it.orden }.map { c -> CarpetaParaOrdenar(c.id, c.nombre, c.emoji, vm.ordenDe(c.id, ajustes)) } +
+            especiales.map { sid -> val (t, em, _) = datosCarpeta(sid, null, ajustes, org.propias); CarpetaParaOrdenar(sid, t, em, vm.ordenDe(sid, ajustes)) }
+        val actualPrimero = todasLasCarpetas.sortedBy { if (it.id == id) 0 else 1 }.let { l -> if (l.any { it.id == id }) l else listOf(CarpetaParaOrdenar(id, titulo, emoji, ordenActual)) + l }
+        HojaOrdenar(
+            titulo = titulo, idActual = id, actual = ordenActual,
+            textoManual = if (esEspecial) "Como la arma Jubi" else "Tu propio orden (⋮ → Subir o Bajar en la lista)",
+            carpetas = actualPrimero,
+            alCerrar = { hojaOrden = false },
+            alListo = { o, donde -> vm.cambiarOrden(o, donde) },
+        )
     }
 
     // ── Portada: foto, video, un momento de mis videos, acomodar o quitar ──

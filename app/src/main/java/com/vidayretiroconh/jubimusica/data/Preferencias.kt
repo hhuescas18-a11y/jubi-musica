@@ -34,6 +34,17 @@ enum class Traduccion { ORIGINAL, TRADUCIDA, AMBAS, AMBAS_INVERTIDA }
 /** Qué pasa cuando termina el temporizador. */
 enum class AlTerminar { PAUSAR, CERRAR, BAJITO }
 
+/** Cómo se ordenan las canciones dentro de una carpeta. */
+enum class OrdenCanciones { MANUAL, AZ, ZA, NUEVAS, VIEJAS }
+
+fun nombreOrden(o: OrdenCanciones) = when (o) {
+    OrdenCanciones.MANUAL -> "Como las acomodé"
+    OrdenCanciones.AZ -> "De la A a la Z"
+    OrdenCanciones.ZA -> "De la Z a la A"
+    OrdenCanciones.NUEVAS -> "Las más nuevas primero"
+    OrdenCanciones.VIEJAS -> "Las más viejas primero"
+}
+
 /** Cómo resalta la línea que se está cantando. */
 enum class Resalte { NINGUNO, SOMBRA, CAPSULA, RESPLANDOR }
 
@@ -109,6 +120,9 @@ data class Ajustes(
     val acento: Long = 0xFFDFBE7A,
     val coloresRecientes: List<Long> = emptyList(),
     val coloresEspeciales: Map<String, Long> = emptyMap(),
+    // ── Orden de las canciones en cada carpeta ──
+    val ordenCarpetas: Map<String, OrdenCanciones> = emptyMap(),   // las que tienen su propio orden
+    val ordenTodas: OrdenCanciones = OrdenCanciones.MANUAL,        // el de todas las demás (y las nuevas)
     // ── Ambiente vivo (colores según la hora, sin internet) ──
     val ambienteModo: ModoAmbiente = ModoAmbiente.HORARIO,
     val ambienteManana: String = "rosa_fiesta",
@@ -225,6 +239,10 @@ class Preferencias(context: Context) {
             coloresEspeciales = (sp.getString("coloresEspeciales", "") ?: "").split(';')
                 .mapNotNull { par -> par.split('=').takeIf { it.size == 2 }?.let { (k, v) -> v.toLongOrNull()?.let { k to it } } }
                 .toMap(),
+            ordenCarpetas = (sp.getString("ordenCarpetas", "") ?: "").split(';')
+                .mapNotNull { par -> par.split('=').takeIf { it.size == 2 }?.let { (k, v) -> runCatching { OrdenCanciones.valueOf(v) }.getOrNull()?.let { k to it } } }
+                .toMap(),
+            ordenTodas = enumDe("ordenTodas", d.ordenTodas),
             ambienteModo = enumDe("ambienteModo", d.ambienteModo),
             ambienteManana = sp.getString("ambienteManana", d.ambienteManana) ?: d.ambienteManana,
             ambienteTarde = sp.getString("ambienteTarde", d.ambienteTarde) ?: d.ambienteTarde,
@@ -319,6 +337,8 @@ class Preferencias(context: Context) {
             .putLong("acento", n.acento)
             .putString("coloresRecientes", n.coloresRecientes.take(12).joinToString(","))
             .putString("coloresEspeciales", n.coloresEspeciales.entries.joinToString(";") { "${it.key}=${it.value}" })
+            .putString("ordenCarpetas", n.ordenCarpetas.entries.joinToString(";") { "${it.key}=${it.value.name}" })
+            .putString("ordenTodas", n.ordenTodas.name)
             .putString("ambienteModo", n.ambienteModo.name)
             .putString("horariosExtra", n.horariosExtra.joinToString(";") { "${it.first}:${it.second}" })
             .putString("ambienteManana", n.ambienteManana)

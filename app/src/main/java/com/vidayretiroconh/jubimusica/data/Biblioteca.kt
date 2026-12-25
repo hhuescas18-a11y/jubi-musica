@@ -761,6 +761,18 @@ class Biblioteca(private val ctx: Context, private val prefs: Preferencias) {
         }
     }
 
+    /** Deja la carpeta en el orden dado (el que se ve en pantalla), sin perder ninguna canción. */
+    suspend fun reacomodarCarpeta(carpetaId: String, orden: List<String>) = withContext(Dispatchers.IO) {
+        mutex.withLock {
+            cambiarCarpeta(carpetaId) { c ->
+                val dentro = c.canciones.toSet()
+                val nuevo = orden.filter { it in dentro }
+                c.copy(canciones = nuevo + c.canciones.filter { it !in nuevo.toSet() })
+            }
+            guardarSinCandado()
+        }
+    }
+
     private fun cambiarCarpeta(id: String, f: (Carpeta) -> Carpeta) {
         _estado.value = _estado.value.let { e -> e.copy(carpetas = e.carpetas.map { if (it.id == id) f(it) else it }) }
     }

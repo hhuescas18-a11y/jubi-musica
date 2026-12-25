@@ -55,6 +55,7 @@ object Versiones {
             listOf(
                 "🔍 Nuevo «Revisar mi tele» (en «Mandar a…»): revisa tu Wi-Fi paso a paso, encuentra la tele aunque el módem no ayude, te dice si la Roku está bloqueando a las apps y qué opción cambiar, instala «Media Assistant» si falta, y tiene «Probar sonido en la tele» y el plan B de Smart View.",
                 "📺 Roku: desde 2022 Roku cerró su reproductor «Play on Roku» a otras apps; ahora la música llega por el canal gratis «Media Assistant». Si tu tele no lo tiene, la app te abre la tienda en la tele para agregarlo con un clic.",
+                "🔤 Ordena cada carpeta como quieras: de la A a la Z, de la Z a la A, las más nuevas o las más viejas primero (por cuándo las descargaste). Lo aplicas solo ahí, en todas tus carpetas (y las nuevas nacen así) o en las que escojas con palomita.",
                 "💓 Efectos con corazón: ahora aprenden el tempo de CADA canción y laten exactamente a tiempo, aunque un golpe no se oiga. Las baladas se mueven lento y suave; las movidas, rápido y con todo. Cada canción se ve distinta.",
                 "🎤 Concierto rehecho: los reflectores cambian de posición en cada golpe como en un show programado, el público brinca al ritmo y levanta las manos con la tarola.",
                 "✨ Polvo de estrellas y Seda: cada golpe te empuja entre las estrellas y los fuertes te lanzan a la velocidad de la luz; los hilos de seda se abren con una ola en cada golpe y cambian de color cada compás.",

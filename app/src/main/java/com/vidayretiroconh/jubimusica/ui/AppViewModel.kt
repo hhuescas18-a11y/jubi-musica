@@ -15,6 +15,8 @@ import androidx.media3.common.MediaItem
 import androidx.media3.common.Player
 import com.vidayretiroconh.jubimusica.JubiApp
 import com.vidayretiroconh.jubimusica.data.Ajustes
+import com.vidayretiroconh.jubimusica.data.OrdenCanciones
+import com.vidayretiroconh.jubimusica.data.nombreOrden
 import com.vidayretiroconh.jubimusica.data.Cancion
 import com.vidayretiroconh.jubimusica.data.Carpeta
 import com.vidayretiroconh.jubimusica.data.EstadoBiblioteca
@@ -1499,10 +1501,46 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         biblio.agregarACarpeta(carpeta.id, ids); aviso("Agregada a «${carpeta.nombre}».")
     }
     fun quitarDeCarpeta(carpetaId: String, id: String) = viewModelScope.launch(seguro) { biblio.quitarDeCarpeta(carpetaId, id) }
-    fun moverEnCarpeta(carpetaId: String, id: String, d: Int) = viewModelScope.launch(seguro) { biblio.moverEnCarpeta(carpetaId, id, d) }
+    fun moverEnCarpeta(carpetaId: String, id: String, d: Int) = viewModelScope.launch(seguro) {
+        // para acomodar a mano, la carpeta pasa a «Como las acomodé» (y se mueve sobre lo que ves en pantalla)
+        if (ordenDe(carpetaId) != OrdenCanciones.MANUAL) {
+            val vista = cancionesDe(carpetaId, biblio.estado.value).map { it.id }
+            biblio.reacomodarCarpeta(carpetaId, vista)
+            prefs.cambiar { a -> a.copy(ordenCarpetas = a.ordenCarpetas + (carpetaId to OrdenCanciones.MANUAL)) }
+            aviso("Esta carpeta pasó a «Como las acomodé» para que la ordenes a tu gusto.")
+        }
+        biblio.moverEnCarpeta(carpetaId, id, d)
+    }
 
-    /** Canciones de una carpeta (normal o automática), con tus cambios a mano. */
-    fun cancionesDe(id: String, e: EstadoBiblioteca): List<Cancion> {
+    /** Canciones de una carpeta (normal o automática), con tus cambios a mano y en el orden que elegiste. */
+    fun cancionesDe(id: String, e: EstadoBiblioteca): List<Cancion> = ordenar(cancionesSinOrden(id, e), ordenDe(id))
+
+    // ───────────── orden de las canciones en cada carpeta ─────────────
+    /** Las que tienen su propio orden por naturaleza (las más escuchadas, las recientes y las mezclas) no se reordenan. */
+    fun sePuedeOrdenar(id: String) = !(id == Especial.MAS || id == Especial.RECIENTES || id.startsWith(Especial.MEZCLA) || id.startsWith(Especial.PROPIA))
+    fun ordenDe(id: String, a: Ajustes = ajustes.value): OrdenCanciones =
+        if (!sePuedeOrdenar(id)) OrdenCanciones.MANUAL else a.ordenCarpetas[id] ?: a.ordenTodas
+    private val comparaNombres by lazy { java.text.Collator.getInstance(java.util.Locale("es", "MX")).apply { strength = java.text.Collator.PRIMARY } }
+    fun ordenar(lista: List<Cancion>, o: OrdenCanciones): List<Cancion> = when (o) {
+        OrdenCanciones.MANUAL -> lista
+        OrdenCanciones.AZ -> lista.sortedWith { x, y -> comparaNombres.compare(x.titulo.trim(), y.titulo.trim()).takeIf { it != 0 } ?: comparaNombres.compare(x.artista, y.artista) }
+        OrdenCanciones.ZA -> lista.sortedWith { x, y -> comparaNombres.compare(y.titulo.trim(), x.titulo.trim()).takeIf { it != 0 } ?: comparaNombres.compare(y.artista, x.artista) }
+        OrdenCanciones.NUEVAS -> lista.sortedByDescending { it.agregadaEn }
+        OrdenCanciones.VIEJAS -> lista.sortedBy { it.agregadaEn }
+    }
+    /** [donde] = carpetas elegidas; null = todas (y las que crees después nacen así). */
+    fun cambiarOrden(o: OrdenCanciones, donde: Set<String>?) = prefs.cambiar { a ->
+        if (donde == null) a.copy(ordenTodas = o, ordenCarpetas = emptyMap())
+        else a.copy(ordenCarpetas = a.ordenCarpetas + donde.associateWith { o })
+    }.also {
+        aviso(when {
+            donde == null -> "Listo: todas tus carpetas (y las nuevas) en «${nombreOrden(o)}»."
+            donde.size == 1 -> "Ordenada: ${nombreOrden(o)}."
+            else -> "Listo: ${donde.size} carpetas en «${nombreOrden(o)}»."
+        })
+    }
+
+    private fun cancionesSinOrden(id: String, e: EstadoBiblioteca): List<Cancion> {
         if (Especial.ajustable(id)) return Organizador.conTusCambios(id, sugeridasDe(id, e), e.canciones, _org.value)
         if (id == Especial.ACOMODAR) {
             val fuera = _org.value.fuera[id].orEmpty()
