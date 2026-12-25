@@ -863,8 +863,8 @@ private fun Controles(vm: AppViewModel, r: EstadoReproduccion, c: Cancion, a: Aj
             com.vidayretiroconh.jubimusica.ui.components.Portada(c, Modifier.size((46 * k).dp))
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
-                Text(c.titulo, fontSize = (17 * k).sp, fontWeight = FontWeight.Bold, color = Jc.Texto, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                if (c.artista.isNotBlank()) Text(c.artista, fontSize = (13 * k).sp, color = Jc.Oro, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(c.titulo, fontSize = (17 * k).sp, fontWeight = FontWeight.Bold, color = Jc.Texto, maxLines = 1, modifier = Modifier.basicMarquee(iterations = Int.MAX_VALUE, initialDelayMillis = 2500, repeatDelayMillis = 3000))
+                if (c.artista.isNotBlank()) Text(c.artista, fontSize = (13 * k).sp, color = Jc.Oro, maxLines = 1, modifier = Modifier.basicMarquee(iterations = Int.MAX_VALUE, initialDelayMillis = 3500, repeatDelayMillis = 3000))
             }
             CorazonFavorita(c.favorita, k) { vibrar(Toque.CLIC); alTocar(); vm.favorita(c.id) }
             IconButton(onClick = { vibrar(Toque.CLIC); alTocar(); alCompartir() }, modifier = Modifier.size((48 * k).dp)) {
@@ -1110,7 +1110,7 @@ private fun TituloCancion(c: Cancion, centrado: Boolean) {
             c.titulo, fontFamily = Titulos, fontSize = 25.sp, fontWeight = FontWeight.SemiBold, color = Jc.Texto,
             maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = if (centrado) TextAlign.Center else TextAlign.Start, lineHeight = 30.sp,
         )
-        if (c.artista.isNotBlank()) Text(c.artista, fontSize = 16.sp, color = Jc.Oro, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        if (c.artista.isNotBlank()) Text(c.artista, fontSize = 16.sp, color = Jc.Oro, maxLines = 2, overflow = TextOverflow.Ellipsis)
     }
 }
 
@@ -1656,8 +1656,8 @@ private fun MenuReproductor(
             com.vidayretiroconh.jubimusica.ui.components.Portada(c, Modifier.size(54.dp), 12.dp)
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
-                Text(c.titulo, fontFamily = Titulos, fontSize = 18.sp, fontWeight = FontWeight.SemiBold, color = Jc.Texto, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                if (c.artista.isNotBlank()) Text(c.artista, fontSize = 13.sp, color = Jc.Oro, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(c.titulo, fontFamily = Titulos, fontSize = 18.sp, fontWeight = FontWeight.SemiBold, color = Jc.Texto, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                if (c.artista.isNotBlank()) Text(c.artista, fontSize = 13.sp, color = Jc.Oro, maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
         }
         val falta = dormirEn?.let { ((it - System.currentTimeMillis()) / 1000).coerceAtLeast(0) }
@@ -1825,7 +1825,7 @@ fun HojaPortadaHD(
             Column(Modifier.weight(1f)) {
                 Text("La de ahorita", fontSize = 12.sp, color = Jc.TextoSuave)
                 Text(c.titulo, fontSize = 15.sp, fontWeight = FontWeight.Bold, color = Jc.Texto, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                if (c.artista.isNotBlank()) Text(c.artista, fontSize = 13.sp, color = Jc.Oro, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                if (c.artista.isNotBlank()) Text(c.artista, fontSize = 13.sp, color = Jc.Oro, maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
         }
         Spacer(Modifier.height(14.dp))

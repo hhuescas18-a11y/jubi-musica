@@ -90,10 +90,13 @@ fun PantallaInicio(vm: AppViewModel, espacioAbajo: Int) {
     fun colorDe(id: String, def: Color) = a.coloresEspeciales[id]?.let { Color(it) } ?: def
     val org by vm.organizacion.collectAsState()
     val porAcomodar = remember(e) { vm.cancionesDe(Especial.ACOMODAR, e).size }
+    val listosKaraoke by vm.karaokeListos.collectAsState()
     val accesos = buildList {
         if (porAcomodar > 0 && e.carpetas.isNotEmpty()) add(Acceso(Especial.ACOMODAR, "Por acomodar", "📥", porAcomodar, colorDe(Especial.ACOMODAR, Color(0xFF00838F)), e.especiales[Especial.ACOMODAR]))
         add(Acceso(Especial.TODAS, "Todas mis canciones", "🎶", e.canciones.size, colorDe(Especial.TODAS, Jc.OroFuerte), e.especiales[Especial.TODAS]))
         add(Acceso(Especial.FAVORITAS, "Favoritas", "❤️", e.canciones.count { it.favorita }, colorDe(Especial.FAVORITAS, Color(0xFFC2185B)), e.especiales[Especial.FAVORITAS]))
+        // tus canciones ya convertidas en karaoke: se llena sola
+        add(Acceso(Especial.KARAOKE, "Karaoke", "🍻", e.canciones.count { it.id in listosKaraoke }, colorDe(Especial.KARAOKE, Color(0xFFD98A0B)), e.especiales[Especial.KARAOKE]))
         add(Acceso(Especial.MAS, "Las que más escucho", "🔥", e.canciones.count { it.vecesEscuchada > 0 || it.msEscuchado > 0 }, colorDe(Especial.MAS, Color(0xFFB5532E)), e.especiales[Especial.MAS]))
         add(Acceso(Especial.RECIENTES, "Recién agregadas", "✨", minOf(50, e.canciones.size), colorDe(Especial.RECIENTES, Jc.Azul), e.especiales[Especial.RECIENTES]))
         val v = e.canciones.count { it.esVideo }
@@ -244,8 +247,10 @@ private fun Vacio() {
 
 @Composable
 private fun TarjetaAcceso(a: Acceso, onClick: () -> Unit) {
+    // con letra grande la tarjeta crece para que el nombre y el número siempre se vean completos
+    val escala = androidx.compose.ui.platform.LocalDensity.current.fontScale.coerceIn(1f, 2f)
     Box(
-        Modifier.width(150.dp).height(132.dp).contornoNeon(22.dp).clip(RoundedCornerShape(22.dp))
+        Modifier.width(150.dp * (1f + (escala - 1f) * .5f)).height(132.dp * escala).contornoNeon(22.dp).clip(RoundedCornerShape(22.dp))
             .background(Brush.linearGradient(listOf(a.color.copy(alpha = .85f), a.color.copy(alpha = .25f), Jc.Tarjeta)))
             .border(1.dp, if (Jc.Neon.isEmpty()) Color.White.copy(alpha = .12f) else Color.Transparent, RoundedCornerShape(22.dp))
             .clickable(onClick = onClick),

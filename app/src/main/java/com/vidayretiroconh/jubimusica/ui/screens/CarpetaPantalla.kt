@@ -107,6 +107,7 @@ import androidx.compose.material.icons.rounded.Restore
 import androidx.compose.material.icons.rounded.CheckCircle
 import com.vidayretiroconh.jubimusica.data.plural
 import androidx.compose.material.icons.rounded.Movie
+import androidx.compose.material.icons.rounded.Mic
 import androidx.compose.material.icons.rounded.MusicVideo
 import androidx.compose.material.icons.rounded.Crop
 import com.vidayretiroconh.jubimusica.ui.components.MediaEncuadrada
@@ -137,15 +138,16 @@ fun datosCarpeta(id: String, carpeta: Carpeta?, a: com.vidayretiroconh.jubimusic
         Especial.MAS -> "Las que más escucho"
         Especial.RECIENTES -> "Recién agregadas"
         Especial.VIDEOS -> "Videos"
+        Especial.KARAOKE -> "Karaoke"
         else -> carpeta?.nombre ?: "Carpeta"
     }
     val emoji = when (id) {
         Especial.TODAS -> "🎶"; Especial.FAVORITAS -> "❤️"; Especial.MAS -> "🔥"
-        Especial.RECIENTES -> "✨"; Especial.VIDEOS -> "🎬"; else -> carpeta?.emoji ?: "🎵"
+        Especial.RECIENTES -> "✨"; Especial.VIDEOS -> "🎬"; Especial.KARAOKE -> "🍻"; else -> carpeta?.emoji ?: "🎵"
     }
     val color = carpeta?.color?.let { Color(it) } ?: a.coloresEspeciales[id]?.let { Color(it) } ?: when (id) {
         Especial.FAVORITAS -> Color(0xFFC2185B); Especial.MAS -> Color(0xFFB5532E)
-        Especial.RECIENTES -> Jc.Azul; Especial.VIDEOS -> Color(0xFF5B3A8C); else -> Jc.OroFuerte
+        Especial.RECIENTES -> Jc.Azul; Especial.VIDEOS -> Color(0xFF5B3A8C); Especial.KARAOKE -> Color(0xFFD98A0B); else -> Jc.OroFuerte
     }
     return Triple(titulo, emoji, color)
 }
@@ -167,9 +169,13 @@ fun PantallaCarpeta(vm: AppViewModel, id: String, espacioAbajo: Int) {
     val org by vm.organizacion.collectAsState()
     val (titulo, emoji, color) = datosCarpeta(id, carpeta, ajustes, org.propias)
     val ordenActual = vm.ordenDe(id, ajustes)
-    val todas = remember(id, e, org, ordenActual) { vm.cancionesDe(id, e) }
+    val listosKaraoke by vm.karaokeListos.collectAsState()
+    val esKaraoke = id == Especial.KARAOKE
+    val todas = remember(id, e, org, ordenActual, if (esKaraoke) listosKaraoke else null) { vm.cancionesDe(id, e) }
+    // en «Karaoke» todo suena directo sin la voz, para cantar
+    val tocarAqui: (List<Cancion>, Int, Boolean) -> Unit = { l, i, az -> if (esKaraoke) vm.cantar(l, i, az) else vm.tocar(l, i, az) }
     var hojaOrden by remember { mutableStateOf(false) }
-    val automatica = id == Especial.ACOMODAR || id == Especial.SIN_GENERO || Especial.ajustable(id)
+    val automatica = id == Especial.ACOMODAR || id == Especial.SIN_GENERO || esKaraoke || Especial.ajustable(id)
     val ajustable = Especial.ajustable(id)
     val fijas = org.fijas[id].orEmpty().toSet()
     val quitadas = remember(id, e, org) { org.fuera[id].orEmpty().let { f -> e.canciones.filter { it.id in f } } }
@@ -247,9 +253,9 @@ fun PantallaCarpeta(vm: AppViewModel, id: String, espacioAbajo: Int) {
                     )
                     Spacer(Modifier.height(16.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        BotonOro("Reproducir", Icons.Rounded.PlayArrow, Modifier.weight(1f), habilitado = lista.isNotEmpty()) { vm.tocar(lista, 0) }
+                        BotonOro(if (esKaraoke) "¡A cantar!" else "Reproducir", if (esKaraoke) Icons.Rounded.Mic else Icons.Rounded.PlayArrow, Modifier.weight(1f), habilitado = lista.isNotEmpty()) { tocarAqui(lista, 0, false) }
                         BotonBorde("Al azar", Icons.Rounded.Shuffle, Modifier.weight(1f)) {
-                            if (lista.isNotEmpty()) vm.tocar(lista, lista.indices.random(), aleatorio = true)
+                            if (lista.isNotEmpty()) tocarAqui(lista, lista.indices.random(), true)
                         }
                     }
                     if (vm.sePuedeOrdenar(id) && todas.size > 1) {
@@ -270,13 +276,14 @@ fun PantallaCarpeta(vm: AppViewModel, id: String, espacioAbajo: Int) {
                             when {
                                 id == Especial.ACOMODAR -> "Aquí llega todo lo nuevo. Se va vaciando sola cuando acomodas cada canción en una carpeta tuya."
                                 id == Especial.SIN_GENERO -> "No supe su género. Toca ⋮ en una canción → Género, y se lo pongo a todas las de ese artista."
+                                esKaraoke -> "Se llena sola con cada canción que conviertes en karaoke. Aquí suenan directo sin la voz para que cantes tú; en el reproductor (🎤) le regresas la voz cuando quieras."
                                 id.startsWith(Especial.MEZCLA) -> "Jubi la arma sola escuchando el ritmo y la energía de tu música. Tú también mandas: agrega o quita canciones y Jubi respeta tus cambios."
                                 miMezcla != null -> "Tu mezcla con tus reglas: " + reglasTexto(miMezcla) + ". Se arma sola, y aun así puedes agregar o quitar a mano."
                                 else -> "Jubi la arma sola y se actualiza con cada canción nueva. Tú también mandas: agrega o quita canciones a mano."
                             },
                             fontSize = 13.sp, lineHeight = 18.sp, color = Color.White.copy(alpha = .85f),
                         )
-                        if (id != Especial.ACOMODAR && id != Especial.SIN_GENERO && !id.startsWith(Especial.GENERO) && todas.isNotEmpty() && miMezcla == null) {
+                        if (id != Especial.ACOMODAR && id != Especial.SIN_GENERO && !esKaraoke && !id.startsWith(Especial.GENERO) && todas.isNotEmpty() && miMezcla == null) {
                             Spacer(Modifier.height(10.dp))
                             BotonBorde("Guardarla como mi carpeta", Icons.Rounded.CreateNewFolder, Modifier.fillMaxWidth()) {
                                 vm.guardarComoCarpeta(id, titulo, emoji, color.toArgb().toLong() and 0xFFFFFFFF)
@@ -334,6 +341,7 @@ fun PantallaCarpeta(vm: AppViewModel, id: String, espacioAbajo: Int) {
                 when (id) {
                     Especial.FAVORITAS -> "Aún no tienes favoritas. Toca el corazón ♡ de una canción para guardarla aquí."
                     Especial.MAS -> "Aquí aparecerán las canciones que más escuches."
+                    Especial.KARAOKE -> "Todavía no conviertes ninguna canción en karaoke. Abre una canción, toca 🎤 y luego «Preparar el karaoke»: en cuanto quede lista aparece aquí solita. 🍻"
                     else -> if (ajustable) "Todavía no hay canciones que cumplan. Toca «Agregar canciones» para ponerlas tú, o espera a que Jubi termine de escuchar tu música." else "Esta carpeta está vacía. Agrega canciones con los botones de arriba."
                 },
                 fontSize = 18.sp, lineHeight = 26.sp, color = Jc.TextoSuave, modifier = Modifier.padding(24.dp),
@@ -350,7 +358,7 @@ fun PantallaCarpeta(vm: AppViewModel, id: String, espacioAbajo: Int) {
             FilaCancion(
                 c = c, sonando = repro.cancion?.id == c.id, numero = i + 1,
                 ranking = id == Especial.MAS, reproduciendo = repro.sonando,
-                onClick = { vm.tocar(lista, i) },
+                onClick = { tocarAqui(lista, i, false) },
                 onCorazon = { vm.favorita(c.id) },
                 onMenu = { menuDe = c },
             )
@@ -359,7 +367,7 @@ fun PantallaCarpeta(vm: AppViewModel, id: String, espacioAbajo: Int) {
 
     // ── Ordenar las canciones (aquí, en todas o en las que escojas) ──
     if (hojaOrden) {
-        val especiales = listOf(Especial.TODAS, Especial.FAVORITAS, Especial.VIDEOS)
+        val especiales = listOf(Especial.TODAS, Especial.FAVORITAS, Especial.KARAOKE, Especial.VIDEOS)
         val todasLasCarpetas = e.carpetas.sortedBy { it.orden }.map { c -> CarpetaParaOrdenar(c.id, c.nombre, c.emoji, vm.ordenDe(c.id, ajustes)) } +
             especiales.map { sid -> val (t, em, _) = datosCarpeta(sid, null, ajustes, org.propias); CarpetaParaOrdenar(sid, t, em, vm.ordenDe(sid, ajustes)) }
         val actualPrimero = todasLasCarpetas.sortedBy { if (it.id == id) 0 else 1 }.let { l -> if (l.any { it.id == id }) l else listOf(CarpetaParaOrdenar(id, titulo, emoji, ordenActual)) + l }

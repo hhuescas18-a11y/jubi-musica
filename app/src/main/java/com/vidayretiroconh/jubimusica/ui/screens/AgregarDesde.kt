@@ -96,11 +96,15 @@ fun HojaAgregarCanciones(
     val cancionesElegidas = remember { mutableStateListOf<String>() }
     val estado = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
-    val origenes = remember(e, org) {
+    val listosKaraoke by vm.karaokeListos.collectAsState()
+    val origenes = remember(e, org, listosKaraoke) {
         val tuyas = e.carpetas.filter { it.id != destinoId }.map { c -> Origen(c.id, c.nombre, c.emoji, e.canciones.filter { it.id in c.canciones }, true) }
         val generos = e.canciones.groupBy { Organizador.generoDe(it, org) }.filterKeys { it != null }
             .map { (g, l) -> Origen(Especial.GENERO + g!!.name, g.nombre, g.emoji, l, false) }.filter { it.id != destinoId }
-        tuyas + generos
+        // tus canciones ya convertidas en karaoke, para traerlas de un jalón
+        val karaoke = e.canciones.filter { it.id in listosKaraoke }.takeIf { it.isNotEmpty() && destinoId != Especial.KARAOKE }
+            ?.let { listOf(Origen(Especial.KARAOKE, "Karaoke", "🍻", it, false)) }.orEmpty()
+        tuyas + karaoke + generos
     }
     fun <T> ordenar(l: List<T>, nombre: (T) -> String, fecha: (T) -> Long) = when (orden) {
         OrdenSelector.AZ -> l.sortedBy { sinAcentos(nombre(it)).lowercase() }
@@ -158,7 +162,7 @@ fun HojaAgregarCanciones(
                                     Spacer(Modifier.width(12.dp))
                                     Column(Modifier.weight(1f)) {
                                         Text(o.nombre, fontSize = 17.sp, fontWeight = FontWeight.Bold, color = Jc.Texto, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                                        Text((if (o.tuya) "Tu carpeta · " else "Tu género · ") + plural(o.canciones.size, "canción", "canciones") + if (nuevas < o.canciones.size) " · $nuevas nuevas aquí" else "",
+                                        Text((if (o.tuya) "Tu carpeta · " else if (o.id == Especial.KARAOKE) "Ya convertidas en karaoke · " else "Tu género · ") + plural(o.canciones.size, "canción", "canciones") + if (nuevas < o.canciones.size) " · $nuevas nuevas aquí" else "",
                                             fontSize = 13.sp, color = Jc.TextoSuave, maxLines = 2, overflow = TextOverflow.Ellipsis)
                                     }
                                 }
@@ -254,8 +258,15 @@ fun DialogoBorrarCarpeta(vm: AppViewModel, carpeta: com.vidayretiroconh.jubimusi
                         vm.borrarCarpeta(carpeta.id); alCerrar()
                     }
                     Spacer(Modifier.height(10.dp))
-                    OpcionGrande(Icons.Rounded.MusicNote, "Carpeta y canciones", "Se borran de tu app y de tu celular " + plural(seBorran, "canción", "canciones") +
-                        if (enOtras > 0) ". " + plural(enOtras, "está", "están") + " también en otra carpeta tuya: esas se salvan." else ".") { seguro = true }
+                    val detalle = when {
+                        seBorran == 0 -> "No se borra ninguna: " + (if (enOtras == 1) "tu canción está" else "las $enOtras están") + " también en otra carpeta tuya y se salva" + (if (enOtras == 1) "." else "n.")
+                        enOtras == 0 -> "Se borran de tu app y de tu celular " + plural(seBorran, "canción", "canciones") + "."
+                        else -> "Se borran de tu app y de tu celular " + plural(seBorran, "canción", "canciones") + ". " +
+                            (if (enOtras == 1) "Otra está" else "Otras $enOtras están") + " también en otra carpeta tuya: esa" + (if (enOtras == 1) "" else "s") + " se salva" + (if (enOtras == 1) "." else "n.")
+                    }
+                    OpcionGrande(Icons.Rounded.MusicNote, "Carpeta y canciones", detalle) {
+                        if (seBorran == 0) { vm.borrarCarpeta(carpeta.id); alCerrar() } else seguro = true
+                    }
                 } else {
                     Text("Se borran para siempre ${plural(seBorran, "canción", "canciones")} (con su letra y su karaoke). Si las quieres de nuevo, tendrás que volver a agregarlas.",
                         fontSize = 17.sp, lineHeight = 24.sp, color = Jc.Texto)
@@ -302,12 +313,12 @@ fun DialogoLugarCarpeta(vm: AppViewModel, id: String, alCerrar: () -> Unit) {
                 }
             }
         },
-        confirmButton = {
+        dismissButton = {
             Row {
                 androidx.compose.material3.TextButton(onClick = { vm.moverCarpeta(id, -1) }, enabled = i > 0) { Text("↑ Subir", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = if (i > 0) Jc.Oro else Jc.TextoSuave) }
                 androidx.compose.material3.TextButton(onClick = { vm.moverCarpeta(id, 1) }, enabled = i < lista.size - 1) { Text("↓ Bajar", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = if (i < lista.size - 1) Jc.Oro else Jc.TextoSuave) }
             }
         },
-        dismissButton = { androidx.compose.material3.TextButton(onClick = alCerrar) { Text("Listo", fontSize = 18.sp, color = Jc.Texto) } },
+        confirmButton = { androidx.compose.material3.TextButton(onClick = alCerrar) { Text("Listo", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = Jc.Texto) } },
     )
 }

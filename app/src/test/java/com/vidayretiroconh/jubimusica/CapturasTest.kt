@@ -314,8 +314,14 @@ class CapturasTest {
     @Test @Config(qualifiers = DE_PIE) fun q02_agregar_por_carpeta() {
         val v = vm(); foto("q02_agregar_por_carpeta") { com.vidayretiroconh.jubimusica.ui.screens.HojaAgregarCanciones(v, "d", "De noche", setOf("4"), false, {}, { _, _, _ -> }) }
     }
-    @Test @Config(qualifiers = DE_PIE) fun q03_agregar_letra_grande() {
-        val v = vm(); foto("q03_agregar_letra_grande") { LetraGrande(1.5f) { com.vidayretiroconh.jubimusica.ui.screens.HojaAgregarCanciones(v, "d", "De noche", setOf("4"), false, {}, { _, _, _ -> }) } }
+    @Test @Config(qualifiers = DE_PIE, fontScale = 1.5f) fun q03_agregar_letra_grande() {
+        val v = vm(); foto("q03_agregar_letra_grande") { com.vidayretiroconh.jubimusica.ui.screens.HojaAgregarCanciones(v, "d", "De noche", setOf("4"), false, {}, { _, _, _ -> }) }
+    }
+    @Test @Config(qualifiers = DE_PIE, fontScale = 1.5f) fun q03b_borrar_carpeta_letra_grande() {
+        val v = vm(); foto("q03b_borrar_carpeta_letra_grande") { com.vidayretiroconh.jubimusica.ui.screens.DialogoBorrarCarpeta(v, carpetas[1]) {} }
+    }
+    @Test @Config(qualifiers = DE_PIE) fun q08_carpeta_karaoke() {
+        val v = vm(); foto("q08_carpeta_karaoke") { PantallaCarpeta(v, com.vidayretiroconh.jubimusica.ui.Especial.KARAOKE, 0) }
     }
     @Test @Config(qualifiers = DE_PIE) fun q04_borrar_carpeta() {
         val v = vm(); foto("q04_borrar_carpeta") { com.vidayretiroconh.jubimusica.ui.screens.DialogoBorrarCarpeta(v, carpetas[0]) {} }

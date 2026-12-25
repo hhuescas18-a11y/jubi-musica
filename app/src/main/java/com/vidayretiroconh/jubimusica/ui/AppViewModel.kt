@@ -83,6 +83,8 @@ object Especial {
     const val MAS = "@mas"
     const val RECIENTES = "@recientes"
     const val VIDEOS = "@videos"
+    /** Se llena sola con cada canción que ya convertiste en karaoke. */
+    const val KARAOKE = "@karaoke"
 }
 
 data class EstadoReproduccion(
@@ -371,6 +373,12 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     fun cancelarKaraoke() {
         colaKaraoke.clear(); trabajoKaraoke?.cancel(); trabajoKaraoke = null; _karaoke.value = EstadoKaraoke()
+    }
+
+    /** Desde la carpeta «Karaoke»: suena directo sin la voz para cantar (en el reproductor se le puede regresar). */
+    fun cantar(lista: List<Cancion>, i: Int, aleatorio: Boolean = false) {
+        tocar(lista, i, aleatorio)
+        if (lista.isNotEmpty()) alternarKaraoke(true)
     }
 
     fun alternarKaraoke(encender: Boolean) {
@@ -1608,6 +1616,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                 return todas.filter { it.id !in acomodadas }.sortedByDescending { it.agregadaEn }
             }
             id == Especial.SIN_GENERO -> return todas.filter { Organizador.generoDe(it, m) == null }.sortedBy { it.artista.lowercase() }
+            id == Especial.KARAOKE -> { val listos = _karaokeListos.value; return todas.filter { it.id in listos }.sortedBy { it.titulo.lowercase() } }
             id.startsWith(Especial.ARTISTA) -> {
                 val k = Organizador.clave(id.removePrefix(Especial.ARTISTA))
                 return todas.filter { c -> Organizador.artistasDe(c).any { Organizador.clave(it) == k } }.sortedBy { it.titulo.lowercase() }
