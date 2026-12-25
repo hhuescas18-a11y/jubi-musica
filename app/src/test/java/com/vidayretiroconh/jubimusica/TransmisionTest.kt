@@ -206,6 +206,9 @@ class TransmisionTest {
         assertTrue(orden.contains("u=http%3A%2F%2F192.168.1.5%3A4000%2Fm%2Fabc%2FHecha+Pa%27+M%C3%AD.m4a"))
         assertTrue(orden.contains("albumArt="))
         assertTrue(rutas.none { it.startsWith("POST /input/15985") })
+        // adelantar/atrasar: Media Assistant empieza en el segundo pedido
+        assertTrue(Roku.ordenAsistente("http://192.168.1.5:4000/m/a.mp3", "audio/mpeg", "A", "B", null, 83_500).endsWith("&timeOffset=83"))
+        assertTrue(!Roku.ordenAsistente("http://192.168.1.5:4000/m/a.mp3", "audio/mpeg", "A", "B", null, 0).contains("timeOffset"))
         assertTrue(Roku.esViejo("11.0.0") && Roku.esViejo("9.4.0") && !Roku.esViejo("11.5.0") && !Roku.esViejo("14.5.4"))
         val e = Roku.estado(t)
         assertEquals(Roku.Estado("play", 12345, 200000), e)

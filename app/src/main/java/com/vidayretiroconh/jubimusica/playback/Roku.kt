@@ -111,10 +111,12 @@ object Roku {
             (portada?.let { "&albumArtUrl=${e(it)}" } ?: "")
 
     /** La orden para «Media Assistant» (nombre, artista y portada en la pantalla de la tele). */
-    fun ordenAsistente(url: String, mime: String, titulo: String, artista: String, portada: String?): String =
-        if (mime.startsWith("video")) "/launch/$ASISTENTE?u=${e(url)}&t=v&videoName=${e(titulo)}&videoFormat=${formato(mime)}"
+    fun ordenAsistente(url: String, mime: String, titulo: String, artista: String, portada: String?, desdeMs: Long = 0): String =
+        (if (mime.startsWith("video")) "/launch/$ASISTENTE?u=${e(url)}&t=v&videoName=${e(titulo)}&videoFormat=${formato(mime)}"
         else "/launch/$ASISTENTE?u=${e(url)}&t=a&songName=${e(titulo)}&artistName=${e(artista)}&songFormat=${formato(mime)}" +
-            (portada?.let { "&albumArt=${e(it)}" } ?: "")
+            (portada?.let { "&albumArt=${e(it)}" } ?: "")) +
+            // empezar en el segundo X (así se adelanta o atrasa, y se sigue donde ibas)
+            (if (desdeMs >= 1000) "&timeOffset=${desdeMs / 1000}" else "")
 
     /** Qué canales tiene la tele (código de la pregunta y los números de canal). */
     fun canales(t: Tele): Pair<Int, Set<String>> = runCatching {
@@ -129,16 +131,16 @@ object Roku {
      * Abre la canción en la tele y dice QUÉ pasó: 200 bien, 403 la tele bloquea a las apps,
      * [FALTA_ASISTENTE] le falta el canal «Media Assistant», −1 no contestó.
      */
-    fun tocarCodigo(t: Tele, url: String, mime: String, titulo: String, artista: String, portada: String?): Int {
+    fun tocarCodigo(t: Tele, url: String, mime: String, titulo: String, artista: String, portada: String?, desdeMs: Long = 0): Int {
         val (cod, ids) = canales(t)
-        if (ASISTENTE in ids) return codigo(t, ordenAsistente(url, mime, titulo, artista, portada))
+        if (ASISTENTE in ids) return codigo(t, ordenAsistente(url, mime, titulo, artista, portada, desdeMs))
         if (cod == 200) {
             // sabemos qué canales tiene: si es una tele vieja con «Play on Roku», por ahí; si no, falta el canal
             return if (CANAL in ids && sistemaViejo(t)) codigo(t, ordenTocar(url, mime, titulo, artista, portada)) else FALTA_ASISTENTE
         }
         if (cod == -1) return -1
         // no deja ver la lista de canales: se intenta con «Media Assistant» y, si no, con el viejo
-        val a = codigo(t, ordenAsistente(url, mime, titulo, artista, portada))
+        val a = codigo(t, ordenAsistente(url, mime, titulo, artista, portada, desdeMs))
         if (a in 200..299) return a
         val b = codigo(t, ordenTocar(url, mime, titulo, artista, portada))
         return if (b in 200..299) b else if (a == 403 || b == 403) 403 else FALTA_ASISTENTE

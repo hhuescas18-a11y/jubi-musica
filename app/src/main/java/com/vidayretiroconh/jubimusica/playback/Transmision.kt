@@ -521,17 +521,24 @@ object Transmision {
         tiendaAbierta = false
         val t = rokus[a.id.removePrefix("r:")] ?: run { _estado.value = Estado(); _aviso.value = "No encontré esa tele Roku. Vuelve a buscar."; return }
         roku = t
-        tocarRoku(0)
-        if (posInicial > 5000) _aviso.value = "En las teles Roku la canción empieza desde el principio."
+        rokuPausaUsuario = false
+        // sigue en el segundo donde ibas (Media Assistant acepta «empieza en el segundo X»)
+        tocarRoku(0, desdeMs = posInicial)
         trabajoReloj?.cancel()
         trabajoReloj = alcance.launch {
             var antes: String? = null
             var ultimaPos = 0L; var ultimaDur = 0L
             var fallas = 0
             var avisoLimitado = false
+            var cancionVista: String? = null
+            var posPrevia = -1L; var ultimoAvance = SystemClock.elapsedRealtime()
             while (isActive) {
                 delay(1000)
                 val tt = roku ?: break
+                // canción nueva: se olvida lo de la anterior (si no, «casi al final» se confundía)
+                if (_estado.value.cancionId != cancionVista) {
+                    cancionVista = _estado.value.cancionId; ultimaPos = 0; ultimaDur = 0; antes = null; posPrevia = -1; ultimoAvance = SystemClock.elapsedRealtime()
+                }
                 val (cod, r) = withContext(Dispatchers.IO) { Roku.consultar(tt) }
                 if (cod == -1) { if (++fallas >= 8) { cortado("Se perdió la conexión con la tele Roku. La música regresó a tu celular."); break } else continue }
                 fallas = 0
@@ -562,8 +569,13 @@ object Transmision {
                 )
                 if (r.estado == "play") _estado.value = _estado.value.copy(conectando = false)
                 val dur = ultimaDur.takeIf { it > 0 } ?: pistas.getOrNull(indice)?.cancion?.duracionMs ?: 0
-                val terminoSola = antes == "play" && r.estado != "play" && r.estado != "pause" && r.estado != "buffer" &&
-                    !propia && (dur == 0L || ultimaPos + 5000 >= dur)
+                val ahora = SystemClock.elapsedRealtime()
+                if (r.posMs != posPrevia) { posPrevia = r.posMs; ultimoAvance = ahora }
+                // ¿se acabó? Media Assistant se queda EN PAUSA al final (no dice «terminé»): se ve por el tiempo
+                val cercaDelFinal = dur > 0 && ultimaPos + 3500 >= dur
+                val seDetuvo = r.estado != "play" || ahora - ultimoAvance > 2500
+                val cerroSolo = antes == "play" && r.estado != "play" && r.estado != "pause" && r.estado != "buffer" && (dur == 0L || ultimaPos + 5000 >= dur)
+                val terminoSola = !propia && !rokuPausaUsuario && ((cercaDelFinal && seDetuvo && antes != null) || cerroSolo)
                 if (terminoSola) {
                     if (indice + 1 < pistas.size) tocarRoku(indice + 1) else _estado.value = _estado.value.copy(sonando = false)
                 }
@@ -572,24 +584,29 @@ object Transmision {
         }
     }
 
-    private fun tocarRoku(i: Int) {
+    /** El usuario pausó desde la app (para no confundir su pausa con «se acabó la canción»). */
+    @Volatile private var rokuPausaUsuario = false
+
+    private fun tocarRoku(i: Int, desdeMs: Long = 0) {
         val t = roku ?: return
         val p = pistas.getOrNull(i) ?: return
         indice = i
+        rokuPausaUsuario = false
+        val desde = desdeMs.coerceAtLeast(0).let { if (p.cancion.duracionMs > 0 && it > p.cancion.duracionMs - 3000) 0L else it }
         ordenPropiaHasta = SystemClock.elapsedRealtime() + 5000
-        _estado.value = _estado.value.copy(cancionId = p.cancion.id, posicionMs = 0, duracionMs = p.cancion.duracionMs, conectando = true, sonando = true, medidoEn = SystemClock.elapsedRealtime())
+        _estado.value = _estado.value.copy(cancionId = p.cancion.id, posicionMs = desde, duracionMs = p.cancion.duracionMs, conectando = true, sonando = true, medidoEn = SystemClock.elapsedRealtime())
         alCambiarCancion?.invoke(p.cancion.id)
         alcance.launch {
             val cod = withContext(Dispatchers.IO) {
                 runCatching {
                     val url = urlDe(p) ?: return@runCatching -2
-                    Roku.tocarCodigo(t, url, mimeDe(p), p.cancion.titulo, p.cancion.artista, portadaDe(p.cancion))
+                    Roku.tocarCodigo(t, url, mimeDe(p), p.cancion.titulo, p.cancion.artista, portadaDe(p.cancion), desde)
                 }.getOrDefault(-1)
             }
             rokuPendiente = cod !in 200..299
             if (cod in 200..299) {
                 // la tele aceptó: se cuenta desde ya (si luego dice dónde va, se corrige con eso)
-                _estado.value = _estado.value.copy(conectando = false, sonando = true, posicionMs = 0, medidoEn = SystemClock.elapsedRealtime())
+                _estado.value = _estado.value.copy(conectando = false, sonando = true, posicionMs = desde, medidoEn = SystemClock.elapsedRealtime())
             } else {
                 _estado.value = _estado.value.copy(conectando = false, sonando = false)
                 // si le falta el canal, se le abre la tienda en la tele de una vez (solo una vez por conexión)
@@ -752,6 +769,7 @@ object Transmision {
             }
             Tipo.ROKU -> roku?.let { t ->
                 if (rokuPendiente) { tocarRoku(indice); return }
+                rokuPausaUsuario = e.sonando
                 _estado.value = e.copy(sonando = !e.sonando, posicionMs = posicionAhora(), medidoEn = SystemClock.elapsedRealtime())
                 ordenPropiaHasta = SystemClock.elapsedRealtime() + 2500
                 alcance.launch(Dispatchers.IO) {
@@ -794,8 +812,8 @@ object Transmision {
     fun irA(ms: Long) {
         val e = _estado.value
         if (e.aparato?.tipo == Tipo.ROKU) {
-            // la Roku no deja brincar a un segundo exacto: solo volver a empezar la canción
-            if (ms < 1500) tocarRoku(indice) else _aviso.value = "En las teles Roku no se puede adelantar a un segundo exacto; sí puedes cambiar de canción."
+            // Media Assistant no tiene «brincar», pero sí «empieza en el segundo X»: se vuelve a mandar desde ahí
+            tocarRoku(indice, desdeMs = ms)
             return
         }
         _estado.value = e.copy(posicionMs = ms, medidoEn = SystemClock.elapsedRealtime())

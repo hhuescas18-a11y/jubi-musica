@@ -55,6 +55,7 @@ object Versiones {
             listOf(
                 "🔍 Nuevo «Revisar mi tele» (en «Mandar a…»): revisa tu Wi-Fi paso a paso, encuentra la tele aunque el módem no ayude, te dice si la Roku está bloqueando a las apps y qué opción cambiar, instala «Media Assistant» si falta, y tiene «Probar sonido en la tele» y el plan B de Smart View.",
                 "📺 Roku: desde 2022 Roku cerró su reproductor «Play on Roku» a otras apps; ahora la música llega por el canal gratis «Media Assistant». Si tu tele no lo tiene, la app te abre la tienda en la tele para agregarlo con un clic.",
+                "📺 Roku: ya puedes adelantar y atrasar (la canción se vuelve a mandar desde ese segundo), sigue donde ibas al conectarte, y al terminar pasa SOLA a la siguiente.",
                 "📺 Roku: si la tele está en modo «limitado» la música igual suena y la app lleva la cuenta del tiempo; si algo no se deja (pausa, volumen), te dice exactamente por qué en vez de solo fallar.",
                 "🖼️ Portada en alta calidad (⋮ → «Portada en alta calidad»): busca la portada OFICIAL en el catálogo de Apple Music, te enseña las opciones y guarda la que escojas en 1 500 × 1 500. Se ve nítida en el celular y en la tele.",
                 "🌐 Ajustes › Internet y datos: ahora empieza en «Solo Wi-Fi» (tus datos móviles no se tocan, ni aunque el Wi-Fi se caiga a medio camino). Dice claro qué usa internet, cuánto gasta y qué nunca lo usa.",
