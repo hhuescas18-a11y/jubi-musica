@@ -137,6 +137,16 @@ object AutoPrueba {
             log("tele: servicios de Google=${google} · teles DLNA encontradas=$teles")
         }.onFailure { errores++; log("ERROR tele: $it") }
 
+        // 3b) los efectos de la tarjeta gráfica: cada programa de luz debe compilar en un Android de verdad
+        if (android.os.Build.VERSION.SDK_INT >= 33) {
+            val S = com.vidayretiroconh.jubimusica.ui.components.Sombreadores
+            for ((nombre, fuente) in listOf("CONCIERTO" to S.CONCIERTO, "SEDA" to S.SEDA, "ESTRELLAS" to S.ESTRELLAS, "AGUA" to S.AGUA, "FUEGO" to S.FUEGO, "AURORA" to S.AURORA, "ECLIPSE" to S.ECLIPSE)) {
+                runCatching { android.graphics.RuntimeShader(fuente) }
+                    .onSuccess { log("efecto $nombre: compila OK") }
+                    .onFailure { errores++; log("ERROR efecto $nombre no compila: ${it.message?.take(300)}") }
+            }
+        } else log("efectos: Android ${android.os.Build.VERSION.SDK_INT} (sin programas de luz; se usa el respaldo)")
+
         // 4) deja la app con canciones de ejemplo para que el «robot» de toques la recorra
         vm.demo(DEMO, CARPETAS, DEMO[0], LETRA, 20_000, sonando = false)
         // sin efectos de fondo: el celular virtual no tiene tarjeta gráfica y los dibuja lentísimo
