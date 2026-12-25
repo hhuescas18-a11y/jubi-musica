@@ -6,6 +6,11 @@ import androidx.activity.ComponentActivity
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.padding
 import androidx.compose.ui.unit.dp
+import androidx.compose.material.icons.rounded.Shuffle
+import androidx.compose.material.icons.rounded.SkipPrevious
+import androidx.compose.material.icons.rounded.Pause
+import androidx.compose.material.icons.rounded.SkipNext
+import androidx.compose.material.icons.rounded.Repeat
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
@@ -329,6 +334,25 @@ class CapturasTest {
         }
     }
     /** Los widgets se arman igual que en la pantalla de inicio y se fotografían. */
+    /** Los 4 estilos de botones y los 5 de línea del tiempo, uno debajo del otro. */
+    @Test @Config(qualifiers = DE_PIE) fun v11_botones_y_barras() { vm(); foto("v11_botones_y_barras") {
+        val onda = FloatArray(160) { i -> (.25f + .75f * kotlin.math.abs(kotlin.math.sin(i * .37f))) * (if (i in 45..80 || i in 105..140) 1f else .55f) }
+        androidx.compose.foundation.layout.Column(androidx.compose.ui.Modifier.padding(16.dp), verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(10.dp)) {
+            com.vidayretiroconh.jubimusica.data.EstiloBotones.entries.forEach { est ->
+                androidx.compose.foundation.layout.Row(horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(12.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                    com.vidayretiroconh.jubimusica.ui.components.BotonRedondo(androidx.compose.material.icons.Icons.Rounded.Shuffle, "a", 40.dp, encendido = true, estilo = est) {}
+                    com.vidayretiroconh.jubimusica.ui.components.BotonRedondo(androidx.compose.material.icons.Icons.Rounded.SkipPrevious, "b", 52.dp, estilo = est) {}
+                    com.vidayretiroconh.jubimusica.ui.components.BotonRedondo(androidx.compose.material.icons.Icons.Rounded.Pause, "c", 70.dp, principal = true, estilo = est, anillo = .42f) {}
+                    com.vidayretiroconh.jubimusica.ui.components.BotonRedondo(androidx.compose.material.icons.Icons.Rounded.SkipNext, "d", 52.dp, estilo = est) {}
+                    com.vidayretiroconh.jubimusica.ui.components.BotonRedondo(androidx.compose.material.icons.Icons.Rounded.Repeat, "e", 40.dp, estilo = est) {}
+                }
+            }
+            com.vidayretiroconh.jubimusica.data.EstiloBarra.entries.forEach { est ->
+                com.vidayretiroconh.jubimusica.ui.components.BarraProgreso(.42f, 271_000, 1f, androidx.compose.ui.Modifier, estilo = est, onda = onda) {}
+            }
+        }
+    } }
+
     /** Las 15 imágenes para compartir en redes (12 diseños + 3 de estrofa), con una portada inventada. */
     @Test @Config(qualifiers = DE_PIE) fun z01_compartir_todos() {
         val ctx = ApplicationProvider.getApplicationContext<android.content.Context>()
