@@ -1458,10 +1458,10 @@ fun HojaLetra(a: Ajustes, vm: AppViewModel, c: Cancion, letra: Letra?, idioma: S
                         .background(Brush.linearGradient(listOf(Jc.Oro.copy(alpha = .28f), Jc.Tarjeta)))
                         .border(1.dp, Jc.Oro.copy(alpha = .5f), forma).padding(16.dp),
                 ) {
-                    Text("🎤 Afinar la letra con la voz (IA)", fontSize = 17.sp, fontWeight = FontWeight.Bold, color = Jc.Texto)
+                    Text("🎤 Afinar la letra con la voz", fontSize = 17.sp, fontWeight = FontWeight.Bold, color = Jc.Texto)
                     Text(
-                        "Escucha solo la voz del cantante y acomoda cada línea y cada palabra justo cuando se canta. " +
-                            "Corrige letras adelantadas o atrasadas. Se hace solo cuando preparas el karaoke.",
+                        "⚡ Al instante (segundos): escucha dónde entra el cantante y acomoda cada línea y palabra. " +
+                            "🎤 Fino con IA (minutos): primero separa la voz de los instrumentos; es lo más preciso y queda guardado.",
                         fontSize = 13.sp, lineHeight = 18.sp, color = Jc.TextoSuave, modifier = Modifier.padding(top = 4.dp, bottom = 10.dp),
                     )
                     val fila = if (kar.preparando != c.id) vm.enFilaKaraoke(c.id) else null
@@ -1487,8 +1487,12 @@ fun HojaLetra(a: Ajustes, vm: AppViewModel, c: Cancion, letra: Letra?, idioma: S
                     } else if (afinando) Row(verticalAlignment = Alignment.CenterVertically) {
                         CircularProgressIndicator(color = Jc.Oro, strokeWidth = 2.dp, modifier = Modifier.size(22.dp))
                         Spacer(Modifier.width(10.dp))
-                        Text("Paso 2 de 2 · escuchando la voz y acomodando cada palabra…", fontSize = 14.sp, color = Jc.OroClaro)
-                    } else BotonOro(if (letra.palabraPorPalabra) "Volver a afinar" else "Afinar ahora", Icons.Rounded.AutoAwesome, Modifier.fillMaxWidth()) { vm.afinarLetra(c.id) }
+                        Text("Escuchando la voz y acomodando cada palabra…", fontSize = 14.sp, color = Jc.OroClaro)
+                    } else {
+                        BotonOro("⚡ Afinar al instante", Icons.Rounded.AutoAwesome, Modifier.fillMaxWidth()) { vm.afinarLetra(c.id) }
+                        Spacer(Modifier.height(8.dp))
+                        BotonBorde("🎤 Afinar fino con IA (unos minutos)", null, Modifier.fillMaxWidth()) { vm.afinarLetra(c.id, fino = true) }
+                    }
                 }
                 Spacer(Modifier.height(16.dp))
             }

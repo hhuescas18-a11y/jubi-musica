@@ -72,6 +72,48 @@ object AfinadorLetra {
     }.getOrNull()
 
     /**
+     * Energía de la VOZ cada 10 ms, directo de la canción y SIN IA (tarda segundos, no minutos).
+     *
+     * Truco: en casi todas las grabaciones la voz va al CENTRO (igual en las dos bocinas) y en el rango de la voz
+     * humana (≈ 250–3 800 Hz), mientras la mayoría de los instrumentos van más a los lados o en otras frecuencias.
+     * Se compara, frecuencia por frecuencia, lo que es igual en los dos lados (centro) contra lo que es distinto
+     * (lados) y solo se cuenta lo que sobra del centro. Con eso el afinador ya sabe cuándo entra el cantante.
+     * [pcm] = estéreo intercalado a 44 100 Hz.
+     */
+    fun envolventeRapida(pcm: ShortArray): FloatArray {
+        val nFft = 1024
+        val salto = 44100 * PASO_MS / 1000            // 441 muestras = 10 ms
+        val cuadros = pcm.size / 2
+        val n = maxOf(0, (cuadros - nFft) / salto)
+        val env = FloatArray(n)
+        val fft = Fft(nFft)
+        val ventana = FloatArray(nFft) { (0.5 - 0.5 * kotlin.math.cos(2 * Math.PI * it / nFft)).toFloat() }
+        val re = FloatArray(nFft); val im = FloatArray(nFft)
+        val k0 = 250 * nFft / 44100; val k1 = 3800 * nFft / 44100
+        for (c in 0 until n) {
+            val o = c * salto
+            // el centro (M) va en la parte real y los lados (S) en la imaginaria: dos espectros con una sola FFT
+            for (i in 0 until nFft) {
+                val l = pcm[2 * (o + i)].toFloat(); val r = pcm[2 * (o + i) + 1].toFloat()
+                re[i] = (l + r) * .5f * ventana[i]; im[i] = (l - r) * .5f * ventana[i]
+            }
+            fft.compleja(re, im)
+            var e = 0.0
+            for (k in k0..k1) {
+                val j = nFft - k
+                val mr = (re[k] + re[j]) * .5f; val mi = (im[k] - im[j]) * .5f      // espectro del centro
+                val sr = (im[k] + im[j]) * .5f; val si = (re[j] - re[k]) * .5f      // espectro de los lados
+                val m2 = mr * mr + mi * mi; val s2 = sr * sr + si * si
+                val v = m2 - 1.6f * s2
+                // las frecuencias del corazón de la voz (≈ 500–2 500 Hz) pesan más
+                if (v > 0) e += v * (if (k in 12..58) 1.0 else .5)
+            }
+            env[c] = ln(1e-4 + sqrt(e) / (32768.0 * nFft * .25)).toFloat()
+        }
+        return env
+    }
+
+    /**
      * Devuelve la letra afinada con la voz. Si no está sincronizada o la voz casi no se oye, la deja igual.
      * [desfaseMaxMs] = cuánto puede corregir el desfase general.
      */

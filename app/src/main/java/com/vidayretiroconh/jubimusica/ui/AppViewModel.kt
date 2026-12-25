@@ -1091,8 +1091,10 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
      * Afina la letra con la voz del cantante (necesita el karaoke de la canción).
      * [solo] = automático después de preparar el karaoke: no avisa si no hay nada que hacer.
      */
-    fun afinarLetra(id: String, solo: Boolean = false) = viewModelScope.launch(seguro) {
+    fun afinarLetra(id: String, solo: Boolean = false, fino: Boolean = false) = viewModelScope.launch(seguro) {
         val ctx = getApplication<android.app.Application>()
+        // ⚡ al instante: sin IA, directo de la canción (segundos). Si ya hay voz separada, se usa esa (más fina).
+        if (!SeparadorVoz.listo(ctx, id) && !fino && !solo) { afinarRapido(id); return@launch }
         if (!SeparadorVoz.listo(ctx, id)) {
             if (!solo) {
                 val yaVa = _karaoke.value.preparando == id || id in colaKaraoke
@@ -1118,6 +1120,30 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         } finally { _afinando.value = false }
     }
     private val pendienteAfinar = mutableSetOf<String>()
+
+    /** Afinar al instante (sin IA): lee la canción, escucha dónde entra la voz y acomoda la letra. Segundos. */
+    private suspend fun afinarRapido(id: String) {
+        val ctx = getApplication<android.app.Application>()
+        val c = biblio.estado.value.canciones.firstOrNull { it.id == id } ?: return
+        val l = leerLetraDe(id)
+        if (l == null || l.lineas.none { it.texto.isNotBlank() }) { aviso("Esta canción todavía no tiene letra: búscala o pégala y la sincronizo con la voz."); return }
+        if (_afinando.value) return
+        _afinando.value = true
+        val inicio = android.os.SystemClock.elapsedRealtime()
+        try {
+            val env = withContext(Dispatchers.Default) {
+                val pcm = SeparadorVoz.decodificar(ctx, android.net.Uri.parse(c.mediaUri)) {} ?: return@withContext null
+                AfinadorLetra.envolventeRapida(pcm)
+            }
+            if (env == null) { aviso("No pude leer el sonido de esta canción."); return }
+            val nueva = withContext(Dispatchers.Default) { if (!l.sincronizada) AfinadorLetra.sincronizarSimple(l, env) ?: l else AfinadorLetra.afinar(l, env) }
+            val seg = (android.os.SystemClock.elapsedRealtime() - inicio) / 1000.0
+            if (nueva === l) { aviso("No distinguí bien la voz en esta canción (está muy mezclada). Prueba «Afinar fino con IA» o «Sincronizar al instante»."); return }
+            biblio.guardarLetra(id, nueva)
+            if (_repro.value.cancion?.id == id) _letra.value = nueva
+            aviso("⚡ Letra afinada en %.1f s. Si alguna línea quedó corrida, usa «Afinar fino con IA».".format(seg))
+        } finally { _afinando.value = false }
+    }
 
     // ───────────── seguir escuchando ─────────────
     /** Lo que estabas oyendo la vez pasada (se quita en cuanto le das play o pones otra). */
