@@ -487,7 +487,7 @@ fun PantallaReproductor(vm: AppViewModel) {
                         video(Modifier.fillMaxSize().blur(28.dp).graphicsLayer { alpha = .55f }, false, true)
                         Box(Modifier.matchParentSize().background(Color.Black.copy(alpha = .35f)))
                     } else PortadaDeFondo(c)
-                    FondoMusical(a, r.sonando, Modifier.matchParentSize())
+                    FondoMusical(a, r.sonando, Modifier.matchParentSize(), semilla = r.cancion?.id?.hashCode() ?: 0)
                     vistaLetra(Modifier.fillMaxSize(), true, padArriba, padAbajo)
                 }
                 Escena.VIDEO_LETRA -> if (horizontal) {
@@ -511,7 +511,7 @@ fun PantallaReproductor(vm: AppViewModel) {
                         }
                         val ladoLetra: @Composable () -> Unit = {
                             Box(Modifier.weight(1f - pv).fillMaxHeight().background(Color.Black.copy(alpha = .25f))) {
-                                FondoMusical(a, r.sonando, Modifier.matchParentSize())
+                                FondoMusical(a, r.sonando, Modifier.matchParentSize(), semilla = r.cancion?.id?.hashCode() ?: 0)
                                 vistaLetra(Modifier.fillMaxSize(), false, 8.dp, 8.dp)
                             }
                         }
@@ -540,7 +540,7 @@ fun PantallaReproductor(vm: AppViewModel) {
                             }
                         } else visual(alturaVideo, false, a.videoVertical >= .3f)
                         Box(Modifier.weight(1f).fillMaxWidth().background(Color.Black.copy(alpha = .28f))) {
-                            FondoMusical(a, r.sonando, Modifier.matchParentSize())
+                            FondoMusical(a, r.sonando, Modifier.matchParentSize(), semilla = r.cancion?.id?.hashCode() ?: 0)
                             vistaLetra(Modifier.fillMaxSize(), true, 4.dp, if (videoGrande) 6.dp else padAbajo)
                         }
                     }
@@ -1063,7 +1063,7 @@ private fun VideoJubi(modifier: Modifier, luz: LuzVideo?, llenar: Boolean = fals
 @Composable
 private fun BoxScope.PortadaConOndas(c: Cancion, a: Ajustes, sonando: Boolean, grande: Boolean, horizontal: Boolean) {
     PortadaDeFondo(c)
-    FondoMusical(a, sonando, Modifier.matchParentSize())
+    FondoMusical(a, sonando, Modifier.matchParentSize(), semilla = c.id.hashCode())
     val latido by animateFloatAsState(if (sonando) 1f else .94f, tween(600), label = "latido")
     if (grande) {
         if (horizontal) {

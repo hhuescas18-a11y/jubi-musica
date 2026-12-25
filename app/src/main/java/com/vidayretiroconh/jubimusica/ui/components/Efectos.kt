@@ -269,8 +269,8 @@ private fun coloresDe(modo: ColorEfecto, acento: Color, t: Float): Pair<Color, C
 
 /** Atajo: dibuja el efecto que el usuario eligió en Ajustes. */
 @Composable
-fun FondoMusical(a: Ajustes, sonando: Boolean, modifier: Modifier) =
-    FondoMusical(a.efecto, sonando, modifier, a.intensidadEfecto, a.colorEfecto)
+fun FondoMusical(a: Ajustes, sonando: Boolean, modifier: Modifier, semilla: Int = 0) =
+    FondoMusical(a.efecto, sonando, modifier, a.intensidadEfecto, a.colorEfecto, semilla = semilla)
 
 /**
  * Fondo que reacciona a la música real (lee el sonido del reproductor, sin micrófono).
@@ -280,6 +280,7 @@ fun FondoMusical(a: Ajustes, sonando: Boolean, modifier: Modifier) =
 fun FondoMusical(
     efectoGuardado: Efecto, sonando: Boolean, modifier: Modifier,
     intensidad: Float = .7f, modoColor: ColorEfecto = ColorEfecto.ACENTO, demo: Boolean = false,
+    semilla: Int = 0,   // cada canción mueve un poco el segundo color: ninguna se ve igual a otra
 ) {
     val efecto = when (efectoGuardado) { Efecto.LAVA -> Efecto.ONDA; Efecto.BRUMA -> Efecto.CONCIERTO; else -> efectoGuardado }
     if (efecto == Efecto.NINGUNO) return
@@ -317,7 +318,8 @@ fun FondoMusical(
     Canvas(modifier) {
         if (cuadro < 0) return@Canvas // leerlo hace que se redibuje en cada cuadro
         m.aspecto = size.width / max(1f, size.height)
-        val (c1, c2) = coloresDe(modoColor, acento, m.t)
+        val (c1, c2base) = coloresDe(modoColor, acento, m.t)
+        val c2 = if (semilla == 0) c2base else girarTono(c2base, ((semilla % 50 + 50) % 50 - 25).toFloat())
         // la tarjeta gráfica solo puede usarse si la pantalla se dibuja con aceleración (siempre en el celular)
         val conGrafica = drawContext.canvas.nativeCanvas.isHardwareAccelerated || ModoCaptura.activo
         if (sombreador != null && Build.VERSION.SDK_INT >= 33 && conGrafica) {
