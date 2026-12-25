@@ -5,6 +5,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -175,6 +176,23 @@ fun PantallaAjustes(vm: AppViewModel) {
             FilaInterruptor("Letra en el widget", "La línea que se está cantando, en vivo (solo con la pantalla prendida: no gasta batería con la pantalla apagada).", a.widgetLetra) { v ->
                 vibrar(Toque.LIGERO); vm.cambiarAjustes { it.copy(widgetLetra = v) }; refrescar()
             }
+            Titulo("Diseño del widget")
+            Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                listOf("💎 Cristal", "🌈 Neón", "🏖️ Playa", "💿 Vinilo", "📼 Casete", "▫️ Mínimo").forEachIndexed { k, n ->
+                    ChipElegir(n, a.widgetDiseno == k, Modifier) { vibrar(Toque.LIGERO); vm.cambiarAjustes { it.copy(widgetDiseno = k) }; refrescar() }
+                }
+            }
+            Spacer(Modifier.height(10.dp))
+            Titulo("Color del widget")
+            Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+                ChipElegir("Mi ambiente", a.widgetColor == 0L, Modifier) { vibrar(Toque.LIGERO); vm.cambiarAjustes { it.copy(widgetColor = 0L) }; refrescar() }
+                listOf(0xFFFF4FA3, 0xFF3AD7FF, 0xFFDFBE7A, 0xFF4DE8B0, 0xFFA66BFF, 0xFFFF8A3D, 0xFFFF3B3B).forEach { col ->
+                    Box(Modifier.size(38.dp).clip(RoundedCornerShape(50)).background(Color(col))
+                        .border(if (a.widgetColor == col) 3.dp else 1.dp, if (a.widgetColor == col) Jc.Texto else Color.White.copy(alpha = .3f), RoundedCornerShape(50))
+                        .clickable { vibrar(Toque.LIGERO); vm.cambiarAjustes { it.copy(widgetColor = col) }; refrescar() })
+                }
+            }
+            Spacer(Modifier.height(10.dp))
             FilaInterruptor("Portada de fondo", "La portada de la canción, borrosa, de fondo del widget en vez de los colores del ambiente.", a.widgetFondoPortada) { v ->
                 vibrar(Toque.LIGERO); vm.cambiarAjustes { it.copy(widgetFondoPortada = v) }; refrescar()
             }
@@ -413,15 +431,16 @@ fun PantallaAjustes(vm: AppViewModel) {
 @Composable
 private fun Seccion(titulo: String, subtitulo: String?, contenido: @Composable () -> Unit) {
     Column(Modifier.padding(horizontal = 14.dp, vertical = 7.dp).fillMaxWidth().cristal(RoundedCornerShape(24.dp)).padding(18.dp)) {
-        Text(titulo, fontFamily = Titulos, fontSize = 20.sp, fontWeight = FontWeight.SemiBold, color = Jc.Texto)
-        if (subtitulo != null) Text(subtitulo, fontSize = 13.sp, color = Jc.TextoSuave)
+        Text(titulo, fontFamily = com.vidayretiroconh.jubimusica.ui.theme.Caricatura, fontSize = 22.sp, color = Color(0xFFFFE3F3),
+            style = androidx.compose.ui.text.TextStyle(shadow = androidx.compose.ui.graphics.Shadow(Color.Black.copy(alpha = .55f), androidx.compose.ui.geometry.Offset(0f, 3f), 6f)))
+        if (subtitulo != null) Text(subtitulo, fontSize = 13.sp, lineHeight = 18.sp, color = Jc.Texto.copy(alpha = .78f))
         Spacer(Modifier.height(12.dp))
         contenido()
     }
 }
 
 @Composable
-private fun Titulo(t: String) = Text(t, fontSize = 15.sp, fontWeight = FontWeight.Bold, color = Jc.OroClaro, modifier = Modifier.padding(bottom = 6.dp))
+private fun Titulo(t: String) = Text(t, fontFamily = com.vidayretiroconh.jubimusica.ui.theme.Caricatura, fontSize = 16.sp, color = Jc.OroClaro, modifier = Modifier.padding(bottom = 6.dp))
 
 @Composable
 private fun Linea() = Box(Modifier.padding(vertical = 16.dp).fillMaxWidth().height(1.dp).background(Color.White.copy(alpha = .07f)))

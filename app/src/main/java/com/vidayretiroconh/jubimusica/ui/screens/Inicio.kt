@@ -10,6 +10,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -99,8 +100,15 @@ fun PantallaInicio(vm: AppViewModel, espacioAbajo: Int) {
         if (v > 0) add(Acceso(Especial.VIDEOS, "Videos", "🎬", v, colorDe(Especial.VIDEOS, Color(0xFF5B3A8C)), e.especiales[Especial.VIDEOS]))
     }
 
+    val estadoGrid = androidx.compose.foundation.lazy.grid.rememberLazyGridState()
+    LaunchedEffect(estadoGrid) {
+        androidx.compose.runtime.snapshotFlow { estadoGrid.firstVisibleItemIndex == 0 && estadoGrid.firstVisibleItemScrollOffset < 900 }
+            .collect { com.vidayretiroconh.jubimusica.ui.components.TeleVisible.visible.value = it }
+    }
+    androidx.compose.runtime.DisposableEffect(Unit) { onDispose { com.vidayretiroconh.jubimusica.ui.components.TeleVisible.visible.value = false } }
     LazyVerticalGrid(
         columns = GridCells.Fixed(2),
+        state = estadoGrid,
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(start = 18.dp, end = 18.dp, top = 8.dp, bottom = (espacioAbajo + 24).dp),
         horizontalArrangement = Arrangement.spacedBy(14.dp),
@@ -108,46 +116,15 @@ fun PantallaInicio(vm: AppViewModel, espacioAbajo: Int) {
     ) {
         item(span = { GridItemSpan(maxLineSpan) }) {
             Column {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    com.vidayretiroconh.jubimusica.ui.components.MarcaCocoteando(Modifier.weight(1f))
-                    IconButton(onClick = { vm.ir(Pantalla.Buscar) }, modifier = Modifier.size(52.dp)) {
-                        Icon(Icons.Rounded.Search, "Buscar canción o un pedazo de la letra", tint = Color.White, modifier = Modifier.size(30.dp))
-                    }
-                    IconButton(onClick = { vm.ir(Pantalla.Ajustes) }, modifier = Modifier.size(58.dp)) {
-                        Icon(Icons.Rounded.Settings, "Ajustes", tint = Color.White, modifier = Modifier.size(34.dp))
-                    }
+                // el título, más grande y al centro
+                Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                    com.vidayretiroconh.jubimusica.ui.components.MarcaCocoteando(tamLetra = 34.sp)
                 }
-                Spacer(Modifier.height(14.dp))
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) {
-                        Text(
-                            saludo() + (a.nombre.takeIf { it.isNotBlank() }?.let { ", $it" } ?: ""),
-                            style = MaterialTheme.typography.headlineSmall, color = Jc.Texto,
-                        )
-                        Text(
-                            if (e.canciones.isEmpty()) "Vamos a llenar tu rocola." else "${e.canciones.size} ${if (e.canciones.size == 1) "canción guardada" else "canciones guardadas"} en tu celular",
-                            fontSize = 16.sp, color = Color.White.copy(alpha = .82f),
-                        )
-                    }
-                    // el ambiente de ahorita: toca para cambiarlo
-                    val pal = Jc.paleta
-                    Column(
-                        Modifier.padding(start = 8.dp).clip(RoundedCornerShape(16.dp)).background(Color.Black.copy(alpha = .28f))
-                            .border(1.dp, Color.White.copy(alpha = .22f), RoundedCornerShape(16.dp))
-                            .clickable { vm.ir(Pantalla.Ambiente) }.padding(horizontal = 10.dp, vertical = 6.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                    ) {
-                        Text(pal.emoji, fontSize = 20.sp)
-                        Text(pal.nombre, fontSize = 11.sp, lineHeight = 13.sp, fontWeight = FontWeight.Bold, color = Color.White, maxLines = 2, textAlign = androidx.compose.ui.text.style.TextAlign.Center, modifier = Modifier.width(84.dp))
-                    }
-                }
-                // ── seguir escuchando: lo que sonaba la vez pasada, en el segundo exacto ──
-                val seguir by vm.seguir.collectAsState()
-                seguir?.let { u -> TarjetaSeguir(u, e.canciones.firstOrNull { it.id == u.id }, { vm.seguirEscuchando() }) { vm.descartarSeguir() } }
-                Spacer(Modifier.height(16.dp))
-                BotonOro("Agregar canciones", Icons.Rounded.LibraryAdd, Modifier.fillMaxWidth()) {
-                    agregar.launch(arrayOf("audio/*", "video/*"))
-                }
+                Spacer(Modifier.height(6.dp))
+                // la tele con la playa: saludo, canciones, ambiente, la canción con ⏮ ▶ ⏭ y los 3 botones
+                TeleInicio(
+                    vm, saludo() + (a.nombre.takeIf { it.isNotBlank() }?.let { ", $it" } ?: ""), e.canciones.size,
+                ) { agregar.launch(arrayOf("audio/*", "video/*")) }
                 imp?.let { TarjetaProgreso(it) }
                 // la app encontró canciones repetidas (misma grabación con distinto nombre)
                 val repetidas by vm.repetidasEncontradas.collectAsState()
@@ -191,7 +168,7 @@ fun PantallaInicio(vm: AppViewModel, espacioAbajo: Int) {
         }
 
         item(span = { GridItemSpan(maxLineSpan) }) {
-            Text("Mis carpetas", style = MaterialTheme.typography.headlineSmall, color = Jc.Oro, modifier = Modifier.padding(top = 6.dp))
+            Text("Mis carpetas", fontFamily = com.vidayretiroconh.jubimusica.ui.theme.Caricatura, fontSize = 21.sp, color = Color(0xFFFFE3F3), modifier = Modifier.padding(top = 6.dp))
         }
         items(e.carpetas, key = { it.id }) { c ->
             TarjetaCarpeta(c) { vm.ir(Pantalla.VerCarpeta(c.id)) }
@@ -394,8 +371,9 @@ private fun AcomodoInteligente(vm: AppViewModel, e: com.vidayretiroconh.jubimusi
 @Composable
 private fun Titulo(t: String, sub: String) {
     Column(Modifier.padding(top = 4.dp)) {
-        Text(t, style = MaterialTheme.typography.headlineSmall, color = Jc.Oro)
-        Text(sub, fontSize = 13.sp, lineHeight = 17.sp, color = Jc.TextoSuave)
+        Text(t, fontFamily = com.vidayretiroconh.jubimusica.ui.theme.Caricatura, fontSize = 21.sp, color = Color(0xFFFFE3F3),
+            style = androidx.compose.ui.text.TextStyle(shadow = androidx.compose.ui.graphics.Shadow(Color.Black.copy(alpha = .5f), androidx.compose.ui.geometry.Offset(0f, 3f), 6f)))
+        Text(sub, fontSize = 13.sp, lineHeight = 17.sp, color = Jc.Texto.copy(alpha = .75f))
     }
 }
 

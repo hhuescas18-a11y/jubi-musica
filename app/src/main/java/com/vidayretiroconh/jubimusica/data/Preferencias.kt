@@ -144,6 +144,8 @@ data class Ajustes(
     val widgetOpacidad: Float = 1f,           // 0.3 = casi transparente, 1 = sólido
     val widgetLetra: Boolean = true,          // enseñar la línea de la letra que suena
     val widgetFondoPortada: Boolean = false,  // la portada de la canción (borrosa) de fondo en vez del ambiente
+    val widgetDiseno: Int = 0,                // 0 Cristal, 1 Neón, 2 Playa, 3 Vinilo, 4 Casete, 5 Mínimo
+    val widgetColor: Long = 0L,               // 0 = los colores de tu ambiente; si no, un color fijo
     // ── Orden de las canciones en cada carpeta ──
     val ordenCarpetas: Map<String, OrdenCanciones> = emptyMap(),   // las que tienen su propio orden
     val ordenTodas: OrdenCanciones = OrdenCanciones.MANUAL,        // el de todas las demás (y las nuevas)
@@ -272,6 +274,8 @@ class Preferencias(context: Context) {
             widgetOpacidad = sp.getFloat("widgetOpacidad", d.widgetOpacidad),
             widgetLetra = sp.getBoolean("widgetLetra", d.widgetLetra),
             widgetFondoPortada = sp.getBoolean("widgetFondoPortada", d.widgetFondoPortada),
+            widgetDiseno = sp.getInt("widgetDiseno", d.widgetDiseno),
+            widgetColor = sp.getLong("widgetColor", d.widgetColor),
             ambienteModo = enumDe("ambienteModo", d.ambienteModo),
             ambienteManana = sp.getString("ambienteManana", d.ambienteManana) ?: d.ambienteManana,
             ambienteTarde = sp.getString("ambienteTarde", d.ambienteTarde) ?: d.ambienteTarde,
@@ -373,6 +377,8 @@ class Preferencias(context: Context) {
             .putFloat("widgetOpacidad", n.widgetOpacidad)
             .putBoolean("widgetLetra", n.widgetLetra)
             .putBoolean("widgetFondoPortada", n.widgetFondoPortada)
+            .putInt("widgetDiseno", n.widgetDiseno)
+            .putLong("widgetColor", n.widgetColor)
             .putString("ambienteModo", n.ambienteModo.name)
             .putString("horariosExtra", n.horariosExtra.joinToString(";") { "${it.first}:${it.second}" })
             .putString("ambienteManana", n.ambienteManana)

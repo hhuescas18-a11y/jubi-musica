@@ -312,7 +312,7 @@ internal fun Raiz(vm: AppViewModel) {
                 Pantalla.Ambiente -> com.vidayretiroconh.jubimusica.ui.screens.PantallaAmbiente(vm)
             }
         }
-        if (conMini) MiniReproductor(vm, Modifier.align(Alignment.BottomCenter))
+        if (conMini) com.vidayretiroconh.jubimusica.ui.components.MiniReproductorSiHaceFalta(vm, pantalla == Pantalla.Inicio, Modifier.align(Alignment.BottomCenter))
         // «Qué hay de nuevo»: una sola vez por versión, ya con la app configurada
         if (ajustes.bienvenidaHecha && pantalla == Pantalla.Inicio && ajustes.ultimaVersionVista < Versiones.actual.numero) {
             DialogoQueHayDeNuevo(

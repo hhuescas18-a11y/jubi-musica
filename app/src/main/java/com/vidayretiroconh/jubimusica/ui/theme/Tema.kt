@@ -124,6 +124,9 @@ val Titulos = FontFamily(
     variable(R.font.outfit, 300), variable(R.font.outfit, 400), variable(R.font.outfit, 500),
     variable(R.font.outfit, 600), variable(R.font.outfit, 700), variable(R.font.outfit, 800),
 )
+/** La letra gordita de COCOTEANDO (Titan One): para los títulos de secciones, que se lean bien y combinen con la marca. */
+val Caricatura = FontFamily(androidx.compose.ui.text.font.Font(R.font.titan_one))
+
 val Cuerpo = FontFamily(
     variable(R.font.manrope, 300), variable(R.font.manrope, 400), variable(R.font.manrope, 500),
     variable(R.font.manrope, 600), variable(R.font.manrope, 700), variable(R.font.manrope, 800),

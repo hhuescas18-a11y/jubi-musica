@@ -196,12 +196,20 @@ object Widgets {
         val textoLinea: String, val textoSiguiente: String, val linea: Int, val progreso: Int, val hora: String,
         val paleta: Paleta, val carpetas: List<Triple<String, String, Long>>,
         val opacidad: Float = 1f, val conLetra: Boolean = true, val fondoPortada: Boolean = false,
+        val diseno: Int = 0,
     )
 
     private fun leerDatos(app: Context): Datos {
         val ja = app as? JubiApp
         val ajustes = ja?.prefs?.ajustes?.value
-        val paleta = if (ajustes != null) Ambiente.ahora(ajustes) else Ambiente.presets[0]
+        val paleta0 = if (ajustes != null) Ambiente.ahora(ajustes) else Ambiente.presets[0]
+        // color fijo: el widget siempre del mismo color, aunque cambie tu ambiente
+        val fijo = ajustes?.widgetColor ?: 0L
+        val paleta = if (fijo == 0L) paleta0 else {
+            fun osc(c: Long, f: Float): Long { val r = ((c shr 16) and 0xFF) * f; val g = ((c shr 8) and 0xFF) * f; val b = (c and 0xFF) * f
+                return 0xFF000000L or (r.toLong() shl 16) or (g.toLong() shl 8) or b.toLong() }
+            paleta0.copy(cielo = listOf(fijo, osc(fijo, .55f), osc(fijo, .22f)), acento = fijo, neon = listOf(fijo, osc(fijo, .7f)))
+        }
         val p = Reproductor.siExiste()
         val item = p?.currentMediaItem
         val md = p?.mediaMetadata ?: androidx.media3.common.MediaMetadata.EMPTY
@@ -244,7 +252,7 @@ object Widgets {
             sonando = if (enTele) tv.estado.value.sonando else p?.isPlaying == true, hay = item != null || rec != null,
             textoLinea = txt, textoSiguiente = sig, linea = linea, progreso = prog, hora = hora,
             paleta = paleta, carpetas = carpetas,
-            opacidad = (ajustes?.widgetOpacidad ?: 1f).coerceIn(.2f, 1f), conLetra = ajustes?.widgetLetra ?: true, fondoPortada = ajustes?.widgetFondoPortada ?: false,
+            opacidad = (ajustes?.widgetOpacidad ?: 1f).coerceIn(.2f, 1f), conLetra = ajustes?.widgetLetra ?: true, fondoPortada = ajustes?.widgetFondoPortada ?: false, diseno = ajustes?.widgetDiseno ?: 0,
         )
     }
 
@@ -284,9 +292,9 @@ object Widgets {
         val dens = app.resources.displayMetrics.density
         val escala = min(1f, 360f / (max(wDp, hDp) * dens))   // imágenes chicas: el widget tiene límite de memoria
         val fw = (wDp * dens * escala).toInt().coerceAtLeast(60); val fh = (hDp * dens * escala).toInt().coerceAtLeast(60)
-        v.setImageViewBitmap(R.id.w_fondo, fondo(d.paleta, fw, fh, 22 * dens * escala, if (d.fondoPortada) portada else null))
+        v.setImageViewBitmap(R.id.w_fondo, fondo(d.paleta, fw, fh, 22 * dens * escala, if (d.fondoPortada) portada else null, d.diseno))
         v.setInt(R.id.w_fondo, "setImageAlpha", (d.opacidad * 255).toInt().coerceIn(40, 255))
-        v.setImageViewBitmap(R.id.w_portada, redonda(app, portada, d.paleta, 200))
+        v.setImageViewBitmap(R.id.w_portada, redonda(app, portada, d.paleta, 200, d.diseno))
         v.setTextViewText(R.id.w_titulo, d.titulo)
         v.setTextViewText(R.id.w_marca, "🥥 Cocoteando ATM · ${d.paleta.emoji} ${d.paleta.nombre}")
         v.setImageViewBitmap(R.id.w_play_fondo, circulo(d.paleta.acento, 96))
@@ -334,11 +342,13 @@ object Widgets {
     }
 
     /** Fondo: el cielo del ambiente de la hora, un velo oscuro abajo para leer y el contorno de neón. */
-    internal fun fondo(p: Paleta, w: Int, h: Int, radio: Float, foto: Bitmap? = null): Bitmap {
+    internal fun fondo(p: Paleta, w: Int, h: Int, radio0: Float, foto: Bitmap? = null, diseno: Int = 0): Bitmap {
         val b = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
         val cv = Canvas(b)
         val r = RectF(0f, 0f, w.toFloat(), h.toFloat())
         val pinta = Paint(Paint.ANTI_ALIAS_FLAG)
+        val radio = when (diseno) { 4 -> radio0 * .45f; 5 -> radio0 * 1.3f; else -> radio0 }
+        if (foto == null && diseno != 0) { disenoEspecial(cv, p, w, h, radio, diseno); return b }
         if (foto != null) {
             // la portada borrosa (se encoge mucho y se vuelve a estirar) recortada con esquinas redondas
             val chica = Bitmap.createScaledBitmap(foto, 12, (12f * h / w).toInt().coerceAtLeast(6), true)
@@ -368,6 +378,59 @@ object Widgets {
         return b
     }
 
+    /** Los otros diseños del widget: Neón, Playa, Vinilo, Casete y Mínimo. */
+    private fun disenoEspecial(cv: Canvas, p: Paleta, w: Int, h: Int, radio: Float, diseno: Int) {
+        val r = RectF(0f, 0f, w.toFloat(), h.toFloat())
+        val pinta = Paint(Paint.ANTI_ALIAS_FLAG)
+        val g = max(2f, w / 150f)
+        val acento = p.acento.toInt()
+        when (diseno) {
+            1 -> { // NEÓN: negro profundo, tubo de neón doble que brilla
+                pinta.color = 0xF00A0710.toInt(); cv.drawRoundRect(r, radio, radio, pinta)
+                pinta.style = Paint.Style.STROKE
+                val borde = RectF(g * 2, g * 2, w - g * 2, h - g * 2)
+                for ((ancho, alfa) in listOf(7f to 40, 4f to 80, 2f to 200, 1f to 255)) {
+                    pinta.strokeWidth = g * ancho; pinta.color = acento; pinta.alpha = alfa
+                    cv.drawRoundRect(borde, radio, radio, pinta)
+                }
+                pinta.color = p.neon.getOrElse(1) { p.acento }.toInt(); pinta.alpha = 200; pinta.strokeWidth = g
+                cv.drawRoundRect(RectF(g * 5, g * 5, w - g * 5, h - g * 5), radio * .8f, radio * .8f, pinta)
+            }
+            2 -> { // PLAYA: cielo, sol, mar y arena
+                cv.save(); val camino = android.graphics.Path().apply { addRoundRect(r, radio, radio, android.graphics.Path.Direction.CW) }; cv.clipPath(camino)
+                pinta.shader = LinearGradient(0f, 0f, 0f, h * .6f, p.cielo[0].toInt(), p.cielo[2].toInt(), Shader.TileMode.CLAMP); cv.drawRect(0f, 0f, w.toFloat(), h * .6f, pinta)
+                pinta.shader = null; pinta.color = 0xFFFFE9A8.toInt(); cv.drawCircle(w * .82f, h * .32f, h * .12f, pinta)
+                pinta.shader = LinearGradient(0f, h * .6f, 0f, h * .82f, 0xFF1597D8.toInt(), 0xFF0B5F95.toInt(), Shader.TileMode.CLAMP); cv.drawRect(0f, h * .6f, w.toFloat(), h * .82f, pinta)
+                pinta.shader = LinearGradient(0f, h * .8f, 0f, h.toFloat(), 0xFFFFD9A0.toInt(), 0xFFE0A866.toInt(), Shader.TileMode.CLAMP); cv.drawRect(0f, h * .8f, w.toFloat(), h.toFloat(), pinta)
+                pinta.shader = LinearGradient(0f, 0f, 0f, h.toFloat(), intArrayOf(0x00000000, 0x66000000), null, Shader.TileMode.CLAMP); cv.drawRect(r, pinta)
+                cv.restore()
+            }
+            3 -> { // VINILO: negro con surcos de disco
+                pinta.color = 0xF2121214.toInt(); cv.drawRoundRect(r, radio, radio, pinta)
+                pinta.style = Paint.Style.STROKE; pinta.strokeWidth = 1f
+                val cx = w * .18f; val cy = h / 2f
+                var rr = h * .12f
+                while (rr < w * 1.1f) { pinta.color = if ((rr / 3).toInt() % 2 == 0) 0x22FFFFFF else 0x11FFFFFF; cv.drawCircle(cx, cy, rr, pinta); rr += max(2f, w / 160f) }
+                pinta.style = Paint.Style.FILL; pinta.shader = LinearGradient(0f, 0f, w.toFloat(), h.toFloat(), intArrayOf(0x00FFFFFF, 0x22FFFFFF, 0x00FFFFFF), null, Shader.TileMode.CLAMP)
+                cv.drawRoundRect(r, radio, radio, pinta); pinta.shader = null
+                pinta.style = Paint.Style.STROKE; pinta.strokeWidth = g; pinta.color = acento; cv.drawRoundRect(RectF(g, g, w - g, h - g), radio, radio, pinta)
+            }
+            4 -> { // CASETE: carcasa con etiqueta y dos carretes
+                pinta.color = 0xF02A2430.toInt(); cv.drawRoundRect(r, radio, radio, pinta)
+                pinta.color = acento; pinta.alpha = 235; cv.drawRoundRect(RectF(w * .05f, h * .08f, w * .95f, h * .55f), radio * .6f, radio * .6f, pinta)
+                pinta.color = 0x33FFFFFF; for (k in 0 until 3) cv.drawRect(w * .08f, h * (.16f + k * .1f), w * .92f, h * (.16f + k * .1f) + g * .6f, pinta)
+                pinta.color = 0xFF1A161E.toInt(); cv.drawRoundRect(RectF(w * .28f, h * .62f, w * .72f, h * .9f), radio * .5f, radio * .5f, pinta)
+                pinta.color = 0xFFDDDDDD.toInt(); cv.drawCircle(w * .38f, h * .76f, h * .08f, pinta); cv.drawCircle(w * .62f, h * .76f, h * .08f, pinta)
+                pinta.color = 0xFF1A161E.toInt(); cv.drawCircle(w * .38f, h * .76f, h * .035f, pinta); cv.drawCircle(w * .62f, h * .76f, h * .035f, pinta)
+            }
+            else -> { // MÍNIMO: un solo color elegante con una línea fina
+                pinta.color = (p.cielo[2] and 0x00FFFFFF or 0xF0000000).toInt(); cv.drawRoundRect(r, radio, radio, pinta)
+                pinta.shader = LinearGradient(0f, 0f, w.toFloat(), 0f, intArrayOf(0x00000000, 0x33000000), null, Shader.TileMode.CLAMP); cv.drawRoundRect(r, radio, radio, pinta); pinta.shader = null
+                pinta.color = acento; cv.drawRect(radio, h - g * 2.5f, w - radio, h - g * 1.5f, pinta)
+            }
+        }
+    }
+
     internal fun circulo(c: Long, tam: Int): Bitmap {
         val b = Bitmap.createBitmap(tam, tam, Bitmap.Config.ARGB_8888)
         val p = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = c.toInt() }
@@ -376,7 +439,22 @@ object Widgets {
     }
 
     /** Portada con esquinas redondas; si no hay, Jubi y los cocos sobre el color del ambiente. */
-    private fun redonda(ctx: Context, fuente: Bitmap?, p: Paleta, tam: Int): Bitmap {
+    private fun redonda(ctx: Context, fuente: Bitmap?, p: Paleta, tam: Int, diseno: Int = 0): Bitmap {
+        if (diseno == 3 && fuente != null) {
+            // vinilo: la portada como etiqueta al centro de un disco
+            val b = Bitmap.createBitmap(tam, tam, Bitmap.Config.ARGB_8888); val cv = Canvas(b)
+            val pinta = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
+            pinta.color = 0xFF0C0C0E.toInt(); cv.drawCircle(tam / 2f, tam / 2f, tam / 2f, pinta)
+            pinta.style = Paint.Style.STROKE; pinta.strokeWidth = 1f
+            var rr = tam * .3f; while (rr < tam / 2f) { pinta.color = 0x26FFFFFF; cv.drawCircle(tam / 2f, tam / 2f, rr, pinta); rr += 3f }
+            pinta.style = Paint.Style.FILL
+            val lado = min(fuente.width, fuente.height)
+            val esc = Bitmap.createScaledBitmap(Bitmap.createBitmap(fuente, (fuente.width - lado) / 2, (fuente.height - lado) / 2, lado, lado), (tam * .56f).toInt(), (tam * .56f).toInt(), true)
+            pinta.shader = BitmapShader(esc, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP)
+            cv.save(); cv.translate(tam * .22f, tam * .22f); cv.drawCircle(tam * .28f, tam * .28f, tam * .28f, pinta); cv.restore()
+            pinta.shader = null; pinta.color = 0xFF0C0C0E.toInt(); cv.drawCircle(tam / 2f, tam / 2f, tam * .035f, pinta)
+            return b
+        }
         val b = Bitmap.createBitmap(tam, tam, Bitmap.Config.ARGB_8888)
         val cv = Canvas(b)
         val r = RectF(0f, 0f, tam.toFloat(), tam.toFloat())

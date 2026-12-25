@@ -1,5 +1,7 @@
 package com.vidayretiroconh.jubimusica.ui.screens
 
+import androidx.compose.ui.graphics.drawscope.clipPath
+
 import com.vidayretiroconh.jubimusica.data.plural
 import android.content.Context
 import android.content.Intent
@@ -163,7 +165,9 @@ fun PantallaResumen(vm: AppViewModel) {
                                 .padding(22.dp),
                         ) {
                             Text("Escuchaste ${nombrePeriodo(periodo)}", fontSize = 15.sp, color = Color.White.copy(alpha = .85f))
-                            Text(CalculoResumen.texto(res.totalMs), fontFamily = Titulos, fontSize = 48.sp, fontWeight = FontWeight.Bold, color = Color.White)
+                            val cuenta = remember(res.totalMs) { androidx.compose.animation.core.Animatable(0f) }
+                            LaunchedEffect(res.totalMs) { cuenta.animateTo(1f, androidx.compose.animation.core.tween(1600, easing = androidx.compose.animation.core.FastOutSlowInEasing)) }
+                            Text(CalculoResumen.texto((res.totalMs * cuenta.value).toLong()), fontFamily = Titulos, fontSize = 48.sp, fontWeight = FontWeight.Bold, color = Color.White)
                             Text(plural(res.distintas, "canción", "canciones distintas") + " · música " + "${res.diasEscuchados} de ${res.diasDelPeriodo} días", fontSize = 14.sp, color = Color.White.copy(alpha = .85f))
                             res.canciones.firstOrNull()?.let { t ->
                                 Spacer(Modifier.height(16.dp))
@@ -195,6 +199,8 @@ fun PantallaResumen(vm: AppViewModel) {
                             }
                         }
                     }
+                    item { CorazonMusical(vm, res) }
+                    item { AdnMusical(vm, res) }
                     item {
                         Tarjeta("Es como…") {
                             CalculoResumen.equivalencias(res.totalMs, res.canciones.firstOrNull()?.cancion).forEach {
@@ -457,4 +463,100 @@ private fun compartirImagen(ctx: Context, bmp: Bitmap, texto: String) {
     val i = Intent(Intent.ACTION_SEND).setType("image/png").putExtra(Intent.EXTRA_STREAM, uri).putExtra(Intent.EXTRA_TEXT, texto)
         .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
     ctx.startActivity(Intent.createChooser(i, "Compartir mi resumen").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+}
+
+
+/** Tu corazón musical: un corazón pintado con los colores de tus géneros, según cuánto escuchas cada uno. */
+@Composable
+private fun CorazonMusical(vm: AppViewModel, res: Resumen) {
+    val org by vm.organizacion.collectAsState()
+    val partes = remember(res, org) {
+        val tot = res.canciones.sumOf { it.ms }.coerceAtLeast(1)
+        res.canciones.groupBy { com.vidayretiroconh.jubimusica.data.Organizador.generoDe(it.cancion, org) }
+            .map { (g, l) -> g to l.sumOf { it.ms }.toFloat() / tot }.sortedByDescending { it.second }.take(6)
+    }
+    if (partes.isEmpty()) return
+    val anim = remember(res) { androidx.compose.animation.core.Animatable(0f) }
+    LaunchedEffect(res) { anim.animateTo(1f, androidx.compose.animation.core.tween(1400)) }
+    Tarjeta("Tu corazón musical") {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            androidx.compose.foundation.Canvas(Modifier.size(130.dp)) {
+                val w = size.width; val h = size.height
+                val corazon = androidx.compose.ui.graphics.Path().apply {
+                    moveTo(w / 2, h * .92f)
+                    cubicTo(w * -.15f, h * .55f, w * .05f, h * .02f, w / 2, h * .28f)
+                    cubicTo(w * .95f, h * .02f, w * 1.15f, h * .55f, w / 2, h * .92f); close()
+                }
+                clipPath(corazon) {
+                    var y = h
+                    partes.forEach { (g, f) ->
+                        val alto = h * f * anim.value
+                        drawRect(Color(g?.color ?: 0xFF888888), androidx.compose.ui.geometry.Offset(0f, y - alto), androidx.compose.ui.geometry.Size(w, alto + 1f))
+                        y -= alto
+                    }
+                }
+                drawPath(corazon, Color.White.copy(alpha = .5f), style = androidx.compose.ui.graphics.drawscope.Stroke(3f))
+            }
+            Spacer(Modifier.width(14.dp))
+            Column(Modifier.weight(1f)) {
+                partes.forEach { (g, f) ->
+                    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(vertical = 2.dp)) {
+                        Box(Modifier.size(12.dp).clip(RoundedCornerShape(50)).background(Color(g?.color ?: 0xFF888888)))
+                        Spacer(Modifier.width(6.dp))
+                        Text((g?.emoji ?: "🎵") + " " + (g?.nombre ?: "Sin género"), fontSize = 14.sp, color = Jc.Texto, modifier = Modifier.weight(1f), maxLines = 1)
+                        Text("${(f * 100).toInt()} %", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = Jc.Oro)
+                    }
+                }
+            }
+        }
+        val g0 = partes.first().first
+        Text(if (g0 != null) "Tu corazón late a ritmo de ${g0.nombre.lowercase()}: ${(partes.first().second * 100).toInt()} % de lo que escuchas." else "Tu música es de todo un poco.",
+            fontSize = 14.sp, lineHeight = 19.sp, color = Jc.TextoSuave, modifier = Modifier.padding(top = 8.dp))
+    }
+}
+
+/** Tu ADN musical: lo que Jubi aprendió estudiando el sonido de TUS canciones (no los nombres). */
+@Composable
+private fun AdnMusical(vm: AppViewModel, res: Resumen) {
+    val ctx = LocalContext.current
+    val datos by androidx.compose.runtime.produceState<List<Pair<TopCancion, com.vidayretiroconh.jubimusica.data.AdnCancion>>?>(null, res) {
+        value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            res.canciones.take(40).mapNotNull { t -> com.vidayretiroconh.jubimusica.data.ServicioAdn.leer(ctx, t.cancion.id)?.let { t to it } }
+        }
+    }
+    val d = datos ?: return
+    Tarjeta("Tu ADN musical") {
+        if (d.size < 3) {
+            Text("Jubi está estudiando el sonido de tus canciones (${d.size} de ${res.canciones.take(40).size} listas). Pronto verás aquí si eres de fiesta, de rock o romántico.",
+                fontSize = 14.sp, lineHeight = 19.sp, color = Jc.TextoSuave)
+            return@Tarjeta
+        }
+        val tot = d.sumOf { it.first.ms }.toFloat().coerceAtLeast(1f)
+        fun pct(f: (com.vidayretiroconh.jubimusica.data.AdnCancion) -> Boolean) = d.filter { f(it.second) }.sumOf { it.first.ms } / tot
+        val fiesta = pct { it.baile >= .5f }
+        val fuerte = pct { it.baile < .5f && it.fuerza >= .6f }
+        val suave = pct { it.baile < .5f && it.fuerza < .45f }
+        val medio = (1f - fiesta - fuerte - suave).coerceAtLeast(0f)
+        val (titulo, frase) = listOf(
+            fiesta to ("💃 Alma de fiesta" to "Lo tuyo es bailar: casi todo lo que escuchas tiene un pulso que no deja estar quieto."),
+            fuerte to ("🤘 Corazón rockero" to "Te gusta la música con fuerza: golpes duros, guitarras y energía al máximo."),
+            suave to ("🌹 Romántico de verdad" to "Tu música se siente: baladas, voces que llegan y canciones para cantar con el alma."),
+            medio to ("🎧 De todo un poco" to "Ni muy suave ni muy fuerte: tienes un gusto equilibrado."),
+        ).maxBy { it.first }.second
+        Text(titulo, fontFamily = Titulos, fontSize = 22.sp, color = Jc.Texto)
+        Text(frase, fontSize = 14.sp, lineHeight = 19.sp, color = Jc.TextoSuave)
+        Spacer(Modifier.height(10.dp))
+        listOf("Para bailar" to fiesta, "Con fuerza" to fuerte, "Suave y romántica" to suave, "En medio" to medio).forEach { (n, f) ->
+            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(vertical = 3.dp)) {
+                Text(n, fontSize = 13.sp, color = Jc.Texto, modifier = Modifier.width(130.dp))
+                Box(Modifier.weight(1f)) { Barra(f) }
+                Text(" ${(f * 100).toInt()} %", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = Jc.Oro)
+            }
+        }
+        val masBailable = d.maxBy { it.second.baile }
+        val masIntensa = d.maxBy { it.second.fuerza }
+        Spacer(Modifier.height(8.dp))
+        Text("La más bailable de tu música: «${masBailable.first.cancion.titulo}». La más intensa: «${masIntensa.first.cancion.titulo}».",
+            fontSize = 13.sp, lineHeight = 18.sp, color = Jc.TextoSuave)
+    }
 }
