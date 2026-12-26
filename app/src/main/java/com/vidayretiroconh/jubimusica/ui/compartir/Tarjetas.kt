@@ -1162,7 +1162,8 @@ object Tarjetas {
         var lays = armar(tam)
         while (tam > tam0 * .35f && lays.sumOf { it.height } + inter * (lays.size - 1) > caja.height()) { tam *= .92f; lays = armar(tam) }
         val total = lays.sumOf { it.height } + inter * (lays.size - 1)
-        var y = caja.top + max(0f, (caja.height() - total) / 2)
+        // un poco arriba (no al centro): así abajo queda un hueco limpio para la marca, dentro de la zona segura
+        var y = caja.top + max(0f, (caja.height() - total) * .22f)
         lays.forEachIndexed { i, l ->
             if (i == actual && fondoYa != null) fondoYa(RectF(caja.left - 14f, y - 8f, caja.right + 14f, y + l.height + 8f))
             c.save(); c.translate(caja.left, y); l.draw(c); c.restore()

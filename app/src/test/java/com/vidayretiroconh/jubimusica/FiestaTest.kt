@@ -128,9 +128,15 @@ class FiestaTest {
         assertTrue(esperar(q, "reac")!!.contains("Ana"))
         Thread.sleep(550)
         assertEquals("emoji raro", 400, pedir("/r?c=ABC234&id=ana1&e=${URLEncoder.encode("<script>", "UTF-8")}", "POST").first)
+        // los emojis nuevos (con varias partes, como ❤️‍🔥) también son de la casa
+        assertEquals(200, pedir("/r?c=ABC234&id=ana1&e=${URLEncoder.encode("❤️‍🔥", "UTF-8")}", "POST").first)
+        Thread.sleep(550)
         s.reacciones = false
         Thread.sleep(550)
         assertEquals(403, pedir("/r?c=ABC234&id=ana1&e=$e", "POST").first)
+        // los efectos: solo nombres limpios; sin proveedor de efectos, no hay nada que dar
+        assertEquals(404, pedir("/sh/FUEGO").first)
+        assertEquals(404, pedir("/sh/..%2Fsecreto").first)
     }
 
     @Test fun f5_pedidos_uno_a_la_vez_y_limpios() {

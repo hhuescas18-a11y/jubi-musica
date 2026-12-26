@@ -161,7 +161,8 @@ fun ElegirKaraokes(vm: AppViewModel, alCerrar: () -> Unit) {
                                         .padding(vertical = 5.dp),
                                     verticalAlignment = Alignment.CenterVertically,
                                 ) {
-                                    Checkbox(marcada, if (disponible) ({ v: Boolean -> if (v) elegidas.add(c.id) else elegidas.remove(c.id) }) else null, enabled = disponible,
+                                    val alCambiar: ((Boolean) -> Unit)? = if (disponible) { v -> if (v) { if (c.id !in elegidas) elegidas.add(c.id) } else elegidas.remove(c.id) } else null
+                                    Checkbox(marcada, alCambiar, enabled = disponible,
                                         colors = CheckboxDefaults.colors(checkedColor = Jc.Oro, checkmarkColor = Jc.sobre(Jc.Oro)))
                                     Portada(c, Modifier.size(44.dp), 10.dp)
                                     Spacer(Modifier.width(10.dp))

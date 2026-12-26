@@ -333,8 +333,8 @@ object MdxV2 {
         return res
     }
 
-    /** Guarda el karaoke: voz (promedio de las que haya) y música = original − voz, en 4 canales. */
-    fun escribir(pcm: ShortArray, voces: List<ShortArray>, salida: File) {
+    /** Guarda el karaoke: voz (mezcla de las que haya, con sus pesos) y música = original − voz, en 4 canales. */
+    fun escribir(pcm: ShortArray, voces: List<ShortArray>, salida: File, pesos: List<Float> = List(voces.size) { 1f / voces.size }) {
         EscritorWav(salida, 4, SeparadorVoz.TASA).use { wav ->
             val n = pcm.size / 2; val bloque = 8192
             var i0 = 0
@@ -342,9 +342,9 @@ object MdxV2 {
                 val c = min(bloque, n - i0)
                 val out = ShortArray(c * 4)
                 for (i in 0 until c) for (ch in 0..1) {
-                    var v = 0
-                    for (vz in voces) v += vz[(i0 + i) * 2 + ch]
-                    val voz = v / voces.size
+                    var v = 0f
+                    for (q in voces.indices) v += voces[q][(i0 + i) * 2 + ch] * pesos[q]
+                    val voz = v.toInt()
                     val orig = pcm[(i0 + i) * 2 + ch].toInt()
                     out[i * 4 + ch] = voz.coerceIn(-32768, 32767).toShort()
                     out[i * 4 + 2 + ch] = (orig - voz).coerceIn(-32768, 32767).toShort()

@@ -158,7 +158,8 @@ object SeparadorVoz {
                 runCatching { sesion?.close() }; sesion = null
             }
             progreso("Guardando", .97f)
-            MdxV2.escribir(pcm, voces, tmp)
+            // pesos medidos con pistas de estudio reales: 80 % la IA de música y 20 % la de voz fue lo más fino
+            MdxV2.escribir(pcm, voces, tmp, if (voces.size == 2) listOf(.8f, .2f) else listOf(1f))
             val final = archivo(ctx, id)
             final.delete()
             if (!tmp.renameTo(final)) return@withContext "No pude guardar el karaoke."

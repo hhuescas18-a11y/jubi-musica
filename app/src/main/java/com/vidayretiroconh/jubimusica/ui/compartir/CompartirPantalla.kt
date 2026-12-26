@@ -559,6 +559,24 @@ fun PantallaCompartir(c: Cancion, letra: Letra?, posMs: Long, durMs: Long, captu
                     }
                 }
             }
+            // directo a tu red favorita (solo salen las que tienes instaladas)
+            val redes = remember {
+                listOf("com.whatsapp" to "WhatsApp", "com.instagram.android" to "Instagram", "com.facebook.katana" to "Facebook", "com.zhiliaoapp.musically" to "TikTok", "com.twitter.android" to "X")
+                    .filter { (pq, _) -> runCatching { ctx.packageManager.getPackageInfo(pq, 0); true }.getOrDefault(false) }
+            }
+            if (redes.isNotEmpty()) Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                redes.forEach { (pq, n) ->
+                    Ficha("→ $n", false) {
+                        if (ocupado) return@Ficha
+                        ocupado = true
+                        alcance.launch {
+                            val f = withContext(Dispatchers.Default) { guardarTemporal(ctx, final()) }
+                            ocupado = false
+                            compartir(ctx, f, pq)
+                        }
+                    }
+                }
+            }
             mensajeGuardado?.let { m ->
                 LaunchedEffect(m) { kotlinx.coroutines.delay(3500); mensajeGuardado = null }
                 Text(m, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = Jc.Oro, modifier = Modifier.fillMaxWidth().padding(bottom = 6.dp), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
@@ -612,9 +630,10 @@ private fun guardarTemporal(ctx: Context, b: Bitmap): File {
     return f
 }
 
-private fun compartir(ctx: Context, f: File) {
+private fun compartir(ctx: Context, f: File, paquete: String? = null) {
     val uri = FileProvider.getUriForFile(ctx, ctx.packageName + ".archivos", f)
     val i = Intent(Intent.ACTION_SEND).setType("image/jpeg").putExtra(Intent.EXTRA_STREAM, uri).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+    if (paquete != null && runCatching { ctx.startActivity(Intent(i).setPackage(paquete).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }.isSuccess) return
     ctx.startActivity(Intent.createChooser(i, "Compartir").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
 }
 

@@ -51,6 +51,24 @@ data class Version(val numero: Int, val nombre: String, val titulo: String, val 
 object Versiones {
     val lista = listOf(
         Version(
+            14, "13", "Personalización extrema", "26 de diciembre de 2026",
+            listOf(
+                "📸 Compartir en redes, rehecho: 30 diseños (Ticket de la peda, Chat, Nota del celular, Pizarrón de cantina, Cartel de palenque, Neón en la pared, Pantalla de karaoke, Periódico, Postal…), 24 fondos más tu propia foto, 60 stickers y el modo Libre para armarla desde cero.",
+                "✌️ Con dos dedos, como en Instagram: mueves, agrandas y giras cualquier cosa; se pega sola derecha o en diagonal (con vibración) y hay guías al centro.",
+                "🥥 La marca va siempre dentro de la zona que ninguna red recorta, nunca más chica que su tamaño normal; la puedes agrandar y girar.",
+                "🍻 En la fiesta, tus amigos también comparten la letra desde su celular, con el momento congelado: nada los saca del editor aunque cambie la canción o se acabe la fiesta.",
+                "✨ Tus amigos pueden poner de fondo los efectos de verdad de la app (Fuego, Galaxia, Aurora, Velas…) latiendo con el ADN de la canción.",
+                "🎤 Karaoke más fino: una IA nueva para la música y el modo máximo junta dos IA (voz y música). Lo medimos con pistas de estudio reales. Escoges qué canciones convertir (por carpeta o una por una) y se preparan aunque cierres la app, con su notificación.",
+                "⚡ Si tu celular tiene chip de inteligencia artificial, se mide y se usa solo si de verdad es más rápido y sale igual.",
+                "🧬 El ADN ahora sí se hace en todas tus canciones (las de antes se quedaban sin él), con su avance real: «ADN listo en X de Y».",
+                "🎆 Efectos: a resolución completa en celulares de gama alta (sin cuadritos), se congelan en pausa y reviven al darle play, y más vida cuando la música regresa de golpe.",
+                "🎰 Fiesta: «¿A quién le toca cantar?» al azar, a alguien en especial o ¡todos juntos!; dedicatorias con nombre o anónimas; mensajes del DJ a todos o a una persona; «DJ Cocoteando ya vio tu pedido»; 38 emojis y «Lo que sonó» al final.",
+                "📺 La tele del inicio ahora es una tele de los 90 de verdad: tubo curvo, antenas de conejo, rejilla y perillas.",
+                "📱 Widget: escoges sus botones (línea de tiempo, ±10 s, ⏮ ⏭, karaoke), botones de cristal y hasta 6 de las carpetas que más escuchas.",
+                "🔥 «Las que más escucho» ahora es tu top 20. Y la vibración fina está en todo lo que tocas.",
+            ),
+        ),
+        Version(
             13, "12", "Fiesta Cocoteando", "26 de diciembre de 2026",
             listOf(
                 "🍻 Fiesta Cocoteando: tus amigos escanean tu QR (o les mandas la invitación por WhatsApp con Jubi y los cocos) y ven la letra de lo que suena en su propio celular, al mismo tiempo que tú. No instalan nada.",
