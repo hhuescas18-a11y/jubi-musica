@@ -36,6 +36,8 @@ class ServidorFiesta(private val prov: Proveedor) {
         fun reloj(): Long
         /** Algo cambió (invitados, reacciones, pedidos): para refrescar la pantalla del DJ. */
         fun cambio(tipo: String, dato: Any? = null)
+        /** El código de luz de un efecto de la app (para el fondo de los invitados). */
+        fun sombreador(nombre: String): String? = null
     }
 
     class Invitado(val id: String, @Volatile var nombre: String, val llego: Long)
@@ -197,6 +199,11 @@ class ServidorFiesta(private val prov: Proveedor) {
                     val n = camino.removePrefix("/a/")
                     if (!Regex("[a-z0-9_]+\\.(png|jpg|ttf|mp4|css|js)").matches(n)) responder(sal, 404, "text/plain", "no".toByteArray())
                     else archivo(sal, n, tipoDe(n))
+                }
+                metodo == "GET" && camino.startsWith("/sh/") -> {
+                    val n = camino.removePrefix("/sh/")
+                    val src = if (Regex("[A-Z]{3,16}").matches(n)) prov.sombreador(n) else null
+                    if (src == null) responder(sal, 404, "text/plain", "no".toByteArray()) else responder(sal, 200, "text/plain; charset=utf-8", src.toByteArray())
                 }
                 metodo == "GET" && camino == "/hora" -> responder(sal, 200, "text/plain", prov.reloj().toString().toByteArray(), sinCache = true)
                 metodo == "GET" && camino == "/e" -> { seQueda = eventos(s, sal, q) }

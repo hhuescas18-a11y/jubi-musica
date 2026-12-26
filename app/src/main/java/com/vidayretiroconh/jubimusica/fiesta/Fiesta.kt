@@ -88,6 +88,7 @@ object Fiesta {
             val player = com.vidayretiroconh.jubimusica.playback.Reproductor.obtener(a)
             var firma = ""
             var idLetra: String? = null; var letraDisco: Letra? = null; var trDisco: List<String>? = null
+            var idAdn: String? = null; var adnDisco: AdnCancion? = null
             var ultPos = 0L; var ultReloj = 0L; var ultSon = false; var ultVel = 1f; var ultEnvio = 0L; var ultRetraso = Int.MIN_VALUE
             while (activa) {
                 runCatching {
@@ -106,7 +107,9 @@ object Fiesta {
                     val letra = extra?.letra ?: letraDisco?.takeIf { idLetra == c?.id }
                     val tr = (extra?.traduccion ?: trDisco?.takeIf { idLetra == c?.id })?.takeIf { letra != null && it.size == letra.lineas.size }
                     val kar = extra?.karaoke ?: false
-                    val adn = com.vidayretiroconh.jubimusica.data.AdnActual.adn?.takeIf { com.vidayretiroconh.jubimusica.data.AdnActual.id == c?.id }
+                    // el ADN: el que ya tiene la pantalla o, si no, el guardado en el celular (se lee una vez por canción)
+                    if (c != null && idAdn != c.id) { idAdn = c.id; adnDisco = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { com.vidayretiroconh.jubimusica.data.ServicioAdn.leer(a, c.id) } }
+                    val adn = com.vidayretiroconh.jubimusica.data.AdnActual.adn?.takeIf { com.vidayretiroconh.jubimusica.data.AdnActual.id == c?.id } ?: adnDisco?.takeIf { idAdn == c?.id }
                     val f = "${c?.id}|${letra?.lineas?.size}|${letra?.lineas?.firstOrNull()?.tiempoMs}|${letra?.sincronizada}|${tr?.size}|$kar|${adn != null}|${_estado.value.portadas}"
                     if (f != firma && c != null) { firma = f; publicarCancion(c, letra, tr, kar, adn); ultEnvio = 0L }
                     val reloj = SystemClock.elapsedRealtime()
@@ -228,8 +231,19 @@ object Fiesta {
             }
         }
         sb.append(",\"coros\":[").append(coros(adn).joinToString(",") { "[${it.first},${it.second}]" }).append("]")
+        // el ADN de la canción: con él, los efectos de fondo de tus amigos laten con ESTA canción (aunque su celular no la oiga)
+        if (adn != null) sb.append(",\"adn\":").append(adnJson(adn))
         sb.append('}')
         s.publicarCancion(sb.toString())
+    }
+
+    private fun adnJson(a: AdnCancion): String {
+        val b64 = java.util.Base64.getEncoder()
+        fun fl(x: FloatArray, dec: Int) = x.joinToString(",") { if (dec == 2) ((it * 100).toInt() / 100f).toString() else ((it * 1000).toInt() / 1000f).toString() }
+        fun pista(p: ByteArray?) = if (p == null) "null" else "\"" + b64.encodeToString(p) + "\""
+        return "{\"fps\":${AdnCancion.FPS},\"d\":${a.dur},\"f\":${a.fuerza},\"b\":${a.baile},\"c\":${a.climax},\"s\":${a.semilla}," +
+            "\"gt\":[${fl(a.golpesT, 3)}],\"gv\":[${fl(a.golpesV, 2)}],\"pt\":[${fl(a.platT, 3)}],\"pv\":[${fl(a.platV, 2)}]," +
+            "\"ba\":${pista(a.bajo)},\"in\":${pista(a.intensidad)},\"mo\":${pista(a.momento)},\"al\":${pista(a.alto)},\"si\":${pista(a.silencio)},\"vo\":${pista(a.voz)}}"
     }
 
     /** Manda en qué segundo va la canción, medido con el reloj del DJ. */
@@ -385,6 +399,9 @@ object Fiesta {
         reacGuardadas = p.getInt("st_reac", 0)
     }
 
+    /** Los efectos que viajan a los celulares de los invitados (los que no necesitan nada extra de la app). */
+    val PARA_INVITADOS = listOf("FUEGO", "GALAXIA", "AURORA", "ESTRELLAS", "SEDA", "ECLIPSE", "HALO", "VELAS", "CONSTELACIONES")
+
     private class Proveedor(val ctx: Context) : ServidorFiesta.Proveedor {
         private val cacheArchivos = HashMap<String, ByteArray>()
         private val cachePortadas = LinkedHashMap<String, ByteArray>()
@@ -395,6 +412,9 @@ object Fiesta {
             cachePortadas[id] ?: runCatching { portadaDe(id) }.getOrNull()?.also { cachePortadas[id] = it; if (cachePortadas.size > 4) cachePortadas.remove(cachePortadas.keys.first()) }
         }
         override fun reloj(): Long = SystemClock.elapsedRealtime()
+        /** Los mismos efectos de la app (su código de luz), para el fondo de los invitados. */
+        override fun sombreador(nombre: String): String? =
+            if (nombre in PARA_INVITADOS) com.vidayretiroconh.jubimusica.ui.components.Sombreadores.TODOS.firstOrNull { it.first == nombre }?.second else null
         override fun cambio(tipo: String, dato: Any?) {
             principal.post {
                 when (tipo) {

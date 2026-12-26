@@ -70,6 +70,8 @@ input{font:inherit}
 .sono>b{display:block;margin-bottom:6px;color:#FFE07A}
 .sonoi{display:flex;gap:10px;align-items:flex-start;padding:5px 0;border-top:1px solid rgba(255,255,255,.1);font-weight:700;font-size:14px}
 .sonoi span{color:#FFC83D;min-width:22px}.sonoi small{display:block;font-weight:500;opacity:.75;font-size:12px}
+.efecto{position:absolute;inset:0;width:100%;height:100%;image-rendering:auto}
+.fo.ef{background:radial-gradient(circle at 50% 30%,#3a1d6e,#0b0618);color:#fff}
 .reac .mas{font-size:17px;opacity:.9}
 .emojis{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:6px;margin-top:10px}
 .emojis button{font-size:30px;padding:8px 0;border-radius:16px;background:rgba(255,255,255,.07)}
@@ -223,12 +225,68 @@ const ahoraDJ=()=>performance.now()+(OFF||0);
 function posicion(){const t=S.t;let p=t.p;if(t.s&&OFF!=null)p+=(ahoraDJ()-t.e)*(t.r||1);return p+(t.d||0)+AJ.ajuste}
 
 /* ── Fondo de cada quien ── */
+
+/* ── ✨ Los efectos de la app en el fondo: el mismo código de luz de Cocoteando, latiendo con el ADN de la canción ── */
+const EFECTOS=[['FUEGO','🔥 Fuego'],['GALAXIA','🌌 Galaxia'],['AURORA','🌈 Aurora'],['ESTRELLAS','⭐ Estrellas'],['SEDA','🎀 Seda'],['ECLIPSE','🌑 Eclipse'],['HALO','💫 Halo'],['VELAS','🕯️ Velas'],['CONSTELACIONES','✨ Constelaciones']];
+const EF={gl:null,prog:null,lienzo:null,nombre:'',fuentes:{},m:null,adnId:null,adn:null,escala:.6,cuadros:0,t0:0,ultimo:0,falla:false};
+let _hayGL=null;function hayWebGL(){if(_hayGL==null){try{const g=document.createElement('canvas').getContext('webgl2');_hayGL=!!g;const x=g&&g.getExtension('WEBGL_lose_context');if(x)x.loseContext()}catch(e){_hayGL=false}}return _hayGL}
+function aGLSL(src){let g=src;[['half4','vec4'],['half3','vec3'],['half2','vec2'],['float4','vec4'],['float3','vec3'],['float2','vec2']].forEach(([a,b])=>{g=g.replace(new RegExp('\\b'+a+'\\b','g'),b)});
+ g=g.replace(/\bhalf\b/g,'float').replace(/vec4\s+main\s*\(\s*vec2\s+(\w+)\s*\)/,'vec4 agsl_main(vec2 $1)');
+ return '#version 300 es\nprecision highp float;\n'+g+'\nout vec4 salidaFinal;\nvoid main(){salidaFinal=agsl_main(vec2(gl_FragCoord.x,res.y-gl_FragCoord.y));}'}
+function b64(s){if(!s)return null;try{const b=atob(s),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a}catch(e){return null}}
+function adnDe(c){if(!c||!c.adn)return null;if(EF.adnId===c.id)return EF.adn;const a=c.adn;EF.adnId=c.id;
+ EF.adn={fps:a.fps||20,d:a.d,f:a.f,b:a.b,c:a.c,s:a.s,gt:a.gt||[],gv:a.gv||[],pt:a.pt||[],pv:a.pv||[],ba:b64(a.ba),in:b64(a.in),mo:b64(a.mo),al:b64(a.al),si:b64(a.si),vo:b64(a.vo)};return EF.adn}
+function pista(p,t,fps){if(!p||!p.length)return 0;const x=Math.max(0,Math.min(p.length-1,t*fps)),i=x|0,f=x-i;return (p[i]+(p[Math.min(i+1,p.length-1)]-p[i])*f)/255}
+function indice(ts,t){let lo=0,hi=ts.length-1,r=-1;while(lo<=hi){const m=(lo+hi)>>1;if(ts[m]<=t){r=m;lo=m+1}else hi=m-1}return r}
+function apagarEfecto(){if(EF.gl){try{const x=EF.gl.getExtension('WEBGL_lose_context');if(x)x.loseContext()}catch(e){}}if(EF.lienzo){EF.lienzo.remove();EF.lienzo=null}EF.gl=null;EF.prog=null;EF.nombre=''}
+async function prenderEfecto(nombre){
+ if(EF.nombre===nombre&&EF.gl)return true;apagarEfecto();if(EF.falla||!hayWebGL())return false;
+ let src=EF.fuentes[nombre];if(!src){try{const r=await fetch('/sh/'+nombre);if(!r.ok)return false;src=await r.text();EF.fuentes[nombre]=src}catch(e){return false}}
+ const cv=h('canvas',{class:'efecto','aria-hidden':'true'});const gl=cv.getContext('webgl2',{premultipliedAlpha:true,alpha:true,antialias:false,powerPreference:'low-power'});if(!gl)return false;
+ const sh=(tipo,s)=>{const o=gl.createShader(tipo);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS)){console.warn(gl.getShaderInfoLog(o));return null}return o};
+ const vs=sh(gl.VERTEX_SHADER,'#version 300 es\nin vec2 p;void main(){gl_Position=vec4(p,0.,1.);}'),fs=sh(gl.FRAGMENT_SHADER,aGLSL(src));if(!vs||!fs){EF.falla=true;return false}
+ const pr=gl.createProgram();gl.attachShader(pr,vs);gl.attachShader(pr,fs);gl.linkProgram(pr);if(!gl.getProgramParameter(pr,gl.LINK_STATUS)){EF.falla=true;return false}
+ gl.useProgram(pr);const bf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,bf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
+ const lp=gl.getAttribLocation(pr,'p');gl.enableVertexAttribArray(lp);gl.vertexAttribPointer(lp,2,gl.FLOAT,false,0,0);
+ EF.u={};['res','t','inten','c1','c2','graves','medios','agudos','energia','golpe','treal','fase','realce','vaiven','viaje','chasquido','voz','caracter','baile','semilla','avance','climax','pulso','coro','fuerza','silencio','clima','linea'].forEach(k=>EF.u[k]=gl.getUniformLocation(pr,k));
+ EF.gl=gl;EF.prog=pr;EF.lienzo=cv;EF.nombre=nombre;EF.m={tm:0,treal:0,eu:0,euL:0,vaiven:0,viaje:0,clima:0,impacto:0,pc:0,pl:0,ultImp:-9,pulsos:0,ultPos:-1};EF.cuadros=0;EF.t0=performance.now();
+ FONDO.prepend(cv);return true}
+function hexRGB(x){const n=parseInt(String(x).replace('#',''),16);return [(n>>16&255)/255,(n>>8&255)/255,(n&255)/255]}
+// lo mismo que hace la app con el ADN: golpe, bajo, voz, platillos e intensidad, y el «reloj musical»
+function cuadroEfecto(ahora){const gl=EF.gl;if(!gl||!EF.lienzo)return;
+ const W=Math.max(1,Math.round(innerWidth*EF.escala)),H=Math.max(1,Math.round(innerHeight*EF.escala));if(EF.lienzo.width!==W||EF.lienzo.height!==H){EF.lienzo.width=W;EF.lienzo.height=H;gl.viewport(0,0,W,H)}
+ const dt=EF.ultimo?Math.min(.05,(ahora-EF.ultimo)/1000):.016;EF.ultimo=ahora;const m=EF.m,sonando=S.t.s&&!ED.abierto;
+ if(!sonando&&EF.cuadros>2)return;     // en pausa: se queda congelado (y no gasta)
+ const pos=Math.max(0,posicion()),ts=pos/1000,a=adnDe(S.cancion),u=EF.u,f=(k,...v)=>{if(u[k]!=null)gl['uniform'+v.length+'f'](u[k],...v)};
+ let golpe=0,fase=9,pulso=0,plat=0,bajo=.3,inten=.4,voz=.3,sil=0,car=.5,baile=.3,sem=0,av=0,clim=0,fz=.5;
+ if(a){const ig=indice(a.gt,ts);if(ig>=0){const ed=ts-a.gt[ig];golpe=Math.min(1,a.gv[ig])*Math.exp(-ed*7);fase=ed}pulso=Math.max(0,ig)+Math.min(fase*2,.99);
+  const ip=indice(a.pt,ts);if(ip>=0)plat=Math.min(1,a.pv[ip])*Math.exp(-(ts-a.pt[ip])*9);
+  bajo=pista(a.ba,ts,a.fps);inten=pista(a.in,ts,a.fps);voz=a.vo?pista(a.vo,ts,a.fps):.35+.25*Math.sin(ts*1.3);sil=pista(a.si,ts,a.fps);car=a.f;baile=a.b;sem=a.s;av=Math.min(1,ts/Math.max(1,a.d));
+  clim=Math.max(0,Math.min(1,1-(Math.abs(ts-a.c)-5)/2));fz=Math.max(0,Math.min(1,a.f+(pista(a.mo,ts,a.fps)-.5)*.5));m.clima+=((pista(a.al,ts+1.5,a.fps))*(.35+.65*a.f)-m.clima)*Math.min(1,dt*1.2)}
+ else{const bp=(ts*100/60);fase=(bp%1)*.6;golpe=Math.exp(-(bp%1)*7)*.7;pulso=bp;plat=Math.exp(-((bp*2)%1)*9)*.4;bajo=.35+.3*golpe;inten=.45+.2*Math.sin(ts*.4)}
+ // más vida cuando la música regresa de golpe
+ m.pc+=(inten-m.pc)*Math.min(1,dt*9);m.pl+=(inten-m.pl)*Math.min(1,dt*.7);if(((m.pc-m.pl)>.26||(m.pl<.22&&m.pc>.5))&&m.treal-m.ultImp>1.1){m.impacto=Math.max(.45,Math.min(1,(m.pc-m.pl)*2.2+.3));m.ultImp=m.treal}
+ m.impacto*=Math.exp(-dt*2.4);const pk=x=>Math.max(0,Math.min(1,x*(.82+.5*x)));bajo=pk(bajo);voz=pk(voz);
+ if(m.impacto>.01){golpe=Math.max(golpe,m.impacto*.95);plat=Math.max(plat,m.impacto*.7);inten=Math.min(1,inten+m.impacto*.35);bajo=Math.max(bajo,m.impacto*.8)}
+ m.eu+=(inten-m.eu)*Math.min(1,dt*(inten>m.eu?.9:.35));m.euL+=(inten-m.euL)*Math.min(1,dt*.04);
+ m.tm+=dt*(.22+1.25*m.eu+.5*golpe)*.85;m.treal+=dt;m.viaje+=dt*(.05+.25*m.eu+.9*golpe);m.vaiven+=(((pulso/4|0)%2)-m.vaiven)*Math.min(1,dt*2.2);
+ const c1=hexRGB(AJ.color||'#FFC83D'),c2=[c1[2]*.6+.3,c1[0]*.5+.2,c1[1]*.7+.3];
+ gl.useProgram(EF.prog);f('res',W,H);f('t',m.tm);f('inten',.85);f('c1',...c1);f('c2',...c2);f('graves',bajo);f('medios',voz*.8);f('agudos',plat);f('energia',inten);f('golpe',golpe);
+ f('treal',m.treal);f('fase',fase);f('realce',Math.max(-1,Math.min(1,(m.eu-m.euL)*4)));f('vaiven',m.vaiven);f('viaje',m.viaje);f('chasquido',plat);f('voz',voz);
+ f('caracter',car);f('baile',baile);f('semilla',sem);f('avance',av);f('climax',clim);f('pulso',pulso);f('coro',m.clima);f('fuerza',fz);f('silencio',sil);f('clima',m.clima);f('linea',-100);
+ gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);EF.cuadros++;
+ // si el celular no puede, se baja la resolución solita; si aun así no, se regresa a un fondo sencillo
+ if(EF.cuadros===90){const fps=90000/(ahora-EF.t0);if(fps<40&&EF.escala>.35){EF.escala=Math.max(.35,EF.escala*.7);EF.cuadros=0;EF.t0=ahora}else if(fps<22){EF.falla=true;apagarEfecto();AJ.fondo='estrellas';pintarFondo()}}}
+
 function pintarFondo(){
  document.documentElement.style.setProperty('--letra',AJ.tam);
  document.documentElement.style.setProperty('--relleno',AJ.color);
  document.body.className=(AJ.fondo==='claro'?'claro ':'')+(AJ.contraste?'contraste ':'')+'estilo-'+AJ.estilo+(lento?' lento':'');
- FONDO.innerHTML='';
  const f=AJ.fondo;
+ if(f.startsWith('ef:')){const n=f.slice(3);if(EF.nombre===n&&EF.lienzo&&FONDO.contains(EF.lienzo))return;
+  FONDO.innerHTML='';FONDO.style.background='radial-gradient(circle at 50% 40%,#1c1030,#05030c 80%)';prenderEfecto(n).then(ok=>{if(!ok){AJ.fondo='estrellas';pintarFondo()}});return}
+ apagarEfecto();
+ FONDO.innerHTML='';
  if(f==='playa'){FONDO.style.background='linear-gradient(180deg,#1c0f3d 0%,#4a1d6e 46%,#b0407a 70%,#2a1a4f 71%,#120a2a 100%)';
   FONDO.append(h('div',{class:'luna'}));for(let i=0;i<22;i++)FONDO.append(h('div',{class:'estr',style:`top:${Math.random()*55}%;left:${Math.random()*100}%;animation-delay:${Math.random()*3}s`}));
   const m=h('div',{class:'mar'});[12,30,52,74].forEach((t,i)=>m.append(h('div',{class:'ola',style:`top:${t}%;animation-delay:${i*.9}s`})));FONDO.append(m);
@@ -368,6 +426,7 @@ function primeraLinea(){const L=lineasCancion;return L&&L.length?L[0][0]:null}
 let ultimoCuadro=0;
 function ciclo(ts){
  requestAnimationFrame(ciclo);
+ if(EF.gl)try{cuadroEfecto(ts)}catch(e){EF.falla=true;apagarEfecto()}
  if(lento&&ts-ultimoCuadro<45)return;ultimoCuadro=ts;
  dibujar();
 }
@@ -659,7 +718,8 @@ function abrirPedir(){
 function abrirMiPantalla(){
  const sw=(k,txt)=>{const s=h('div',{class:'sw'+(AJ[k]?' on':''),role:'switch','aria-checked':String(!!AJ[k])});const f=h('div',{class:'fila',role:'button',tabindex:'0',onclick:()=>{AJ[k]=!AJ[k];s.classList.toggle('on',AJ[k]);s.setAttribute('aria-checked',String(AJ[k]));aplicar()}},h('span',null,txt),s);return f};
  const fondos=[['playa','🌴 Playa','linear-gradient(180deg,#4a1d6e,#b0407a 60%,#2a1a4f 61%)'],['fogata','🔥 Fogata','radial-gradient(circle at 50% 120%,#ff7a2a,#3a0d0d 70%)'],['estrellas','✨ Estrellas','radial-gradient(circle,#2a1a6b,#05031a)'],['neon','💜 Neón','linear-gradient(135deg,#7a00ff,#ff00d4 50%,#00e5ff)'],['negro','⚫ Negro','#000'],['claro','☀️ Para el sol','#f6efe4']];
- const gf=h('div',{class:'fondos'},fondos.map(([k,n,bg])=>h('button',{class:'fo'+(AJ.fondo===k?' on':''),style:`background:${bg};${k==='claro'?'color:#1b1030;text-shadow:none':''}`,onclick:e=>{AJ.fondo=k;gf.querySelectorAll('.fo').forEach(x=>x.classList.remove('on'));e.currentTarget.classList.add('on');aplicar()}},n)));
+ const gf=h('div',{class:'fondos'},fondos.map(([k,n,bg])=>h('button',{class:'fo'+(AJ.fondo===k?' on':''),style:`background:${bg};${k==='claro'?'color:#1b1030;text-shadow:none':''}`,onclick:e=>{AJ.fondo=k;document.querySelectorAll('.hoja .fo').forEach(x=>x.classList.remove('on'));e.currentTarget.classList.add('on');aplicar()}},n)));
+ const ge2=hayWebGL()?h('div',{class:'fondos'},EFECTOS.map(([k,n])=>h('button',{class:'fo ef'+(AJ.fondo==='ef:'+k?' on':''),onclick:e=>{AJ.fondo='ef:'+k;gf.querySelectorAll('.fo').forEach(x=>x.classList.remove('on'));ge2.querySelectorAll('.fo').forEach(x=>x.classList.remove('on'));e.currentTarget.classList.add('on');aplicar()}},n))):null;
  const estilos=[['normal','Normal'],['neon','Neón'],['contorno','Contorno'],['fiesta','Fiesta']];
  const ge=h('div',{class:'chips'},estilos.map(([k,n])=>h('button',{class:'chip'+(AJ.estilo===k?' on':''),onclick:e=>{AJ.estilo=k;ge.querySelectorAll('.chip').forEach(x=>x.classList.remove('on'));e.currentTarget.classList.add('on');aplicar()}},n)));
  const cols=['#FFC83D','#ff5fa2','#5fe3c0','#7aa8ff','#ffffff','#ff7a2a'];
@@ -669,7 +729,7 @@ function abrirMiPantalla(){
  const aj=h('input',{type:'range',min:'-1500',max:'1500',step:'100',value:String(AJ.ajuste),'aria-label':'Adelantar o atrasar mi letra',oninput:e=>{AJ.ajuste=Number(e.target.value);ponAj();aplicar(true)}});
  hoja(h('div',{class:'ht'},'🎨 Mi pantalla'),h('div',{class:'hs'},'Solo cambia en tu celular. La fiesta sigue igual para todos.'),
   h('div',{class:'et'},'Tamaño de la letra'),h('div',{style:'display:flex;align-items:center;gap:10px'},h('b',{style:'font-size:13px'},'A'),tam,h('b',{style:'font-size:24px'},'A')),
-  h('div',{class:'et'},'Fondo'),gf,h('div',{class:'et'},'Estilo de la letra'),ge,h('div',{class:'et'},'Color del relleno'),gc,
+  h('div',{class:'et'},'Fondo'),gf,ge2?h('div',{class:'et'},'✨ Los efectos de Cocoteando (laten con la canción)'):null,ge2,h('div',{class:'et'},'Estilo de la letra'),ge,h('div',{class:'et'},'Color del relleno'),gc,
   h('div',{style:'margin-top:8px'},sw('trad','🌐 Ver traducción (si la canción la tiene)'),sw('contraste','👓 Alto contraste'),sw('vibrar','📳 Vibrar en el coro y los avisos')),
   h('div',{class:'et'},'¿Oyes la música un poco después? ',ajTxt),h('div',{class:'peq',style:'margin-bottom:4px'},'Mueve tu letra solo en tu celular, por si estás lejos de la bocina.'),aj,
   S.info.ped?h('button',{class:'boton2',style:'margin-top:14px',onclick:abrirPedir},'🙋 Pedirle una canción al DJ'):null);
@@ -683,6 +743,7 @@ async function despertar(){try{if('wakeLock' in navigator&&!wl){wl=await navigat
 document.addEventListener('click',()=>{if(S.entro&&!S.fin)despertar()},{passive:true});
 
 window.cocoPos=()=>Math.round(posicion());
+window.cocoEF={estado:()=>[EF.nombre,EF.cuadros,EF.falla,EF.escala],poner:k=>{AJ.fondo='ef:'+k;pintarFondo()},hay:hayWebGL};
 pintarFondo();
 if(CODIGO){medirReloj(5);if(S.entro){conectar(true);despertar()}}
 requestAnimationFrame(ciclo);
