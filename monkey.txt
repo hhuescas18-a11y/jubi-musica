@@ -1,0 +1,1618 @@
+  bash arg: -p
+  bash arg: com.vidayretiroconh.jubimusica
+  bash arg: --pct-syskeys
+  bash arg: 0
+  bash arg: --pct-appswitch
+  bash arg: 0
+  bash arg: --throttle
+  bash arg: 120
+  bash arg: -s
+  bash arg: 1
+  bash arg: -v
+  bash arg: 600
+args: [-p, com.vidayretiroconh.jubimusica, --pct-syskeys, 0, --pct-appswitch, 0, --throttle, 120, -s, 1, -v, 600]
+ arg: "-p"
+ arg: "com.vidayretiroconh.jubimusica"
+ arg: "--pct-syskeys"
+ arg: "0"
+ arg: "--pct-appswitch"
+ arg: "0"
+ arg: "--throttle"
+ arg: "120"
+ arg: "-s"
+ arg: "1"
+ arg: "-v"
+ arg: "600"
+data="com.vidayretiroconh.jubimusica"
+arg="--pct-syskeys" mCurArgData="null" mNextArg=3 argwas="--pct-syskeys" nextarg="0"
+data="0"
+arg="--pct-appswitch" mCurArgData="null" mNextArg=5 argwas="--pct-appswitch" nextarg="0"
+data="0"
+arg="--throttle" mCurArgData="null" mNextArg=7 argwas="--throttle" nextarg="120"
+data="120"
+data="1"
+:Monkey: seed=1 count=600
+:AllowPackage: com.vidayretiroconh.jubimusica
+:IncludeCategory: android.intent.category.LAUNCHER
+:IncludeCategory: android.intent.category.MONKEY
+// Event percentages:
+//   0: 15.624999%
+//   1: 10.416666%
+//   2: 2.0833333%
+//   3: 15.624999%
+//   4: -0.0%
+//   5: -0.0%
+//   6: 26.041666%
+//   7: 15.624999%
+//   8: -0.0%
+//   9: -0.0%
+//   10: 1.0416666%
+//   11: 13.541666%
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=com.vidayretiroconh.jubimusica/.MainActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=com.vidayretiroconh.jubimusica/.MainActivity } in package com.vidayretiroconh.jubimusica
+:Sending Touch (ACTION_DOWN): 0:(127.0,180.0)
+:Sending Touch (ACTION_UP): 0:(122.137695,164.72168)
+:Sending Touch (ACTION_DOWN): 0:(313.0,1645.0)
+:Sending Touch (ACTION_UP): 0:(303.56934,1665.832)
+:Sending Touch (ACTION_DOWN): 0:(194.0,929.0)
+:Sending Touch (ACTION_UP): 0:(195.25977,994.792)
+:Sending Touch (ACTION_DOWN): 0:(820.0,2090.0)
+:Sending Touch (ACTION_UP): 0:(811.3779,2089.1523)
+:Sending Touch (ACTION_DOWN): 0:(1004.0,2194.0)
+:Sending Touch (ACTION_UP): 0:(990.21094,2165.878)
+:Sending Touch (ACTION_DOWN): 0:(207.0,664.0)
+:Sending Touch (ACTION_UP): 0:(269.44727,606.8301)
+:Sending Touch (ACTION_DOWN): 0:(690.0,134.0)
+:Sending Touch (ACTION_UP): 0:(663.8135,130.73535)
+:Sending Trackball (ACTION_MOVE): 0:(-2.0,-5.0)
+:Sending Touch (ACTION_DOWN): 0:(922.0,952.0)
+:Sending Touch (ACTION_UP): 0:(958.4131,996.6875)
+:Sending Touch (ACTION_DOWN): 0:(796.0,1715.0)
+:Sending Touch (ACTION_UP): 0:(790.2119,1702.1455)
+:Sending Trackball (ACTION_MOVE): 0:(3.0,0.0)
+:Sending Touch (ACTION_DOWN): 0:(571.0,157.0)
+:Sending Touch (ACTION_UP): 0:(557.0459,151.32129)
+:Sending Touch (ACTION_DOWN): 0:(755.0,1062.0)
+:Sending Touch (ACTION_UP): 0:(747.9619,1064.5195)
+:Sending Trackball (ACTION_MOVE): 0:(-3.0,2.0)
+    //[calendar_time:2026-12-26 10:09:27.267  system_uptime:316633]
+    // Sending event #100
+:Sending Trackball (ACTION_UP): 0:(0.0,0.0)
+:Sending Trackball (ACTION_MOVE): 0:(1.0,0.0)
+:Sending Touch (ACTION_DOWN): 0:(749.0,1350.0)
+:Sending Touch (ACTION_UP): 0:(727.0703,1360.917)
+:Sending Touch (ACTION_DOWN): 0:(51.0,1709.0)
+:Sending Touch (ACTION_UP): 0:(0.0,1776.8193)
+:Sending Touch (ACTION_DOWN): 0:(216.0,269.0)
+:Sending Touch (ACTION_UP): 0:(220.20801,281.50293)
+:Sending Touch (ACTION_DOWN): 0:(970.0,798.0)
+:Sending Touch (ACTION_UP): 0:(933.8828,744.4512)
+:Sending Touch (ACTION_DOWN): 0:(806.0,1584.0)
+:Sending Touch (ACTION_UP): 0:(822.90137,1587.5625)
+:Sending Touch (ACTION_DOWN): 0:(519.0,1131.0)
+:Sending Touch (ACTION_UP): 0:(513.85645,1117.1768)
+:Sending Trackball (ACTION_MOVE): 0:(4.0,1.0)
+:Sending Touch (ACTION_DOWN): 0:(773.0,1901.0)
+:Sending Touch (ACTION_UP): 0:(791.21484,1869.1807)
+:Sending Touch (ACTION_DOWN): 0:(172.0,2111.0)
+:Sending Touch (ACTION_UP): 0:(166.51953,2119.501)
+:Sending Touch (ACTION_DOWN): 0:(1046.0,70.0)
+:Sending Touch (ACTION_UP): 0:(1037.4609,142.09082)
+:Sending Flip keyboardOpen=false
+Got IOException performing flipjava.io.FileNotFoundException: /dev/input/event0: open failed: EACCES (Permission denied)
+    // Injection Failed
+:Sending Touch (ACTION_DOWN): 0:(388.0,703.0)
+:Sending Touch (ACTION_UP): 0:(386.5244,689.38086)
+:Sending Touch (ACTION_DOWN): 0:(309.0,1612.0)
+:Sending Touch (ACTION_UP): 0:(300.59766,1599.0361)
+:Sending Touch (ACTION_DOWN): 0:(756.0,1174.0)
+:Sending Touch (ACTION_UP): 0:(754.71387,1172.2607)
+    //[calendar_time:2026-12-26 10:09:35.492  system_uptime:324763]
+    // Sending event #200
+    //[calendar_time:2026-12-26 10:09:35.612  system_uptime:324883]
+    // Sending event #200
+:Sending Trackball (ACTION_MOVE): 0:(0.0,0.0)
+:Sending Trackball (ACTION_MOVE): 0:(-1.0,-4.0)
+:Sending Trackball (ACTION_UP): 0:(0.0,0.0)
+:Sending Trackball (ACTION_MOVE): 0:(-4.0,0.0)
+:Sending Trackball (ACTION_MOVE): 0:(-5.0,2.0)
+:Sending Touch (ACTION_DOWN): 0:(369.0,147.0)
+:Sending Touch (ACTION_UP): 0:(379.19238,153.39746)
+:Sending Touch (ACTION_DOWN): 0:(343.0,1289.0)
+:Sending Touch (ACTION_UP): 0:(361.81934,1290.0312)
+:Sending Touch (ACTION_DOWN): 0:(1031.0,660.0)
+:Sending Touch (ACTION_UP): 0:(1041.7285,654.41797)
+:Sending Touch (ACTION_DOWN): 0:(969.0,1598.0)
+:Sending Touch (ACTION_UP): 0:(956.5322,1598.6904)
+:Sending Trackball (ACTION_MOVE): 0:(1.0,1.0)
+:Sending Touch (ACTION_DOWN): 0:(710.0,76.0)
+:Sending Touch (ACTION_UP): 0:(711.8467,98.97266)
+:Sending Trackball (ACTION_MOVE): 0:(-2.0,-4.0)
+    // Allowing start of Intent { cmp=com.vidayretiroconh.jubimusica/.MainActivity } in package com.vidayretiroconh.jubimusica
+:Sending Touch (ACTION_DOWN): 0:(884.0,899.0)
+:Sending Touch (ACTION_UP): 0:(892.2578,915.9951)
+:Sending Touch (ACTION_DOWN): 0:(39.0,2178.0)
+    //[calendar_time:2026-12-26 10:09:42.237  system_uptime:331508]
+    // Sending event #300
+:Sending Touch (ACTION_UP): 0:(73.56543,2178.3467)
+:Sending Touch (ACTION_DOWN): 0:(181.0,1002.0)
+:Sending Touch (ACTION_UP): 0:(227.99512,1003.99316)
+:Sending Trackball (ACTION_MOVE): 0:(0.0,-5.0)
+:Sending Touch (ACTION_DOWN): 0:(823.0,806.0)
+:Sending Touch (ACTION_UP): 0:(816.6172,784.11426)
+:Sending Trackball (ACTION_MOVE): 0:(0.0,3.0)
+:Sending Trackball (ACTION_UP): 0:(0.0,0.0)
+:Sending Trackball (ACTION_MOVE): 0:(0.0,-3.0)
+:Sending Touch (ACTION_DOWN): 0:(916.0,672.0)
+:Sending Touch (ACTION_UP): 0:(923.18164,670.32227)
+:Sending Touch (ACTION_DOWN): 0:(114.0,1930.0)
+:Sending Touch (ACTION_UP): 0:(102.734375,1945.5654)
+:Sending Trackball (ACTION_MOVE): 0:(3.0,-2.0)
+:Sending Trackball (ACTION_MOVE): 0:(-1.0,-2.0)
+:Sending Touch (ACTION_DOWN): 0:(724.0,214.0)
+    //[calendar_time:2026-12-26 10:09:47.325  system_uptime:336596]
+    // Sending event #400
+:Sending Touch (ACTION_UP): 0:(645.4004,33.66797)
+:Sending Touch (ACTION_DOWN): 0:(673.0,1946.0)
+:Sending Touch (ACTION_UP): 0:(672.66406,1948.7002)
+:Sending Touch (ACTION_DOWN): 0:(355.0,1266.0)
+:Sending Touch (ACTION_UP): 0:(319.78613,1263.6855)
+:Sending Trackball (ACTION_MOVE): 0:(4.0,3.0)
+:Sending Touch (ACTION_DOWN): 0:(62.0,1155.0)
+:Sending Touch (ACTION_UP): 0:(62.004883,1159.5205)
+:Sending Touch (ACTION_DOWN): 0:(401.0,1460.0)
+:Sending Touch (ACTION_UP): 0:(391.77734,1446.5918)
+:Sending Trackball (ACTION_MOVE): 0:(-2.0,-3.0)
+:Sending Trackball (ACTION_MOVE): 0:(4.0,-2.0)
+:Sending Trackball (ACTION_MOVE): 0:(-5.0,0.0)
+:Sending Touch (ACTION_DOWN): 0:(669.0,77.0)
+:Sending Touch (ACTION_UP): 0:(704.24414,113.43164)
+:Sending Touch (ACTION_DOWN): 0:(643.0,391.0)
+    //[calendar_time:2026-12-26 10:09:53.789  system_uptime:343060]
+    // Sending event #500
+:Sending Touch (ACTION_UP): 0:(638.167,331.63086)
+:Sending Trackball (ACTION_MOVE): 0:(-3.0,0.0)
+:Sending Touch (ACTION_DOWN): 0:(643.0,1531.0)
+:Sending Touch (ACTION_UP): 0:(648.05664,1520.9219)
+:Sending Trackball (ACTION_MOVE): 0:(-1.0,2.0)
+:Sending Touch (ACTION_DOWN): 0:(780.0,2115.0)
+:Sending Touch (ACTION_UP): 0:(841.1289,2201.0)
+:Sending Touch (ACTION_DOWN): 0:(265.0,1075.0)
+:Sending Touch (ACTION_UP): 0:(273.26953,1069.7021)
+:Sending Touch (ACTION_DOWN): 0:(250.0,228.0)
+:Sending Touch (ACTION_UP): 0:(249.98242,227.49707)
+:Sending Trackball (ACTION_MOVE): 0:(-5.0,4.0)
+:Sending Touch (ACTION_DOWN): 0:(785.0,1193.0)
+:Sending Touch (ACTION_UP): 0:(775.58496,1198.5615)
+:Sending Touch (ACTION_DOWN): 0:(83.0,724.0)
+:Sending Touch (ACTION_UP): 0:(92.23047,724.01465)
+    // Allowing start of Intent { cmp=com.vidayretiroconh.jubimusica/.MainActivity } in package com.vidayretiroconh.jubimusica
+:Sending Touch (ACTION_DOWN): 0:(321.0,1625.0)
+:Sending Touch (ACTION_UP): 0:(330.61426,1636.1992)
+:Sending Touch (ACTION_DOWN): 0:(627.0,223.0)
+:Sending Touch (ACTION_UP): 0:(613.0049,232.71094)
+:Sending Touch (ACTION_DOWN): 0:(163.0,578.0)
+:Sending Touch (ACTION_UP): 0:(169.26953,577.583)
+:Sending Touch (ACTION_DOWN): 0:(222.0,501.0)
+:Sending Touch (ACTION_UP): 0:(236.87695,507.8496)
+    // Allowing start of Intent { cmp=com.vidayretiroconh.jubimusica/.MainActivity } in package com.vidayretiroconh.jubimusica
+:Sending Touch (ACTION_DOWN): 0:(861.0,2086.0)
+:Sending Touch (ACTION_UP): 0:(861.875,2047.0039)
+:Sending Touch (ACTION_DOWN): 0:(1045.0,588.0)
+:Sending Touch (ACTION_UP): 0:(945.8242,643.9092)
+:Sending Touch (ACTION_DOWN): 0:(269.0,1688.0)
+:Sending Touch (ACTION_UP): 0:(267.59766,1707.1455)
+Events injected: 600
+:Sending rotation degree=0, persist=false
+:Dropped: keys=0 pointers=0 trackballs=0 flips=1 rotations=0
+## Network stats: elapsed time=35941ms (0ms mobile, 0ms wifi, 35941ms not connected)
+// Monkey finished
+  bash arg: -p
+  bash arg: com.vidayretiroconh.jubimusica
+  bash arg: --pct-syskeys
+  bash arg: 0
+  bash arg: --pct-appswitch
+  bash arg: 0
+  bash arg: --throttle
+  bash arg: 120
+  bash arg: -s
+  bash arg: 2
+  bash arg: -v
+  bash arg: 600
+args: [-p, com.vidayretiroconh.jubimusica, --pct-syskeys, 0, --pct-appswitch, 0, --throttle, 120, -s, 2, -v, 600]
+ arg: "-p"
+ arg: "com.vidayretiroconh.jubimusica"
+ arg: "--pct-syskeys"
+ arg: "0"
+ arg: "--pct-appswitch"
+ arg: "0"
+ arg: "--throttle"
+ arg: "120"
+ arg: "-s"
+ arg: "2"
+ arg: "-v"
+ arg: "600"
+data="com.vidayretiroconh.jubimusica"
+arg="--pct-syskeys" mCurArgData="null" mNextArg=3 argwas="--pct-syskeys" nextarg="0"
+data="0"
+arg="--pct-appswitch" mCurArgData="null" mNextArg=5 argwas="--pct-appswitch" nextarg="0"
+data="0"
+arg="--throttle" mCurArgData="null" mNextArg=7 argwas="--throttle" nextarg="120"
+data="120"
+data="2"
+:Monkey: seed=2 count=600
+:AllowPackage: com.vidayretiroconh.jubimusica
+:IncludeCategory: android.intent.category.LAUNCHER
+:IncludeCategory: android.intent.category.MONKEY
+// Event percentages:
+//   0: 15.624999%
+//   1: 10.416666%
+//   2: 2.0833333%
+//   3: 15.624999%
+//   4: -0.0%
+//   5: -0.0%
+//   6: 26.041666%
+//   7: 15.624999%
+//   8: -0.0%
+//   9: -0.0%
+//   10: 1.0416666%
+//   11: 13.541666%
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=com.vidayretiroconh.jubimusica/.MainActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=com.vidayretiroconh.jubimusica/.MainActivity } in package com.vidayretiroconh.jubimusica
+:Sending Trackball (ACTION_MOVE): 0:(-5.0,2.0)
+:Sending Trackball (ACTION_MOVE): 0:(-3.0,0.0)
+:Sending Touch (ACTION_DOWN): 0:(179.0,1489.0)
+:Sending Touch (ACTION_UP): 0:(168.4082,1489.1123)
+:Sending Touch (ACTION_DOWN): 0:(656.0,1980.0)
+:Sending Touch (ACTION_UP): 0:(639.25684,1958.2109)
+:Sending Touch (ACTION_DOWN): 0:(508.0,1975.0)
+:Sending Touch (ACTION_UP): 0:(507.0957,1983.0762)
+:Sending Touch (ACTION_DOWN): 0:(952.0,829.0)
+:Sending Touch (ACTION_UP): 0:(949.2656,828.0713)
+:Sending Trackball (ACTION_MOVE): 0:(1.0,0.0)
+:Sending Touch (ACTION_DOWN): 0:(948.0,564.0)
+:Sending Touch (ACTION_UP): 0:(980.07715,634.29395)
+:Sending Trackball (ACTION_MOVE): 0:(3.0,2.0)
+:Sending Trackball (ACTION_MOVE): 0:(2.0,4.0)
+:Sending Touch (ACTION_DOWN): 0:(440.0,758.0)
+:Sending Touch (ACTION_UP): 0:(457.64258,762.9209)
+:Sending Trackball (ACTION_MOVE): 0:(4.0,-5.0)
+    //[calendar_time:2026-12-26 10:10:07.430  system_uptime:356725]
+    // Sending event #100
+:Sending Touch (ACTION_DOWN): 0:(894.0,611.0)
+:Sending Touch (ACTION_UP): 0:(855.83203,628.01855)
+:Sending Touch (ACTION_DOWN): 0:(421.0,983.0)
+:Sending Touch (ACTION_UP): 0:(491.958,989.35645)
+:Sending Trackball (ACTION_MOVE): 0:(-4.0,-1.0)
+:Sending Touch (ACTION_DOWN): 0:(116.0,1759.0)
+:Sending Touch (ACTION_UP): 0:(116.20215,1758.2949)
+:Sending Trackball (ACTION_MOVE): 0:(-5.0,2.0)
+    // Rejecting start of Intent { act=android.intent.action.OPEN_DOCUMENT_TREE cmp=com.google.android.documentsui/com.android.documentsui.picker.PickActivity } in package com.google.android.documentsui
+    // Rejecting start of Intent { act=android.intent.action.OPEN_DOCUMENT_TREE cmp=com.google.android.documentsui/com.android.documentsui.picker.PickActivity } in package com.google.android.documentsui
+:Sending Trackball (ACTION_MOVE): 0:(-4.0,0.0)
+:Sending Touch (ACTION_DOWN): 0:(38.0,120.0)
+:Sending Touch (ACTION_UP): 0:(49.59082,123.34766)
+:Sending Touch (ACTION_DOWN): 0:(657.0,339.0)
+:Sending Touch (ACTION_UP): 0:(605.6377,297.36816)
+:Sending Touch (ACTION_DOWN): 0:(659.0,1016.0)
+:Sending Touch (ACTION_UP): 0:(654.1299,1014.33887)
+:Sending Touch (ACTION_DOWN): 0:(172.0,864.0)
+:Sending Touch (ACTION_UP): 0:(184.81934,851.0293)
+:Sending Touch (ACTION_DOWN): 0:(629.0,2099.0)
+:Sending Touch (ACTION_UP): 0:(622.33887,2089.913)
+:Sending Touch (ACTION_DOWN): 0:(243.0,196.0)
+:Sending Touch (ACTION_UP): 0:(236.875,155.73438)
+    //[calendar_time:2026-12-26 10:10:11.812  system_uptime:361083]
+    // Sending event #200
+:Sending Touch (ACTION_DOWN): 0:(142.0,114.0)
+:Sending Touch (ACTION_UP): 0:(105.2793,91.58789)
+    // Rejecting start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=com.google.android.calendar/com.android.calendar.AllInOneActivity } in package com.google.android.calendar
+:Sending Touch (ACTION_DOWN): 0:(191.0,1569.0)
+:Sending Touch (ACTION_UP): 0:(230.44824,1554.6748)
+:Sending Touch (ACTION_DOWN): 0:(979.0,363.0)
+:Sending Touch (ACTION_UP): 0:(838.68945,426.47852)
+:Sending Touch (ACTION_DOWN): 0:(899.0,1912.0)
+:Sending Touch (ACTION_UP): 0:(887.40137,1921.8037)
+:Sending Touch (ACTION_DOWN): 0:(258.0,1747.0)
+:Sending Touch (ACTION_UP): 0:(285.17383,1753.1895)
+:Sending Touch (ACTION_DOWN): 0:(413.0,769.0)
+:Sending Touch (ACTION_UP): 0:(404.60352,770.44727)
+:Sending Touch (ACTION_DOWN): 0:(760.0,416.0)
+:Sending Touch (ACTION_UP): 0:(768.48047,424.99707)
+    // Rejecting start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=com.google.android.gm/.ConversationListActivityGmail } in package com.google.android.gm
+:Sending Touch (ACTION_DOWN): 0:(1036.0,103.0)
+:Sending Touch (ACTION_UP): 0:(1041.6621,107.27832)
+:Sending Trackball (ACTION_MOVE): 0:(-3.0,-2.0)
+:Sending Trackball (ACTION_UP): 0:(0.0,0.0)
+    // Rejecting start of Intent { act=android.intent.action.OPEN_DOCUMENT_TREE cmp=com.google.android.documentsui/com.android.documentsui.picker.PickActivity } in package com.google.android.documentsui
+:Sending Touch (ACTION_DOWN): 0:(719.0,813.0)
+:Sending Touch (ACTION_UP): 0:(714.08984,799.4531)
+    // Rejecting start of Intent { act=android.intent.action.OPEN_DOCUMENT_TREE cmp=com.google.android.documentsui/com.android.documentsui.picker.PickActivity } in package com.google.android.documentsui
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.HOME] cmp=com.google.android.apps.nexuslauncher/.NexusLauncherActivity } in package com.google.android.apps.nexuslauncher
+:Sending Trackball (ACTION_MOVE): 0:(-2.0,-2.0)
+:Sending Trackball (ACTION_MOVE): 0:(1.0,3.0)
+    //[calendar_time:2026-12-26 10:10:17.905  system_uptime:367176]
+    // Sending event #300
+:Sending Touch (ACTION_DOWN): 0:(802.0,829.0)
+:Sending Touch (ACTION_UP): 0:(794.2793,832.36426)
+:Sending Touch (ACTION_DOWN): 0:(344.0,1156.0)
+:Sending Touch (ACTION_UP): 0:(310.82715,1148.2744)
+:Sending Trackball (ACTION_MOVE): 0:(-1.0,-3.0)
+:Sending Touch (ACTION_DOWN): 0:(420.0,2110.0)
+:Sending Touch (ACTION_UP): 0:(411.7793,2110.2285)
+    // Rejecting start of Intent { act=android.intent.action.SET_WALLPAPER pkg=com.google.android.apps.wallpaper cmp=com.google.android.apps.wallpaper/com.android.customization.picker.CustomizationPickerActivity } in package com.google.android.apps.wallpaper
+:Sending Touch (ACTION_DOWN): 0:(714.0,845.0)
+:Sending Touch (ACTION_UP): 0:(759.4424,927.93066)
+:Sending Touch (ACTION_DOWN): 0:(9.0,206.0)
+:Sending Touch (ACTION_UP): 0:(9.9375,212.16699)
+:Sending Touch (ACTION_DOWN): 0:(892.0,1157.0)
+:Sending Touch (ACTION_UP): 0:(912.9248,1176.627)
+:Sending Touch (ACTION_DOWN): 0:(54.0,2090.0)
+:Sending Touch (ACTION_UP): 0:(53.575195,2104.4033)
+:Sending Touch (ACTION_DOWN): 0:(637.0,1370.0)
+:Sending Touch (ACTION_UP): 0:(639.74805,1368.6797)
+:Sending Touch (ACTION_DOWN): 0:(604.0,560.0)
+:Sending Touch (ACTION_UP): 0:(604.13477,554.6465)
+:Sending Touch (ACTION_DOWN): 0:(199.0,188.0)
+:Sending Touch (ACTION_UP): 0:(214.4375,185.96191)
+:Sending Touch (ACTION_DOWN): 0:(435.0,1079.0)
+:Sending Touch (ACTION_UP): 0:(433.34375,1088.375)
+:Sending Touch (ACTION_DOWN): 0:(1033.0,1400.0)
+:Sending Touch (ACTION_UP): 0:(1080.0,1466.2324)
+:Sending Trackball (ACTION_MOVE): 0:(4.0,4.0)
+    //[calendar_time:2026-12-26 10:10:23.198  system_uptime:372469]
+    // Sending event #400
+:Sending Trackball (ACTION_UP): 0:(0.0,0.0)
+:Sending Touch (ACTION_DOWN): 0:(794.0,1082.0)
+:Sending Touch (ACTION_UP): 0:(796.0176,1030.4268)
+:Sending Touch (ACTION_DOWN): 0:(1.0,100.0)
+:Sending Touch (ACTION_UP): 0:(0.0,96.84473)
+:Sending Trackball (ACTION_MOVE): 0:(2.0,-5.0)
+:Sending Trackball (ACTION_MOVE): 0:(-1.0,2.0)
+:Sending Touch (ACTION_DOWN): 0:(848.0,1637.0)
+:Sending Touch (ACTION_UP): 0:(837.7705,1625.6865)
+:Sending Trackball (ACTION_MOVE): 0:(2.0,4.0)
+:Sending Trackball (ACTION_MOVE): 0:(-2.0,-1.0)
+:Sending Touch (ACTION_DOWN): 0:(786.0,160.0)
+:Sending Touch (ACTION_UP): 0:(783.0947,173.99805)
+:Sending Trackball (ACTION_MOVE): 0:(2.0,-5.0)
+:Sending Trackball (ACTION_MOVE): 0:(4.0,0.0)
+:Sending Trackball (ACTION_MOVE): 0:(3.0,-1.0)
+    //[calendar_time:2026-12-26 10:10:26.158  system_uptime:375429]
+    // Sending event #500
+:Sending Touch (ACTION_DOWN): 0:(299.0,2114.0)
+:Sending Touch (ACTION_UP): 0:(284.1631,2099.7656)
+:Sending Flip keyboardOpen=false
+Got IOException performing flipjava.io.FileNotFoundException: /dev/input/event0: open failed: EACCES (Permission denied)
+    // Injection Failed
+:Sending Trackball (ACTION_MOVE): 0:(-4.0,-2.0)
+:Sending Touch (ACTION_DOWN): 0:(893.0,1283.0)
+:Sending Touch (ACTION_UP): 0:(884.79785,1288.6084)
+:Sending Touch (ACTION_DOWN): 0:(666.0,107.0)
+:Sending Touch (ACTION_UP): 0:(677.54004,106.418945)
+:Sending Trackball (ACTION_MOVE): 0:(1.0,-1.0)
+:Sending Touch (ACTION_DOWN): 0:(839.0,309.0)
+:Sending Touch (ACTION_UP): 0:(834.31445,300.5537)
+:Sending Touch (ACTION_DOWN): 0:(188.0,1093.0)
+:Sending Touch (ACTION_UP): 0:(179.92285,1101.4209)
+:Sending Touch (ACTION_DOWN): 0:(205.0,2162.0)
+:Sending Touch (ACTION_UP): 0:(208.40234,2159.4775)
+    // Rejecting start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=com.google.android.googlequicksearchbox/.SearchActivity } in package com.google.android.googlequicksearchbox
+:Sending Trackball (ACTION_MOVE): 0:(4.0,0.0)
+    // Rejecting start of Intent { act=android.intent.action.SET_WALLPAPER pkg=com.google.android.apps.wallpaper cmp=com.google.android.apps.wallpaper/com.android.customization.picker.CustomizationPickerActivity } in package com.google.android.apps.wallpaper
+:Sending Trackball (ACTION_MOVE): 0:(4.0,0.0)
+Events injected: 600
+:Sending rotation degree=0, persist=false
+:Dropped: keys=0 pointers=0 trackballs=0 flips=1 rotations=0
+## Network stats: elapsed time=29647ms (0ms mobile, 0ms wifi, 29647ms not connected)
+// Monkey finished
+  bash arg: -p
+  bash arg: com.vidayretiroconh.jubimusica
+  bash arg: --pct-syskeys
+  bash arg: 0
+  bash arg: --pct-appswitch
+  bash arg: 0
+  bash arg: --throttle
+  bash arg: 120
+  bash arg: -s
+  bash arg: 3
+  bash arg: -v
+  bash arg: 600
+args: [-p, com.vidayretiroconh.jubimusica, --pct-syskeys, 0, --pct-appswitch, 0, --throttle, 120, -s, 3, -v, 600]
+ arg: "-p"
+ arg: "com.vidayretiroconh.jubimusica"
+ arg: "--pct-syskeys"
+ arg: "0"
+ arg: "--pct-appswitch"
+ arg: "0"
+ arg: "--throttle"
+ arg: "120"
+ arg: "-s"
+ arg: "3"
+ arg: "-v"
+ arg: "600"
+data="com.vidayretiroconh.jubimusica"
+arg="--pct-syskeys" mCurArgData="null" mNextArg=3 argwas="--pct-syskeys" nextarg="0"
+data="0"
+arg="--pct-appswitch" mCurArgData="null" mNextArg=5 argwas="--pct-appswitch" nextarg="0"
+data="0"
+arg="--throttle" mCurArgData="null" mNextArg=7 argwas="--throttle" nextarg="120"
+data="120"
+data="3"
+:Monkey: seed=3 count=600
+:AllowPackage: com.vidayretiroconh.jubimusica
+:IncludeCategory: android.intent.category.LAUNCHER
+:IncludeCategory: android.intent.category.MONKEY
+// Event percentages:
+//   0: 15.624999%
+//   1: 10.416666%
+//   2: 2.0833333%
+//   3: 15.624999%
+//   4: -0.0%
+//   5: -0.0%
+//   6: 26.041666%
+//   7: 15.624999%
+//   8: -0.0%
+//   9: -0.0%
+//   10: 1.0416666%
+//   11: 13.541666%
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=com.vidayretiroconh.jubimusica/.MainActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=com.vidayretiroconh.jubimusica/.MainActivity } in package com.vidayretiroconh.jubimusica
+    // Rejecting start of Intent { act=android.intent.action.OPEN_DOCUMENT_TREE cmp=com.google.android.documentsui/com.android.documentsui.picker.PickActivity } in package com.google.android.documentsui
+:Sending Trackball (ACTION_MOVE): 0:(2.0,-1.0)
+:Sending Trackball (ACTION_MOVE): 0:(-2.0,2.0)
+:Sending Trackball (ACTION_UP): 0:(0.0,0.0)
+:Sending Touch (ACTION_DOWN): 0:(446.0,1984.0)
+:Sending Touch (ACTION_UP): 0:(440.96777,1980.459)
+    // Rejecting start of Intent { act=android.intent.action.OPEN_DOCUMENT_TREE cmp=com.google.android.documentsui/com.android.documentsui.picker.PickActivity } in package com.google.android.documentsui
+:Sending Touch (ACTION_DOWN): 0:(762.0,1974.0)
+:Sending Touch (ACTION_UP): 0:(757.4531,1973.7344)
+:Sending Touch (ACTION_DOWN): 0:(250.0,2176.0)
+:Sending Touch (ACTION_UP): 0:(245.0293,2172.6084)
+    // Rejecting start of Intent { act=android.intent.action.OPEN_DOCUMENT_TREE cmp=com.google.android.documentsui/com.android.documentsui.picker.PickActivity } in package com.google.android.documentsui
+:Sending Trackball (ACTION_MOVE): 0:(-3.0,-4.0)
+:Sending Touch (ACTION_DOWN): 0:(373.0,206.0)
+:Sending Touch (ACTION_UP): 0:(374.708,207.19531)
+:Sending Touch (ACTION_DOWN): 0:(536.0,1292.0)
+:Sending Touch (ACTION_UP): 0:(479.1494,1291.459)
+:Sending Trackball (ACTION_MOVE): 0:(-1.0,-1.0)
+:Sending Touch (ACTION_DOWN): 0:(181.0,1395.0)
+:Sending Touch (ACTION_UP): 0:(180.86035,1394.9883)
+:Sending Trackball (ACTION_MOVE): 0:(1.0,4.0)
+:Sending Trackball (ACTION_UP): 0:(0.0,0.0)
+:Sending Trackball (ACTION_MOVE): 0:(-5.0,4.0)
+    //[calendar_time:2026-12-26 10:10:40.746  system_uptime:390041]
+    // Sending event #100
+    // Rejecting start of Intent { act=android.intent.action.OPEN_DOCUMENT_TREE cmp=com.google.android.documentsui/com.android.documentsui.picker.PickActivity } in package com.google.android.documentsui
+:Sending Touch (ACTION_DOWN): 0:(963.0,1129.0)
+:Sending Touch (ACTION_UP): 0:(959.7549,1130.7012)
+:Sending Touch (ACTION_DOWN): 0:(409.0,1328.0)
+:Sending Touch (ACTION_UP): 0:(407.59082,1333.3066)
+:Sending Touch (ACTION_DOWN): 0:(1015.0,2099.0)
+:Sending Touch (ACTION_UP): 0:(1026.7197,2097.1602)
+:Sending Touch (ACTION_DOWN): 0:(318.0,127.0)
+:Sending Touch (ACTION_UP): 0:(293.58105,205.89355)
+:Sending Touch (ACTION_DOWN): 0:(850.0,234.0)
+:Sending Touch (ACTION_UP): 0:(850.4248,236.44824)
+:Sending Trackball (ACTION_MOVE): 0:(-4.0,-1.0)
+:Sending Touch (ACTION_DOWN): 0:(631.0,2072.0)
+:Sending Touch (ACTION_UP): 0:(639.0576,2087.213)
+:Sending Touch (ACTION_DOWN): 0:(704.0,863.0)
+:Sending Touch (ACTION_UP): 0:(710.56055,850.70215)
+:Sending Trackball (ACTION_MOVE): 0:(-4.0,-2.0)
+    // Rejecting start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=com.android.chrome/com.google.android.apps.chrome.Main } in package com.android.chrome
+:Sending Trackball (ACTION_MOVE): 0:(1.0,-3.0)
+:Sending Touch (ACTION_DOWN): 0:(587.0,111.0)
+:Sending Touch (ACTION_UP): 0:(575.8828,98.65039)
+:Sending Touch (ACTION_DOWN): 0:(936.0,542.0)
+    //[calendar_time:2026-12-26 10:10:45.906  system_uptime:395177]
+    // Sending event #200
+:Sending Touch (ACTION_UP): 0:(899.3076,577.18066)
+:Sending Touch (ACTION_DOWN): 0:(654.0,1473.0)
+:Sending Touch (ACTION_UP): 0:(617.7031,1543.6768)
+:Sending Flip keyboardOpen=false
+Got IOException performing flipjava.io.FileNotFoundException: /dev/input/event0: open failed: EACCES (Permission denied)
+    // Injection Failed
+:Sending Touch (ACTION_DOWN): 0:(437.0,2108.0)
+:Sending Touch (ACTION_UP): 0:(376.42578,2035.9277)
+:Sending Touch (ACTION_DOWN): 0:(646.0,324.0)
+:Sending Touch (ACTION_UP): 0:(659.0908,294.17773)
+:Sending Touch (ACTION_DOWN): 0:(190.0,1024.0)
+:Sending Touch (ACTION_UP): 0:(179.46289,1031.7832)
+:Sending Trackball (ACTION_MOVE): 0:(-2.0,-1.0)
+:Sending Trackball (ACTION_UP): 0:(0.0,0.0)
+:Sending Touch (ACTION_DOWN): 0:(208.0,286.0)
+:Sending Touch (ACTION_UP): 0:(204.91699,292.06836)
+:Sending Touch (ACTION_DOWN): 0:(786.0,1786.0)
+:Sending Touch (ACTION_UP): 0:(798.27637,1795.5908)
+:Sending Touch (ACTION_DOWN): 0:(341.0,66.0)
+:Sending Touch (ACTION_UP): 0:(381.00586,141.92871)
+:Sending Trackball (ACTION_MOVE): 0:(4.0,-3.0)
+:Sending Trackball (ACTION_UP): 0:(0.0,0.0)
+:Sending Trackball (ACTION_MOVE): 0:(0.0,-2.0)
+    //[calendar_time:2026-12-26 10:10:51.806  system_uptime:401077]
+    // Sending event #300
+:Sending Touch (ACTION_DOWN): 0:(935.0,192.0)
+:Sending Touch (ACTION_UP): 0:(913.1709,183.17578)
+:Sending Touch (ACTION_DOWN): 0:(337.0,1272.0)
+:Sending Touch (ACTION_UP): 0:(360.167,1329.8398)
+:Sending Flip keyboardOpen=true
+Got IOException performing flipjava.io.FileNotFoundException: /dev/input/event0: open failed: EACCES (Permission denied)
+    // Injection Failed
+:Sending Trackball (ACTION_MOVE): 0:(-4.0,4.0)
+:Sending Touch (ACTION_DOWN): 0:(1072.0,2032.0)
+:Sending Touch (ACTION_UP): 0:(1080.0,2034.2148)
+:Sending Touch (ACTION_DOWN): 0:(852.0,2017.0)
+:Sending Touch (ACTION_UP): 0:(851.8887,2027.9531)
+:Sending Touch (ACTION_DOWN): 0:(450.0,1235.0)
+:Sending Touch (ACTION_UP): 0:(449.4248,1238.0771)
+:Sending Touch (ACTION_DOWN): 0:(233.0,835.0)
+:Sending Touch (ACTION_UP): 0:(339.0205,887.40234)
+:Sending Touch (ACTION_DOWN): 0:(752.0,1917.0)
+:Sending Touch (ACTION_UP): 0:(747.9707,1917.2822)
+:Sending Touch (ACTION_DOWN): 0:(986.0,1543.0)
+:Sending Touch (ACTION_UP): 0:(1034.7275,1651.3037)
+:Sending Trackball (ACTION_MOVE): 0:(-2.0,-1.0)
+    //[calendar_time:2026-12-26 10:10:59.390  system_uptime:408661]
+    // Sending event #400
+:Sending Touch (ACTION_DOWN): 0:(154.0,1564.0)
+:Sending Touch (ACTION_UP): 0:(156.16016,1552.6172)
+:Sending Trackball (ACTION_MOVE): 0:(2.0,0.0)
+:Sending Touch (ACTION_DOWN): 0:(681.0,1416.0)
+:Sending Touch (ACTION_UP): 0:(680.99414,1404.9736)
+    // Rejecting start of Intent { act=android.intent.action.VIEW_SAFETY_CENTER_QS cmp=com.google.android.permissioncontroller/com.android.permissioncontroller.safetycenter.ui.SafetyCenterQsActivity } in package com.google.android.permissioncontroller
+:Sending Trackball (ACTION_MOVE): 0:(3.0,-3.0)
+:Sending Trackball (ACTION_MOVE): 0:(1.0,-4.0)
+:Sending Trackball (ACTION_UP): 0:(0.0,0.0)
+:Sending Touch (ACTION_DOWN): 0:(1061.0,1808.0)
+:Sending Touch (ACTION_UP): 0:(1062.7168,1801.1777)
+:Sending Touch (ACTION_DOWN): 0:(277.0,880.0)
+:Sending Touch (ACTION_UP): 0:(341.01562,848.3496)
+    // Rejecting start of Intent { act=com.android.intent.action.SHOW_BRIGHTNESS_DIALOG cmp=com.android.systemui/.settings.brightness.BrightnessDialog } in package com.android.systemui
+:Sending Touch (ACTION_DOWN): 0:(489.0,1490.0)
+:Sending Touch (ACTION_UP): 0:(453.89355,1509.042)
+:Sending Touch (ACTION_DOWN): 0:(414.0,246.0)
+:Sending Touch (ACTION_UP): 0:(450.98535,227.77148)
+    // Rejecting start of Intent { act=com.android.intent.action.SHOW_BRIGHTNESS_DIALOG cmp=com.android.systemui/.settings.brightness.BrightnessDialog } in package com.android.systemui
+:Sending Touch (ACTION_DOWN): 0:(316.0,839.0)
+:Sending Touch (ACTION_UP): 0:(318.51758,847.6797)
+    //[calendar_time:2026-12-26 10:11:04.382  system_uptime:413653]
+    // Sending event #500
+    //[calendar_time:2026-12-26 10:11:04.521  system_uptime:413791]
+    // Sending event #500
+:Sending Trackball (ACTION_MOVE): 0:(-4.0,-3.0)
+:Sending Touch (ACTION_DOWN): 0:(494.0,2140.0)
+:Sending Touch (ACTION_UP): 0:(447.68555,2138.0605)
+:Sending Trackball (ACTION_MOVE): 0:(1.0,0.0)
+:Sending Trackball (ACTION_UP): 0:(0.0,0.0)
+:Sending Touch (ACTION_DOWN): 0:(912.0,1217.0)
+:Sending Touch (ACTION_UP): 0:(875.1045,1263.2051)
+:Sending Trackball (ACTION_MOVE): 0:(-3.0,-3.0)
+:Sending Trackball (ACTION_MOVE): 0:(-1.0,3.0)
+:Sending Touch (ACTION_DOWN): 0:(775.0,1839.0)
+:Sending Touch (ACTION_UP): 0:(784.9551,1874.9287)
+:Sending Touch (ACTION_DOWN): 0:(139.0,892.0)
+:Sending Touch (ACTION_UP): 0:(143.67969,895.4502)
+:Sending Touch (ACTION_DOWN): 0:(1026.0,1658.0)
+:Sending Touch (ACTION_UP): 0:(1012.6797,1657.0771)
+:Sending Touch (ACTION_DOWN): 0:(375.0,653.0)
+:Sending Touch (ACTION_UP): 0:(378.89844,651.23926)
+:Sending Touch (ACTION_DOWN): 0:(532.0,1885.0)
+:Sending Touch (ACTION_UP): 0:(520.25,1872.8916)
+:Sending Trackball (ACTION_MOVE): 0:(-5.0,3.0)
+Events injected: 600
+:Sending rotation degree=0, persist=false
+:Dropped: keys=0 pointers=0 trackballs=0 flips=2 rotations=0
+## Network stats: elapsed time=31095ms (0ms mobile, 0ms wifi, 31095ms not connected)
+// Monkey finished
+  bash arg: -p
+  bash arg: com.vidayretiroconh.jubimusica
+  bash arg: --pct-syskeys
+  bash arg: 0
+  bash arg: --pct-appswitch
+  bash arg: 0
+  bash arg: --throttle
+  bash arg: 120
+  bash arg: -s
+  bash arg: 4
+  bash arg: -v
+  bash arg: 600
+args: [-p, com.vidayretiroconh.jubimusica, --pct-syskeys, 0, --pct-appswitch, 0, --throttle, 120, -s, 4, -v, 600]
+ arg: "-p"
+ arg: "com.vidayretiroconh.jubimusica"
+ arg: "--pct-syskeys"
+ arg: "0"
+ arg: "--pct-appswitch"
+ arg: "0"
+ arg: "--throttle"
+ arg: "120"
+ arg: "-s"
+ arg: "4"
+ arg: "-v"
+ arg: "600"
+data="com.vidayretiroconh.jubimusica"
+arg="--pct-syskeys" mCurArgData="null" mNextArg=3 argwas="--pct-syskeys" nextarg="0"
+data="0"
+arg="--pct-appswitch" mCurArgData="null" mNextArg=5 argwas="--pct-appswitch" nextarg="0"
+data="0"
+arg="--throttle" mCurArgData="null" mNextArg=7 argwas="--throttle" nextarg="120"
+data="120"
+data="4"
+:Monkey: seed=4 count=600
+:AllowPackage: com.vidayretiroconh.jubimusica
+:IncludeCategory: android.intent.category.LAUNCHER
+:IncludeCategory: android.intent.category.MONKEY
+// Event percentages:
+//   0: 15.624999%
+//   1: 10.416666%
+//   2: 2.0833333%
+//   3: 15.624999%
+//   4: -0.0%
+//   5: -0.0%
+//   6: 26.041666%
+//   7: 15.624999%
+//   8: -0.0%
+//   9: -0.0%
+//   10: 1.0416666%
+//   11: 13.541666%
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=com.vidayretiroconh.jubimusica/.MainActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=com.vidayretiroconh.jubimusica/.MainActivity } in package com.vidayretiroconh.jubimusica
+:Sending Touch (ACTION_DOWN): 0:(871.0,1914.0)
+:Sending Touch (ACTION_UP): 0:(830.5322,1913.8643)
+:Sending Trackball (ACTION_MOVE): 0:(0.0,4.0)
+:Sending Trackball (ACTION_MOVE): 0:(-4.0,1.0)
+:Sending Touch (ACTION_DOWN): 0:(247.0,1690.0)
+:Sending Touch (ACTION_UP): 0:(255.46777,1689.1006)
+:Sending Trackball (ACTION_MOVE): 0:(-2.0,0.0)
+:Sending Trackball (ACTION_MOVE): 0:(3.0,-5.0)
+    // Rejecting start of Intent { act=android.intent.action.OPEN_DOCUMENT_TREE cmp=com.google.android.documentsui/com.android.documentsui.picker.PickActivity } in package com.google.android.documentsui
+:Sending Trackball (ACTION_MOVE): 0:(1.0,-2.0)
+:Sending Touch (ACTION_DOWN): 0:(888.0,1660.0)
+:Sending Touch (ACTION_UP): 0:(887.28613,1664.3115)
+    // Rejecting start of Intent { act=android.intent.action.OPEN_DOCUMENT_TREE cmp=com.google.android.documentsui/com.android.documentsui.picker.PickActivity } in package com.google.android.documentsui
+    // Rejecting start of Intent { act=android.intent.action.OPEN_DOCUMENT_TREE cmp=com.google.android.documentsui/com.android.documentsui.picker.PickActivity } in package com.google.android.documentsui
+:Sending Trackball (ACTION_MOVE): 0:(-3.0,-5.0)
+    //[calendar_time:2026-12-26 10:11:16.354  system_uptime:425642]
+    // Sending event #100
+:Sending Trackball (ACTION_UP): 0:(0.0,0.0)
+    // Rejecting start of Intent { act=android.intent.action.OPEN_DOCUMENT_TREE cmp=com.google.android.documentsui/com.android.documentsui.picker.PickActivity } in package com.google.android.documentsui
+:Sending Trackball (ACTION_MOVE): 0:(-3.0,4.0)
+    // Rejecting start of Intent { act=android.intent.action.OPEN_DOCUMENT_TREE cmp=com.google.android.documentsui/com.android.documentsui.picker.PickActivity } in package com.google.android.documentsui
+:Sending Trackball (ACTION_MOVE): 0:(0.0,-5.0)
+:Sending Touch (ACTION_DOWN): 0:(473.0,542.0)
+:Sending Touch (ACTION_UP): 0:(515.3955,621.4658)
+:Sending Touch (ACTION_DOWN): 0:(536.0,438.0)
+:Sending Touch (ACTION_UP): 0:(533.6885,436.90527)
+:Sending Touch (ACTION_DOWN): 0:(1058.0,2142.0)
+:Sending Touch (ACTION_UP): 0:(1058.4219,2150.5762)
+:Sending Trackball (ACTION_MOVE): 0:(4.0,0.0)
+:Sending Touch (ACTION_DOWN): 0:(736.0,85.0)
+:Sending Touch (ACTION_UP): 0:(734.5654,66.1416)
+:Sending Touch (ACTION_DOWN): 0:(819.0,744.0)
+:Sending Touch (ACTION_UP): 0:(810.1074,735.65137)
+:Sending Touch (ACTION_DOWN): 0:(324.0,1651.0)
+:Sending Touch (ACTION_UP): 0:(353.93066,1636.081)
+:Sending Trackball (ACTION_MOVE): 0:(-4.0,-4.0)
+    //[calendar_time:2026-12-26 10:11:21.026  system_uptime:430297]
+    // Sending event #200
+:Sending Touch (ACTION_DOWN): 0:(263.0,846.0)
+:Sending Touch (ACTION_UP): 0:(265.07227,849.4619)
+:Sending Trackball (ACTION_MOVE): 0:(3.0,0.0)
+:Sending Touch (ACTION_DOWN): 0:(1014.0,982.0)
+:Sending Touch (ACTION_UP): 0:(1007.459,980.91895)
+:Sending Touch (ACTION_DOWN): 0:(993.0,1736.0)
+:Sending Touch (ACTION_UP): 0:(1024.2295,1799.6201)
+:Sending Touch (ACTION_DOWN): 0:(1041.0,1087.0)
+:Sending Touch (ACTION_UP): 0:(1043.0713,1082.7734)
+:Sending Trackball (ACTION_MOVE): 0:(1.0,1.0)
+:Sending Trackball (ACTION_MOVE): 0:(0.0,2.0)
+:Sending Touch (ACTION_DOWN): 0:(973.0,1923.0)
+:Sending Touch (ACTION_UP): 0:(977.30176,1921.5918)
+:Sending Touch (ACTION_DOWN): 0:(649.0,540.0)
+:Sending Touch (ACTION_UP): 0:(726.8496,436.65527)
+:Sending Touch (ACTION_DOWN): 0:(790.0,1702.0)
+:Sending Touch (ACTION_UP): 0:(724.7178,1693.8145)
+    //[calendar_time:2026-12-26 10:11:24.595  system_uptime:433866]
+    // Sending event #300
+    //[calendar_time:2026-12-26 10:11:24.717  system_uptime:433988]
+    // Sending event #300
+:Sending Touch (ACTION_DOWN): 0:(707.0,13.0)
+:Sending Touch (ACTION_UP): 0:(621.1006,0.0)
+:Sending Touch (ACTION_DOWN): 0:(720.0,759.0)
+:Sending Touch (ACTION_UP): 0:(680.02344,785.3799)
+    // Rejecting start of Intent { act=android.intent.action.OPEN_DOCUMENT_TREE cmp=com.google.android.documentsui/com.android.documentsui.picker.PickActivity } in package com.google.android.documentsui
+:Sending Touch (ACTION_DOWN): 0:(454.0,1607.0)
+:Sending Touch (ACTION_UP): 0:(443.1123,1599.0381)
+:Sending Touch (ACTION_DOWN): 0:(364.0,29.0)
+:Sending Touch (ACTION_UP): 0:(356.20703,29.55664)
+:Sending Touch (ACTION_DOWN): 0:(87.0,448.0)
+:Sending Touch (ACTION_UP): 0:(96.84375,456.65723)
+:Sending Touch (ACTION_DOWN): 0:(300.0,1867.0)
+:Sending Touch (ACTION_UP): 0:(297.83887,1863.165)
+:Sending Touch (ACTION_DOWN): 0:(361.0,1115.0)
+:Sending Touch (ACTION_UP): 0:(355.10156,1117.6152)
+:Sending Trackball (ACTION_MOVE): 0:(-4.0,-5.0)
+:Sending Trackball (ACTION_MOVE): 0:(0.0,4.0)
+:Sending Trackball (ACTION_MOVE): 0:(-3.0,-3.0)
+:Sending Touch (ACTION_DOWN): 0:(307.0,565.0)
+:Sending Touch (ACTION_UP): 0:(306.6543,563.24316)
+:Sending Trackball (ACTION_MOVE): 0:(4.0,3.0)
+    //[calendar_time:2026-12-26 10:11:30.117  system_uptime:439388]
+    // Sending event #400
+:Sending Touch (ACTION_DOWN): 0:(521.0,270.0)
+:Sending Touch (ACTION_UP): 0:(511.9043,261.03516)
+    // Rejecting start of Intent { act=android.intent.action.OPEN_DOCUMENT_TREE cmp=com.google.android.documentsui/com.android.documentsui.picker.PickActivity } in package com.google.android.documentsui
+:Sending Trackball (ACTION_MOVE): 0:(-5.0,2.0)
+    // Rejecting start of Intent { act=android.intent.action.OPEN_DOCUMENT_TREE cmp=com.google.android.documentsui/com.android.documentsui.picker.PickActivity } in package com.google.android.documentsui
+:Sending Touch (ACTION_DOWN): 0:(874.0,1605.0)
+:Sending Touch (ACTION_UP): 0:(855.88184,1605.9023)
+:Sending Touch (ACTION_DOWN): 0:(539.0,1512.0)
+:Sending Touch (ACTION_UP): 0:(553.542,1497.8428)
+:Sending Trackball (ACTION_MOVE): 0:(-2.0,-3.0)
+    // Rejecting start of Intent { act=android.intent.action.OPEN_DOCUMENT_TREE cmp=com.google.android.documentsui/com.android.documentsui.picker.PickActivity } in package com.google.android.documentsui
+:Sending Touch (ACTION_DOWN): 0:(148.0,688.0)
+:Sending Touch (ACTION_UP): 0:(109.009766,728.45605)
+:Sending Touch (ACTION_DOWN): 0:(836.0,1324.0)
+:Sending Touch (ACTION_UP): 0:(788.9541,1298.6631)
+:Sending Trackball (ACTION_MOVE): 0:(-4.0,3.0)
+:Sending Trackball (ACTION_MOVE): 0:(3.0,2.0)
+:Sending Touch (ACTION_DOWN): 0:(170.0,166.0)
+:Sending Touch (ACTION_UP): 0:(155.83594,147.79492)
+:Sending Trackball (ACTION_MOVE): 0:(-5.0,0.0)
+:Sending Touch (ACTION_DOWN): 0:(652.0,986.0)
+:Sending Touch (ACTION_UP): 0:(654.9717,978.84375)
+:Sending Touch (ACTION_DOWN): 0:(958.0,1285.0)
+:Sending Touch (ACTION_UP): 0:(965.08203,1290.7559)
+    //[calendar_time:2026-12-26 10:11:33.293  system_uptime:442564]
+    // Sending event #500
+    //[calendar_time:2026-12-26 10:11:33.416  system_uptime:442687]
+    // Sending event #500
+:Sending Trackball (ACTION_MOVE): 0:(3.0,-1.0)
+:Sending Trackball (ACTION_MOVE): 0:(-2.0,2.0)
+:Sending Touch (ACTION_DOWN): 0:(881.0,465.0)
+:Sending Touch (ACTION_UP): 0:(873.11523,460.55664)
+:Sending Touch (ACTION_DOWN): 0:(416.0,2015.0)
+:Sending Touch (ACTION_UP): 0:(420.2881,2014.1885)
+:Sending Trackball (ACTION_MOVE): 0:(-2.0,3.0)
+:Sending Trackball (ACTION_MOVE): 0:(-4.0,-2.0)
+:Sending Touch (ACTION_DOWN): 0:(95.0,922.0)
+:Sending Touch (ACTION_UP): 0:(75.27734,925.5537)
+:Sending Touch (ACTION_DOWN): 0:(413.0,195.0)
+:Sending Touch (ACTION_UP): 0:(403.74023,203.20898)
+:Sending Flip keyboardOpen=false
+Got IOException performing flipjava.io.FileNotFoundException: /dev/input/event0: open failed: EACCES (Permission denied)
+    // Injection Failed
+    // Rejecting start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=com.google.android.apps.photos/.home.HomeActivity } in package com.google.android.apps.photos
+:Sending Touch (ACTION_DOWN): 0:(96.0,256.0)
+:Sending Touch (ACTION_UP): 0:(90.55762,255.41309)
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.HOME] cmp=com.google.android.apps.nexuslauncher/.NexusLauncherActivity } in package com.google.android.apps.nexuslauncher
+:Sending Touch (ACTION_DOWN): 0:(69.0,2135.0)
+:Sending Touch (ACTION_UP): 0:(47.004883,2186.7344)
+:Sending Touch (ACTION_DOWN): 0:(272.0,915.0)
+:Sending Touch (ACTION_UP): 0:(301.66113,890.8008)
+:Sending Touch (ACTION_DOWN): 0:(972.0,107.0)
+Events injected: 600
+:Sending rotation degree=0, persist=false
+:Dropped: keys=0 pointers=0 trackballs=0 flips=1 rotations=0
+## Network stats: elapsed time=28818ms (0ms mobile, 0ms wifi, 28818ms not connected)
+// Monkey finished
+  bash arg: -p
+  bash arg: com.vidayretiroconh.jubimusica
+  bash arg: --pct-syskeys
+  bash arg: 0
+  bash arg: --pct-appswitch
+  bash arg: 0
+  bash arg: --throttle
+  bash arg: 120
+  bash arg: -s
+  bash arg: 5
+  bash arg: -v
+  bash arg: 600
+args: [-p, com.vidayretiroconh.jubimusica, --pct-syskeys, 0, --pct-appswitch, 0, --throttle, 120, -s, 5, -v, 600]
+ arg: "-p"
+ arg: "com.vidayretiroconh.jubimusica"
+ arg: "--pct-syskeys"
+ arg: "0"
+ arg: "--pct-appswitch"
+ arg: "0"
+ arg: "--throttle"
+ arg: "120"
+ arg: "-s"
+ arg: "5"
+ arg: "-v"
+ arg: "600"
+data="com.vidayretiroconh.jubimusica"
+arg="--pct-syskeys" mCurArgData="null" mNextArg=3 argwas="--pct-syskeys" nextarg="0"
+data="0"
+arg="--pct-appswitch" mCurArgData="null" mNextArg=5 argwas="--pct-appswitch" nextarg="0"
+data="0"
+arg="--throttle" mCurArgData="null" mNextArg=7 argwas="--throttle" nextarg="120"
+data="120"
+data="5"
+:Monkey: seed=5 count=600
+:AllowPackage: com.vidayretiroconh.jubimusica
+:IncludeCategory: android.intent.category.LAUNCHER
+:IncludeCategory: android.intent.category.MONKEY
+// Event percentages:
+//   0: 15.624999%
+//   1: 10.416666%
+//   2: 2.0833333%
+//   3: 15.624999%
+//   4: -0.0%
+//   5: -0.0%
+//   6: 26.041666%
+//   7: 15.624999%
+//   8: -0.0%
+//   9: -0.0%
+//   10: 1.0416666%
+//   11: 13.541666%
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=com.vidayretiroconh.jubimusica/.MainActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=com.vidayretiroconh.jubimusica/.MainActivity } in package com.vidayretiroconh.jubimusica
+:Sending Touch (ACTION_DOWN): 0:(1034.0,82.0)
+:Sending Touch (ACTION_UP): 0:(1032.2295,135.46973)
+:Sending Trackball (ACTION_MOVE): 0:(3.0,1.0)
+:Sending Trackball (ACTION_UP): 0:(0.0,0.0)
+:Sending Trackball (ACTION_MOVE): 0:(-3.0,-3.0)
+:Sending Trackball (ACTION_MOVE): 0:(4.0,1.0)
+:Sending Trackball (ACTION_MOVE): 0:(-5.0,0.0)
+:Sending Trackball (ACTION_MOVE): 0:(-2.0,-5.0)
+:Sending Trackball (ACTION_MOVE): 0:(-1.0,4.0)
+:Sending Trackball (ACTION_MOVE): 0:(4.0,-1.0)
+:Sending Touch (ACTION_DOWN): 0:(821.0,300.0)
+:Sending Touch (ACTION_UP): 0:(832.28906,296.84668)
+:Sending Trackball (ACTION_MOVE): 0:(2.0,-1.0)
+    //[calendar_time:2026-12-26 10:11:46.338  system_uptime:455629]
+    // Sending event #100
+:Sending Touch (ACTION_DOWN): 0:(538.0,770.0)
+:Sending Touch (ACTION_UP): 0:(580.2803,783.1074)
+:Sending Trackball (ACTION_MOVE): 0:(-4.0,4.0)
+:Sending Trackball (ACTION_MOVE): 0:(-3.0,-4.0)
+:Sending Touch (ACTION_DOWN): 0:(33.0,1961.0)
+:Sending Touch (ACTION_UP): 0:(44.043945,1960.1934)
+:Sending Touch (ACTION_DOWN): 0:(568.0,1647.0)
+:Sending Touch (ACTION_UP): 0:(566.94824,1642.041)
+:Sending Trackball (ACTION_MOVE): 0:(-5.0,-3.0)
+:Sending Trackball (ACTION_UP): 0:(0.0,0.0)
+:Sending Trackball (ACTION_MOVE): 0:(-4.0,4.0)
+:Sending Touch (ACTION_DOWN): 0:(659.0,523.0)
+:Sending Touch (ACTION_UP): 0:(615.5459,453.92285)
+:Sending Trackball (ACTION_MOVE): 0:(-1.0,-5.0)
+:Sending Trackball (ACTION_MOVE): 0:(2.0,-1.0)
+    //[calendar_time:2026-12-26 10:11:49.109  system_uptime:458380]
+    // Sending event #200
+:Sending Touch (ACTION_DOWN): 0:(659.0,1822.0)
+:Sending Touch (ACTION_UP): 0:(663.8086,1833.7275)
+    // Rejecting start of Intent { act=android.intent.action.OPEN_DOCUMENT_TREE cmp=com.google.android.documentsui/com.android.documentsui.picker.PickActivity } in package com.google.android.documentsui
+:Sending Touch (ACTION_DOWN): 0:(204.0,596.0)
+:Sending Touch (ACTION_UP): 0:(130.17188,576.2197)
+    // Rejecting start of Intent { act=android.intent.action.OPEN_DOCUMENT_TREE cmp=com.google.android.documentsui/com.android.documentsui.picker.PickActivity } in package com.google.android.documentsui
+:Sending Trackball (ACTION_MOVE): 0:(3.0,-3.0)
+:Sending Touch (ACTION_DOWN): 0:(1076.0,1515.0)
+:Sending Touch (ACTION_UP): 0:(1073.0547,1523.876)
+    // Rejecting start of Intent { act=android.intent.action.OPEN_DOCUMENT_TREE cmp=com.google.android.documentsui/com.android.documentsui.picker.PickActivity } in package com.google.android.documentsui
+:Sending Trackball (ACTION_MOVE): 0:(3.0,2.0)
+:Sending Touch (ACTION_DOWN): 0:(859.0,456.0)
+:Sending Touch (ACTION_UP): 0:(867.8135,445.2256)
+:Sending Touch (ACTION_DOWN): 0:(116.0,1201.0)
+:Sending Touch (ACTION_UP): 0:(116.918945,1206.7822)
+    // Rejecting start of Intent { act=launcher.intent_action_all_apps_toggle cat=[android.intent.category.HOME] cmp=com.google.android.apps.nexuslauncher/.NexusLauncherActivity } in package com.google.android.apps.nexuslauncher
+:Sending Trackball (ACTION_MOVE): 0:(2.0,-3.0)
+:Sending Trackball (ACTION_MOVE): 0:(-2.0,-3.0)
+    //[calendar_time:2026-12-26 10:11:53.840  system_uptime:463111]
+    // Sending event #300
+:Sending Trackball (ACTION_UP): 0:(0.0,0.0)
+:Sending Touch (ACTION_DOWN): 0:(218.0,829.0)
+:Sending Touch (ACTION_UP): 0:(217.06348,822.7529)
+    // Rejecting start of Intent { act=android.intent.action.OPEN_DOCUMENT_TREE cmp=com.google.android.documentsui/com.android.documentsui.picker.PickActivity } in package com.google.android.documentsui
+    // Rejecting start of Intent { act=android.intent.action.OPEN_DOCUMENT_TREE cmp=com.google.android.documentsui/com.android.documentsui.picker.PickActivity } in package com.google.android.documentsui
+:Sending Touch (ACTION_DOWN): 0:(132.0,186.0)
+:Sending Touch (ACTION_UP): 0:(124.703125,185.61328)
+:Sending Trackball (ACTION_MOVE): 0:(-3.0,-1.0)
+:Sending Trackball (ACTION_MOVE): 0:(3.0,-3.0)
+:Sending Trackball (ACTION_MOVE): 0:(3.0,-2.0)
+    // Rejecting start of Intent { act=android.intent.action.OPEN_DOCUMENT_TREE cmp=com.google.android.documentsui/com.android.documentsui.picker.PickActivity } in package com.google.android.documentsui
+:Sending Trackball (ACTION_MOVE): 0:(-4.0,0.0)
+:Sending Touch (ACTION_DOWN): 0:(868.0,1056.0)
+:Sending Touch (ACTION_UP): 0:(892.53613,1060.6982)
+:Sending Touch (ACTION_DOWN): 0:(933.0,1025.0)
+:Sending Touch (ACTION_UP): 0:(933.5869,1025.6826)
+:Sending Trackball (ACTION_MOVE): 0:(3.0,1.0)
+:Sending Touch (ACTION_DOWN): 0:(532.0,1855.0)
+:Sending Touch (ACTION_UP): 0:(531.26855,1861.6211)
+    // Rejecting start of Intent { act=android.intent.action.OPEN_DOCUMENT_TREE cmp=com.google.android.documentsui/com.android.documentsui.picker.PickActivity } in package com.google.android.documentsui
+:Sending Trackball (ACTION_MOVE): 0:(3.0,-5.0)
+    //[calendar_time:2026-12-26 10:11:57.437  system_uptime:466708]
+    // Sending event #400
+    // Rejecting start of Intent { act=android.intent.action.OPEN_DOCUMENT_TREE cmp=com.google.android.documentsui/com.android.documentsui.picker.PickActivity } in package com.google.android.documentsui
+    // Rejecting start of Intent { act=android.intent.action.OPEN_DOCUMENT_TREE cmp=com.google.android.documentsui/com.android.documentsui.picker.PickActivity } in package com.google.android.documentsui
+:Sending Touch (ACTION_DOWN): 0:(883.0,1065.0)
+:Sending Touch (ACTION_UP): 0:(877.0625,1065.9463)
+:Sending Touch (ACTION_DOWN): 0:(550.0,1375.0)
+:Sending Touch (ACTION_UP): 0:(558.18066,1366.9492)
+:Sending Touch (ACTION_DOWN): 0:(1043.0,670.0)
+:Sending Touch (ACTION_UP): 0:(1048.9062,654.2959)
+:Sending Touch (ACTION_DOWN): 0:(83.0,748.0)
+:Sending Touch (ACTION_UP): 0:(113.32129,723.542)
+:Sending Flip keyboardOpen=false
+Got IOException performing flipjava.io.FileNotFoundException: /dev/input/event0: open failed: EACCES (Permission denied)
+    // Injection Failed
+:Sending Trackball (ACTION_MOVE): 0:(-5.0,4.0)
+:Sending Touch (ACTION_DOWN): 0:(135.0,580.0)
+:Sending Touch (ACTION_UP): 0:(131.87402,573.42285)
+:Sending Trackball (ACTION_MOVE): 0:(-4.0,2.0)
+:Sending Touch (ACTION_DOWN): 0:(106.0,219.0)
+    // Rejecting start of Intent { act=android.intent.action.OPEN_DOCUMENT_TREE cmp=com.google.android.documentsui/com.android.documentsui.picker.PickActivity } in package com.google.android.documentsui
+:Sending Touch (ACTION_UP): 0:(102.2168,222.72461)
+:Sending Trackball (ACTION_MOVE): 0:(2.0,-5.0)
+:Sending Touch (ACTION_DOWN): 0:(1016.0,365.0)
+:Sending Touch (ACTION_UP): 0:(1020.8447,367.00488)
+:Sending Trackball (ACTION_MOVE): 0:(1.0,4.0)
+:Sending Trackball (ACTION_MOVE): 0:(3.0,-4.0)
+:Sending Trackball (ACTION_MOVE): 0:(3.0,-2.0)
+    //[calendar_time:2026-12-26 10:12:02.241  system_uptime:471512]
+    // Sending event #500
+:Sending Touch (ACTION_DOWN): 0:(215.0,515.0)
+:Sending Touch (ACTION_UP): 0:(227.31348,515.4658)
+:Sending Touch (ACTION_DOWN): 0:(747.0,3.0)
+:Sending Touch (ACTION_UP): 0:(732.7539,1.7128906)
+:Sending Touch (ACTION_DOWN): 0:(487.0,804.0)
+:Sending Touch (ACTION_UP): 0:(482.79395,801.48145)
+:Sending Touch (ACTION_DOWN): 0:(472.0,1389.0)
+:Sending Touch (ACTION_UP): 0:(469.06055,1376.0576)
+:Sending Touch (ACTION_DOWN): 0:(622.0,637.0)
+:Sending Touch (ACTION_UP): 0:(634.79297,628.1377)
+:Sending Touch (ACTION_DOWN): 0:(776.0,1190.0)
+:Sending Touch (ACTION_UP): 0:(777.56445,1201.7617)
+:Sending Touch (ACTION_DOWN): 0:(817.0,638.0)
+:Sending Touch (ACTION_UP): 0:(802.11035,638.70215)
+:Sending Touch (ACTION_DOWN): 0:(219.0,1372.0)
+:Sending Touch (ACTION_UP): 0:(219.29102,1371.4258)
+:Sending Touch (ACTION_DOWN): 0:(145.0,1255.0)
+:Sending Touch (ACTION_UP): 0:(152.39258,1249.9805)
+:Sending Touch (ACTION_DOWN): 0:(1048.0,1672.0)
+:Sending Touch (ACTION_UP): 0:(1058.0645,1678.6611)
+:Sending Touch (ACTION_DOWN): 0:(115.0,631.0)
+:Sending Touch (ACTION_UP): 0:(116.819336,633.44434)
+    // Rejecting start of Intent { act=android.intent.action.OPEN_DOCUMENT_TREE cmp=com.google.android.documentsui/com.android.documentsui.picker.PickActivity } in package com.google.android.documentsui
+:Sending Touch (ACTION_DOWN): 0:(503.0,1340.0)
+:Sending Touch (ACTION_UP): 0:(516.3418,1335.9551)
+:Sending Trackball (ACTION_MOVE): 0:(-1.0,1.0)
+    // Rejecting start of Intent { act=android.intent.action.OPEN_DOCUMENT_TREE cmp=com.google.android.documentsui/com.android.documentsui.picker.PickActivity } in package com.google.android.documentsui
+:Sending Touch (ACTION_DOWN): 0:(130.0,714.0)
+:Sending Touch (ACTION_UP): 0:(149.2998,710.8115)
+:Sending Trackball (ACTION_MOVE): 0:(0.0,-2.0)
+:Sending Trackball (ACTION_MOVE): 0:(4.0,-1.0)
+:Sending Touch (ACTION_DOWN): 0:(920.0,241.0)
+Events injected: 600
+:Sending rotation degree=0, persist=false
+:Dropped: keys=0 pointers=0 trackballs=0 flips=1 rotations=0
+## Network stats: elapsed time=23522ms (0ms mobile, 0ms wifi, 23522ms not connected)
+// Monkey finished
+  bash arg: -p
+  bash arg: com.vidayretiroconh.jubimusica
+  bash arg: --pct-syskeys
+  bash arg: 0
+  bash arg: --pct-appswitch
+  bash arg: 0
+  bash arg: --throttle
+  bash arg: 120
+  bash arg: -s
+  bash arg: 6
+  bash arg: -v
+  bash arg: 600
+args: [-p, com.vidayretiroconh.jubimusica, --pct-syskeys, 0, --pct-appswitch, 0, --throttle, 120, -s, 6, -v, 600]
+ arg: "-p"
+ arg: "com.vidayretiroconh.jubimusica"
+ arg: "--pct-syskeys"
+ arg: "0"
+ arg: "--pct-appswitch"
+ arg: "0"
+ arg: "--throttle"
+ arg: "120"
+ arg: "-s"
+ arg: "6"
+ arg: "-v"
+ arg: "600"
+data="com.vidayretiroconh.jubimusica"
+arg="--pct-syskeys" mCurArgData="null" mNextArg=3 argwas="--pct-syskeys" nextarg="0"
+data="0"
+arg="--pct-appswitch" mCurArgData="null" mNextArg=5 argwas="--pct-appswitch" nextarg="0"
+data="0"
+arg="--throttle" mCurArgData="null" mNextArg=7 argwas="--throttle" nextarg="120"
+data="120"
+data="6"
+:Monkey: seed=6 count=600
+:AllowPackage: com.vidayretiroconh.jubimusica
+:IncludeCategory: android.intent.category.LAUNCHER
+:IncludeCategory: android.intent.category.MONKEY
+// Event percentages:
+//   0: 15.624999%
+//   1: 10.416666%
+//   2: 2.0833333%
+//   3: 15.624999%
+//   4: -0.0%
+//   5: -0.0%
+//   6: 26.041666%
+//   7: 15.624999%
+//   8: -0.0%
+//   9: -0.0%
+//   10: 1.0416666%
+//   11: 13.541666%
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=com.vidayretiroconh.jubimusica/.MainActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=com.vidayretiroconh.jubimusica/.MainActivity } in package com.vidayretiroconh.jubimusica
+:Sending Trackball (ACTION_MOVE): 0:(1.0,3.0)
+:Sending Touch (ACTION_DOWN): 0:(52.0,1128.0)
+:Sending Touch (ACTION_UP): 0:(57.338867,1114.998)
+:Sending Touch (ACTION_DOWN): 0:(233.0,1163.0)
+:Sending Touch (ACTION_UP): 0:(188.82324,1132.919)
+:Sending Trackball (ACTION_MOVE): 0:(-5.0,-2.0)
+:Sending Touch (ACTION_DOWN): 0:(347.0,978.0)
+:Sending Touch (ACTION_UP): 0:(340.87402,986.75586)
+:Sending Touch (ACTION_DOWN): 0:(438.0,1826.0)
+:Sending Touch (ACTION_UP): 0:(452.7422,1813.2822)
+:Sending Touch (ACTION_DOWN): 0:(49.0,1835.0)
+:Sending Touch (ACTION_UP): 0:(56.591797,1846.4277)
+:Sending Touch (ACTION_DOWN): 0:(444.0,1780.0)
+:Sending Touch (ACTION_UP): 0:(483.18848,1738.3633)
+:Sending Trackball (ACTION_MOVE): 0:(-3.0,-5.0)
+:Sending Touch (ACTION_DOWN): 0:(852.0,832.0)
+:Sending Touch (ACTION_UP): 0:(852.7549,828.5703)
+:Sending Trackball (ACTION_MOVE): 0:(-2.0,1.0)
+:Sending Trackball (ACTION_MOVE): 0:(0.0,3.0)
+:Sending Touch (ACTION_DOWN): 0:(607.0,1704.0)
+:Sending Touch (ACTION_UP): 0:(607.0908,1702.2119)
+    //[calendar_time:2026-12-26 10:12:14.219  system_uptime:483498]
+    // Sending event #100
+    //[calendar_time:2026-12-26 10:12:14.350  system_uptime:483624]
+    // Sending event #100
+:Sending Touch (ACTION_DOWN): 0:(41.0,1910.0)
+:Sending Touch (ACTION_UP): 0:(41.083984,1910.7607)
+:Sending Trackball (ACTION_MOVE): 0:(1.0,3.0)
+:Sending Trackball (ACTION_UP): 0:(0.0,0.0)
+    // Rejecting start of Intent { act=android.intent.action.OPEN_DOCUMENT_TREE cmp=com.google.android.documentsui/com.android.documentsui.picker.PickActivity } in package com.google.android.documentsui
+:Sending Trackball (ACTION_MOVE): 0:(-1.0,-4.0)
+:Sending Touch (ACTION_DOWN): 0:(445.0,1393.0)
+:Sending Touch (ACTION_UP): 0:(457.63574,1397.2686)
+    // Rejecting start of Intent { act=android.intent.action.OPEN_DOCUMENT_TREE cmp=com.google.android.documentsui/com.android.documentsui.picker.PickActivity } in package com.google.android.documentsui
+    // Rejecting start of Intent { act=android.intent.action.OPEN_DOCUMENT_TREE cmp=com.google.android.documentsui/com.android.documentsui.picker.PickActivity } in package com.google.android.documentsui
+:Sending Trackball (ACTION_MOVE): 0:(-3.0,3.0)
+:Sending Trackball (ACTION_MOVE): 0:(-1.0,-3.0)
+:Sending Trackball (ACTION_MOVE): 0:(-3.0,-1.0)
+:Sending Touch (ACTION_DOWN): 0:(499.0,914.0)
+:Sending Touch (ACTION_UP): 0:(500.46582,906.35156)
+:Sending Touch (ACTION_DOWN): 0:(558.0,324.0)
+:Sending Touch (ACTION_UP): 0:(559.22754,328.27148)
+:Sending Touch (ACTION_DOWN): 0:(580.0,4.0)
+    //[calendar_time:2026-12-26 10:12:19.164  system_uptime:488435]
+    // Sending event #200
+:Sending Touch (ACTION_UP): 0:(521.3535,37.27539)
+:Sending Trackball (ACTION_MOVE): 0:(-4.0,1.0)
+:Sending Touch (ACTION_DOWN): 0:(427.0,1289.0)
+:Sending Touch (ACTION_UP): 0:(421.21973,1288.8643)
+:Sending Trackball (ACTION_MOVE): 0:(-5.0,2.0)
+:Sending Touch (ACTION_DOWN): 0:(49.0,851.0)
+:Sending Touch (ACTION_UP): 0:(59.28418,917.0322)
+:Sending Trackball (ACTION_MOVE): 0:(2.0,-4.0)
+:Sending Trackball (ACTION_MOVE): 0:(-1.0,-3.0)
+:Sending Touch (ACTION_DOWN): 0:(224.0,420.0)
+:Sending Touch (ACTION_UP): 0:(243.17383,415.09766)
+:Sending Touch (ACTION_DOWN): 0:(512.0,2059.0)
+:Sending Touch (ACTION_UP): 0:(521.9082,2059.7627)
+:Sending Touch (ACTION_DOWN): 0:(986.0,2026.0)
+:Sending Touch (ACTION_UP): 0:(986.9971,2022.1211)
+    //[calendar_time:2026-12-26 10:12:23.824  system_uptime:493095]
+    // Sending event #300
+    //[calendar_time:2026-12-26 10:12:23.952  system_uptime:493223]
+    // Sending event #300
+:Sending Touch (ACTION_DOWN): 0:(481.0,2066.0)
+:Sending Touch (ACTION_UP): 0:(475.4375,2056.791)
+:Sending Trackball (ACTION_MOVE): 0:(2.0,0.0)
+:Sending Touch (ACTION_DOWN): 0:(464.0,226.0)
+:Sending Touch (ACTION_UP): 0:(468.83105,225.73828)
+:Sending Touch (ACTION_DOWN): 0:(282.0,632.0)
+:Sending Touch (ACTION_UP): 0:(286.44727,622.94727)
+:Sending Touch (ACTION_DOWN): 0:(92.0,1452.0)
+:Sending Touch (ACTION_UP): 0:(88.74902,1441.8057)
+:Sending Touch (ACTION_DOWN): 0:(855.0,302.0)
+:Sending Touch (ACTION_UP): 0:(776.3252,367.3584)
+:Sending Trackball (ACTION_MOVE): 0:(3.0,-4.0)
+:Sending Touch (ACTION_DOWN): 0:(910.0,1731.0)
+:Sending Touch (ACTION_UP): 0:(917.79785,1731.9932)
+:Sending Touch (ACTION_DOWN): 0:(675.0,1458.0)
+:Sending Touch (ACTION_UP): 0:(696.2451,1462.2666)
+:Sending Touch (ACTION_DOWN): 0:(461.0,94.0)
+:Sending Touch (ACTION_UP): 0:(460.1582,99.74805)
+:Sending Touch (ACTION_DOWN): 0:(75.0,293.0)
+:Sending Touch (ACTION_UP): 0:(91.11328,293.85742)
+:Sending Touch (ACTION_DOWN): 0:(440.0,2093.0)
+:Sending Touch (ACTION_UP): 0:(439.5,2092.8633)
+:Sending Touch (ACTION_DOWN): 0:(975.0,1498.0)
+:Sending Touch (ACTION_UP): 0:(920.5029,1517.6191)
+:Sending Touch (ACTION_DOWN): 0:(425.0,759.0)
+:Sending Touch (ACTION_UP): 0:(414.7412,758.2529)
+:Sending Touch (ACTION_DOWN): 0:(1059.0,114.0)
+:Sending Touch (ACTION_UP): 0:(1076.5742,122.74121)
+    //[calendar_time:2026-12-26 10:12:33.940  system_uptime:503211]
+    // Sending event #400
+:Sending Trackball (ACTION_MOVE): 0:(-5.0,-1.0)
+:Sending Trackball (ACTION_MOVE): 0:(4.0,0.0)
+:Sending Trackball (ACTION_UP): 0:(0.0,0.0)
+:Sending Touch (ACTION_DOWN): 0:(705.0,1014.0)
+:Sending Touch (ACTION_UP): 0:(711.3096,1012.626)
+    // Rejecting start of Intent { act=android.intent.action.OPEN_DOCUMENT_TREE cmp=com.google.android.documentsui/com.android.documentsui.picker.PickActivity } in package com.google.android.documentsui
+:Sending Touch (ACTION_DOWN): 0:(581.0,1019.0)
+:Sending Touch (ACTION_UP): 0:(570.8701,1022.05664)
+:Sending Touch (ACTION_DOWN): 0:(73.0,227.0)
+:Sending Touch (ACTION_UP): 0:(27.333984,152.06543)
+:Sending Touch (ACTION_DOWN): 0:(412.0,1770.0)
+:Sending Touch (ACTION_UP): 0:(412.09375,1787.581)
+:Sending Trackball (ACTION_MOVE): 0:(-2.0,2.0)
+:Sending Touch (ACTION_DOWN): 0:(18.0,1160.0)
+:Sending Touch (ACTION_UP): 0:(22.444336,1145.1846)
+:Sending Flip keyboardOpen=false
+Got IOException performing flipjava.io.FileNotFoundException: /dev/input/event0: open failed: EACCES (Permission denied)
+    // Injection Failed
+:Sending Touch (ACTION_DOWN): 0:(710.0,1994.0)
+:Sending Touch (ACTION_UP): 0:(710.13574,2001.6133)
+    // Rejecting start of Intent { act=android.intent.action.OPEN_DOCUMENT_TREE cmp=com.google.android.documentsui/com.android.documentsui.picker.PickActivity } in package com.google.android.documentsui
+:Sending Trackball (ACTION_MOVE): 0:(-4.0,-1.0)
+    //[calendar_time:2026-12-26 10:12:39.437  system_uptime:508708]
+    // Sending event #500
+    // Rejecting start of Intent { act=android.intent.action.OPEN_DOCUMENT_TREE cmp=com.google.android.documentsui/com.android.documentsui.picker.PickActivity } in package com.google.android.documentsui
+    // Rejecting start of Intent { act=android.intent.action.OPEN_DOCUMENT_TREE cmp=com.google.android.documentsui/com.android.documentsui.picker.PickActivity } in package com.google.android.documentsui
+:Sending Touch (ACTION_DOWN): 0:(665.0,526.0)
+:Sending Touch (ACTION_UP): 0:(670.38574,539.04785)
+:Sending Trackball (ACTION_MOVE): 0:(1.0,-1.0)
+:Sending Touch (ACTION_DOWN): 0:(531.0,2171.0)
+:Sending Touch (ACTION_UP): 0:(517.2256,2095.754)
+:Sending Touch (ACTION_DOWN): 0:(931.0,546.0)
+:Sending Touch (ACTION_UP): 0:(916.90137,528.6279)
+:Sending Trackball (ACTION_MOVE): 0:(-4.0,-4.0)
+:Sending Touch (ACTION_DOWN): 0:(374.0,2101.0)
+:Sending Touch (ACTION_UP): 0:(375.3838,2028.5713)
+:Sending Touch (ACTION_DOWN): 0:(860.0,2200.0)
+:Sending Touch (ACTION_UP): 0:(859.8633,2201.0)
+:Sending Touch (ACTION_DOWN): 0:(47.0,1469.0)
+:Sending Touch (ACTION_UP): 0:(48.08008,1469.9619)
+    // Rejecting start of Intent { act=android.intent.action.OPEN_DOCUMENT_TREE cmp=com.google.android.documentsui/com.android.documentsui.picker.PickActivity } in package com.google.android.documentsui
+:Sending Touch (ACTION_DOWN): 0:(196.0,898.0)
+:Sending Touch (ACTION_UP): 0:(188.83203,912.9756)
+:Sending Trackball (ACTION_MOVE): 0:(-4.0,-3.0)
+Events injected: 600
+:Sending rotation degree=0, persist=false
+:Dropped: keys=0 pointers=0 trackballs=0 flips=1 rotations=0
+## Network stats: elapsed time=35212ms (0ms mobile, 0ms wifi, 35212ms not connected)
+// Monkey finished
+  bash arg: -p
+  bash arg: com.vidayretiroconh.jubimusica
+  bash arg: --pct-syskeys
+  bash arg: 0
+  bash arg: --pct-appswitch
+  bash arg: 0
+  bash arg: --throttle
+  bash arg: 120
+  bash arg: -s
+  bash arg: 7
+  bash arg: -v
+  bash arg: 600
+args: [-p, com.vidayretiroconh.jubimusica, --pct-syskeys, 0, --pct-appswitch, 0, --throttle, 120, -s, 7, -v, 600]
+ arg: "-p"
+ arg: "com.vidayretiroconh.jubimusica"
+ arg: "--pct-syskeys"
+ arg: "0"
+ arg: "--pct-appswitch"
+ arg: "0"
+ arg: "--throttle"
+ arg: "120"
+ arg: "-s"
+ arg: "7"
+ arg: "-v"
+ arg: "600"
+data="com.vidayretiroconh.jubimusica"
+arg="--pct-syskeys" mCurArgData="null" mNextArg=3 argwas="--pct-syskeys" nextarg="0"
+data="0"
+arg="--pct-appswitch" mCurArgData="null" mNextArg=5 argwas="--pct-appswitch" nextarg="0"
+data="0"
+arg="--throttle" mCurArgData="null" mNextArg=7 argwas="--throttle" nextarg="120"
+data="120"
+data="7"
+:Monkey: seed=7 count=600
+:AllowPackage: com.vidayretiroconh.jubimusica
+:IncludeCategory: android.intent.category.LAUNCHER
+:IncludeCategory: android.intent.category.MONKEY
+// Event percentages:
+//   0: 15.624999%
+//   1: 10.416666%
+//   2: 2.0833333%
+//   3: 15.624999%
+//   4: -0.0%
+//   5: -0.0%
+//   6: 26.041666%
+//   7: 15.624999%
+//   8: -0.0%
+//   9: -0.0%
+//   10: 1.0416666%
+//   11: 13.541666%
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=com.vidayretiroconh.jubimusica/.MainActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=com.vidayretiroconh.jubimusica/.MainActivity } in package com.vidayretiroconh.jubimusica
+:Sending Touch (ACTION_DOWN): 0:(820.0,378.0)
+:Sending Touch (ACTION_UP): 0:(834.0674,384.90332)
+:Sending Trackball (ACTION_MOVE): 0:(-3.0,3.0)
+    // Rejecting start of Intent { act=android.intent.action.OPEN_DOCUMENT_TREE cmp=com.google.android.documentsui/com.android.documentsui.picker.PickActivity } in package com.google.android.documentsui
+:Sending Touch (ACTION_DOWN): 0:(452.0,2016.0)
+:Sending Touch (ACTION_UP): 0:(482.23242,2068.5771)
+:Sending Trackball (ACTION_MOVE): 0:(-5.0,-1.0)
+:Sending Trackball (ACTION_UP): 0:(0.0,0.0)
+:Sending Touch (ACTION_DOWN): 0:(36.0,1461.0)
+:Sending Touch (ACTION_UP): 0:(32.87793,1468.6602)
+    // Rejecting start of Intent { act=android.intent.action.OPEN_DOCUMENT_TREE cmp=com.google.android.documentsui/com.android.documentsui.picker.PickActivity } in package com.google.android.documentsui
+:Sending Trackball (ACTION_MOVE): 0:(2.0,1.0)
+:Sending Trackball (ACTION_MOVE): 0:(0.0,-5.0)
+    // Rejecting start of Intent { act=android.intent.action.OPEN_DOCUMENT_TREE cmp=com.google.android.documentsui/com.android.documentsui.picker.PickActivity } in package com.google.android.documentsui
+:Sending Trackball (ACTION_MOVE): 0:(1.0,0.0)
+:Sending Touch (ACTION_DOWN): 0:(995.0,1169.0)
+:Sending Touch (ACTION_UP): 0:(994.09375,1168.2754)
+:Sending Trackball (ACTION_MOVE): 0:(-3.0,0.0)
+    // Rejecting start of Intent { act=android.intent.action.OPEN_DOCUMENT_TREE cmp=com.google.android.documentsui/com.android.documentsui.picker.PickActivity } in package com.google.android.documentsui
+    //[calendar_time:2026-12-26 10:12:54.191  system_uptime:523481]
+    // Sending event #100
+:Sending Touch (ACTION_DOWN): 0:(645.0,1937.0)
+:Sending Touch (ACTION_UP): 0:(642.41504,1927.7881)
+:Sending Trackball (ACTION_MOVE): 0:(-3.0,2.0)
+:Sending Touch (ACTION_DOWN): 0:(445.0,286.0)
+:Sending Touch (ACTION_UP): 0:(453.61914,296.13965)
+:Sending Touch (ACTION_DOWN): 0:(1059.0,26.0)
+:Sending Touch (ACTION_UP): 0:(1055.209,21.824219)
+:Sending Trackball (ACTION_MOVE): 0:(3.0,-5.0)
+:Sending Touch (ACTION_DOWN): 0:(136.0,395.0)
+:Sending Touch (ACTION_UP): 0:(129.90234,397.95605)
+:Sending Trackball (ACTION_MOVE): 0:(-5.0,1.0)
+:Sending Touch (ACTION_DOWN): 0:(576.0,1227.0)
+:Sending Touch (ACTION_UP): 0:(565.91016,1227.8955)
+    // Rejecting start of Intent { act=android.intent.action.OPEN_DOCUMENT_TREE cmp=com.google.android.documentsui/com.android.documentsui.picker.PickActivity } in package com.google.android.documentsui
+    // Rejecting start of Intent { act=android.intent.action.OPEN_DOCUMENT_TREE cmp=com.google.android.documentsui/com.android.documentsui.picker.PickActivity } in package com.google.android.documentsui
+    // Rejecting start of Intent { act=android.intent.action.OPEN_DOCUMENT_TREE cmp=com.google.android.documentsui/com.android.documentsui.picker.PickActivity } in package com.google.android.documentsui
+:Sending Touch (ACTION_DOWN): 0:(653.0,672.0)
+:Sending Touch (ACTION_UP): 0:(656.5781,646.4404)
+:Sending Touch (ACTION_DOWN): 0:(994.0,933.0)
+:Sending Touch (ACTION_UP): 0:(994.4502,932.03906)
+:Sending Touch (ACTION_DOWN): 0:(675.0,859.0)
+:Sending Touch (ACTION_UP): 0:(682.2012,859.88965)
+:Sending Touch (ACTION_DOWN): 0:(1069.0,1549.0)
+:Sending Touch (ACTION_UP): 0:(1080.0,1538.0967)
+:Sending Touch (ACTION_DOWN): 0:(697.0,1786.0)
+:Sending Touch (ACTION_UP): 0:(702.5244,1785.8701)
+:Sending Touch (ACTION_DOWN): 0:(637.0,2082.0)
+:Sending Touch (ACTION_UP): 0:(669.5459,1949.2393)
+    //[calendar_time:2026-12-26 10:12:58.768  system_uptime:528038]
+    // Sending event #200
+    //[calendar_time:2026-12-26 10:12:58.888  system_uptime:528159]
+    // Sending event #200
+    // Rejecting start of Intent { act=android.intent.action.OPEN_DOCUMENT_TREE cmp=com.google.android.documentsui/com.android.documentsui.picker.PickActivity } in package com.google.android.documentsui
+:Sending Touch (ACTION_DOWN): 0:(1076.0,1705.0)
+:Sending Touch (ACTION_UP): 0:(1080.0,1708.1152)
+:Sending Touch (ACTION_DOWN): 0:(615.0,421.0)
+:Sending Touch (ACTION_UP): 0:(578.18164,435.59473)
+:Sending Trackball (ACTION_MOVE): 0:(0.0,-5.0)
+:Sending Trackball (ACTION_MOVE): 0:(2.0,0.0)
+:Sending Trackball (ACTION_MOVE): 0:(-4.0,3.0)
+:Sending Trackball (ACTION_MOVE): 0:(2.0,4.0)
+:Sending Trackball (ACTION_MOVE): 0:(2.0,3.0)
+:Sending Trackball (ACTION_MOVE): 0:(4.0,2.0)
+:Sending Touch (ACTION_DOWN): 0:(400.0,880.0)
+:Sending Touch (ACTION_UP): 0:(397.50684,874.8506)
+    //[calendar_time:2026-12-26 10:13:02.558  system_uptime:531829]
+    // Sending event #300
+    // Rejecting start of Intent { act=android.intent.action.OPEN_DOCUMENT_TREE cmp=com.google.android.documentsui/com.android.documentsui.picker.PickActivity } in package com.google.android.documentsui
+:Sending Touch (ACTION_DOWN): 0:(309.0,393.0)
+:Sending Touch (ACTION_UP): 0:(289.7246,400.3877)
+:Sending Trackball (ACTION_MOVE): 0:(0.0,3.0)
+:Sending Trackball (ACTION_MOVE): 0:(-3.0,4.0)
+:Sending Touch (ACTION_DOWN): 0:(833.0,782.0)
+:Sending Touch (ACTION_UP): 0:(770.72363,786.18555)
+:Sending Trackball (ACTION_MOVE): 0:(-3.0,-5.0)
+    // Rejecting start of Intent { act=android.intent.action.OPEN_DOCUMENT_TREE cmp=com.google.android.documentsui/com.android.documentsui.picker.PickActivity } in package com.google.android.documentsui
+:Sending Touch (ACTION_DOWN): 0:(916.0,1582.0)
+:Sending Touch (ACTION_UP): 0:(929.56055,1603.6562)
+:Sending Touch (ACTION_DOWN): 0:(672.0,2184.0)
+:Sending Touch (ACTION_UP): 0:(675.27637,2201.0)
+    // Rejecting start of Intent { act=android.intent.action.OPEN_DOCUMENT_TREE cmp=com.google.android.documentsui/com.android.documentsui.picker.PickActivity } in package com.google.android.documentsui
+:Sending Flip keyboardOpen=false
+Got IOException performing flipjava.io.FileNotFoundException: /dev/input/event0: open failed: EACCES (Permission denied)
+    // Injection Failed
+:Sending Touch (ACTION_DOWN): 0:(32.0,1967.0)
+:Sending Touch (ACTION_UP): 0:(0.0,2019.1191)
+:Sending Touch (ACTION_DOWN): 0:(414.0,628.0)
+:Sending Touch (ACTION_UP): 0:(413.75,636.2998)
+:Sending Touch (ACTION_DOWN): 0:(988.0,379.0)
+:Sending Touch (ACTION_UP): 0:(930.8262,436.1836)
+:Sending Trackball (ACTION_MOVE): 0:(-3.0,3.0)
+    //[calendar_time:2026-12-26 10:13:06.950  system_uptime:536220]
+    // Sending event #400
+:Sending Touch (ACTION_DOWN): 0:(1.0,1472.0)
+:Sending Touch (ACTION_UP): 0:(0.0,1471.8613)
+:Sending Touch (ACTION_DOWN): 0:(123.0,959.0)
+:Sending Touch (ACTION_UP): 0:(105.19043,957.00586)
+:Sending Touch (ACTION_DOWN): 0:(163.0,1582.0)
+:Sending Touch (ACTION_UP): 0:(168.26465,1596.0879)
+:Sending Touch (ACTION_DOWN): 0:(43.0,376.0)
+:Sending Touch (ACTION_UP): 0:(25.550781,387.46484)
+:Sending Touch (ACTION_DOWN): 0:(182.0,1467.0)
+:Sending Touch (ACTION_UP): 0:(175.69336,1491.8379)
+:Sending Trackball (ACTION_MOVE): 0:(3.0,-3.0)
+:Sending Touch (ACTION_DOWN): 0:(988.0,974.0)
+:Sending Touch (ACTION_UP): 0:(987.8838,976.9004)
+    // Rejecting start of Intent { act=launcher.intent_action_all_apps_toggle cat=[android.intent.category.HOME] cmp=com.google.android.apps.nexuslauncher/.NexusLauncherActivity } in package com.google.android.apps.nexuslauncher
+:Sending Touch (ACTION_DOWN): 0:(448.0,238.0)
+:Sending Touch (ACTION_UP): 0:(458.93262,244.8584)
+:Sending Touch (ACTION_DOWN): 0:(724.0,1721.0)
+:Sending Touch (ACTION_UP): 0:(721.02637,1716.5186)
+:Sending Touch (ACTION_DOWN): 0:(726.0,1985.0)
+:Sending Touch (ACTION_UP): 0:(726.29004,1988.6924)
+:Sending Touch (ACTION_DOWN): 0:(423.0,584.0)
+:Sending Touch (ACTION_UP): 0:(412.9619,589.3701)
+:Sending Touch (ACTION_DOWN): 0:(1043.0,1428.0)
+:Sending Touch (ACTION_UP): 0:(1021.3154,1434.3115)
+:Sending Touch (ACTION_DOWN): 0:(612.0,1039.0)
+:Sending Touch (ACTION_UP): 0:(596.2295,958.4082)
+:Sending Trackball (ACTION_MOVE): 0:(4.0,-2.0)
+:Sending Touch (ACTION_DOWN): 0:(36.0,1212.0)
+:Sending Touch (ACTION_UP): 0:(53.432617,1277.292)
+:Sending Touch (ACTION_DOWN): 0:(478.0,1176.0)
+:Sending Touch (ACTION_UP): 0:(484.38672,1181.2109)
+:Sending Trackball (ACTION_MOVE): 0:(3.0,0.0)
+    //[calendar_time:2026-12-26 10:13:12.061  system_uptime:541331]
+    // Sending event #500
+:Sending Touch (ACTION_DOWN): 0:(538.0,2016.0)
+:Sending Touch (ACTION_UP): 0:(542.19336,2010.4863)
+:Sending Touch (ACTION_DOWN): 0:(660.0,1896.0)
+:Sending Touch (ACTION_UP): 0:(644.0762,1893.459)
+    // Rejecting start of Intent { act=android.intent.action.OPEN_DOCUMENT_TREE cmp=com.google.android.documentsui/com.android.documentsui.picker.PickActivity } in package com.google.android.documentsui
+    // Rejecting start of Intent { act=android.intent.action.OPEN_DOCUMENT_TREE cmp=com.google.android.documentsui/com.android.documentsui.picker.PickActivity } in package com.google.android.documentsui
+:Sending Touch (ACTION_DOWN): 0:(920.0,863.0)
+:Sending Touch (ACTION_UP): 0:(920.4707,859.38184)
+:Sending Touch (ACTION_DOWN): 0:(947.0,1605.0)
+:Sending Touch (ACTION_UP): 0:(944.9043,1608.2432)
+:Sending Touch (ACTION_DOWN): 0:(550.0,1235.0)
+:Sending Touch (ACTION_UP): 0:(553.5088,1228.6348)
+:Sending Trackball (ACTION_MOVE): 0:(-4.0,-1.0)
+:Sending Touch (ACTION_DOWN): 0:(20.0,84.0)
+:Sending Touch (ACTION_UP): 0:(20.547852,73.2793)
+:Sending Trackball (ACTION_MOVE): 0:(3.0,3.0)
+:Sending Trackball (ACTION_UP): 0:(0.0,0.0)
+    // Rejecting start of Intent { act=android.intent.action.OPEN_DOCUMENT_TREE cmp=com.google.android.documentsui/com.android.documentsui.picker.PickActivity } in package com.google.android.documentsui
+:Sending Trackball (ACTION_MOVE): 0:(0.0,-2.0)
+:Sending Trackball (ACTION_MOVE): 0:(-5.0,-3.0)
+    // Rejecting start of Intent { act=android.intent.action.OPEN_DOCUMENT_TREE cmp=com.google.android.documentsui/com.android.documentsui.picker.PickActivity } in package com.google.android.documentsui
+:Sending Trackball (ACTION_MOVE): 0:(-1.0,-5.0)
+:Sending Trackball (ACTION_MOVE): 0:(-5.0,2.0)
+Events injected: 600
+:Sending rotation degree=0, persist=false
+:Dropped: keys=0 pointers=0 trackballs=0 flips=1 rotations=0
+## Network stats: elapsed time=25858ms (0ms mobile, 0ms wifi, 25858ms not connected)
+// Monkey finished
+  bash arg: -p
+  bash arg: com.vidayretiroconh.jubimusica
+  bash arg: --pct-syskeys
+  bash arg: 0
+  bash arg: --pct-appswitch
+  bash arg: 0
+  bash arg: --throttle
+  bash arg: 120
+  bash arg: -s
+  bash arg: 8
+  bash arg: -v
+  bash arg: 600
+args: [-p, com.vidayretiroconh.jubimusica, --pct-syskeys, 0, --pct-appswitch, 0, --throttle, 120, -s, 8, -v, 600]
+ arg: "-p"
+ arg: "com.vidayretiroconh.jubimusica"
+ arg: "--pct-syskeys"
+ arg: "0"
+ arg: "--pct-appswitch"
+ arg: "0"
+ arg: "--throttle"
+ arg: "120"
+ arg: "-s"
+ arg: "8"
+ arg: "-v"
+ arg: "600"
+data="com.vidayretiroconh.jubimusica"
+arg="--pct-syskeys" mCurArgData="null" mNextArg=3 argwas="--pct-syskeys" nextarg="0"
+data="0"
+arg="--pct-appswitch" mCurArgData="null" mNextArg=5 argwas="--pct-appswitch" nextarg="0"
+data="0"
+arg="--throttle" mCurArgData="null" mNextArg=7 argwas="--throttle" nextarg="120"
+data="120"
+data="8"
+:Monkey: seed=8 count=600
+:AllowPackage: com.vidayretiroconh.jubimusica
+:IncludeCategory: android.intent.category.LAUNCHER
+:IncludeCategory: android.intent.category.MONKEY
+// Event percentages:
+//   0: 15.624999%
+//   1: 10.416666%
+//   2: 2.0833333%
+//   3: 15.624999%
+//   4: -0.0%
+//   5: -0.0%
+//   6: 26.041666%
+//   7: 15.624999%
+//   8: -0.0%
+//   9: -0.0%
+//   10: 1.0416666%
+//   11: 13.541666%
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=com.vidayretiroconh.jubimusica/.MainActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=com.vidayretiroconh.jubimusica/.MainActivity } in package com.vidayretiroconh.jubimusica
+:Sending Touch (ACTION_DOWN): 0:(132.0,1306.0)
+:Sending Touch (ACTION_UP): 0:(140.63086,1305.4824)
+:Sending Touch (ACTION_DOWN): 0:(617.0,2194.0)
+:Sending Touch (ACTION_UP): 0:(617.333,2190.5176)
+    // Rejecting start of Intent { act=android.intent.action.OPEN_DOCUMENT_TREE cmp=com.google.android.documentsui/com.android.documentsui.picker.PickActivity } in package com.google.android.documentsui
+:Sending Touch (ACTION_DOWN): 0:(848.0,2168.0)
+:Sending Touch (ACTION_UP): 0:(840.2744,2146.0654)
+    // Rejecting start of Intent { act=android.intent.action.OPEN_DOCUMENT_TREE cmp=com.google.android.documentsui/com.android.documentsui.picker.PickActivity } in package com.google.android.documentsui
+:Sending Touch (ACTION_DOWN): 0:(59.0,227.0)
+:Sending Touch (ACTION_UP): 0:(65.42578,229.09375)
+:Sending Touch (ACTION_DOWN): 0:(959.0,1480.0)
+:Sending Touch (ACTION_UP): 0:(964.74316,1468.1299)
+:Sending Touch (ACTION_DOWN): 0:(1003.0,1066.0)
+:Sending Touch (ACTION_UP): 0:(1007.4492,1060.8418)
+:Sending Trackball (ACTION_MOVE): 0:(4.0,-4.0)
+:Sending Trackball (ACTION_UP): 0:(0.0,0.0)
+:Sending Touch (ACTION_DOWN): 0:(703.0,851.0)
+:Sending Touch (ACTION_UP): 0:(775.1367,856.2363)
+    // Rejecting start of Intent { act=android.intent.action.OPEN_DOCUMENT_TREE cmp=com.google.android.documentsui/com.android.documentsui.picker.PickActivity } in package com.google.android.documentsui
+:Sending Trackball (ACTION_MOVE): 0:(3.0,1.0)
+:Sending Touch (ACTION_DOWN): 0:(510.0,1627.0)
+:Sending Touch (ACTION_UP): 0:(497.35938,1627.8105)
+:Sending Touch (ACTION_DOWN): 0:(924.0,587.0)
+:Sending Touch (ACTION_UP): 0:(906.62695,603.35156)
+:Sending Touch (ACTION_DOWN): 0:(120.0,2064.0)
+:Sending Touch (ACTION_UP): 0:(63.447266,2027.3086)
+:Sending Touch (ACTION_DOWN): 0:(487.0,1117.0)
+:Sending Touch (ACTION_UP): 0:(434.63574,1145.8438)
+    // Rejecting start of Intent { act=android.intent.action.OPEN_DOCUMENT_TREE cmp=com.google.android.documentsui/com.android.documentsui.picker.PickActivity } in package com.google.android.documentsui
+:Sending Touch (ACTION_DOWN): 0:(314.0,1605.0)
+:Sending Touch (ACTION_UP): 0:(301.88867,1597.2021)
+:Sending Touch (ACTION_DOWN): 0:(359.0,1616.0)
+:Sending Touch (ACTION_UP): 0:(373.3545,1612.5723)
+:Sending Touch (ACTION_DOWN): 0:(397.0,738.0)
+    //[calendar_time:2026-12-26 10:13:24.577  system_uptime:553861]
+    // Sending event #100
+:Sending Touch (ACTION_UP): 0:(452.0039,781.6299)
+:Sending Touch (ACTION_DOWN): 0:(840.0,1814.0)
+:Sending Touch (ACTION_UP): 0:(872.64844,1774.502)
+:Sending Touch (ACTION_DOWN): 0:(162.0,2197.0)
+:Sending Touch (ACTION_UP): 0:(139.73535,2181.956)
+:Sending Touch (ACTION_DOWN): 0:(396.0,1119.0)
+:Sending Touch (ACTION_UP): 0:(394.9248,1126.3428)
+:Sending Touch (ACTION_DOWN): 0:(624.0,1874.0)
+:Sending Touch (ACTION_UP): 0:(621.5703,1865.544)
+:Sending Touch (ACTION_DOWN): 0:(299.0,1625.0)
+:Sending Touch (ACTION_UP): 0:(308.12793,1628.1543)
+:Sending Touch (ACTION_DOWN): 0:(116.0,741.0)
+:Sending Touch (ACTION_UP): 0:(115.71094,741.06836)
+:Sending Touch (ACTION_DOWN): 0:(342.0,1905.0)
+:Sending Touch (ACTION_UP): 0:(332.56543,1821.2217)
+:Sending Touch (ACTION_DOWN): 0:(852.0,1894.0)
+:Sending Touch (ACTION_UP): 0:(836.6963,1893.2725)
+:Sending Touch (ACTION_DOWN): 0:(935.0,1640.0)
+:Sending Touch (ACTION_UP): 0:(941.6221,1642.5137)
+:Sending Touch (ACTION_DOWN): 0:(112.0,1388.0)
+:Sending Touch (ACTION_UP): 0:(70.8457,1405.1631)
+:Sending Touch (ACTION_DOWN): 0:(735.0,2007.0)
+:Sending Touch (ACTION_UP): 0:(726.10156,2022.3818)
+:Sending Touch (ACTION_DOWN): 0:(780.0,388.0)
+:Sending Touch (ACTION_UP): 0:(794.17773,377.58398)
+:Sending Touch (ACTION_DOWN): 0:(287.0,830.0)
+:Sending Touch (ACTION_UP): 0:(318.93945,799.4336)
+:Sending Touch (ACTION_DOWN): 0:(989.0,1700.0)
+:Sending Touch (ACTION_UP): 0:(998.7412,1704.3984)
+    // Rejecting start of Intent { act=android.intent.action.OPEN_DOCUMENT_TREE cmp=com.google.android.documentsui/com.android.documentsui.picker.PickActivity } in package com.google.android.documentsui
+    // Rejecting start of Intent { act=android.intent.action.OPEN_DOCUMENT_TREE cmp=com.google.android.documentsui/com.android.documentsui.picker.PickActivity } in package com.google.android.documentsui
+:Sending Touch (ACTION_DOWN): 0:(397.0,1530.0)
+:Sending Touch (ACTION_UP): 0:(380.4463,1530.2002)
+:Sending Touch (ACTION_DOWN): 0:(33.0,550.0)
+:Sending Touch (ACTION_UP): 0:(29.5,553.05176)
+:Sending Touch (ACTION_DOWN): 0:(275.0,1542.0)
+:Sending Touch (ACTION_UP): 0:(270.85645,1522.1328)
+    //[calendar_time:2026-12-26 10:13:30.413  system_uptime:559684]
+    // Sending event #200
+    //[calendar_time:2026-12-26 10:13:30.540  system_uptime:559811]
+    // Sending event #200
+:Sending Touch (ACTION_DOWN): 0:(18.0,1800.0)
+:Sending Touch (ACTION_UP): 0:(0.0,1817.0352)
+:Sending Touch (ACTION_DOWN): 0:(781.0,1075.0)
+:Sending Touch (ACTION_UP): 0:(808.08887,1121.5078)
+:Sending Touch (ACTION_DOWN): 0:(1041.0,2032.0)
+:Sending Touch (ACTION_UP): 0:(1068.0586,2076.9531)
+:Sending Touch (ACTION_DOWN): 0:(629.0,1228.0)
+:Sending Touch (ACTION_UP): 0:(629.84766,1227.1973)
+:Sending Touch (ACTION_DOWN): 0:(486.0,603.0)
+:Sending Touch (ACTION_UP): 0:(500.7744,603.00586)
+:Sending Trackball (ACTION_MOVE): 0:(-1.0,0.0)
+:Sending Touch (ACTION_DOWN): 0:(267.0,973.0)
+:Sending Touch (ACTION_UP): 0:(207.77539,987.5488)
+:Sending Touch (ACTION_DOWN): 0:(1057.0,1785.0)
+:Sending Touch (ACTION_UP): 0:(1048.3799,1793.8262)
+:Sending Touch (ACTION_DOWN): 0:(453.0,1988.0)
+:Sending Touch (ACTION_UP): 0:(454.10645,1985.2178)
+:Sending Touch (ACTION_DOWN): 0:(47.0,1288.0)
+:Sending Touch (ACTION_UP): 0:(37.979492,1287.6416)
+:Sending Touch (ACTION_DOWN): 0:(978.0,824.0)
+:Sending Touch (ACTION_UP): 0:(978.1387,851.95605)
+:Sending Touch (ACTION_DOWN): 0:(688.0,732.0)
+:Sending Touch (ACTION_UP): 0:(688.8906,733.8574)
+:Sending Touch (ACTION_DOWN): 0:(454.0,1655.0)
+:Sending Touch (ACTION_UP): 0:(455.542,1704.2354)
+:Sending Touch (ACTION_DOWN): 0:(128.0,103.0)
+:Sending Touch (ACTION_UP): 0:(129.8291,97.93555)
+:Sending Trackball (ACTION_MOVE): 0:(0.0,0.0)
+    //[calendar_time:2026-12-26 10:13:35.504  system_uptime:564775]
+    // Sending event #300
+    // Rejecting start of Intent { act=android.intent.action.OPEN_DOCUMENT_TREE cmp=com.google.android.documentsui/com.android.documentsui.picker.PickActivity } in package com.google.android.documentsui
+:Sending Touch (ACTION_DOWN): 0:(21.0,498.0)
+:Sending Touch (ACTION_UP): 0:(57.39746,478.70508)
+:Sending Touch (ACTION_DOWN): 0:(345.0,53.0)
+:Sending Touch (ACTION_UP): 0:(347.46387,37.381836)
+:Sending Trackball (ACTION_MOVE): 0:(-4.0,-5.0)
+:Sending Trackball (ACTION_UP): 0:(0.0,0.0)
+:Sending Touch (ACTION_DOWN): 0:(582.0,628.0)
+:Sending Touch (ACTION_UP): 0:(579.5469,627.1553)
+    // Rejecting start of Intent { act=android.intent.action.OPEN_DOCUMENT_TREE cmp=com.google.android.documentsui/com.android.documentsui.picker.PickActivity } in package com.google.android.documentsui
+:Sending Flip keyboardOpen=false
+Got IOException performing flipjava.io.FileNotFoundException: /dev/input/event0: open failed: EACCES (Permission denied)
+    // Injection Failed
+:Sending Trackball (ACTION_MOVE): 0:(-5.0,2.0)
+:Sending Touch (ACTION_DOWN): 0:(337.0,1598.0)
+:Sending Touch (ACTION_UP): 0:(377.23535,1634.2344)
+:Sending Trackball (ACTION_MOVE): 0:(3.0,1.0)
+:Sending Trackball (ACTION_MOVE): 0:(-5.0,3.0)
+:Sending Trackball (ACTION_MOVE): 0:(-5.0,-1.0)
+    //[calendar_time:2026-12-26 10:13:40.994  system_uptime:570265]
+    // Sending event #400
+:Sending Touch (ACTION_DOWN): 0:(260.0,2138.0)
+:Sending Touch (ACTION_UP): 0:(256.08008,2129.4434)
+:Sending Touch (ACTION_DOWN): 0:(385.0,1810.0)
+:Sending Touch (ACTION_UP): 0:(427.83887,1834.0176)
+:Sending Trackball (ACTION_MOVE): 0:(-3.0,-3.0)
+:Sending Touch (ACTION_DOWN): 0:(1009.0,1902.0)
+:Sending Touch (ACTION_UP): 0:(1010.5869,1914.3193)
+:Sending Touch (ACTION_DOWN): 0:(961.0,1675.0)
+:Sending Touch (ACTION_UP): 0:(959.1328,1682.6045)
+:Sending Touch (ACTION_DOWN): 0:(907.0,300.0)
+:Sending Touch (ACTION_UP): 0:(812.4375,251.26758)
+:Sending Touch (ACTION_DOWN): 0:(621.0,1943.0)
+:Sending Touch (ACTION_UP): 0:(627.39355,1943.1025)
+:Sending Touch (ACTION_DOWN): 0:(719.0,870.0)
+:Sending Touch (ACTION_UP): 0:(726.96387,869.3203)
+:Sending Touch (ACTION_DOWN): 0:(374.0,1608.0)
+:Sending Touch (ACTION_UP): 0:(480.35352,1563.877)
+:Sending Trackball (ACTION_MOVE): 0:(-3.0,4.0)
+    //[calendar_time:2026-12-26 10:13:47.560  system_uptime:576831]
+    // Sending event #500
+:Sending Trackball (ACTION_MOVE): 0:(2.0,2.0)
+:Sending Trackball (ACTION_MOVE): 0:(1.0,-3.0)
+    // Rejecting start of Intent { act=android.intent.action.OPEN_DOCUMENT_TREE cmp=com.google.android.documentsui/com.android.documentsui.picker.PickActivity } in package com.google.android.documentsui
+:Sending Touch (ACTION_DOWN): 0:(1063.0,526.0)
+:Sending Touch (ACTION_UP): 0:(1052.0791,545.80566)
+    // Rejecting start of Intent { act=android.intent.action.OPEN_DOCUMENT_TREE cmp=com.google.android.documentsui/com.android.documentsui.picker.PickActivity } in package com.google.android.documentsui
+:Sending Touch (ACTION_DOWN): 0:(197.0,304.0)
+:Sending Touch (ACTION_UP): 0:(191.10156,305.7793)
+:Sending Flip keyboardOpen=true
+Got IOException performing flipjava.io.FileNotFoundException: /dev/input/event0: open failed: EACCES (Permission denied)
+    // Injection Failed
+:Sending Trackball (ACTION_MOVE): 0:(-4.0,-3.0)
+:Sending Trackball (ACTION_MOVE): 0:(0.0,-3.0)
+:Sending Touch (ACTION_DOWN): 0:(792.0,339.0)
+:Sending Touch (ACTION_UP): 0:(791.9541,335.52148)
+:Sending Trackball (ACTION_MOVE): 0:(-1.0,2.0)
+:Sending Touch (ACTION_DOWN): 0:(948.0,677.0)
+:Sending Touch (ACTION_UP): 0:(958.7334,660.751)
+:Sending Trackball (ACTION_MOVE): 0:(1.0,-4.0)
+:Sending Trackball (ACTION_MOVE): 0:(-5.0,3.0)
+Events injected: 600
+:Sending rotation degree=0, persist=false
+:Dropped: keys=0 pointers=0 trackballs=0 flips=2 rotations=0
+## Network stats: elapsed time=31206ms (0ms mobile, 0ms wifi, 31206ms not connected)
+// Monkey finished

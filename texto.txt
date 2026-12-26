@@ -1,0 +1,3 @@
+CPU con la app quieta en Inicio: 57.3%
+CPU con la ventana «Nueva carpeta» abierta: 49.6%
+CPU escribiendo en «Nueva carpeta»: 46.3%

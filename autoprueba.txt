@@ -1,0 +1,32 @@
+--------- beginning of main
+12-26 10:05:01.844  4416  4416 W JUBI_AUTOPRUEBA: INICIO
+12-26 10:05:03.336  4416  4469 W JUBI_AUTOPRUEBA: avance Leyendo la canción 0%
+12-26 10:06:51.869  4416  4469 W JUBI_AUTOPRUEBA: avance Separando la voz de la música 60%
+12-26 10:07:25.081  4416  4469 W JUBI_AUTOPRUEBA: avance ¡Listo! 100%
+12-26 10:07:25.172  4416  4416 W JUBI_AUTOPRUEBA: karaoke normal (1 pasada): 141.8 s para 25 s de canción · error=null
+12-26 10:07:25.355  4416  4416 W JUBI_AUTOPRUEBA: OK karaoke en 141.8 s · archivo 8613 KB · energía voz 0.0019 · música 0.2000
+12-26 10:07:28.889  4416  4416 W JUBI_AUTOPRUEBA: [canción] reproductor: estado=3 sonando=true sonido elegido=4ch audio/raw canales al procesador=4 error=null
+12-26 10:07:30.754  4416  4416 W JUBI_AUTOPRUEBA: [canción] barras movidas: sin errores=true
+12-26 10:07:32.412  4416  4416 W JUBI_AUTOPRUEBA: [canción] regreso a la original: canales=2
+12-26 10:07:35.102  4416  4416 W JUBI_AUTOPRUEBA: [video] reproductor: estado=3 sonando=true sonido elegido=4ch audio/raw canales al procesador=4 error=null
+12-26 10:07:37.026  4416  4416 W JUBI_AUTOPRUEBA: [video] barras movidas: sin errores=true
+12-26 10:07:38.463  4416  4416 W JUBI_AUTOPRUEBA: [video] regreso a la original: canales=2
+12-26 10:07:38.560  4416  4416 W JUBI_AUTOPRUEBA: afinador: env=2500 cuadros · 1 ms · líneas 1000, 4333, 7666, 10999, 14332, 17665
+12-26 10:07:42.345  4416  4416 W JUBI_AUTOPRUEBA: adn: estudiado en 3773 ms · golpes=49 · listo=true · se lee=true
+12-26 10:07:43.418  4416  4416 W JUBI_AUTOPRUEBA: huella: 2120 cuadros en 367 ms · misma=1.0 · distinta=null
+12-26 10:07:43.423  4416  4416 W JUBI_AUTOPRUEBA: tele: servidor en 10.0.2.16 respondió 206 con 1000 bytes
+12-26 10:07:45.574  4416  4416 W JUBI_AUTOPRUEBA: tele: servicios de Google=true · teles DLNA encontradas=0
+12-26 10:07:45.576  4416  4416 W JUBI_AUTOPRUEBA: efecto CONCIERTO: compila OK
+12-26 10:07:45.577  4416  4416 W JUBI_AUTOPRUEBA: efecto SEDA: compila OK
+12-26 10:07:45.577  4416  4416 W JUBI_AUTOPRUEBA: efecto ESTRELLAS: compila OK
+12-26 10:07:45.579  4416  4416 W JUBI_AUTOPRUEBA: efecto AGUA: compila OK
+12-26 10:07:45.584  4416  4416 W JUBI_AUTOPRUEBA: efecto FUEGO: compila OK
+12-26 10:07:45.584  4416  4416 W JUBI_AUTOPRUEBA: efecto AURORA: compila OK
+12-26 10:07:45.585  4416  4416 W JUBI_AUTOPRUEBA: efecto ECLIPSE: compila OK
+12-26 10:07:45.585  4416  4416 W JUBI_AUTOPRUEBA: efecto HALO: compila OK
+12-26 10:07:45.586  4416  4416 W JUBI_AUTOPRUEBA: efecto CRISTAL: compila OK
+12-26 10:07:45.592  4416  4416 W JUBI_AUTOPRUEBA: efecto ONDA: compila OK
+12-26 10:07:45.593  4416  4416 W JUBI_AUTOPRUEBA: efecto CONSTELACIONES: compila OK
+12-26 10:07:45.593  4416  4416 W JUBI_AUTOPRUEBA: efecto GALAXIA: compila OK
+12-26 10:07:45.594  4416  4416 W JUBI_AUTOPRUEBA: efecto VELAS: compila OK
+12-26 10:07:45.611  4416  4416 W JUBI_AUTOPRUEBA: FIN TODO BIEN
