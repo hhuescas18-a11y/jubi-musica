@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Botón redondo de cristal (como los del reproductor) -->
+<inset xmlns:android="http://schemas.android.com/apk/res/android" android:inset="5dp">
+    <shape android:shape="oval">
+        <gradient android:startColor="#3DFFFFFF" android:endColor="#14FFFFFF" android:angle="270" />
+        <stroke android:width="1dp" android:color="#59FFFFFF" />
+    </shape>
+</inset>

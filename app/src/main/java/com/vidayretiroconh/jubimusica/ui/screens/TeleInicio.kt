@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
@@ -105,27 +106,42 @@ fun TeleInicio(vm: AppViewModel, saludo: String, cuantas: Int, alAgregar: () -> 
     var cajaAmbiente by remember { mutableStateOf(Rect.Zero) }
 
     Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-        // antenas
-        Canvas(Modifier.fillMaxWidth().height(34.dp)) {
+        // antenas de conejo: base redonda y dos varillas con tramos (como las teles de los 90)
+        Canvas(Modifier.fillMaxWidth().height(46.dp)) {
             val cx = size.width / 2; val y = size.height
-            val col = Color(0xFFB9A7C9)
-            drawLine(col, Offset(cx - 10f, y), Offset(cx - 70.dp.toPx(), 4.dp.toPx()), 3.dp.toPx())
-            drawLine(col, Offset(cx + 10f, y), Offset(cx + 60.dp.toPx(), 0f), 3.dp.toPx())
-            drawCircle(Color(0xFFFF4FA3), 5.dp.toPx(), Offset(cx - 70.dp.toPx(), 4.dp.toPx()))
-            drawCircle(Color(0xFFFFE27A), 5.dp.toPx(), Offset(cx + 60.dp.toPx(), 2.dp.toPx()))
-            drawRoundRect(Color(0xFF2A1F38), Offset(cx - 24.dp.toPx(), y - 8.dp.toPx()), Size(48.dp.toPx(), 10.dp.toPx()), androidx.compose.ui.geometry.CornerRadius(6f))
+            val metal = Brush.linearGradient(listOf(Color(0xFFE8E4EE), Color(0xFF8F8A99), Color(0xFFD6D1DE)))
+            fun varilla(fin: Offset) {
+                val ini = Offset(cx, y - 10.dp.toPx())
+                drawLine(Color(0xFF6E6878), ini, fin, 3.2.dp.toPx(), cap = androidx.compose.ui.graphics.StrokeCap.Round)
+                drawLine(metal, ini, fin, 2.dp.toPx(), cap = androidx.compose.ui.graphics.StrokeCap.Round)
+                // los tramos que se estiran
+                for (k in 1..3) { val f = k / 4f; val p = Offset(ini.x + (fin.x - ini.x) * f, ini.y + (fin.y - ini.y) * f); drawCircle(Color(0xFFBDB7C7), 2.4.dp.toPx(), p) }
+                drawCircle(Color(0xFF3A3442), 4.5.dp.toPx(), fin); drawCircle(Color(0xFFD9D4E1), 3.dp.toPx(), fin)
+            }
+            varilla(Offset(cx - 84.dp.toPx(), 3.dp.toPx())); varilla(Offset(cx + 72.dp.toPx(), 0f))
+            drawArc(Brush.verticalGradient(listOf(Color(0xFF4A4454), Color(0xFF221E28))), 180f, 180f, true, Offset(cx - 26.dp.toPx(), y - 22.dp.toPx()), Size(52.dp.toPx(), 44.dp.toPx()))
+            drawRoundRect(Color(0xFF1B1820), Offset(cx - 34.dp.toPx(), y - 4.dp.toPx()), Size(68.dp.toPx(), 6.dp.toPx()), androidx.compose.ui.geometry.CornerRadius(4f))
         }
         // el marco de la tele
-        val marco = RoundedCornerShape(30.dp)
+        val marco = RoundedCornerShape(28.dp)
         Box(
             Modifier.fillMaxWidth().shadow(22.dp, marco, spotColor = Jc.OroFuerte).clip(marco)
-                .background(Brush.linearGradient(listOf(Color(0xFF3A2A4D), Color(0xFF17101F), Color(0xFF2A1E38))))
-                .border(2.dp, Brush.linearGradient(listOf(Color.White.copy(alpha = .45f), Color.Transparent, Jc.Oro.copy(alpha = .5f))), marco)
-                .padding(10.dp),
+                // plástico gris grafito, con brillo arriba como las teles de los 90
+                .background(Brush.verticalGradient(listOf(Color(0xFF4A4552), Color(0xFF2B2731), Color(0xFF1F1B24), Color(0xFF2A262F))))
+                .border(2.dp, Brush.verticalGradient(listOf(Color.White.copy(alpha = .38f), Color.White.copy(alpha = .06f), Color.Black.copy(alpha = .5f))), marco)
+                .padding(horizontal = 12.dp, vertical = 12.dp),
         ) {
+          Column {
+            // el tubo: un marco hundido alrededor de la pantalla curva
+            Box(
+                Modifier.fillMaxWidth().clip(RoundedCornerShape(30.dp))
+                    .background(Brush.verticalGradient(listOf(Color(0xFF0E0C11), Color(0xFF26222C))))
+                    .border(1.5.dp, Brush.verticalGradient(listOf(Color.Black.copy(alpha = .8f), Color.White.copy(alpha = .18f))), RoundedCornerShape(30.dp))
+                    .padding(7.dp),
+            ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                // la pantalla
-                val pantalla = RoundedCornerShape(22.dp)
+                // la pantalla (esquinas de tubo, como una tele de verdad)
+                val pantalla = RoundedCornerShape(26.dp)
                 Box(Modifier.weight(1f).clip(pantalla).border(1.dp, Color.Black.copy(alpha = .6f), pantalla).onGloballyPositioned { pantallaRaiz = it.positionInRoot() }) {
                     Canvas(Modifier.matchParentSize()) {
                         // el hueco entre tus textos y el ambiente: ahí va el astro, del tamaño que quepa
@@ -205,25 +221,48 @@ fun TeleInicio(vm: AppViewModel, saludo: String, cuantas: Int, alAgregar: () -> 
                             BotonTele(Icons.Rounded.Settings, "Ajustes", 46.dp, true) { vm.ir(Pantalla.Ajustes) }
                         }
                     }
-                    // reflejo del vidrio
+                    // el vidrio de tubo: orillas más oscuras (curvatura), líneas finitas y el reflejo
                     Canvas(Modifier.matchParentSize()) {
+                        drawRect(Brush.radialGradient(listOf(Color.Transparent, Color.Transparent, Color.Black.copy(alpha = .38f)), center, size.maxDimension * .72f))
+                        var y = 0f; val paso = 3.dp.toPx()
+                        while (y < size.height) { drawLine(Color.Black.copy(alpha = .07f), Offset(0f, y), Offset(size.width, y), 1f); y += paso }
                         val p = Path().apply { moveTo(0f, 0f); lineTo(size.width * .55f, 0f); lineTo(size.width * .25f, size.height); lineTo(0f, size.height); close() }
                         drawPath(p, Brush.linearGradient(listOf(Color.White.copy(alpha = .10f), Color.Transparent), Offset.Zero, Offset(size.width * .5f, size.height)))
+                        drawRoundRect(Brush.verticalGradient(listOf(Color.White.copy(alpha = .16f), Color.Transparent), 0f, size.height * .18f),
+                            Offset(size.width * .06f, size.height * .02f), Size(size.width * .5f, size.height * .1f), androidx.compose.ui.geometry.CornerRadius(40f))
                     }
                 }
-                // bocina y perillas
-                Column(Modifier.padding(start = 8.dp).width(18.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                    repeat(9) { Box(Modifier.size(4.dp).clip(CircleShape).background(Color.White.copy(alpha = .18f))) }
-                    Spacer(Modifier.height(8.dp))
-                    Box(Modifier.size(14.dp).clip(CircleShape).background(Brush.radialGradient(listOf(Jc.OroClaro, Jc.OroOscuro))))
-                    Box(Modifier.size(14.dp).clip(CircleShape).background(Brush.radialGradient(listOf(Color(0xFFFFA6D6), Color(0xFF8A1E5C)))))
-                    Box(Modifier.size(5.dp).clip(CircleShape).background(if (r.sonando) Color(0xFF4DE8B0) else Color(0xFFFF6B6B)))
-                }
             }
+            }
+            // el panel de abajo: rejilla de la bocina, la placa de la marca, las perillas y el foquito
+            Row(Modifier.fillMaxWidth().padding(top = 10.dp, start = 6.dp, end = 6.dp).height(30.dp), verticalAlignment = Alignment.CenterVertically) {
+                Canvas(Modifier.weight(1f).fillMaxHeight()) {
+                    var x = 0f; val paso = 6.dp.toPx()
+                    while (x < size.width) {
+                        drawRoundRect(Color.Black.copy(alpha = .55f), Offset(x, size.height * .18f), Size(2.6.dp.toPx(), size.height * .64f), androidx.compose.ui.geometry.CornerRadius(4f))
+                        drawRoundRect(Color.White.copy(alpha = .07f), Offset(x + 2.6.dp.toPx(), size.height * .18f), Size(1.dp.toPx(), size.height * .64f))
+                        x += paso
+                    }
+                }
+                Spacer(Modifier.width(10.dp))
+                Text("COCOTEANDO", fontFamily = com.vidayretiroconh.jubimusica.ui.theme.Caricatura, fontSize = 11.sp, color = Color(0xFFD9D2E4), maxLines = 1,
+                    modifier = Modifier.clip(RoundedCornerShape(5.dp)).background(Brush.verticalGradient(listOf(Color(0xFF5A5464), Color(0xFF2E2A35)))).padding(horizontal = 7.dp, vertical = 2.dp))
+                Spacer(Modifier.width(10.dp))
+                repeat(2) { k ->
+                    Canvas(Modifier.size(24.dp)) {
+                        drawCircle(Color.Black.copy(alpha = .5f), size.minDimension / 2, center + Offset(0f, 2f))
+                        drawCircle(Brush.radialGradient(listOf(Color(0xFFE9E5EF), Color(0xFF8A8494), Color(0xFF4A4552)), center - Offset(4f, 5f), size.minDimension * .7f), size.minDimension / 2 - 1f)
+                        rotate(if (k == 0) -35f else 50f) { drawLine(Color(0xFF2A262F), center, Offset(center.x, 3.dp.toPx()), 2.dp.toPx()) }
+                    }
+                    Spacer(Modifier.width(6.dp))
+                }
+                Box(Modifier.size(7.dp).clip(CircleShape).background(if (r.sonando) Color(0xFF4DE8B0) else Color(0xFFFF6B6B)).border(1.dp, Color.Black.copy(alpha = .4f), CircleShape))
+            }
+          }
         }
         // patitas
-        Row(Modifier.fillMaxWidth().padding(horizontal = 60.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-            repeat(2) { k -> Box(Modifier.width(10.dp).height(14.dp).offset(x = if (k == 0) 0.dp else 0.dp).clip(RoundedCornerShape(bottomStart = 6.dp, bottomEnd = 6.dp)).background(Color(0xFF2A1F38))) }
+        Row(Modifier.fillMaxWidth().padding(horizontal = 44.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+            repeat(2) { Box(Modifier.width(34.dp).height(10.dp).clip(RoundedCornerShape(bottomStart = 8.dp, bottomEnd = 8.dp)).background(Brush.verticalGradient(listOf(Color(0xFF1B1820), Color(0xFF34303A))))) }
         }
     }
 }

@@ -18,7 +18,7 @@
             <TextView android:id="@+id/w_letra" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
                 android:layout_marginTop="4dp" android:textColor="#FFFFFFFF" android:textSize="13sp" android:textStyle="italic"
                 android:maxLines="2" android:ellipsize="end" android:gravity="center_vertical" />
-            <FrameLayout android:layout_width="match_parent" android:layout_height="24dp">
+            <FrameLayout android:id="@+id/w_barra_caja" android:layout_width="match_parent" android:layout_height="24dp">
             <ProgressBar android:id="@+id/w_progreso" style="@android:style/Widget.ProgressBar.Horizontal"
                 android:layout_width="match_parent" android:layout_height="6dp" android:layout_gravity="center_vertical" android:max="1000" android:progress="0"
                 android:progressDrawable="@drawable/w_barra" />

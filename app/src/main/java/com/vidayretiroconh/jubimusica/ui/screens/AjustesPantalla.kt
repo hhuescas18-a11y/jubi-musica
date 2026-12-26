@@ -196,6 +196,22 @@ fun PantallaAjustes(vm: AppViewModel) {
             FilaInterruptor("Portada de fondo", "La portada de la canción, borrosa, de fondo del widget en vez de los colores del ambiente.", a.widgetFondoPortada) { v ->
                 vibrar(Toque.LIGERO); vm.cambiarAjustes { it.copy(widgetFondoPortada = v) }; refrescar()
             }
+            Spacer(Modifier.height(10.dp))
+            Titulo("Botones del widget")
+            Text("Escoge qué lleva. Si lo pones grande, caben todos.", fontSize = 13.sp, color = Jc.TextoSuave)
+            FilaInterruptor("Línea de tiempo", "Se toca para brincar a cualquier parte de la canción.", a.widgetBarra) { v -> vibrar(Toque.LIGERO); vm.cambiarAjustes { it.copy(widgetBarra = v) }; refrescar() }
+            FilaInterruptor("−10 s y +10 s", "Regresar o adelantar 10 segundos.", a.widgetDiez) { v -> vibrar(Toque.LIGERO); vm.cambiarAjustes { it.copy(widgetDiez = v) }; refrescar() }
+            FilaInterruptor("⏮ Anterior y ⏭ Siguiente", "Pasar de canción.", a.widgetPasar) { v -> vibrar(Toque.LIGERO); vm.cambiarAjustes { it.copy(widgetPasar = v) }; refrescar() }
+            FilaInterruptor("🎤 Karaoke", "Abre el karaoke de la canción que suena.", a.widgetMic) { v -> vibrar(Toque.LIGERO); vm.cambiarAjustes { it.copy(widgetMic = v) }; refrescar() }
+            FilaInterruptor("Botones de cristal", "Redondos y brillantes, como los del reproductor.", a.widgetBotonesCristal) { v -> vibrar(Toque.LIGERO); vm.cambiarAjustes { it.copy(widgetBotonesCristal = v) }; refrescar() }
+            Spacer(Modifier.height(10.dp))
+            Titulo("Carpetas en el widget grande")
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                listOf(1 to "🔥 Las que más escucho", 0 to "📁 Mis carpetas en su orden", 2 to "Sin carpetas").forEach { (n, t) ->
+                    ChipElegir(t, a.widgetCarpetas == n, Modifier.fillMaxWidth()) { vibrar(Toque.LIGERO); vm.cambiarAjustes { it.copy(widgetCarpetas = n) }; refrescar() }
+                }
+            }
+            Text("Hasta 6 carpetas, para abrirlas de un toque (como en Spotify, pero con tu ambiente).", fontSize = 12.sp, color = Jc.TextoSuave, modifier = Modifier.padding(top = 4.dp))
         }
 
         // ───────── Reproductor ─────────

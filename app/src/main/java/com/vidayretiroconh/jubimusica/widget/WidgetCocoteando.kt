@@ -197,6 +197,7 @@ object Widgets {
         val paleta: Paleta, val carpetas: List<Triple<String, String, Long>>,
         val opacidad: Float = 1f, val conLetra: Boolean = true, val fondoPortada: Boolean = false,
         val diseno: Int = 0,
+        val barra: Boolean = true, val diez: Boolean = true, val pasar: Boolean = true, val mic: Boolean = true, val cristal: Boolean = true,
     )
 
     private fun leerDatos(app: Context): Datos {
@@ -245,7 +246,21 @@ object Widgets {
         val dur = if (enTele) tv.estado.value.duracionMs else if (item != null) p?.duration ?: 0L else rec?.durMs ?: 0L
         val prog = if (dur > 0) (pos * 1000 / dur).toInt().coerceIn(0, 1000) else 0
         val hora = if (dur > 0) "%d:%02d / %d:%02d".format(pos / 60000, pos / 1000 % 60, dur / 60000, dur / 1000 % 60) else ""
-        val carpetas = ja?.biblioteca?.estado?.value?.carpetas?.sortedBy { it.orden }?.take(3)?.map { Triple(it.id, "${it.emoji} ${it.nombre}", it.color) } ?: emptyList()
+        val est = ja?.biblioteca?.estado?.value
+        val carpetas = if (est == null || ajustes?.widgetCarpetas == 2) emptyList() else if (ajustes?.widgetCarpetas == 0)
+            est.carpetas.sortedBy { it.orden }.take(6).map { Triple(it.id, "${it.emoji} ${it.nombre}", it.color) }
+        else {
+            // las que más escuchas: cuenta el tiempo real escuchado de las canciones de cada carpeta
+            val porId = est.canciones.associateBy { it.id }
+            val tuyas = est.carpetas.map { cp -> Triple(cp.id, "${cp.emoji} ${cp.nombre}", cp.color) to cp.canciones.sumOf { porId[it]?.msEscuchado ?: 0L } }
+            val favs = est.canciones.filter { it.favorita }
+            val especiales = listOfNotNull(
+                (Triple(com.vidayretiroconh.jubimusica.ui.Especial.MAS, "🔥 Las que más escucho", 0xFFB5532EL) to Long.MAX_VALUE).takeIf { est.canciones.any { it.msEscuchado > 0 } },
+                (Triple(com.vidayretiroconh.jubimusica.ui.Especial.FAVORITAS, "❤️ Favoritas", 0xFFC2185BL) to favs.sumOf { it.msEscuchado }).takeIf { favs.isNotEmpty() },
+            )
+            (especiales + tuyas.filter { it.second > 0 }.sortedByDescending { it.second } + tuyas.filter { it.second == 0L })
+                .map { it.first }.distinctBy { it.first }.take(6)
+        }
         return Datos(
             titulo = md.title?.toString() ?: c?.titulo ?: rec?.titulo ?: "Cocoteando ATM",
             artista = md.artist?.toString() ?: c?.artista ?: rec?.artista ?: if (item == null) "Toca para abrir tu música" else "",
@@ -253,6 +268,7 @@ object Widgets {
             textoLinea = txt, textoSiguiente = sig, linea = linea, progreso = prog, hora = hora,
             paleta = paleta, carpetas = carpetas,
             opacidad = (ajustes?.widgetOpacidad ?: 1f).coerceIn(.2f, 1f), conLetra = ajustes?.widgetLetra ?: true, fondoPortada = ajustes?.widgetFondoPortada ?: false, diseno = ajustes?.widgetDiseno ?: 0,
+            barra = ajustes?.widgetBarra ?: true, diez = ajustes?.widgetDiez ?: true, pasar = ajustes?.widgetPasar ?: true, mic = ajustes?.widgetMic ?: true, cristal = ajustes?.widgetBotonesCristal ?: true,
         )
     }
 
@@ -316,21 +332,34 @@ object Widgets {
             v.setOnClickPendingIntent(R.id.w_siguiente, orden(app, SIGUIENTE, 2))
             v.setOnClickPendingIntent(R.id.w_anterior, orden(app, ANTERIOR, 3))
             v.setOnClickPendingIntent(R.id.w_karaoke, abrir(app, 1, "karaoke"))
+            // tú escoges qué botones lleva
+            fun ver(id: Int, si: Boolean) = v.setViewVisibility(id, if (si) android.view.View.VISIBLE else android.view.View.GONE)
+            ver(R.id.w_barra_caja, d.barra); ver(R.id.w_atras10, d.diez); ver(R.id.w_adelante10, d.diez)
+            ver(R.id.w_anterior, d.pasar); ver(R.id.w_siguiente, d.pasar); ver(R.id.w_karaoke, d.mic)
+            // botones redondos de cristal, como los del reproductor
+            listOf(R.id.w_anterior, R.id.w_atras10, R.id.w_adelante10, R.id.w_siguiente, R.id.w_karaoke).forEach {
+                v.setInt(it, "setBackgroundResource", if (d.cristal) R.drawable.w_boton_cristal else android.R.color.transparent)
+            }
         }
         if (lay == R.layout.widget_grande) {
             v.setTextViewText(R.id.w_letra2, d.textoSiguiente)
             v.setViewVisibility(R.id.w_letra2, if (d.conLetra) android.view.View.VISIBLE else android.view.View.GONE)
             v.setTextViewText(R.id.w_hora, d.hora)
-            val celdas = listOf(R.id.w_c1, R.id.w_c2, R.id.w_c3)
+            v.setViewVisibility(R.id.w_hora, if (d.barra) android.view.View.VISIBLE else android.view.View.GONE)
+            val celdas = listOf(R.id.w_c1, R.id.w_c2, R.id.w_c3, R.id.w_c4, R.id.w_c5, R.id.w_c6)
             celdas.forEachIndexed { i, celda ->
                 val c = d.carpetas.getOrNull(i)
                 if (c == null) { v.setViewVisibility(celda, android.view.View.INVISIBLE) } else {
                     v.setViewVisibility(celda, android.view.View.VISIBLE)
                     v.setTextViewText(celda, c.second)
-                    v.setInt(celda, "setBackgroundColor", ((c.third and 0x00FFFFFF) or 0x8C000000).toInt())
+                    v.setInt(celda, "setBackgroundResource", R.drawable.w_celda)
+                    if (android.os.Build.VERSION.SDK_INT >= 31)
+                        v.setColorStateList(celda, "setBackgroundTintList", android.content.res.ColorStateList.valueOf(((c.third and 0x00FFFFFF) or 0xFF000000).toInt()))
                     v.setOnClickPendingIntent(celda, abrir(app, 10 + i, "carpeta:${c.first}"))
                 }
             }
+            // la segunda fila solo si hay más de 3 y el widget es alto
+            v.setViewVisibility(R.id.w_carpetas2, if (d.carpetas.size > 3 && hDp >= 330) android.view.View.VISIBLE else android.view.View.GONE)
             if (d.carpetas.isEmpty()) v.setViewVisibility(R.id.w_carpetas, android.view.View.GONE)
         }
         return v

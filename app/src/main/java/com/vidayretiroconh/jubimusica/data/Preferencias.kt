@@ -147,6 +147,12 @@ data class Ajustes(
     val widgetFondoPortada: Boolean = false,  // la portada de la canción (borrosa) de fondo en vez del ambiente
     val widgetDiseno: Int = 0,                // 0 Cristal, 1 Neón, 2 Playa, 3 Vinilo, 4 Casete, 5 Mínimo
     val widgetColor: Long = 0L,               // 0 = los colores de tu ambiente; si no, un color fijo
+    val widgetBarra: Boolean = true,          // línea de tiempo (se toca para brincar)
+    val widgetDiez: Boolean = true,           // −10 s y +10 s
+    val widgetPasar: Boolean = true,          // ⏮ y ⏭
+    val widgetMic: Boolean = true,            // botón del karaoke
+    val widgetBotonesCristal: Boolean = true, // botones redondos de cristal, como en el reproductor
+    val widgetCarpetas: Int = 1,              // 0 mis carpetas en su orden · 1 las que más escucho · 2 sin carpetas
     // ── Orden de las canciones en cada carpeta ──
     val ordenCarpetas: Map<String, OrdenCanciones> = emptyMap(),   // las que tienen su propio orden
     val ordenTodas: OrdenCanciones = OrdenCanciones.MANUAL,        // el de todas las demás (y las nuevas)
@@ -278,6 +284,9 @@ class Preferencias(context: Context) {
             widgetFondoPortada = sp.getBoolean("widgetFondoPortada", d.widgetFondoPortada),
             widgetDiseno = sp.getInt("widgetDiseno", d.widgetDiseno),
             widgetColor = sp.getLong("widgetColor", d.widgetColor),
+            widgetBarra = sp.getBoolean("widgetBarra", d.widgetBarra), widgetDiez = sp.getBoolean("widgetDiez", d.widgetDiez),
+            widgetPasar = sp.getBoolean("widgetPasar", d.widgetPasar), widgetMic = sp.getBoolean("widgetMic", d.widgetMic),
+            widgetBotonesCristal = sp.getBoolean("widgetBotonesCristal", d.widgetBotonesCristal), widgetCarpetas = sp.getInt("widgetCarpetas", d.widgetCarpetas).coerceIn(0, 2),
             ambienteModo = enumDe("ambienteModo", d.ambienteModo),
             ambienteManana = sp.getString("ambienteManana", d.ambienteManana) ?: d.ambienteManana,
             ambienteTarde = sp.getString("ambienteTarde", d.ambienteTarde) ?: d.ambienteTarde,
@@ -382,6 +391,8 @@ class Preferencias(context: Context) {
             .putBoolean("widgetFondoPortada", n.widgetFondoPortada)
             .putInt("widgetDiseno", n.widgetDiseno)
             .putLong("widgetColor", n.widgetColor)
+            .putBoolean("widgetBarra", n.widgetBarra).putBoolean("widgetDiez", n.widgetDiez).putBoolean("widgetPasar", n.widgetPasar).putBoolean("widgetMic", n.widgetMic)
+            .putBoolean("widgetBotonesCristal", n.widgetBotonesCristal).putInt("widgetCarpetas", n.widgetCarpetas)
             .putString("ambienteModo", n.ambienteModo.name)
             .putString("horariosExtra", n.horariosExtra.joinToString(";") { "${it.first}:${it.second}" })
             .putString("ambienteManana", n.ambienteManana)
