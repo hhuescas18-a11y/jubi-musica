@@ -85,12 +85,14 @@ fun PantallaFiesta(vm: AppViewModel) {
                 }
             }
             if (!f.activa) {
-                item { Portada(f.ultimoResumen != null) }
-                f.ultimoResumen?.let { r ->
+                // el resumen solo si de verdad hubo fiesta (alguien entró o sonaron canciones)
+                val ultima = f.ultimoResumen?.takeIf { it.canciones > 0 || it.invitados > 0 }
+                item { Portada(ultima != null) }
+                ultima?.let { r ->
                     item { TarjetaResumen(r) { Invitacion.compartir(ctx, Invitacion.recuerdo(ctx, r), "¡Estuvo buena la fiesta con Cocoteando ATM! 🍻🎤", "recuerdo-fiesta", soloWhatsApp = false) } }
                 }
                 item {
-                    BotonOro(if (f.ultimoResumen != null) "¡Otra fiesta!" else "¡Arma la fiesta!", null, Modifier.fillMaxWidth()) {
+                    BotonOro(if (ultima != null) "¡Otra fiesta!" else "¡Arma la fiesta!", null, Modifier.fillMaxWidth()) {
                         vibrar(Toque.EXITO); vm.abrirFiesta()
                     }
                 }
