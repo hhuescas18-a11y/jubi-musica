@@ -318,6 +318,9 @@ object Tarjetas {
 
     private var diferirMarca = false
     private var marcaPendiente: Triple<Float, Float, Float>? = null
+    /** El diseño le apartó a la marca un lugar ya pensado para la zona segura (los diseños nuevos). */
+    private var marcaFija = false
+    private fun marcaAqui(c: Canvas, cx: Float, y: Float, esc: Float) { marcaFija = true; marca(c, cx, y, esc) }
 
     /** Jubi + COCOTEANDO + ATM, centrado en [cx]. Va SIEMPRE y SIEMPRE encima de lo que agregues. */
     private fun marca(c: Canvas, cx: Float, y: Float, esc: Float, claro: Boolean = true) {
@@ -378,7 +381,7 @@ object Tarjetas {
      */
     @Synchronized
     fun capas(ctx: Context, dis: Diseno, d: Datos, ed: Edicion, W: Int, H: Int): Pair<Bitmap, LugarMarca> {
-        diferirMarca = true; marcaPendiente = null
+        diferirMarca = true; marcaPendiente = null; marcaFija = false
         estilo = ed.estiloLetra; estiloAcento = ed.acento ?: paleta(d).vivo; estiloW = W; estiloK = W / 1080f
         val base = try { soloDiseno(ctx, dis, d, ed, W, H) } finally { diferirMarca = false; estilo = EstiloLetra.NORMAL }
         val k = W / 1080f
@@ -416,7 +419,8 @@ object Tarjetas {
         val propio = cx0.coerceIn(zl + anchoM / 2, zr - anchoM / 2) to (y0 + altoM / 2).coerceIn(zt + altoM / 2, zb - altoM / 2)
         candidatos += propio
         val zc = (zt + zb) / 2
-        val mejor = candidatos.minBy { (x, y) ->
+        // si el diseño ya le apartó su lugar, ahí va (metido a la zona segura); si no, se busca el hueco más tranquilo
+        val mejor = if (marcaFija && marcaPendiente != null) propio else candidatos.minBy { (x, y) ->
             ocupado(x, y, esc0) * (if (x to y == propio) (if (marcaPendiente != null) .55f else .8f) else 1f) + abs(y - zc) / H * .02f + abs(x - W / 2f) / W * .01f
         }
         return base to LugarMarca(mejor.first / W, mejor.second / H, esc0 / k)
@@ -573,7 +577,7 @@ object Tarjetas {
             Diseno.ESCENARIO -> escenario(c, d, ed, pal, W, H, k, alto, t, neon)
             Diseno.MURO -> muro(c, d, ed, pal, W, H, k, alto, t, neon)
             Diseno.PANTALLA -> pantalla(c, d, ed, pal, W, H, k, alto, t)
-            Diseno.LIBRE -> fondo(c, d, ed, pal, W, H, .45f)       // lo demás lo acomodas tú (va encima)
+            Diseno.LIBRE -> { fondo(c, d, ed, pal, W, H, .45f); marcaAqui(c, W / 2f, H.toFloat(), k * .75f) }       // lo demás lo acomodas tú (va encima)
             Diseno.NOTA -> nota(c, d, ed, pal, W, H, k, t)
             Diseno.CHAT -> chat(c, d, ed, pal, W, H, k, t)
             Diseno.RECIBO -> recibo(c, d, ed, pal, W, H, k, t)
@@ -1185,7 +1189,7 @@ object Tarjetas {
         c.drawText("‹ Mis canciones", r.left + 40f * k, r.top + 80f * k, texto(34f * k, Color.rgb(214, 160, 20), peso(manrope, 700)))
         c.drawText("${d.titulo}".take(28), r.left + 40f * k, r.top + 170f * k, texto(56f * k * t, Color.rgb(30, 24, 20), peso(outfit, 800)))
         c.drawText(d.artista.take(36), r.left + 40f * k, r.top + 220f * k, texto(30f * k, Color.rgb(140, 120, 90), peso(manrope, 600)))
-        marca(c, W / 2f, r.bottom - 190f * k, k * .75f)
+        marcaAqui(c, W / 2f, r.bottom - 190f * k, k * .75f)
         bloque(c, d, RectF(r.left + 40f * k, r.top + 270f * k, r.right - 40f * k, r.bottom - 220f * k), 44f * k * t, Color.rgb(70, 60, 50), Color.rgb(20, 16, 12),
             peso(outfit, 500), peso(outfit, 800), Layout.Alignment.ALIGN_NORMAL, fondoYa = { rr -> p.color = Color.argb(120, 255, 214, 80); c.drawRoundRect(rr, 10f * k, 10f * k, p) })
     }
@@ -1209,13 +1213,14 @@ object Tarjetas {
             val lay = StaticLayout.Builder.obtain(l, 0, l.length, tp, ancho).setIncludePad(false).build()
             val wReal = (0 until lay.lineCount).maxOf { lay.getLineWidth(it) } + 60f * k
             val x = if (mio) W - 50f * k - wReal else 50f * k
-            if (y + lay.height + 50f * k > H * .8f) return@forEachIndexed
+            if (y + lay.height + 50f * k > H * .66f) return@forEachIndexed
             val b = RectF(x, y, x + wReal, y + lay.height + 44f * k)
             p.color = if (mio) mezclar(pal.vivo, Color.WHITE, .25f) else Color.argb(235, 52, 46, 66); c.drawRoundRect(b, 34f * k, 34f * k, p)
             c.save(); c.translate(x + 30f * k, y + 22f * k); lay.draw(c); c.restore()
             if (mio) c.drawText("✓✓", b.right - 60f * k, b.bottom + 30f * k, texto(24f * k, Color.rgb(90, 200, 255), peso(manrope, 700)))
             y = b.bottom + 38f * k
         }
+        marcaAqui(c, W / 2f, H.toFloat(), k * .75f)   // abajo, dentro de la zona segura
     }
 
     // N3. TICKET DE LA PEDA
@@ -1236,7 +1241,8 @@ object Tarjetas {
         p.color = tinta; p.strokeWidth = 2f * k; p.pathEffect = android.graphics.DashPathEffect(floatArrayOf(10f * k, 8f * k), 0f)
         c.drawLine(r.left + 40f * k, r.top + 200f * k, r.right - 40f * k, r.top + 200f * k, p)
         centrado(c, d.titulo.uppercase().take(26), W / 2f, r.top + 255f * k, texto(36f * k * t, tinta, mono), r.width() - 80f * k)
-        val fin = bloque(c, d, RectF(r.left + 50f * k, r.top + 290f * k, r.right - 50f * k, r.bottom - 300f * k), 34f * k * t, Color.rgb(90, 84, 90), tinta, monoN, mono, Layout.Alignment.ALIGN_NORMAL, inter = 12f * k)
+        marcaAqui(c, W / 2f, r.bottom - 445f * k, k * .72f)
+        val fin = bloque(c, d, RectF(r.left + 50f * k, r.top + 290f * k, r.right - 50f * k, r.bottom - 460f * k), 34f * k * t, Color.rgb(90, 84, 90), tinta, monoN, mono, Layout.Alignment.ALIGN_NORMAL, inter = 12f * k)
         c.drawLine(r.left + 40f * k, r.bottom - 270f * k, r.right - 40f * k, r.bottom - 270f * k, p); p.pathEffect = null
         c.drawText("TOTAL", r.left + 50f * k, r.bottom - 210f * k, texto(36f * k, tinta, mono))
         val tot = "💯 PURO SENTIMIENTO"; c.drawText(tot, r.right - 50f * k - texto(30f * k, tinta, mono).measureText(tot), r.bottom - 210f * k, texto(30f * k, tinta, mono))
@@ -1258,7 +1264,7 @@ object Tarjetas {
         centrado(c, "♪ ${d.titulo} ♪", W / 2f, tabla.top + 100f * k, texto(52f * k * t, tizaAm, peso(outfit, 600)), tabla.width() - 60f * k)
         centrado(c, d.artista, W / 2f, tabla.top + 150f * k, texto(32f * k, alfa(tiza, .8f), peso(outfit, 300, true)), tabla.width() - 60f * k)
         bloque(c, d, RectF(tabla.left + 50f * k, tabla.top + 190f * k, tabla.right - 50f * k, tabla.bottom - 210f * k), 48f * k * t, alfa(tiza, .78f), tiza, peso(outfit, 400), peso(outfit, 700))
-        marca(c, W / 2f, tabla.bottom - 185f * k, k * .75f)
+        marcaAqui(c, W / 2f, tabla.bottom - 185f * k, k * .75f)
     }
 
     // N5. CARTEL DE PALENQUE
@@ -1278,7 +1284,7 @@ object Tarjetas {
         val banda = RectF(W * .06f, H * .25f + hT + 110f * k, W * .94f, H * .78f)
         p.color = Color.argb(235, 255, 250, 235); c.drawRoundRect(banda, 20f * k, 20f * k, p)
         bloque(c, d, RectF(banda.left + 40f * k, banda.top + 30f * k, banda.right - 40f * k, banda.bottom - 200f * k), 46f * k * t, Color.rgb(90, 40, 50), Color.rgb(200, 30, 60), peso(outfit, 600), peso(outfit, 900))
-        marca(c, W / 2f, banda.bottom - 175f * k, k * .75f)   // su lugar: abajo de la banda (dentro de la zona segura)
+        marcaAqui(c, W / 2f, banda.bottom - 175f * k, k * .75f)   // su lugar: abajo de la banda (dentro de la zona segura)
     }
 
     // N6. NEÓN EN LA PARED
@@ -1288,7 +1294,7 @@ object Tarjetas {
         val tt = texto(62f * k * t, Color.rgb(255, 235, 250), peso(outfit, 600), rosa, 34f * k)
         centrado(c, d.titulo, W / 2f, H * .24f, tt, W * .86f)
         val lineas = lineasEstrofa(d)
-        val caja = RectF(W * .08f, H * .28f, W * .92f, H * .76f)
+        val caja = RectF(W * .08f, H * .28f, W * .92f, H * .62f)
         var tam = (if (lineas.size == 1) 86f else if (lineas.size <= 4) 62f else 46f) * k * t
         fun alto(tm: Float) = lineas.sumOf { StaticLayout.Builder.obtain(it, 0, it.length, texto(tm, Color.WHITE, peso(outfit, 600)), caja.width().toInt()).build().height.toInt() } + (lineas.size - 1) * 30f * k
         while (alto(tam) > caja.height() && tam > 20f * k) tam *= .92f
@@ -1299,7 +1305,8 @@ object Tarjetas {
             val tp = texto(tam, if (es) Color.WHITE else mezclar(col, Color.WHITE, .5f), peso(outfit, if (es) 800 else 600), if (neon || es) col else null, (if (es) 40f else 24f) * k)
             y += parrafo(c, l, caja.left, y, caja.width(), tp, 3) + 30f * k
         }
-        centrado(c, d.artista, W / 2f, H * .79f, texto(36f * k, cian, peso(outfit, 600), cian, 20f * k), W * .86f)
+        centrado(c, d.artista, W / 2f, H * .66f, texto(36f * k, cian, peso(outfit, 600), cian, 20f * k), W * .86f)
+        marcaAqui(c, W / 2f, H.toFloat(), k * .75f)   // abajo, dentro de la zona segura
     }
 
     // N7. ATARDECER
@@ -1307,7 +1314,8 @@ object Tarjetas {
         if (ed.fondo == Fondo.PORTADA) fondoRepertorio(c, 1, pal, W, H) else fondo(c, d, ed, pal, W, H, .4f)
         luz(c, W / 2f, H * .5f, W * .35f, Color.rgb(255, 210, 120), .7f)
         bloque(c, d, RectF(W * .1f, H * .19f, W * .9f, H * .6f), 54f * k * t, alfa(Color.WHITE, .85f), Color.WHITE, peso(outfit, 600), peso(outfit, 900))
-        tituloArtista(c, d, W / 2f, H * .68f, W * .86f, k, t, Color.WHITE, Color.rgb(255, 214, 150))
+        tituloArtista(c, d, W / 2f, H * .66f, W * .86f, k, t, Color.WHITE, Color.rgb(255, 214, 150))
+        marcaAqui(c, W / 2f, H.toFloat(), k * .75f)   // abajo, dentro de la zona segura
     }
 
     // N8. LADO A DEL DISCO: tus líneas como la lista de canciones de un disco
@@ -1326,7 +1334,7 @@ object Tarjetas {
         var y = r.top + 300f * k
         val tam = (if (lineas.size <= 4) 40f else if (lineas.size <= 8) 32f else 26f) * k * t
         lineas.forEachIndexed { i, l ->
-            if (y > r.bottom - 60f * k) return@forEachIndexed
+            if (y > r.bottom - 240f * k) return@forEachIndexed
             val es = i == d.actual
             val seg = (d.posMs / 1000 + (i - d.actual) * 4).coerceAtLeast(0)
             val col = if (es) Color.rgb(180, 60, 40) else Color.rgb(50, 36, 30)
@@ -1336,13 +1344,14 @@ object Tarjetas {
             c.drawText("%d:%02d".format(seg / 60, seg % 60), r.right - 150f * k, y + tam, texto(tam * .85f, alfa(col, .7f), peso(manrope, 600)))
             y += hh + 22f * k
         }
+        marcaAqui(c, W / 2f, r.bottom - 200f * k, k * .72f)
     }
 
     // N9. POSTAL
     private fun postal(c: Canvas, d: Datos, ed: Edicion, pal: Paleta, W: Int, H: Int, k: Float, t: Float) {
         fondo(c, d, ed, pal, W, H, .5f)
         c.save(); c.rotate(-3f, W / 2f, H / 2f)
-        val r = RectF(W * .07f, H * .2f, W * .93f, H * .76f); sombraCaja(c, r, k, 10f)
+        val r = RectF(W * .07f, H * .17f, W * .93f, H * .67f); sombraCaja(c, r, k, 10f)
         val p = Paint(Paint.ANTI_ALIAS_FLAG); p.color = Color.rgb(252, 248, 238); c.drawRoundRect(r, 10f * k, 10f * k, p)
         val foto = RectF(r.left + 30f * k, r.top + 30f * k, r.right - 30f * k, r.top + r.height() * .42f)
         if (d.portada != null) portadaEn(c, d.portada, foto) else { p.color = pal.vivo; c.drawRect(foto, p) }
@@ -1353,6 +1362,7 @@ object Tarjetas {
         bloque(c, d, RectF(r.left + 40f * k, foto.bottom + 40f * k, r.right - 200f * k, r.bottom - 120f * k), 42f * k * t, Color.rgb(60, 50, 70), Color.rgb(30, 20, 50), peso(outfit, 300, true), peso(outfit, 700, true), Layout.Alignment.ALIGN_NORMAL)
         c.drawText("— ${d.titulo}, ${d.artista}".take(40), r.left + 40f * k, r.bottom - 50f * k, texto(28f * k, Color.rgb(120, 100, 110), peso(manrope, 600)))
         c.restore()
+        marcaAqui(c, W / 2f, H.toFloat(), k * .75f)   // abajo, dentro de la zona segura
     }
 
     // N10. PANTALLA DE KARAOKE
@@ -1364,7 +1374,7 @@ object Tarjetas {
         centrado(c, "🎤 ${d.titulo}", W / 2f, H * .22f, texto(50f * k * t, Color.rgb(255, 230, 120), peso(outfit, 800)), W * .86f)
         val lineas = lineasEstrofa(d)
         val actual = if (lineas.size == 1) 0 else d.actual
-        val caja = RectF(W * .07f, H * .27f, W * .93f, H * .72f)
+        val caja = RectF(W * .07f, H * .27f, W * .93f, H * .62f)
         var tam = (if (lineas.size == 1) 84f else if (lineas.size <= 4) 60f else 44f) * k * t
         fun lay(i: Int, tm: Float, col: Int) = StaticLayout.Builder.obtain(lineas[i], 0, lineas[i].length, texto(tm, col, peso(outfit, 800), Color.BLACK, 6f * k).apply { setShadowLayer(6f * k, 0f, 4f * k, Color.BLACK) }, caja.width().toInt()).setAlignment(Layout.Alignment.ALIGN_CENTER).setIncludePad(false).build()
         while (lineas.indices.sumOf { lay(it, tam, Color.WHITE).height } + 26f * k * lineas.size > caja.height() && tam > 20f * k) tam *= .92f
@@ -1379,9 +1389,10 @@ object Tarjetas {
             } else if (i < actual) { val ya = lay(i, tam, alfa(Color.rgb(80, 200, 255), .9f)); c.save(); c.translate(caja.left, y); ya.draw(c); c.restore() }
             y += blanco.height + 26f * k
         }
-        val barra = RectF(W * .1f, H * .75f, W * .9f, H * .75f + 14f * k); p.color = Color.argb(90, 255, 255, 255); c.drawRoundRect(barra, 7f * k, 7f * k, p)
+        val barra = RectF(W * .1f, H * .66f, W * .9f, H * .66f + 14f * k); p.color = Color.argb(90, 255, 255, 255); c.drawRoundRect(barra, 7f * k, 7f * k, p)
         p.color = Color.rgb(255, 230, 120); c.drawRoundRect(RectF(barra.left, barra.top, barra.left + barra.width() * d.avance, barra.bottom), 7f * k, 7f * k, p)
         c.drawText("♪ 98 pts", barra.right - 170f * k, barra.top - 18f * k, texto(32f * k, Color.rgb(255, 230, 120), peso(outfit, 800)))
+        marcaAqui(c, W / 2f, H.toFloat(), k * .75f)   // abajo, dentro de la zona segura
     }
 
     // N11. PELÍCULA: tus líneas como subtítulos
@@ -1392,7 +1403,8 @@ object Tarjetas {
         centrado(c, "UNA CANCIÓN DE", W / 2f, H * .26f, texto(28f * k, alfa(Color.WHITE, .8f), peso(manrope, 600)))
         centrado(c, d.artista.uppercase().ifBlank { "COCOTEANDO" }, W / 2f, H * .31f, texto(54f * k, Color.WHITE, peso(outfit, 300)), W * .86f)
         centrado(c, "« ${d.titulo} »", W / 2f, H * .36f, texto(40f * k * t, Color.rgb(255, 225, 140), peso(outfit, 700, true)), W * .86f)
-        bloque(c, d, RectF(W * .08f, H * .5f, W * .92f, H * .78f), 44f * k * t, alfa(Color.rgb(255, 240, 160), .8f), Color.rgb(255, 240, 160), peso(manrope, 600), peso(manrope, 800)).also { }
+        marcaAqui(c, W / 2f, H.toFloat(), k * .72f)
+        bloque(c, d, RectF(W * .08f, H * .44f, W * .92f, H * .68f), 44f * k * t, alfa(Color.rgb(255, 240, 160), .8f), Color.rgb(255, 240, 160), peso(manrope, 600), peso(manrope, 800)).also { }
     }
 
     // N12. PERIÓDICO
@@ -1409,7 +1421,8 @@ object Tarjetas {
         c.drawText("Por ${d.artista}".take(40), r.left + 40f * k, r.top + 230f * k + hT, texto(30f * k, tinta, Fuente(Typeface.create(Typeface.SERIF, Typeface.ITALIC), 400, false)))
         val foto = RectF(r.left + 40f * k, r.top + 270f * k + hT, r.left + r.width() * .45f, r.top + 270f * k + hT + r.width() * .4f)
         if (d.portada != null) { val gris = Paint(Paint.FILTER_BITMAP_FLAG); gris.colorFilter = android.graphics.ColorMatrixColorFilter(android.graphics.ColorMatrix().apply { setSaturation(0f) }); portadaEn(c, d.portada, foto, gris) }
-        bloque(c, d, RectF(foto.right + 30f * k, foto.top, r.right - 40f * k, r.bottom - 50f * k), 36f * k * t, Color.rgb(70, 66, 62), tinta, serifN, serif, Layout.Alignment.ALIGN_NORMAL, inter = 10f * k)
+        marcaAqui(c, W / 2f, r.bottom - 190f * k, k * .72f)
+        bloque(c, d, RectF(foto.right + 30f * k, foto.top, r.right - 40f * k, r.bottom - 220f * k), 36f * k * t, Color.rgb(70, 66, 62), tinta, serifN, serif, Layout.Alignment.ALIGN_NORMAL, inter = 10f * k)
     }
 
     // N13. NOCHE ESTRELLADA
@@ -1417,7 +1430,8 @@ object Tarjetas {
         if (ed.fondo == Fondo.PORTADA) fondoRepertorio(c, 7, pal, W, H) else fondo(c, d, ed, pal, W, H, .5f)
         luz(c, W * .78f, H * .2f, 120f * k, Color.rgb(255, 250, 220), .9f)
         val p = Paint(Paint.ANTI_ALIAS_FLAG); p.color = Color.rgb(255, 250, 225); c.drawCircle(W * .78f, H * .2f, 56f * k, p)
-        bloque(c, d, RectF(W * .1f, H * .28f, W * .9f, H * .66f), 52f * k * t, alfa(Color.WHITE, .7f), Color.WHITE, peso(outfit, 300), peso(outfit, 700), brillo = if (neon) Color.rgb(160, 200, 255) else null)
-        tituloArtista(c, d, W / 2f, H * .72f, W * .86f, k, t, Color.WHITE, Color.rgb(170, 200, 255))
+        bloque(c, d, RectF(W * .1f, H * .28f, W * .9f, H * .58f), 52f * k * t, alfa(Color.WHITE, .7f), Color.WHITE, peso(outfit, 300), peso(outfit, 700), brillo = if (neon) Color.rgb(160, 200, 255) else null)
+        tituloArtista(c, d, W / 2f, H * .64f, W * .86f, k, t, Color.WHITE, Color.rgb(170, 200, 255))
+        marcaAqui(c, W / 2f, H.toFloat(), k * .75f)   // abajo, dentro de la zona segura
     }
 }
