@@ -1,0 +1,2 @@
+Letra atrasada 520 ms → error de líneas después de afinar: 0 ms; peor palabra: 20 ms
+⚡ Al instante sin IA (40 s de canción, letra adelantada 900 ms): envolvente en 79 ms en la compu de pruebas · error por línea: 0, 0, 0, 0, 10, 0 ms · peor 10 ms

@@ -1,0 +1,26 @@
+
+Respuesta medida de cada preset (dB relativos a 1 kHz):
+  Plano                     -0.0  -0.0  -0.0  +0.0  +0.0  +0.0  +0.0  -0.0  -0.0  -0.0   (error máx 0.00 dB)
+  Banda sinaloense          +4.5  +6.0  +3.0  -1.5  -3.0  +0.0  +3.0  +3.0  +1.5  +0.0   (error máx 0.00 dB)
+  Norteño                   -0.0  +1.5  -0.0  -1.5  -3.0  +0.0  +1.5  +0.0  -1.5  -3.0   (error máx 0.00 dB)
+  Corridos tumbados         +6.0  +4.5  +1.5  -3.0  -3.0  +0.0  +1.5  +3.0  +3.0  +1.5   (error máx 0.00 dB)
+  Mariachi                  -3.0  -1.5  -1.5  -3.0  -1.5  +0.0  +1.5  +1.5  -0.0  -1.5   (error máx 0.00 dB)
+  Baladas                   -1.5  -1.5  -3.0  -3.0  -1.5  +0.0  +0.0  -1.5  -1.5  -3.0   (error máx 0.00 dB)
+  Urbano y reggaetón       +10.5  +9.0  +6.0  +1.5  -1.5  +0.0  +3.0  +4.5  +4.5  +4.5   (error máx 0.01 dB)
+  Pop                       -1.5  +1.5  +3.0  +4.5  +3.0  +0.0  -1.5  +1.5  +3.0  +3.0   (error máx 0.00 dB)
+  Rock                      +6.0  +4.5  +1.5  -1.5  -3.0  +0.0  +3.0  +4.5  +6.0  +6.0   (error máx 0.00 dB)
+  Electrónica               +9.0  +7.5  +3.0  +0.0  -1.5  +0.0  +1.5  +3.0  +6.0  +7.5   (error máx 0.00 dB)
+  Voz clara                 -9.0  -9.0  -7.5  -6.0  -3.0  +0.0  +0.0  -1.5  -4.5  -6.0   (error máx 0.00 dB)
+  Graves potentes          +12.0 +10.5  +7.5  +3.0  -0.0  +0.0  -0.0  -0.0  +0.0  -0.0   (error máx 0.01 dB)
+  De noche (volumen bajo)   +7.5  +6.0  +3.0  +0.0  -0.0  +0.0  +1.5  +3.0  +4.5  +4.5   (error máx 0.00 dB)
+  Audífonos                 +3.0  +3.0  +1.5  +0.0  +0.0  +0.0  +1.5  +3.0  +3.0  +1.5   (error máx 0.00 dB)
+  Bocina del celular        -7.5  -4.5  -1.5  +1.5  +1.5  +0.0  +0.0  +1.5  -0.0  -1.5   (error máx 0.00 dB)
+
+Volumen parejo: una canción bajita y una fuerte (26 dB de diferencia) quedan a 11.6 dB una de otra
+
+Todo a +12 dB con un tono casi al máximo: pico 0.957, 2º armónico -92.7 dB, 3º -95.9 dB
+
+Graves al máximo: 60 Hz queda +9.9 dB sobre 1 kHz
+Graves que se sienten: armónicos del bajo -15.2 dB respecto al bajo
+Espacio al máximo con sonido solo a la izquierda: der/izq = 0.49 (negativo = más abierto)
+Todo en cero y apagado: idéntico al original ✔

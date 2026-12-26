@@ -1,0 +1,79 @@
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.11.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+> Task :app:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :app:preBuild UP-TO-DATE
+> Task :app:preDebugBuild UP-TO-DATE
+> Task :app:generateDebugBuildConfig
+> Task :app:generateDebugResValues
+> Task :app:checkDebugAarMetadata
+> Task :app:mapDebugSourceSetPaths
+> Task :app:generateDebugResources
+> Task :app:packageDebugResources
+> Task :app:createDebugCompatibleScreenManifests
+> Task :app:extractDeepLinksDebug
+> Task :app:parseDebugLocalResources
+> Task :app:mergeDebugResources
+> Task :app:processDebugMainManifest
+> Task :app:processDebugManifest
+> Task :app:processDebugManifestForPackage
+> Task :app:javaPreCompileDebug
+> Task :app:preDebugUnitTestBuild UP-TO-DATE
+> Task :app:javaPreCompileDebugUnitTest
+> Task :app:mergeDebugShaders
+> Task :app:compileDebugShaders NO-SOURCE
+> Task :app:generateDebugAssets UP-TO-DATE
+> Task :app:mergeDebugAssets
+> Task :app:processDebugResources
+> Task :app:packageDebugUnitTestForUnitTest
+> Task :app:generateDebugUnitTestConfig
+> Task :app:compileDebugKotlin
+w: file:///home/runner/work/jubi-musica/jubi-musica/app/src/main/java/com/vidayretiroconh/jubimusica/data/Biblioteca.kt:364:25 Condition is always 'true'.
+w: file:///home/runner/work/jubi-musica/jubi-musica/app/src/main/java/com/vidayretiroconh/jubimusica/data/Red.kt:31:38 'val allNetworks: Array<(out) Network!>' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/jubi-musica/jubi-musica/app/src/main/java/com/vidayretiroconh/jubimusica/data/TrabajoAdn.kt:152:17 'val coroutineContext: CoroutineDispatcher' is deprecated. use withContext(...) inside doWork() instead.
+w: file:///home/runner/work/jubi-musica/jubi-musica/app/src/main/java/com/vidayretiroconh/jubimusica/data/TrabajoAdn.kt:160:17 'val coroutineContext: CoroutineDispatcher' is deprecated. use withContext(...) inside doWork() instead.
+w: file:///home/runner/work/jubi-musica/jubi-musica/app/src/main/java/com/vidayretiroconh/jubimusica/ui/compartir/CompartirPantalla.kt:262:40 'val Icons.Rounded.Undo: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Rounded.Undo.
+w: file:///home/runner/work/jubi-musica/jubi-musica/app/src/main/java/com/vidayretiroconh/jubimusica/ui/compartir/CompartirPantalla.kt:265:40 'val Icons.Rounded.Redo: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Rounded.Redo.
+w: file:///home/runner/work/jubi-musica/jubi-musica/app/src/main/java/com/vidayretiroconh/jubimusica/ui/screens/AgregarDesde.kt:119:112 'val Icons.Rounded.ArrowBack: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Rounded.ArrowBack.
+w: file:///home/runner/work/jubi-musica/jubi-musica/app/src/main/java/com/vidayretiroconh/jubimusica/ui/screens/AgregarDesde.kt:133:48 'val Icons.Rounded.DriveFileMove: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Rounded.DriveFileMove.
+w: file:///home/runner/work/jubi-musica/jubi-musica/app/src/main/java/com/vidayretiroconh/jubimusica/ui/screens/AjustesPantalla.kt:105:36 'val Icons.Rounded.ArrowBack: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Rounded.ArrowBack.
+w: file:///home/runner/work/jubi-musica/jubi-musica/app/src/main/java/com/vidayretiroconh/jubimusica/ui/screens/AmbientePantalla.kt:157:36 'val Icons.Rounded.ArrowBack: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Rounded.ArrowBack.
+w: file:///home/runner/work/jubi-musica/jubi-musica/app/src/main/java/com/vidayretiroconh/jubimusica/ui/screens/Bienvenida.kt:100:49 'val Icons.Rounded.ArrowForward: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Rounded.ArrowForward.
+w: file:///home/runner/work/jubi-musica/jubi-musica/app/src/main/java/com/vidayretiroconh/jubimusica/ui/screens/BuscarPantalla.kt:87:74 'val Icons.Rounded.ArrowBack: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Rounded.ArrowBack.
+w: file:///home/runner/work/jubi-musica/jubi-musica/app/src/main/java/com/vidayretiroconh/jubimusica/ui/screens/CarpetaPantalla.kt:229:48 'val Icons.Rounded.ArrowBack: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Rounded.ArrowBack.
+w: file:///home/runner/work/jubi-musica/jubi-musica/app/src/main/java/com/vidayretiroconh/jubimusica/ui/screens/CarpetaPantalla.kt:269:48 'val Icons.Rounded.Sort: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Rounded.Sort.
+w: file:///home/runner/work/jubi-musica/jubi-musica/app/src/main/java/com/vidayretiroconh/jubimusica/ui/screens/CarpetaPantalla.kt:300:49 'val Icons.Rounded.PlaylistAdd: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Rounded.PlaylistAdd.
+w: file:///home/runner/work/jubi-musica/jubi-musica/app/src/main/java/com/vidayretiroconh/jubimusica/ui/screens/CarpetaPantalla.kt:313:49 'val Icons.Rounded.PlaylistAdd: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Rounded.PlaylistAdd.
+w: file:///home/runner/work/jubi-musica/jubi-musica/app/src/main/java/com/vidayretiroconh/jubimusica/ui/screens/CarpetaPantalla.kt:464:42 'val Icons.Rounded.PlaylistAdd: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Rounded.PlaylistAdd.
+w: file:///home/runner/work/jubi-musica/jubi-musica/app/src/main/java/com/vidayretiroconh/jubimusica/ui/screens/FiestaPantalla.kt:84:82 'val Icons.Rounded.ArrowBack: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Rounded.ArrowBack.
+w: file:///home/runner/work/jubi-musica/jubi-musica/app/src/main/java/com/vidayretiroconh/jubimusica/ui/screens/KaraokeElegir.kt:118:88 'val Icons.Rounded.ArrowBack: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Rounded.ArrowBack.
+w: file:///home/runner/work/jubi-musica/jubi-musica/app/src/main/java/com/vidayretiroconh/jubimusica/ui/screens/KaraokePantalla.kt:157:67 'val Icons.Rounded.PlaylistAddCheck: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Rounded.PlaylistAddCheck.
+w: file:///home/runner/work/jubi-musica/jubi-musica/app/src/main/java/com/vidayretiroconh/jubimusica/ui/screens/Novedades.kt:328:40 'val Icons.Rounded.ArrowBack: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Rounded.ArrowBack.
+w: file:///home/runner/work/jubi-musica/jubi-musica/app/src/main/java/com/vidayretiroconh/jubimusica/ui/screens/ReproductorPantalla.kt:811:38 'val Icons.Rounded.ViewQuilt: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Rounded.ViewQuilt.
+w: file:///home/runner/work/jubi-musica/jubi-musica/app/src/main/java/com/vidayretiroconh/jubimusica/ui/screens/ReproductorPantalla.kt:1633:50 'val Icons.Rounded.VolumeUp: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Rounded.VolumeUp.
+w: file:///home/runner/work/jubi-musica/jubi-musica/app/src/main/java/com/vidayretiroconh/jubimusica/ui/screens/ReproductorPantalla.kt:1682:43 'val Icons.Rounded.QueueMusic: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Rounded.QueueMusic.
+w: file:///home/runner/work/jubi-musica/jubi-musica/app/src/main/java/com/vidayretiroconh/jubimusica/ui/screens/ReproductorPantalla.kt:1683:46 'val Icons.Rounded.PlaylistAdd: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Rounded.PlaylistAdd.
+w: file:///home/runner/work/jubi-musica/jubi-musica/app/src/main/java/com/vidayretiroconh/jubimusica/ui/screens/ResumenPantalla.kt:137:82 'val Icons.Rounded.ArrowBack: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Rounded.ArrowBack.
+w: file:///home/runner/work/jubi-musica/jubi-musica/app/src/main/java/com/vidayretiroconh/jubimusica/ui/screens/Sincronizar.kt:154:36 'val Icons.Rounded.ArrowBack: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Rounded.ArrowBack.
+w: file:///home/runner/work/jubi-musica/jubi-musica/app/src/main/java/com/vidayretiroconh/jubimusica/ui/screens/Sincronizar.kt:160:96 'val Icons.Rounded.HelpOutline: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Rounded.HelpOutline.
+w: file:///home/runner/work/jubi-musica/jubi-musica/app/src/main/java/com/vidayretiroconh/jubimusica/ui/screens/Sincronizar.kt:280:58 'val Icons.Rounded.Undo: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Rounded.Undo.
+w: file:///home/runner/work/jubi-musica/jubi-musica/app/src/main/java/com/vidayretiroconh/jubimusica/ui/screens/TeleInicio.kt:354:62 'fun quadraticBezierTo(x1: Float, y1: Float, x2: Float, y2: Float): Unit' is deprecated. Use quadraticTo() for consistency with cubicTo().
+w: file:///home/runner/work/jubi-musica/jubi-musica/app/src/main/java/com/vidayretiroconh/jubimusica/ui/screens/TeleInicio.kt:354:183 'fun quadraticBezierTo(x1: Float, y1: Float, x2: Float, y2: Float): Unit' is deprecated. Use quadraticTo() for consistency with cubicTo().
+w: file:///home/runner/work/jubi-musica/jubi-musica/app/src/main/java/com/vidayretiroconh/jubimusica/ui/screens/TeleInicio.kt:360:63 'fun quadraticBezierTo(x1: Float, y1: Float, x2: Float, y2: Float): Unit' is deprecated. Use quadraticTo() for consistency with cubicTo().
+w: file:///home/runner/work/jubi-musica/jubi-musica/app/src/main/java/com/vidayretiroconh/jubimusica/ui/screens/TeleInicio.kt:360:170 'fun quadraticBezierTo(x1: Float, y1: Float, x2: Float, y2: Float): Unit' is deprecated. Use quadraticTo() for consistency with cubicTo().
+w: file:///home/runner/work/jubi-musica/jubi-musica/app/src/main/java/com/vidayretiroconh/jubimusica/ui/screens/TransmitirPantalla.kt:235:40 'val Icons.Rounded.VolumeDown: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Rounded.VolumeDown.
+w: file:///home/runner/work/jubi-musica/jubi-musica/app/src/main/java/com/vidayretiroconh/jubimusica/ui/screens/TransmitirPantalla.kt:240:40 'val Icons.Rounded.VolumeUp: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Rounded.VolumeUp.
+w: file:///home/runner/work/jubi-musica/jubi-musica/app/src/main/java/com/vidayretiroconh/jubimusica/ui/screens/TransmitirPantalla.kt:335:111 'val Icons.Rounded.VolumeDown: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Rounded.VolumeDown.
+w: file:///home/runner/work/jubi-musica/jubi-musica/app/src/main/java/com/vidayretiroconh/jubimusica/ui/screens/TransmitirPantalla.kt:336:110 'val Icons.Rounded.VolumeUp: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Rounded.VolumeUp.
+
+> Task :app:compileDebugJavaWithJavac
+> Task :app:processDebugJavaRes
+> Task :app:bundleDebugClassesToRuntimeJar
+> Task :app:bundleDebugClassesToCompileJar
+> Task :app:compileDebugUnitTestKotlin
+> Task :app:compileDebugUnitTestJavaWithJavac NO-SOURCE
+> Task :app:processDebugUnitTestJavaRes
+> Task :app:testDebugUnitTest
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_3-1798304737010.json
+
+BUILD SUCCESSFUL in 15m 3s
+28 actionable tasks: 28 executed
