@@ -1,5 +1,8 @@
 package com.vidayretiroconh.jubimusica.ui.screens
 
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -146,7 +149,7 @@ fun PantallaAmbiente(vm: AppViewModel) {
     }
 
     Column(
-        Modifier.fillMaxSize().background(Jc.FondoBrillo).windowInsetsPadding(androidx.compose.foundation.layout.WindowInsets.safeDrawing)
+        Modifier.fillMaxSize().background(Jc.FondoBrillo).windowInsetsPadding(WindowInsets.safeDrawing)
             .verticalScroll(rememberScrollState()).padding(bottom = 30.dp),
     ) {
         Row(Modifier.padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -670,7 +673,7 @@ private fun EditorTema(inicial: Paleta?, a: Ajustes, vm: AppViewModel, alCerrar:
 
     Dialog(onDismissRequest = alCerrar, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
         Column(
-            Modifier.fillMaxSize().background(Jc.Fondo2).windowInsetsPadding(androidx.compose.foundation.layout.WindowInsets.safeDrawing)
+            Modifier.fillMaxSize().background(Jc.Fondo2).windowInsetsPadding(WindowInsets.safeDrawing)
                 .verticalScroll(rememberScrollState()).padding(18.dp),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {

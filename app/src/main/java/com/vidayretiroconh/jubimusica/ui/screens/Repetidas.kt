@@ -1,5 +1,8 @@
 package com.vidayretiroconh.jubimusica.ui.screens
 
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.windowInsetsPadding
 import android.content.Context
 import android.media.MediaMetadataRetriever
@@ -185,7 +188,7 @@ private fun Comparador(
 
     Dialog(onDismissRequest = {}, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false, dismissOnClickOutside = false, dismissOnBackPress = false)) {
         Column(
-            Modifier.fillMaxSize().background(Jc.FondoBrillo).windowInsetsPadding(androidx.compose.foundation.layout.WindowInsets.safeDrawing)
+            Modifier.fillMaxSize().background(Jc.FondoBrillo).windowInsetsPadding(WindowInsets.safeDrawing)
                 .verticalScroll(rememberScrollState()).padding(18.dp),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {

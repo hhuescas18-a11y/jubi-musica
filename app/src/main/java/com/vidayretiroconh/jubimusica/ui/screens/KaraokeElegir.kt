@@ -1,5 +1,7 @@
 package com.vidayretiroconh.jubimusica.ui.screens
 
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -108,7 +110,7 @@ fun ElegirKaraokes(vm: AppViewModel, alCerrar: () -> Unit) {
         Column(
             Modifier.fillMaxSize().background(Jc.Fondo2)
                 // a salvo de la barra de arriba y de los botones/gestos de abajo (en todos los celulares)
-                .windowInsetsPadding(androidx.compose.foundation.layout.WindowInsets.safeDrawing)
+                .windowInsetsPadding(WindowInsets.safeDrawing)
                 .padding(horizontal = 16.dp).padding(bottom = 12.dp),
         ) {
             Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -225,7 +227,7 @@ fun ElegirKaraokes(vm: AppViewModel, alCerrar: () -> Unit) {
             }
             // algunos celulares (barras de botones personalizadas) no avisan cuánto mide su barra de abajo:
             // se deja siempre un mínimo de aire para que los botones nunca queden debajo de ella
-            val barraAbajo = androidx.compose.foundation.layout.WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+            val barraAbajo = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
             Spacer(Modifier.height((52.dp - barraAbajo).coerceAtLeast(0.dp)))
         }
     }
