@@ -1,0 +1,6447 @@
+Recorrido «reproductor»: 146 estados distintos, 2175 toques, 0 fallas, 0 caminos sin visitar
+
+[1] Reproduciendo
+     · Para quedarte siempre, siempre junto a mí
+     · Y te metiste así como no queriendo
+     · Me ilusionaste, me enamoraste y hoy soy solo para ti
+     · Tú te entregas totalmente
+     · Me demuestras que eres solo para mí
+     · ¿Cómo te digo?
+     · Regresar
+     · Bloquear la pantalla
+     · Karaoke
+     · Vista: cómo acomodar video y letra
+     · Girar pantalla
+     · Más opciones
+     · Esconder controles
+     · Quitar de favoritas
+     · Compartir este momento en redes
+     · 3:37
+     · Aleatorio apagado
+     · Anterior
+     · Reproducir
+     · Siguiente
+     · No repetir
+     (foto 001)
+
+[2] Reproduciendo › Para quedarte siempre, siempre junto a mí
+     · No hay un momento que no esté pensando en ti
+     · Y te metiste como el agua entre mis manos
+     · Para quedarte siempre, siempre junto a mí
+     · Y te metiste así como no queriendo
+     · Me ilusionaste, me enamoraste y hoy soy solo para ti
+     · Regresar
+     · Bloquear la pantalla
+     · Karaoke
+     · Vista: cómo acomodar video y letra
+     · Girar pantalla
+     · Más opciones
+     · Esconder controles
+     · Quitar de favoritas
+     · Compartir este momento en redes
+     · 3:37
+     · Aleatorio apagado
+     · Anterior
+     · Reproducir
+     · Siguiente
+     · No repetir
+     (foto 002)
+
+[3] Reproduciendo › Y te metiste así como no queriendo
+     · No hay un momento que no esté pensando en ti
+     · Y te metiste como el agua entre mis manos
+     · Para quedarte siempre, siempre junto a mí
+     · Y te metiste así como no queriendo
+     · Me ilusionaste, me enamoraste y hoy soy solo para ti
+     · Tú te entregas totalmente
+     · Me demuestras que eres solo para mí
+     · Regresar
+     · Bloquear la pantalla
+     · Karaoke
+     · Vista: cómo acomodar video y letra
+     · Girar pantalla
+     · Más opciones
+     · Esconder controles
+     · Quitar de favoritas
+     · Compartir este momento en redes
+     · 3:37
+     · Aleatorio apagado
+     · Anterior
+     · Reproducir
+     · Siguiente
+     · No repetir
+     (foto 003)
+
+[4] Reproduciendo › Me ilusionaste, me enamoraste y hoy soy solo para ti
+     · Y te metiste como el agua entre mis manos
+     · Para quedarte siempre, siempre junto a mí
+     · Y te metiste así como no queriendo
+     · Me ilusionaste, me enamoraste y hoy soy solo para ti
+     · Tú te entregas totalmente
+     · Me demuestras que eres solo para mí
+     · Regresar
+     · Bloquear la pantalla
+     · Karaoke
+     · Vista: cómo acomodar video y letra
+     · Girar pantalla
+     · Más opciones
+     · Esconder controles
+     · Quitar de favoritas
+     · Compartir este momento en redes
+     · 3:37
+     · Aleatorio apagado
+     · Anterior
+     · Reproducir
+     · Siguiente
+     · No repetir
+     (foto 004)
+
+[5] Reproduciendo › Tú te entregas totalmente
+     · Para quedarte siempre, siempre junto a mí
+     · Y te metiste así como no queriendo
+     · Me ilusionaste, me enamoraste y hoy soy solo para ti
+     · Tú te entregas totalmente
+     · Me demuestras que eres solo para mí
+     · ¿Cómo te digo?
+     · ¿Cómo te pago todas las noches?
+     · Todas las veces que me has hecho tan feliz
+     · Regresar
+     · Bloquear la pantalla
+     · Karaoke
+     · Vista: cómo acomodar video y letra
+     · Girar pantalla
+     · Más opciones
+     · Esconder controles
+     · Quitar de favoritas
+     · Compartir este momento en redes
+     · 3:37
+     · Aleatorio apagado
+     · Anterior
+     · Reproducir
+     · Siguiente
+     · No repetir
+     (foto 005)
+
+[6] Reproduciendo › Me demuestras que eres solo para mí
+     · Y te metiste así como no queriendo
+     · Me ilusionaste, me enamoraste y hoy soy solo para ti
+     · Tú te entregas totalmente
+     · Me demuestras que eres solo para mí
+     · ¿Cómo te digo?
+     · ¿Cómo te pago todas las noches?
+     · Todas las veces que me has hecho tan feliz
+     · Regresar
+     · Bloquear la pantalla
+     · Karaoke
+     · Vista: cómo acomodar video y letra
+     · Girar pantalla
+     · Más opciones
+     · Esconder controles
+     · Quitar de favoritas
+     · Compartir este momento en redes
+     · 3:37
+     · Aleatorio apagado
+     · Anterior
+     · Reproducir
+     · Siguiente
+     · No repetir
+     (foto 006)
+
+[7] Reproduciendo › ¿Cómo te digo?
+     · Me ilusionaste, me enamoraste y hoy soy solo para ti
+     · Tú te entregas totalmente
+     · Me demuestras que eres solo para mí
+     · ¿Cómo te digo?
+     · ¿Cómo te pago todas las noches?
+     · Todas las veces que me has hecho tan feliz
+     · Regresar
+     · Bloquear la pantalla
+     · Karaoke
+     · Vista: cómo acomodar video y letra
+     · Girar pantalla
+     · Más opciones
+     · Esconder controles
+     · Quitar de favoritas
+     · Compartir este momento en redes
+     · 3:37
+     · Aleatorio apagado
+     · Anterior
+     · Reproducir
+     · Siguiente
+     · No repetir
+     (foto 007)
+
+[8] Inicio › Regresar
+     · 👑 Dorado Jubi
+     · Te Metiste Ariel Camacho y Los Plebes Del Rancho
+     · Anterior
+     · Reproducir
+     · Siguiente
+     · Buscar canción o un pedazo de la letra
+     · Agregar canciones
+     · Ajustes
+     · Fiesta Cocoteando 🍻 Que todos tengan la letra en su celular
+     · 📥 Por acomodar 1
+     · 🎶 Todas mis canciones 6
+     · ❤️ Favoritas 2
+     · ➕ Crear mi mezcla Tú pones las reglas: géneros, ritmo y energía
+     · 🎺 Banda 2 canciones
+     · 🪕 Sierreño 1 canción
+     · 🎸 Rock 1 canción
+     (foto 008)
+
+[9] Reproduciendo › Bloquear la pantalla
+     · Para quedarte siempre, siempre junto a mí
+     · Y te metiste así como no queriendo
+     · Me ilusionaste, me enamoraste y hoy soy solo para ti
+     · Tú te entregas totalmente
+     · Me demuestras que eres solo para mí
+     · ¿Cómo te digo?
+     · ¿Cómo te pago todas las noches?
+     · Todas las veces que me has hecho tan feliz
+     (foto 009)
+
+[10] Reproduciendo › Karaoke
+     · (sin nombre)
+     · Karaoke
+     · Con guía
+     · Original
+     · Voz al frente
+     · Solo voz
+     · Solo música
+     · Preparar más karaokes
+     · (sin nombre) #2
+     · ✨ Rehacerla con la IA nueva (más fina)
+     · Borrar el karaoke de esta canción
+     (foto 010)
+
+[11] Reproduciendo › Vista: cómo acomodar video y letra
+     · Solo video
+     · Con subtítulo
+     · Video y letra
+     · Solo letra
+     · Chico
+     · Auto
+     · 40 %
+     · 60 %
+     · 75 %
+     · 90 %
+     · Ninguno
+     · Sombra
+     · Cápsula
+     · Resplandor
+     · Ninguno #2
+     · Fuego
+     · Seda
+     · Agua
+     · Concierto
+     · Estrellas
+     · Aurora
+     · Eclipse
+     · Halo
+     · Cristal
+     · Onda de choque
+     · Constelaciones
+     · Galaxia
+     · Velas
+     · Auto #2
+     · Máxima
+     · Ahorro
+     · Tu color
+     · Dúo
+     · Arcoíris
+     · Apagada
+     · Suave
+     · Viva
+     · Máxima #2
+     (foto 011)
+
+[12] Reproduciendo › Más opciones
+     · Fiesta Cocoteando 🍻 Que todos tengan la letra en su celular
+     · 📺 Mandar a la tele o bocina Nest Hub, Chromecast, Google TV, teles Sa
+     · Letra Sincronizada · Relleno
+     · Karaoke Listo para cantar
+     · Sonido Plano
+     · Dormir Apagado
+     · Velocidad 1×
+     · Lo que sigue 4 canciones
+     · Agregar a carpeta Está en: 🚗 Para el camino, 🤠 Corridos
+     · Ambiente vivo 👑 Dorado Jubi
+     · Buscar la letra en internet
+     · Sincronizar letra: «Toca al ritmo»
+     · Compartir en redes (imagen con tu línea)
+     · Portada en alta calidad (oficial)
+     · Todos los ajustes
+     (foto 012)
+
+[13] Reproduciendo › Esconder controles
+     · Para quedarte siempre, siempre junto a mí
+     · Y te metiste así como no queriendo
+     · Me ilusionaste, me enamoraste y hoy soy solo para ti
+     · Tú te entregas totalmente
+     · Me demuestras que eres solo para mí
+     · ¿Cómo te digo?
+     · ¿Cómo te pago todas las noches?
+     · Todas las veces que me has hecho tan feliz
+     · Mostrar controles
+     (foto 013)
+
+[14] Reproduciendo › Quitar de favoritas
+     · Me ilusionaste, me enamoraste y hoy soy solo para ti
+     · Tú te entregas totalmente
+     · Me demuestras que eres solo para mí
+     · ¿Cómo te digo?
+     · ¿Cómo te pago todas las noches?
+     · Todas las veces que me has hecho tan feliz
+     · Regresar
+     · Bloquear la pantalla
+     · Karaoke
+     · Vista: cómo acomodar video y letra
+     · Girar pantalla
+     · Más opciones
+     · Esconder controles
+     · Me encanta (agregar a favoritas)
+     · Compartir este momento en redes
+     · 3:37
+     · Aleatorio apagado
+     · Anterior
+     · Reproducir
+     · Siguiente
+     · No repetir
+     (foto 014)
+
+[15] Reproduciendo › Compartir este momento en redes
+     · Cerrar
+     · Una línea
+     · 2 líneas
+     · 4 líneas
+     · 6 líneas
+     · 8 líneas
+     · 📜 Toda
+     · Historia
+     · Publicación
+     · 🎨 Diseños
+     · 🖼️ Fondos
+     · 🔤 Letra
+     · 😍 Stickers
+     · ✍️ Texto
+     · 🥥 Marca
+     · Tu pantalla
+     · ✏️ Libre: tú lo armas
+     · Hoja de letra
+     · Cita
+     · Escenario
+     · Guardar
+     (foto 015)
+
+[16] Reproduciendo › 3:37
+     · Me ilusionaste, me enamoraste y hoy soy solo para ti
+     · Tú te entregas totalmente
+     · Me demuestras que eres solo para mí
+     · ¿Cómo te digo?
+     · ¿Cómo te pago todas las noches?
+     · Todas las veces que me has hecho tan feliz
+     · Regresar
+     · Bloquear la pantalla
+     · Karaoke
+     · Vista: cómo acomodar video y letra
+     · Girar pantalla
+     · Más opciones
+     · Esconder controles
+     · Me encanta (agregar a favoritas)
+     · Compartir este momento en redes
+     · -2:55
+     · Aleatorio apagado
+     · Anterior
+     · Reproducir
+     · Siguiente
+     · No repetir
+     (foto 016)
+
+[17] Reproduciendo › Me ilusionaste, me enamoraste y hoy soy solo para ti › Y te metiste como el agua entre mis manos
+     · No hay un momento que no esté pensando en ti
+     · Y te metiste como el agua entre mis manos
+     · Para quedarte siempre, siempre junto a mí
+     · Y te metiste así como no queriendo
+     · Regresar
+     · Bloquear la pantalla
+     · Karaoke
+     · Vista: cómo acomodar video y letra
+     · Girar pantalla
+     · Más opciones
+     · Esconder controles
+     · Me encanta (agregar a favoritas)
+     · Compartir este momento en redes
+     · 3:37
+     · Aleatorio apagado
+     · Anterior
+     · Reproducir
+     · Siguiente
+     · No repetir
+     (foto 017)
+
+[18] Reproduciendo › Me ilusionaste, me enamoraste y hoy soy solo para ti › Para quedarte siempre, siempre junto a mí
+     · No hay un momento que no esté pensando en ti
+     · Y te metiste como el agua entre mis manos
+     · Para quedarte siempre, siempre junto a mí
+     · Y te metiste así como no queriendo
+     · Me ilusionaste, me enamoraste y hoy soy solo para ti
+     · Regresar
+     · Bloquear la pantalla
+     · Karaoke
+     · Vista: cómo acomodar video y letra
+     · Girar pantalla
+     · Más opciones
+     · Esconder controles
+     · Me encanta (agregar a favoritas)
+     · Compartir este momento en redes
+     · 3:37
+     · Aleatorio apagado
+     · Anterior
+     · Reproducir
+     · Siguiente
+     · No repetir
+     (foto 018)
+
+[19] Reproduciendo › Me ilusionaste, me enamoraste y hoy soy solo para ti › Y te metiste así como no queriendo
+     · No hay un momento que no esté pensando en ti
+     · Y te metiste como el agua entre mis manos
+     · Para quedarte siempre, siempre junto a mí
+     · Y te metiste así como no queriendo
+     · Me ilusionaste, me enamoraste y hoy soy solo para ti
+     · Tú te entregas totalmente
+     · Me demuestras que eres solo para mí
+     · Regresar
+     · Bloquear la pantalla
+     · Karaoke
+     · Vista: cómo acomodar video y letra
+     · Girar pantalla
+     · Más opciones
+     · Esconder controles
+     · Me encanta (agregar a favoritas)
+     · Compartir este momento en redes
+     · 3:37
+     · Aleatorio apagado
+     · Anterior
+     · Reproducir
+     · Siguiente
+     · No repetir
+     (foto 019)
+
+[20] Reproduciendo › Me ilusionaste, me enamoraste y hoy soy solo para ti › Me ilusionaste, me enamoraste y hoy soy solo para ti
+     · Y te metiste como el agua entre mis manos
+     · Para quedarte siempre, siempre junto a mí
+     · Y te metiste así como no queriendo
+     · Me ilusionaste, me enamoraste y hoy soy solo para ti
+     · Tú te entregas totalmente
+     · Me demuestras que eres solo para mí
+     · Regresar
+     · Bloquear la pantalla
+     · Karaoke
+     · Vista: cómo acomodar video y letra
+     · Girar pantalla
+     · Más opciones
+     · Esconder controles
+     · Me encanta (agregar a favoritas)
+     · Compartir este momento en redes
+     · 3:37
+     · Aleatorio apagado
+     · Anterior
+     · Reproducir
+     · Siguiente
+     · No repetir
+     (foto 020)
+
+[21] Reproduciendo › Me ilusionaste, me enamoraste y hoy soy solo para ti › Tú te entregas totalmente
+     · Para quedarte siempre, siempre junto a mí
+     · Y te metiste así como no queriendo
+     · Me ilusionaste, me enamoraste y hoy soy solo para ti
+     · Tú te entregas totalmente
+     · Me demuestras que eres solo para mí
+     · ¿Cómo te digo?
+     · ¿Cómo te pago todas las noches?
+     · Todas las veces que me has hecho tan feliz
+     · Regresar
+     · Bloquear la pantalla
+     · Karaoke
+     · Vista: cómo acomodar video y letra
+     · Girar pantalla
+     · Más opciones
+     · Esconder controles
+     · Me encanta (agregar a favoritas)
+     · Compartir este momento en redes
+     · 3:37
+     · Aleatorio apagado
+     · Anterior
+     · Reproducir
+     · Siguiente
+     · No repetir
+     (foto 021)
+
+[22] Reproduciendo › Me ilusionaste, me enamoraste y hoy soy solo para ti › Me demuestras que eres solo para mí
+     · Y te metiste así como no queriendo
+     · Me ilusionaste, me enamoraste y hoy soy solo para ti
+     · Tú te entregas totalmente
+     · Me demuestras que eres solo para mí
+     · ¿Cómo te digo?
+     · ¿Cómo te pago todas las noches?
+     · Todas las veces que me has hecho tan feliz
+     · Regresar
+     · Bloquear la pantalla
+     · Karaoke
+     · Vista: cómo acomodar video y letra
+     · Girar pantalla
+     · Más opciones
+     · Esconder controles
+     · Me encanta (agregar a favoritas)
+     · Compartir este momento en redes
+     · 3:37
+     · Aleatorio apagado
+     · Anterior
+     · Reproducir
+     · Siguiente
+     · No repetir
+     (foto 022)
+
+[23] Inicio › Me ilusionaste, me enamoraste y hoy soy solo para ti › Regresar
+     · 👑 Dorado Jubi
+     · Te Metiste Ariel Camacho y Los Plebes Del Rancho
+     · Anterior
+     · Reproducir
+     · Siguiente
+     · Buscar canción o un pedazo de la letra
+     · Agregar canciones
+     · Ajustes
+     · Fiesta Cocoteando 🍻 Que todos tengan la letra en su celular
+     · 📥 Por acomodar 1
+     · 🎶 Todas mis canciones 6
+     · ❤️ Favoritas 1
+     · ➕ Crear mi mezcla Tú pones las reglas: géneros, ritmo y energía
+     · 🎺 Banda 2 canciones
+     · 🪕 Sierreño 1 canción
+     · 🎸 Rock 1 canción
+     (foto 023)
+
+[24] Reproduciendo › Me ilusionaste, me enamoraste y hoy soy solo para ti › Bloquear la pantalla
+     · No hay un momento que no esté pensando en ti
+     · Y te metiste como el agua entre mis manos
+     · Para quedarte siempre, siempre junto a mí
+     · Y te metiste así como no queriendo
+     · Me ilusionaste, me enamoraste y hoy soy solo para ti
+     · Tú te entregas totalmente
+     · Me demuestras que eres solo para mí
+     · ¿Cómo te digo?
+     · ¿Cómo te pago todas las noches?
+     · Todas las veces que me has hecho tan feliz
+     (foto 024)
+
+[25] Reproduciendo › Me ilusionaste, me enamoraste y hoy soy solo para ti › Girar pantalla
+     · Para quedarte siempre, siempre junto a mí
+     · Y te metiste así como no queriendo
+     · Me ilusionaste, me enamoraste y hoy soy solo para ti
+     · Tú te entregas totalmente
+     · Me demuestras que eres solo para mí
+     · ¿Cómo te digo?
+     · Regresar
+     · Bloquear la pantalla
+     · Karaoke
+     · Vista: cómo acomodar video y letra
+     · Girar pantalla
+     · Más opciones
+     · Esconder controles
+     · Me encanta (agregar a favoritas)
+     · Compartir este momento en redes
+     · 3:37
+     · Aleatorio apagado
+     · Anterior
+     · Reproducir
+     · Siguiente
+     · No repetir
+     (foto 025)
+
+[26] Reproduciendo › Me ilusionaste, me enamoraste y hoy soy solo para ti › Esconder controles
+     · No hay un momento que no esté pensando en ti
+     · Y te metiste como el agua entre mis manos
+     · Para quedarte siempre, siempre junto a mí
+     · Y te metiste así como no queriendo
+     · Me ilusionaste, me enamoraste y hoy soy solo para ti
+     · Tú te entregas totalmente
+     · Me demuestras que eres solo para mí
+     · ¿Cómo te digo?
+     · ¿Cómo te pago todas las noches?
+     · Todas las veces que me has hecho tan feliz
+     · Mostrar controles
+     (foto 026)
+
+[27] Reproduciendo › Me ilusionaste, me enamoraste y hoy soy solo para ti › 3:37
+     · Para quedarte siempre, siempre junto a mí
+     · Y te metiste así como no queriendo
+     · Me ilusionaste, me enamoraste y hoy soy solo para ti
+     · Tú te entregas totalmente
+     · Me demuestras que eres solo para mí
+     · ¿Cómo te digo?
+     · Regresar
+     · Bloquear la pantalla
+     · Karaoke
+     · Vista: cómo acomodar video y letra
+     · Girar pantalla
+     · Más opciones
+     · Esconder controles
+     · Me encanta (agregar a favoritas)
+     · Compartir este momento en redes
+     · -3:13
+     · Aleatorio apagado
+     · Anterior
+     · Reproducir
+     · Siguiente
+     · No repetir
+     (foto 027)
+
+[28] Reproduciendo › Tú te entregas totalmente › Todas las veces que me has hecho tan feliz
+     · Tú te entregas totalmente
+     · Me demuestras que eres solo para mí
+     · ¿Cómo te digo?
+     · ¿Cómo te pago todas las noches?
+     · Todas las veces que me has hecho tan feliz
+     · Regresar
+     · Bloquear la pantalla
+     · Karaoke
+     · Vista: cómo acomodar video y letra
+     · Girar pantalla
+     · Más opciones
+     · Esconder controles
+     · Me encanta (agregar a favoritas)
+     · Compartir este momento en redes
+     · 3:37
+     · Aleatorio apagado
+     · Anterior
+     · Reproducir
+     · Siguiente
+     · No repetir
+     (foto 028)
+
+[29] Reproduciendo › Tú te entregas totalmente › Bloquear la pantalla
+     · Y te metiste como el agua entre mis manos
+     · Para quedarte siempre, siempre junto a mí
+     · Y te metiste así como no queriendo
+     · Me ilusionaste, me enamoraste y hoy soy solo para ti
+     · Tú te entregas totalmente
+     · Me demuestras que eres solo para mí
+     · ¿Cómo te digo?
+     · ¿Cómo te pago todas las noches?
+     · Todas las veces que me has hecho tan feliz
+     (foto 029)
+
+[30] Reproduciendo › Tú te entregas totalmente › Esconder controles
+     · Y te metiste como el agua entre mis manos
+     · Para quedarte siempre, siempre junto a mí
+     · Y te metiste así como no queriendo
+     · Me ilusionaste, me enamoraste y hoy soy solo para ti
+     · Tú te entregas totalmente
+     · Me demuestras que eres solo para mí
+     · ¿Cómo te digo?
+     · ¿Cómo te pago todas las noches?
+     · Todas las veces que me has hecho tan feliz
+     · Mostrar controles
+     (foto 030)
+
+[31] Reproduciendo › Tú te entregas totalmente › 3:37
+     · Para quedarte siempre, siempre junto a mí
+     · Y te metiste así como no queriendo
+     · Me ilusionaste, me enamoraste y hoy soy solo para ti
+     · Tú te entregas totalmente
+     · Me demuestras que eres solo para mí
+     · ¿Cómo te digo?
+     · ¿Cómo te pago todas las noches?
+     · Todas las veces que me has hecho tan feliz
+     · Regresar
+     · Bloquear la pantalla
+     · Karaoke
+     · Vista: cómo acomodar video y letra
+     · Girar pantalla
+     · Más opciones
+     · Esconder controles
+     · Me encanta (agregar a favoritas)
+     · Compartir este momento en redes
+     · -3:07
+     · Aleatorio apagado
+     · Anterior
+     · Reproducir
+     · Siguiente
+     · No repetir
+     (foto 031)
+
+[32] Reproduciendo › Me demuestras que eres solo para mí › 3:37
+     · Y te metiste así como no queriendo
+     · Me ilusionaste, me enamoraste y hoy soy solo para ti
+     · Tú te entregas totalmente
+     · Me demuestras que eres solo para mí
+     · ¿Cómo te digo?
+     · ¿Cómo te pago todas las noches?
+     · Todas las veces que me has hecho tan feliz
+     · Regresar
+     · Bloquear la pantalla
+     · Karaoke
+     · Vista: cómo acomodar video y letra
+     · Girar pantalla
+     · Más opciones
+     · Esconder controles
+     · Me encanta (agregar a favoritas)
+     · Compartir este momento en redes
+     · -3:01
+     · Aleatorio apagado
+     · Anterior
+     · Reproducir
+     · Siguiente
+     · No repetir
+     (foto 032)
+
+[33] Ambiente › Regresar › 👑 Dorado Jubi
+     · Regresar
+     · Ver mi día en 12 segundos
+     · 🕒 Por horario Tú pones las horas
+     · ☀️ Según el sol Sale y se mete en tu ciudad
+     · 🎨 Un solo tema Todo el día igual
+     · 🌤️ Mañana · hasta las 5:00 p. m. 🌸 Rosa Fiesta
+     · 6:00 a. m.
+     · 🌇 Tarde · hasta las 8:00 p. m. 🌅 Atardecer Tapatío
+     · 5:00 p. m.
+     · 🌃 Noche · hasta las 6:00 a. m. 🌙 Noche Neón
+     · 8:00 p. m.
+     · ➕ Agregar otro horario
+     · (sin nombre)
+     · Crear mi propio tema
+     · Apagado
+     · Del ambiente
+     · Un color
+     · Varios colores
+     · (sin nombre) #2
+     (foto 033)
+
+[34] Buscar › Regresar › Buscar canción o un pedazo de la letra
+     · Regresar
+     · (sin nombre)
+     (foto 034)
+
+[35] Ajustes › Regresar › Ajustes
+     · Regresar
+     · 👑 Ambiente vivo ✨ Ahorita: Dorado Jubi. Temas por hora, según el sol,
+     · (sin nombre)
+     · (sin nombre) #2
+     · (sin nombre) #3
+     · (sin nombre) #4
+     · (sin nombre) #5
+     · (sin nombre) #6
+     · (sin nombre) #7
+     · (sin nombre) #8
+     · (sin nombre) #9
+     · (sin nombre) #10
+     · (sin nombre) #11
+     · (sin nombre) #12
+     · Personalizar con la rueda de color
+     · Ninguno
+     · Fuego
+     · Seda
+     · Agua
+     · Concierto
+     · Estrellas
+     · Aurora
+     · Eclipse
+     · Halo
+     · Cristal
+     · Onda de choque
+     · Constelaciones
+     · Galaxia
+     · Velas
+     · Auto
+     · Máxima
+     · Ahorro
+     · Tu color
+     · Dúo
+     · Arcoíris
+     · Ninguno #2
+     · Sombra
+     · Cápsula
+     · Resplandor
+     · Apagada
+     · Suave
+     · Viva
+     · Máxima #2
+     · (sin nombre) #13
+     · ✏️ Editar «Plano»
+     · ✋ Manual
+     · Plano
+     · Banda sinaloense
+     · (sin nombre) #14
+     · Sin
+     · 3 s
+     · 6 s
+     · 9 s
+     · 12 s
+     · Efectos de tu Samsung
+     · Te quiero Relleno
+     · Te quiero Palabra
+     · Te quiero Brinco
+     · Te quiero Arcoíris
+     · Te quiero Línea
+     · Aa Moderna
+     · Aa Suave
+     · Aa Clásica
+     · Aa A mano
+     · Aa Fiesta
+     · A
+     · (sin nombre) #15
+     · (sin nombre) #16
+     · (sin nombre) #17
+     · (sin nombre) #18
+     · (sin nombre) #19
+     · (sin nombre) #20
+     · (sin nombre) #21
+     · (sin nombre) #22
+     · (sin nombre) #23
+     · (sin nombre) #24
+     · Al centro
+     · A la izquierda
+     · Original y abajo traducida
+     · Traducida y abajo original
+     · Solo traducida
+     · Solo original
+     · (sin nombre) #25
+     · Solo video
+     · Con subtítulo
+     · Video y letra
+     · Solo letra
+     · Chico
+     · Auto #2
+     · 40 %
+     · 60 %
+     · 75 %
+     · 90 %
+     · Solo video #2
+     · Con subtítulo #2
+     · Video y letra #2
+     · Solo letra #2
+     · Ajustar
+     · 50 %
+     · 75 % #2
+     · 100 %
+     · Sólido
+     · 80 %
+     · 60 % #2
+     · 40 % #2
+     · Casi nada
+     · (sin nombre) #26
+     · 💎 Cristal
+     · 🌈 Neón
+     · 🏖️ Playa
+     · 💿 Vinilo
+     · 📼 Casete
+     · ▫️ Mínimo
+     · Mi ambiente
+     · (sin nombre) #27
+     · (sin nombre) #28
+     · (sin nombre) #29
+     · (sin nombre) #30
+     · (sin nombre) #31
+     · (sin nombre) #32
+     · (sin nombre) #33
+     · (sin nombre) #34
+     · (sin nombre) #35
+     · (sin nombre) #36
+     · (sin nombre) #37
+     · (sin nombre) #38
+     · (sin nombre) #39
+     · 🔥 Las que más escucho
+     · 📁 Mis carpetas en su orden
+     · Sin carpetas
+     · ✓ Joya dorada Oro pulido con reflejo y aros finos
+     · Anterior
+     · Pausa
+     · Siguiente
+     · Cristal Vidrio esmerilado con resplandor del ambiente
+     · Anterior #2
+     · Pausa #2
+     · Siguiente #2
+     · Minimal Solo iconos finos; el anillo del botón es la canción
+     · Anterior #3
+     · Pausa #3
+     · Siguiente #3
+     · Neón Aros de neón con los colores de la hora
+     · Anterior #4
+     · Pausa #4
+     · Siguiente #4
+     · ✓ Onda de tu canción La huella real del sonido: ves dónde viene el cor
+     · Hilo de oro Fina y elegante, perilla con brillo
+     · Cápsula de cristal Gruesa, fácil de tocar, con reflejo
+     · Neón Línea de luz con chispitas en la punta
+     · Perlas Puntitos que se encienden; la actual brilla
+     · (sin nombre) #40
+     · Nunca
+     · 1 s
+     · 2 s
+     · 3 s #2
+     · 5 s
+     · 7 s
+     · 10 s
+     · (sin nombre) #41
+     · (sin nombre) #42
+     · 5 s #2
+     · 10 s #2
+     · 15 s
+     · 30 s
+     · Menos
+     · Más
+     · (sin nombre) #43
+     · (sin nombre) #44
+     · (sin nombre) #45
+     · Aleatorio
+     · Anterior #5
+     · Pausa #5
+     · Siguiente #5
+     · Repetir
+     · Apagada #2
+     · Suave #2
+     · Normal
+     · Fuerte
+     · Nunca #2
+     · Solo Wi-Fi
+     · Wi-Fi y datos
+     · (sin nombre) #46
+     · (sin nombre) #47
+     · Buscar canciones repetidas
+     · Revisar mi carpeta otra vez
+     · Usar otra carpeta
+     · Novedades de cada versión
+     (foto 035)
+
+[36] Fiesta › Regresar › Fiesta Cocoteando 🍻 Que todos tengan la letra en su celular
+     · Regresar
+     · ¡Arma la fiesta!
+     (foto 036)
+
+[37] VerCarpeta › Regresar › 📥 Por acomodar 1
+     · Regresar
+     · Portada de la carpeta: foto o video
+     · Color de la carpeta
+     · Reproducir
+     · Al azar
+     · Mi Vecinita Plan B Letra Video 3:25
+     · Agregar a favoritas
+     · Más opciones
+     · Te Metiste Ariel Camacho y Los Plebes Del Rancho
+     · Anterior
+     · Reproducir #2
+     · Siguiente
+     (foto 037)
+
+[38] VerCarpeta › Regresar › 🎶 Todas mis canciones 6
+     · Regresar
+     · Portada de la carpeta: foto o video
+     · Color de la carpeta
+     · Reproducir
+     · Al azar
+     · Orden: Como las acomodé
+     · Amor Tumbado Natanael Cano Letra 2:54
+     · Agregar a favoritas
+     · Más opciones
+     · Mi Vecinita Plan B Letra Video 3:25
+     · Agregar a favoritas #2
+     · Más opciones #2
+     · Sonne Rammstein Letra Video 4:32
+     · Agregar a favoritas #3
+     · Más opciones #3
+     · Te Hubieras Ido Antes Julión Álvarez y su Norteño Banda Letra 3:51
+     · Agregar a favoritas #4
+     · Más opciones #4
+     · Te Metiste Ariel Camacho y Los Plebes Del Rancho Letra Video 3:37
+     · Agregar a favoritas #5
+     · Más opciones #5
+     · Ya Supérame Grupo Firme Letra 3:18
+     · Quitar de favoritas
+     · Más opciones #6
+     · Te Metiste Ariel Camacho y Los Plebes Del Rancho
+     · Anterior
+     · Reproducir #2
+     · Siguiente
+     (foto 038)
+
+[39] Inicio › Regresar › ➕ Crear mi mezcla Tú pones las reglas: géneros, ritmo y energía
+     · 🏋️ Gimnasio de corridos
+     · 🏃 Salsa cardio
+     · 🎉 Fiesta total
+     · 🚗 Para el carro
+     · 🌹 Románticas
+     · 🎸 Rock pesado
+     · Ej. «Gimnasio de la mañana»
+     · 🎧
+     · 🔥
+     · 💪
+     · 🏋️
+     · 🏃
+     · 💃
+     · 🎉
+     · 🚗
+     · 🌹
+     · 😌
+     · 🍻
+     · 🌮
+     · 🤠
+     · 🎸
+     · 🎺
+     · 🥥
+     · 🌙
+     · ☀️
+     · ⚡
+     · 👑
+     · (sin nombre)
+     · (sin nombre) #2
+     · (sin nombre) #3
+     · (sin nombre) #4
+     · (sin nombre) #5
+     · (sin nombre) #6
+     · (sin nombre) #7
+     · (sin nombre) #8
+     · (sin nombre) #9
+     · (sin nombre) #10
+     · 🎺 Banda
+     · 🪗 Norteño
+     · 🤠 Corridos
+     · 🪕 Sierreño
+     · 🎻 Mariachi y ranchera
+     · 🇲🇽 Regional mexicano
+     · 💫 Grupera
+     · 💃 Cumbia
+     · 🔥 Salsa
+     · 🌹 Bachata
+     · 🥁 Merengue
+     · 🎧 Reggaetón y urbano
+     · 🌟 Pop latino
+     · 💕 Baladas y boleros
+     · 🎸 Rock
+     · 🎤 Pop
+     · 🎙️ Hip hop y rap
+     · 🎛️ Electrónica
+     · 🙏 Cristiana
+     · 🎵 Otros
+     · Cancelar
+     (foto 039)
+
+[40] VerCarpeta › Regresar › 🎺 Banda 2 canciones
+     · Regresar
+     · Portada de la carpeta: foto o video
+     · Color de la carpeta
+     · Reproducir
+     · Al azar
+     · Orden: Como las acomodé
+     · Agregar canciones
+     · Portada
+     · Ya Supérame Grupo Firme Letra 3:18
+     · Quitar de favoritas
+     · Más opciones
+     · Te Hubieras Ido Antes Julión Álvarez y su Norteño Banda Letra 3:51
+     · Agregar a favoritas
+     · Más opciones #2
+     · Te Metiste Ariel Camacho y Los Plebes Del Rancho
+     · Anterior
+     · Reproducir #2
+     · Siguiente
+     (foto 040)
+
+[41] VerCarpeta › Regresar › 🪕 Sierreño 1 canción
+     · Regresar
+     · Portada de la carpeta: foto o video
+     · Color de la carpeta
+     · Reproducir
+     · Al azar
+     · Agregar canciones
+     · Portada
+     · Te Metiste Ariel Camacho y Los Plebes Del Rancho Letra Video 3:37
+     · Agregar a favoritas
+     · Más opciones
+     · Te Metiste Ariel Camacho y Los Plebes Del Rancho
+     · Anterior
+     · Reproducir #2
+     · Siguiente
+     (foto 041)
+
+[42] VerCarpeta › Regresar › 🎸 Rock 1 canción
+     · Regresar
+     · Portada de la carpeta: foto o video
+     · Color de la carpeta
+     · Reproducir
+     · Al azar
+     · Agregar canciones
+     · Portada
+     · Sonne Rammstein Letra Video 4:32
+     · Agregar a favoritas
+     · Más opciones
+     · Te Metiste Ariel Camacho y Los Plebes Del Rancho
+     · Anterior
+     · Reproducir #2
+     · Siguiente
+     (foto 042)
+
+[43] Reproduciendo › Bloquear la pantalla › Para quedarte siempre, siempre junto a mí
+     · No hay un momento que no esté pensando en ti
+     · Y te metiste como el agua entre mis manos
+     · Para quedarte siempre, siempre junto a mí
+     · Y te metiste así como no queriendo
+     · Me ilusionaste, me enamoraste y hoy soy solo para ti
+     · Tú te entregas totalmente
+     · Me demuestras que eres solo para mí
+     (foto 043)
+
+[44] Reproduciendo › Bloquear la pantalla › Y te metiste así como no queriendo
+     · No hay un momento que no esté pensando en ti
+     · Y te metiste como el agua entre mis manos
+     · Para quedarte siempre, siempre junto a mí
+     · Y te metiste así como no queriendo
+     · Me ilusionaste, me enamoraste y hoy soy solo para ti
+     · Tú te entregas totalmente
+     · Me demuestras que eres solo para mí
+     · ¿Cómo te digo?
+     · ¿Cómo te pago todas las noches?
+     (foto 044)
+
+[45] Reproduciendo › Bloquear la pantalla › ¿Cómo te pago todas las noches?
+     · Y te metiste así como no queriendo
+     · Me ilusionaste, me enamoraste y hoy soy solo para ti
+     · Tú te entregas totalmente
+     · Me demuestras que eres solo para mí
+     · ¿Cómo te digo?
+     · ¿Cómo te pago todas las noches?
+     · Todas las veces que me has hecho tan feliz
+     (foto 045)
+
+[46] Reproduciendo › Bloquear la pantalla › Todas las veces que me has hecho tan feliz
+     · Me ilusionaste, me enamoraste y hoy soy solo para ti
+     · Tú te entregas totalmente
+     · Me demuestras que eres solo para mí
+     · ¿Cómo te digo?
+     · ¿Cómo te pago todas las noches?
+     · Todas las veces que me has hecho tan feliz
+     (foto 046)
+
+[47] Reproduciendo › Karaoke › (sin nombre)
+     · Close sheet
+     · (sin nombre)
+     · Karaoke
+     · Con guía
+     · Original
+     · Voz al frente
+     · Solo voz
+     · Solo música
+     · Preparar más karaokes
+     · (sin nombre) #2
+     · ✨ Rehacerla con la IA nueva (más fina)
+     · Borrar el karaoke de esta canción
+     (foto 047)
+
+[48] Reproduciendo › Vista: cómo acomodar video y letra › Solo video
+     · Close sheet
+     · Solo video
+     · Con subtítulo
+     · Video y letra
+     · Solo letra
+     · Ajustar
+     · 50 %
+     · 75 %
+     · 100 %
+     · Ninguno
+     · Fuego
+     · Seda
+     · Agua
+     · Concierto
+     · Estrellas
+     · Aurora
+     · Eclipse
+     · Halo
+     · Cristal
+     · Onda de choque
+     · Constelaciones
+     · Galaxia
+     · Velas
+     · Auto
+     · Máxima
+     · Ahorro
+     · Tu color
+     · Dúo
+     · Arcoíris
+     · Apagada
+     · Suave
+     · Viva
+     · Máxima #2
+     (foto 048)
+
+[49] Reproduciendo › Vista: cómo acomodar video y letra › Con subtítulo
+     · Close sheet
+     · Solo video
+     · Con subtítulo
+     · Video y letra
+     · Solo letra
+     · Ajustar
+     · 50 %
+     · 75 %
+     · 100 %
+     · Ninguno
+     · Sombra
+     · Cápsula
+     · Resplandor
+     · Ninguno #2
+     · Fuego
+     · Seda
+     · Agua
+     · Concierto
+     · Estrellas
+     · Aurora
+     · Eclipse
+     · Halo
+     · Cristal
+     · Onda de choque
+     · Constelaciones
+     · Galaxia
+     · Velas
+     · Auto
+     · Máxima
+     · Ahorro
+     · Tu color
+     · Dúo
+     · Arcoíris
+     · Apagada
+     · Suave
+     · Viva
+     · Máxima #2
+     (foto 049)
+
+[50] Reproduciendo › Vista: cómo acomodar video y letra › Video y letra
+     · Close sheet
+     · Solo video
+     · Con subtítulo
+     · Video y letra
+     · Solo letra
+     · Chico
+     · Auto
+     · 40 %
+     · 60 %
+     · 75 %
+     · 90 %
+     · Ninguno
+     · Sombra
+     · Cápsula
+     · Resplandor
+     · Ninguno #2
+     · Fuego
+     · Seda
+     · Agua
+     · Concierto
+     · Estrellas
+     · Aurora
+     · Eclipse
+     · Halo
+     · Cristal
+     · Onda de choque
+     · Constelaciones
+     · Galaxia
+     · Velas
+     · Auto #2
+     · Máxima
+     · Ahorro
+     · Tu color
+     · Dúo
+     · Arcoíris
+     · Apagada
+     · Suave
+     · Viva
+     · Máxima #2
+     (foto 050)
+
+[51] Reproduciendo › Vista: cómo acomodar video y letra › Solo letra
+     · Close sheet
+     · Solo video
+     · Con subtítulo
+     · Video y letra
+     · Solo letra
+     · Ninguno
+     · Sombra
+     · Cápsula
+     · Resplandor
+     · Ninguno #2
+     · Fuego
+     · Seda
+     · Agua
+     · Concierto
+     · Estrellas
+     · Aurora
+     · Eclipse
+     · Halo
+     · Cristal
+     · Onda de choque
+     · Constelaciones
+     · Galaxia
+     · Velas
+     · Auto
+     · Máxima
+     · Ahorro
+     · Tu color
+     · Dúo
+     · Arcoíris
+     · Apagada
+     · Suave
+     · Viva
+     · Máxima #2
+     (foto 051)
+
+[52] Reproduciendo › Vista: cómo acomodar video y letra › Ninguno #2
+     · Close sheet
+     · Solo video
+     · Con subtítulo
+     · Video y letra
+     · Solo letra
+     · Chico
+     · Auto
+     · 40 %
+     · 60 %
+     · 75 %
+     · 90 %
+     · Ninguno
+     · Sombra
+     · Cápsula
+     · Resplandor
+     · Ninguno #2
+     · Fuego
+     · Seda
+     · Agua
+     · Concierto
+     · Estrellas
+     · Aurora
+     · Eclipse
+     · Halo
+     · Cristal
+     · Onda de choque
+     · Constelaciones
+     · Galaxia
+     · Velas
+     · Apagada
+     · Suave
+     · Viva
+     · Máxima
+     (foto 052)
+
+[53] Reproduciendo › Más opciones › Letra Sincronizada · Relleno
+     · Empezar a tocar
+     · ⚡ Afinar al instante
+     · 🎤 Afinar fino con IA (unos minutos)
+     · Te quiero Relleno
+     · Te quiero Palabra
+     · Te quiero Brinco
+     · Te quiero Arcoíris
+     · Te quiero Línea
+     · Aa Moderna
+     · Aa Suave
+     · Aa Clásica
+     · Aa A mano
+     · Aa Fiesta
+     · A
+     · (sin nombre)
+     · (sin nombre) #2
+     · (sin nombre) #3
+     · (sin nombre) #4
+     · (sin nombre) #5
+     · (sin nombre) #6
+     · (sin nombre) #7
+     · (sin nombre) #8
+     · (sin nombre) #9
+     · (sin nombre) #10
+     · Al centro
+     · A la izquierda
+     · Original y abajo traducida
+     · Traducida y abajo original
+     · Solo traducida
+     · Solo original
+     · (sin nombre) #11
+     · Qué es esto
+     · « 0.5
+     · ‹ 0.1
+     · 0.1 ›
+     · 0.5 »
+     (foto 053)
+
+[54] Reproduciendo › Más opciones › Sonido Plano
+     · (sin nombre)
+     · ✏️ Editar «Plano»
+     · ✋ Manual
+     · Plano
+     · Banda sinaloense
+     · Norteño
+     · (sin nombre) #2
+     · Sin
+     · 3 s
+     · 6 s
+     · 9 s
+     · 12 s
+     · Efectos de tu Samsung
+     (foto 054)
+
+[55] Reproduciendo › Más opciones › Dormir Apagado
+     · 3 min
+     · 10 min
+     · 15 min
+     · 30 min
+     · 45 min
+     · 50 min
+     · 60 min
+     · Menos
+     · Más
+     · Menos #2
+     · Más #2
+     · Empezar 20:00
+     · Esta
+     · 2
+     · 3
+     · 4
+     · 5
+     · 6
+     · 7
+     · 8
+     · 9
+     · 10
+     · (sin nombre)
+     · 10 s
+     · 30 s
+     · 1 min
+     · 2 min
+     · 5 min
+     · 0 %
+     · 20 %
+     · 30 %
+     · Pausar
+     · Pausar y cerrar
+     · Seguir bajito
+     (foto 055)
+
+[56] Reproduciendo › Más opciones › Velocidad 1×
+     · Más lento
+     · Más rápido
+     · 0.25×
+     · 0.5×
+     · 0.75×
+     · 1×
+     · 1.25×
+     · 1.5×
+     · 2×
+     · 3×
+     · Natural
+     · De disco
+     (foto 056)
+
+[57] Reproduciendo › Más opciones › Lo que sigue 4 canciones
+     · 1 Sonne Rammstein
+     · Bajar
+     · Quitar de la cola
+     · 2 Ya Supérame Grupo Firme
+     · Subir
+     · Bajar #2
+     · Quitar de la cola #2
+     · 3 Te Hubieras Ido Antes Julión Álvarez y su Norteño Banda
+     · Subir #2
+     · Bajar #3
+     · Quitar de la cola #3
+     · 4 Amor Tumbado Natanael Cano
+     · Subir #3
+     · Quitar de la cola #4
+     (foto 057)
+
+[58] Reproduciendo › Más opciones › Agregar a carpeta Está en: 🚗 Para el camino, 🤠 Corridos
+     · Crear carpeta nueva
+     · 🚗 Para el camino 3 canciones
+     · 🤠 Corridos 2 canciones
+     · 🎤 Para cantar 2 canciones
+     · 🌙 De noche 1 canción
+     · Cerrar
+     (foto 058)
+
+[59] Sincronizar › Más opciones › Sincronizar letra: «Toca al ritmo»
+     · Regresar
+     · Cómo funciona
+     · (sin nombre)
+     · Por renglón
+     · Palabra por palabra
+     · Normal
+     · 0.75×
+     · 0.5× (lenta)
+     (foto 059)
+
+[60] Reproduciendo › Más opciones › Portada en alta calidad (oficial)
+     · Buscar otra vez
+     · Ajustes de internet
+     (foto 060)
+
+[61] Reproduciendo › Esconder controles › Me ilusionaste, me enamoraste y hoy soy solo para ti
+     · No hay un momento que no esté pensando en ti
+     · Y te metiste como el agua entre mis manos
+     · Para quedarte siempre, siempre junto a mí
+     · Y te metiste así como no queriendo
+     · Me ilusionaste, me enamoraste y hoy soy solo para ti
+     · Tú te entregas totalmente
+     · Me demuestras que eres solo para mí
+     · ¿Cómo te digo?
+     · ¿Cómo te pago todas las noches?
+     · Mostrar controles
+     (foto 061)
+
+[62] Reproduciendo › Esconder controles › ¿Cómo te pago todas las noches?
+     · Y te metiste así como no queriendo
+     · Me ilusionaste, me enamoraste y hoy soy solo para ti
+     · Tú te entregas totalmente
+     · Me demuestras que eres solo para mí
+     · ¿Cómo te digo?
+     · ¿Cómo te pago todas las noches?
+     · Todas las veces que me has hecho tan feliz
+     · Mostrar controles
+     (foto 062)
+
+[63] Reproduciendo › Esconder controles › Todas las veces que me has hecho tan feliz
+     · Me ilusionaste, me enamoraste y hoy soy solo para ti
+     · Tú te entregas totalmente
+     · Me demuestras que eres solo para mí
+     · ¿Cómo te digo?
+     · ¿Cómo te pago todas las noches?
+     · Todas las veces que me has hecho tan feliz
+     · Mostrar controles
+     (foto 063)
+
+[64] Reproduciendo › Esconder controles › Mostrar controles
+     · Me demuestras que eres solo para mí
+     · ¿Cómo te digo?
+     · ¿Cómo te pago todas las noches?
+     · Todas las veces que me has hecho tan feliz
+     · Regresar
+     · Bloquear la pantalla
+     · Karaoke encendido
+     · Vista: cómo acomodar video y letra
+     · Girar pantalla
+     · Más opciones
+     · Esconder controles
+     · Me encanta (agregar a favoritas)
+     · Compartir este momento en redes
+     · 3:37
+     · Aleatorio apagado
+     · Anterior
+     · Reproducir
+     · Siguiente
+     · No repetir
+     (foto 064)
+
+[65] Reproduciendo › Compartir este momento en redes › Una línea
+     · Cerrar
+     · Una línea
+     · 2 líneas
+     · 4 líneas
+     · 6 líneas
+     · 8 líneas
+     · 📜 Toda
+     · Historia
+     · Publicación
+     · 🎨 Diseños
+     · 🖼️ Fondos
+     · 🔤 Letra
+     · 😍 Stickers
+     · ✍️ Texto
+     · 🥥 Marca
+     · Tu pantalla
+     · ✏️ Libre: tú lo armas
+     · Hoja de letra
+     · Cita
+     · Escenario
+     · Compartir
+     · Guardar
+     (foto 065)
+
+[66] Reproduciendo › Compartir este momento en redes › 2 líneas
+     · Cerrar
+     · Una línea
+     · 2 líneas
+     · 4 líneas
+     · 6 líneas
+     · 8 líneas
+     · 📜 Toda
+     · Historia
+     · Publicación
+     · 🎨 Diseños
+     · 🖼️ Fondos
+     · 🔤 Letra
+     · 😍 Stickers
+     · ✍️ Texto
+     · 🥥 Marca
+     · ✏️ Libre: tú lo armas
+     · Hoja de letra
+     · Cita
+     · Escenario
+     · Nota del celular
+     · Escoger las líneas a mano
+     · Guardar
+     (foto 066)
+
+[67] Reproduciendo › Compartir este momento en redes › 📜 Toda
+     · Cerrar
+     · Una línea
+     · 2 líneas
+     · 4 líneas
+     · 6 líneas
+     · 8 líneas
+     · 📜 Toda
+     · Historia
+     · Publicación
+     · 🎨 Diseños
+     · 🖼️ Fondos
+     · 🔤 Letra
+     · 😍 Stickers
+     · ✍️ Texto
+     · 🥥 Marca
+     · Muro de letra
+     · ✏️ Libre: tú lo armas
+     · Hoja de letra
+     · Cita
+     · Escenario
+     · Compartir
+     · Guardar
+     (foto 067)
+
+[68] Reproduciendo › Compartir este momento en redes › 🖼️ Fondos
+     · Cerrar
+     · Una línea
+     · 2 líneas
+     · 4 líneas
+     · 6 líneas
+     · 8 líneas
+     · 📜 Toda
+     · Historia
+     · Publicación
+     · 🎨 Diseños
+     · 🖼️ Fondos
+     · 🔤 Letra
+     · 😍 Stickers
+     · ✍️ Texto
+     · 🥥 Marca
+     · 📷 Tu foto
+     · Portada
+     · Mi ambiente
+     · Degradado
+     · Negro
+     · Mi pantalla con el efecto
+     · 🌅 Atardecer
+     · 🌴 Palmeras
+     · 🥥 Cocos
+     · 🎶 Notas
+     · 🎉 Confeti
+     · ✨ Destellos
+     · 🌌 Galaxia
+     · ⭐ Estrellas
+     · 🟣 Synthwave
+     · ☀️ Rayos de sol
+     · 🌊 Mar
+     · 🔥 Fuego
+     · 🍬 Pastel
+     · 🏆 Oro
+     · 🌿 Selva
+     · ⚪ Lunares
+     · 📏 Rayas retro
+     · 🏁 Cuadros
+     · 〰️ Ondas
+     · 💗 Corazones
+     · 🪩 Bola disco
+     · 🧱 Ladrillo
+     · 🎸 Escenario
+     · 🍹 Coctel
+     · ✨ Luces de neón: sí
+     · Compartir
+     · Guardar
+     (foto 068)
+
+[69] Reproduciendo › Compartir este momento en redes › 🔤 Letra
+     · Cerrar
+     · Una línea
+     · 2 líneas
+     · 4 líneas
+     · 6 líneas
+     · 8 líneas
+     · 📜 Toda
+     · Historia
+     · Publicación
+     · 🎨 Diseños
+     · 🖼️ Fondos
+     · 🔤 Letra
+     · 😍 Stickers
+     · ✍️ Texto
+     · 🥥 Marca
+     · Normal
+     · ✨ Neón
+     · 🎉 Fiesta
+     · Degradado
+     · Contorno
+     · A− Más chica
+     · A+ Más grande
+     · De la portada
+     · (sin nombre)
+     · (sin nombre) #2
+     · (sin nombre) #3
+     · (sin nombre) #4
+     · (sin nombre) #5
+     · (sin nombre) #6
+     · (sin nombre) #7
+     · (sin nombre) #8
+     · (sin nombre) #9
+     · (sin nombre) #10
+     · (sin nombre) #11
+     · (sin nombre) #12
+     · (sin nombre) #13
+     · Compartir
+     · Guardar
+     (foto 069)
+
+[70] Reproduciendo › Compartir este momento en redes › 😍 Stickers
+     · Cerrar
+     · Una línea
+     · 2 líneas
+     · 4 líneas
+     · 6 líneas
+     · 8 líneas
+     · 📜 Toda
+     · Historia
+     · Publicación
+     · 🎨 Diseños
+     · 🖼️ Fondos
+     · 🔤 Letra
+     · 😍 Stickers
+     · ✍️ Texto
+     · 🥥 Marca
+     · 🔥
+     · ❤️
+     · ❤️‍🔥
+     · 💔
+     · ❤️‍🩹
+     · 💯
+     · 😍
+     · 🥰
+     · 😘
+     · 😚
+     · 🤩
+     · 🥳
+     · 🤠
+     · 🥵
+     · 😈
+     · 🫦
+     · 🫠
+     · 🫶
+     · 🫰
+     · 🤣
+     · 😁
+     · 😄
+     · ☺️
+     · 😢
+     · 😭
+     · 🥺
+     · 🙌
+     · 👏
+     · 🤘
+     · 💃
+     · 🕺
+     · 🎤
+     · 🎶
+     · 🎧
+     · 🎸
+     · 🥁
+     · 🎺
+     · 🍻
+     · 🍺
+     · 🥂
+     · 🍹
+     · 🍾
+     · 🥃
+     · 🥥
+     · 🌴
+     · 🌊
+     · 🌅
+     · 🌙
+     · ⭐
+     · ✨
+     · 🎉
+     · 🎊
+     · 🪩
+     · 👑
+     · 💎
+     · 🌹
+     · 🌺
+     · Compartir
+     · Guardar
+     (foto 070)
+
+[71] Reproduciendo › Compartir este momento en redes › ✍️ Texto
+     · Cerrar
+     · Una línea
+     · 2 líneas
+     · 4 líneas
+     · 6 líneas
+     · 8 líneas
+     · 📜 Toda
+     · Historia
+     · Publicación
+     · 🎨 Diseños
+     · 🖼️ Fondos
+     · 🔤 Letra
+     · 😍 Stickers
+     · ✍️ Texto
+     · 🥥 Marca
+     · Ej.: Mi canción del día 💛
+     · Gordita
+     · Moderna
+     · Elegante
+     · Sencilla
+     · Delgada
+     · Máquina
+     · Enderezar
+     · (sin nombre)
+     · (sin nombre) #2
+     · (sin nombre) #3
+     · (sin nombre) #4
+     · (sin nombre) #5
+     · (sin nombre) #6
+     · (sin nombre) #7
+     · (sin nombre) #8
+     · (sin nombre) #9
+     · (sin nombre) #10
+     · (sin nombre) #11
+     · (sin nombre) #12
+     · (sin nombre) #13
+     · Compartir
+     · Guardar
+     (foto 071)
+
+[72] Reproduciendo › Compartir este momento en redes › 🥥 Marca
+     · Cerrar
+     · Una línea
+     · 2 líneas
+     · 4 líneas
+     · 6 líneas
+     · 8 líneas
+     · 📜 Toda
+     · Historia
+     · Publicación
+     · 🎨 Diseños
+     · 🖼️ Fondos
+     · 🔤 Letra
+     · 😍 Stickers
+     · ✍️ Texto
+     · 🥥 Marca
+     · Escogerla
+     · Derecha
+     · ↗ Diagonal
+     · ↘ Diagonal inversa
+     · Vertical
+     · Que Jubi la acomode
+     · Compartir
+     · Guardar
+     (foto 072)
+
+[73] Reproduciendo › Compartir este momento en redes › Tu pantalla
+     · Cerrar
+     · Una línea
+     · 2 líneas
+     · 4 líneas
+     · 6 líneas
+     · 8 líneas
+     · 📜 Toda
+     · Historia
+     · Publicación
+     · 🎨 Diseños
+     · 🖼️ Fondos
+     · 🔤 Letra
+     · 😍 Stickers
+     · ✍️ Texto
+     · 🥥 Marca
+     · Tu pantalla
+     · ✏️ Libre: tú lo armas
+     · Hoja de letra | Hoja de letra
+     · Cita
+     · Escenario
+     · Guardar
+     (foto 073)
+
+[74] Reproduciendo › Compartir este momento en redes › ✏️ Libre: tú lo armas
+     · Cerrar
+     · Una línea
+     · 2 líneas
+     · 4 líneas
+     · 6 líneas
+     · 8 líneas
+     · 📜 Toda
+     · Historia
+     · Publicación
+     · 🎨 Diseños
+     · 🖼️ Fondos
+     · 🔤 Letra
+     · 😍 Stickers
+     · ✍️ Texto
+     · ✏️ Libre
+     · 🥥 Marca
+     · 🖼️ Portada: sí
+     · Acomodar todo de nuevo
+     · Gordita
+     · Moderna
+     · Elegante
+     · Sencilla
+     · Delgada
+     · Máquina
+     · (sin nombre)
+     · (sin nombre) #2
+     · (sin nombre) #3
+     · (sin nombre) #4
+     · (sin nombre) #5
+     · (sin nombre) #6
+     · (sin nombre) #7
+     · (sin nombre) #8
+     · (sin nombre) #9
+     · (sin nombre) #10
+     · (sin nombre) #11
+     · (sin nombre) #12
+     · (sin nombre) #13
+     · Guardar
+     (foto 074)
+
+[75] Reproduciendo › Compartir este momento en redes › Escenario
+     · Cerrar
+     · Una línea
+     · 2 líneas
+     · 4 líneas
+     · 6 líneas
+     · 8 líneas
+     · 📜 Toda
+     · Historia
+     · Publicación
+     · 🎨 Diseños
+     · 🖼️ Fondos
+     · 🔤 Letra
+     · 😍 Stickers
+     · ✍️ Texto
+     · 🥥 Marca
+     · Tu pantalla
+     · ✏️ Libre: tú lo armas
+     · Hoja de letra | Hoja de letra
+     · Cita
+     · Escenario
+     · Compartir
+     · Guardar
+     (foto 075)
+
+[76] Reproduciendo › 3:37 › Tú te entregas totalmente
+     · Para quedarte siempre, siempre junto a mí
+     · Y te metiste así como no queriendo
+     · Me ilusionaste, me enamoraste y hoy soy solo para ti
+     · Tú te entregas totalmente
+     · Me demuestras que eres solo para mí
+     · ¿Cómo te digo?
+     · ¿Cómo te pago todas las noches?
+     · Todas las veces que me has hecho tan feliz
+     · Regresar
+     · Bloquear la pantalla
+     · Karaoke encendido
+     · Vista: cómo acomodar video y letra
+     · Girar pantalla
+     · Más opciones
+     · Esconder controles
+     · Me encanta (agregar a favoritas)
+     · Compartir este momento en redes
+     · -3:07
+     · Aleatorio apagado
+     · Anterior
+     · Reproducir
+     · Siguiente
+     · No repetir
+     (foto 076)
+
+[77] Reproduciendo › 3:37 › Me demuestras que eres solo para mí
+     · Y te metiste así como no queriendo
+     · Me ilusionaste, me enamoraste y hoy soy solo para ti
+     · Tú te entregas totalmente
+     · Me demuestras que eres solo para mí
+     · ¿Cómo te digo?
+     · ¿Cómo te pago todas las noches?
+     · Todas las veces que me has hecho tan feliz
+     · Regresar
+     · Bloquear la pantalla
+     · Karaoke encendido
+     · Vista: cómo acomodar video y letra
+     · Girar pantalla
+     · Más opciones
+     · Esconder controles
+     · Me encanta (agregar a favoritas)
+     · Compartir este momento en redes
+     · -3:01
+     · Aleatorio apagado
+     · Anterior
+     · Reproducir
+     · Siguiente
+     · No repetir
+     (foto 077)
+
+[78] Reproduciendo › 3:37 › ¿Cómo te digo?
+     · Me ilusionaste, me enamoraste y hoy soy solo para ti
+     · Tú te entregas totalmente
+     · Me demuestras que eres solo para mí
+     · ¿Cómo te digo?
+     · ¿Cómo te pago todas las noches?
+     · Todas las veces que me has hecho tan feliz
+     · Regresar
+     · Bloquear la pantalla
+     · Karaoke encendido
+     · Vista: cómo acomodar video y letra
+     · Girar pantalla
+     · Más opciones
+     · Esconder controles
+     · Me encanta (agregar a favoritas)
+     · Compartir este momento en redes
+     · -2:55
+     · Aleatorio apagado
+     · Anterior
+     · Reproducir
+     · Siguiente
+     · No repetir
+     (foto 078)
+
+[79] Reproduciendo › 3:37 › ¿Cómo te pago todas las noches?
+     · Me ilusionaste, me enamoraste y hoy soy solo para ti
+     · Tú te entregas totalmente
+     · Me demuestras que eres solo para mí
+     · ¿Cómo te digo?
+     · ¿Cómo te pago todas las noches?
+     · Todas las veces que me has hecho tan feliz
+     · Regresar
+     · Bloquear la pantalla
+     · Karaoke encendido
+     · Vista: cómo acomodar video y letra
+     · Girar pantalla
+     · Más opciones
+     · Esconder controles
+     · Me encanta (agregar a favoritas)
+     · Compartir este momento en redes
+     · -2:49
+     · Aleatorio apagado
+     · Anterior
+     · Reproducir
+     · Siguiente
+     · No repetir
+     (foto 079)
+
+[80] Reproduciendo › 3:37 › Todas las veces que me has hecho tan feliz
+     · Tú te entregas totalmente
+     · Me demuestras que eres solo para mí
+     · ¿Cómo te digo?
+     · ¿Cómo te pago todas las noches?
+     · Todas las veces que me has hecho tan feliz
+     · Regresar
+     · Bloquear la pantalla
+     · Karaoke encendido
+     · Vista: cómo acomodar video y letra
+     · Girar pantalla
+     · Más opciones
+     · Esconder controles
+     · Me encanta (agregar a favoritas)
+     · Compartir este momento en redes
+     · -2:43
+     · Aleatorio apagado
+     · Anterior
+     · Reproducir
+     · Siguiente
+     · No repetir
+     (foto 080)
+
+[81] Reproduciendo › 3:37 › Más opciones
+     · Fiesta Cocoteando 🍻 Que todos tengan la letra en su celular
+     · 📺 Mandar a la tele o bocina Nest Hub, Chromecast, Google TV, teles Sa
+     · Letra Sincronizada · Relleno
+     · Karaoke Encendido · voz 0 %
+     · Sonido Plano
+     · Dormir Apagado
+     · Velocidad 1×
+     · Lo que sigue 4 canciones
+     · Agregar a carpeta Está en: 🚗 Para el camino, 🤠 Corridos
+     · Ambiente vivo 👑 Dorado Jubi
+     · Buscar la letra en internet
+     · Sincronizar letra: «Toca al ritmo»
+     · Compartir en redes (imagen con tu línea)
+     · Portada en alta calidad (oficial)
+     · Todos los ajustes
+     (foto 081)
+
+[82] Reproduciendo › 3:37 › Me encanta (agregar a favoritas)
+     · Tú te entregas totalmente
+     · Me demuestras que eres solo para mí
+     · ¿Cómo te digo?
+     · ¿Cómo te pago todas las noches?
+     · Todas las veces que me has hecho tan feliz
+     · Regresar
+     · Bloquear la pantalla
+     · Karaoke encendido
+     · Vista: cómo acomodar video y letra
+     · Girar pantalla
+     · Más opciones
+     · Esconder controles
+     · Quitar de favoritas
+     · Compartir este momento en redes
+     · -2:43
+     · Aleatorio apagado
+     · Anterior
+     · Reproducir
+     · Siguiente
+     · No repetir
+     (foto 082)
+
+[83] Reproduciendo › Tú te entregas totalmente › Todas las veces que me has hecho tan feliz › Tú te entregas totalmente
+     · Para quedarte siempre, siempre junto a mí
+     · Y te metiste así como no queriendo
+     · Me ilusionaste, me enamoraste y hoy soy solo para ti
+     · Tú te entregas totalmente
+     · Me demuestras que eres solo para mí
+     · ¿Cómo te digo?
+     · ¿Cómo te pago todas las noches?
+     · Todas las veces que me has hecho tan feliz
+     · Regresar
+     · Bloquear la pantalla
+     · Karaoke encendido
+     · Vista: cómo acomodar video y letra
+     · Girar pantalla
+     · Más opciones
+     · Esconder controles
+     · Quitar de favoritas
+     · Compartir este momento en redes
+     · 3:37
+     · Aleatorio apagado
+     · Anterior
+     · Reproducir
+     · Siguiente
+     · No repetir
+     (foto 083)
+
+[84] Reproduciendo › Tú te entregas totalmente › Todas las veces que me has hecho tan feliz › Me demuestras que eres solo para mí
+     · Y te metiste así como no queriendo
+     · Me ilusionaste, me enamoraste y hoy soy solo para ti
+     · Tú te entregas totalmente
+     · Me demuestras que eres solo para mí
+     · ¿Cómo te digo?
+     · ¿Cómo te pago todas las noches?
+     · Todas las veces que me has hecho tan feliz
+     · Regresar
+     · Bloquear la pantalla
+     · Karaoke encendido
+     · Vista: cómo acomodar video y letra
+     · Girar pantalla
+     · Más opciones
+     · Esconder controles
+     · Quitar de favoritas
+     · Compartir este momento en redes
+     · 3:37
+     · Aleatorio apagado
+     · Anterior
+     · Reproducir
+     · Siguiente
+     · No repetir
+     (foto 084)
+
+[85] Reproduciendo › Tú te entregas totalmente › Todas las veces que me has hecho tan feliz › ¿Cómo te digo?
+     · Me ilusionaste, me enamoraste y hoy soy solo para ti
+     · Tú te entregas totalmente
+     · Me demuestras que eres solo para mí
+     · ¿Cómo te digo?
+     · ¿Cómo te pago todas las noches?
+     · Todas las veces que me has hecho tan feliz
+     · Regresar
+     · Bloquear la pantalla
+     · Karaoke encendido
+     · Vista: cómo acomodar video y letra
+     · Girar pantalla
+     · Más opciones
+     · Esconder controles
+     · Quitar de favoritas
+     · Compartir este momento en redes
+     · 3:37
+     · Aleatorio apagado
+     · Anterior
+     · Reproducir
+     · Siguiente
+     · No repetir
+     (foto 085)
+
+[86] Reproduciendo › Tú te entregas totalmente › Todas las veces que me has hecho tan feliz › Todas las veces que me has hecho tan feliz
+     · Tú te entregas totalmente
+     · Me demuestras que eres solo para mí
+     · ¿Cómo te digo?
+     · ¿Cómo te pago todas las noches?
+     · Todas las veces que me has hecho tan feliz
+     · Regresar
+     · Bloquear la pantalla
+     · Karaoke encendido
+     · Vista: cómo acomodar video y letra
+     · Girar pantalla
+     · Más opciones
+     · Esconder controles
+     · Quitar de favoritas
+     · Compartir este momento en redes
+     · 3:37
+     · Aleatorio apagado
+     · Anterior
+     · Reproducir
+     · Siguiente
+     · No repetir
+     (foto 086)
+
+[87] Reproduciendo › Tú te entregas totalmente › Bloquear la pantalla › Y te metiste como el agua entre mis manos
+     · No hay un momento que no esté pensando en ti
+     · Y te metiste como el agua entre mis manos
+     · Para quedarte siempre, siempre junto a mí
+     · Y te metiste así como no queriendo
+     · Me ilusionaste, me enamoraste y hoy soy solo para ti
+     · Tú te entregas totalmente
+     (foto 087)
+
+[88] Inicio › Regresar › 👑 Dorado Jubi › Regresar
+     · Regresar
+     · Ver mi día en 12 segundos
+     · 🕒 Por horario Tú pones las horas
+     · ☀️ Según el sol Sale y se mete en tu ciudad
+     · 🎨 Un solo tema Todo el día igual
+     · 🌤️ Mañana · hasta las 5:00 p. m. 🌸 Rosa Fiesta
+     · 6:00 a. m.
+     · 🌇 Tarde · hasta las 8:00 p. m. 🌅 Atardecer Tapatío
+     · 5:00 p. m.
+     · 🌃 Noche · hasta las 6:00 a. m. 🌙 Noche Neón
+     · 8:00 p. m.
+     · ➕ Agregar otro horario
+     · (sin nombre)
+     · Crear mi propio tema
+     · Apagado
+     · Del ambiente
+     · Un color
+     · Varios colores
+     · (sin nombre) #2
+     (foto 088)
+
+[89] Ambiente › Regresar › 👑 Dorado Jubi › Ver mi día en 12 segundos
+     · Regresar
+     · Ver mi día en 12 segundos
+     · Volver a ahora
+     · 🕒 Por horario Tú pones las horas
+     · ☀️ Según el sol Sale y se mete en tu ciudad
+     · 🎨 Un solo tema Todo el día igual
+     · 🌤️ Mañana · hasta las 5:00 p. m. 🌸 Rosa Fiesta
+     · 6:00 a. m.
+     · 🌇 Tarde · hasta las 8:00 p. m. 🌅 Atardecer Tapatío
+     · 5:00 p. m.
+     · 🌃 Noche · hasta las 6:00 a. m. 🌙 Noche Neón
+     · 8:00 p. m.
+     · ➕ Agregar otro horario
+     · (sin nombre)
+     · Crear mi propio tema
+     · Apagado
+     · Del ambiente
+     · Un color
+     · Varios colores
+     · (sin nombre) #2
+     (foto 089)
+
+[90] Ambiente › Regresar › 👑 Dorado Jubi › ☀️ Según el sol Sale y se mete en tu ciudad
+     · Regresar
+     · Ver mi día en 12 segundos
+     · 🕒 Por horario Tú pones las horas
+     · ☀️ Según el sol Sale y se mete en tu ciudad
+     · 🎨 Un solo tema Todo el día igual
+     · 📍 Guadalajara Hoy sale el sol a las 1:27 p. m. y se mete a las 12:20 
+     · 🌤️ Mañana 🌸 Rosa Fiesta 1:07 p. m.
+     · 🌇 Tarde 🌅 Atardecer Tapatío 11:00 p. m.
+     · 🌃 Noche 🌙 Noche Neón 12:45 a. m.
+     · (sin nombre)
+     · Crear mi propio tema
+     · Apagado
+     · Del ambiente
+     · Un color
+     · Varios colores
+     · (sin nombre) #2
+     (foto 090)
+
+[91] Ambiente › Regresar › 👑 Dorado Jubi › 🎨 Un solo tema Todo el día igual
+     · Regresar
+     · Ver mi día en 12 segundos
+     · 🕒 Por horario Tú pones las horas
+     · ☀️ Según el sol Sale y se mete en tu ciudad
+     · 🎨 Un solo tema Todo el día igual
+     · 🎨 Todo el día 🥥 Coco Loco
+     · (sin nombre)
+     · Crear mi propio tema
+     · Apagado
+     · Del ambiente
+     · Un color
+     · Varios colores
+     · (sin nombre) #2
+     (foto 091)
+
+[92] Ambiente › Regresar › 👑 Dorado Jubi › Apagado
+     · Regresar
+     · Ver mi día en 12 segundos
+     · 🕒 Por horario Tú pones las horas
+     · ☀️ Según el sol Sale y se mete en tu ciudad
+     · 🎨 Un solo tema Todo el día igual
+     · 🌤️ Mañana · hasta las 5:00 p. m. 🌸 Rosa Fiesta
+     · 6:00 a. m.
+     · 🌇 Tarde · hasta las 8:00 p. m. 🌅 Atardecer Tapatío
+     · 5:00 p. m.
+     · 🌃 Noche · hasta las 6:00 a. m. 🌙 Noche Neón
+     · 8:00 p. m.
+     · ➕ Agregar otro horario
+     · (sin nombre)
+     · Crear mi propio tema
+     · Apagado
+     · Del ambiente
+     · Un color
+     · Varios colores
+     (foto 092)
+
+[93] Ambiente › Regresar › 👑 Dorado Jubi › Un color
+     · Regresar
+     · Ver mi día en 12 segundos
+     · 🕒 Por horario Tú pones las horas
+     · ☀️ Según el sol Sale y se mete en tu ciudad
+     · 🎨 Un solo tema Todo el día igual
+     · 🌤️ Mañana · hasta las 5:00 p. m. 🌸 Rosa Fiesta
+     · 6:00 a. m.
+     · 🌇 Tarde · hasta las 8:00 p. m. 🌅 Atardecer Tapatío
+     · 5:00 p. m.
+     · 🌃 Noche · hasta las 6:00 a. m. 🌙 Noche Neón
+     · 8:00 p. m.
+     · ➕ Agregar otro horario
+     · (sin nombre)
+     · Crear mi propio tema
+     · Apagado
+     · Del ambiente
+     · Un color
+     · Varios colores
+     · (sin nombre) #2
+     · (sin nombre) #3
+     (foto 093)
+
+[94] Ambiente › Regresar › 👑 Dorado Jubi › Varios colores
+     · Regresar
+     · Ver mi día en 12 segundos
+     · 🕒 Por horario Tú pones las horas
+     · ☀️ Según el sol Sale y se mete en tu ciudad
+     · 🎨 Un solo tema Todo el día igual
+     · 🌤️ Mañana · hasta las 5:00 p. m. 🌸 Rosa Fiesta
+     · 6:00 a. m.
+     · 🌇 Tarde · hasta las 8:00 p. m. 🌅 Atardecer Tapatío
+     · 5:00 p. m.
+     · 🌃 Noche · hasta las 6:00 a. m. 🌙 Noche Neón
+     · 8:00 p. m.
+     · ➕ Agregar otro horario
+     · (sin nombre)
+     · Crear mi propio tema
+     · Apagado
+     · Del ambiente
+     · Un color
+     · Varios colores
+     · (sin nombre) #2
+     · Quitar color
+     · (sin nombre) #3
+     · Quitar color #2
+     · (sin nombre) #4
+     · Quitar color #3
+     · Agregar color
+     · Arcoíris
+     · Miami
+     · Fuego
+     · Hielo
+     · Oro
+     · Tóxico
+     · México
+     · (sin nombre) #5
+     (foto 094)
+
+[95] Ajustes › Regresar › Ajustes › Personalizar con la rueda de color
+     · (sin nombre)
+     · (sin nombre) #2
+     · (sin nombre) #3
+     · (sin nombre) #4
+     · (sin nombre) #5
+     · (sin nombre) #6
+     · (sin nombre) #7
+     · (sin nombre) #8
+     · (sin nombre) #9
+     · (sin nombre) #10
+     · (sin nombre) #11
+     · (sin nombre) #12
+     · (sin nombre) #13
+     · (sin nombre) #14
+     · (sin nombre) #15
+     · (sin nombre) #16
+     · (sin nombre) #17
+     · (sin nombre) #18
+     · (sin nombre) #19
+     · (sin nombre) #20
+     · (sin nombre) #21
+     · (sin nombre) #22
+     · (sin nombre) #23
+     · (sin nombre) #24
+     · Cancelar
+     · Usar este color
+     (foto 095)
+
+[96] Ajustes › Regresar › Ajustes › Ninguno
+     · Regresar
+     · 👑 Ambiente vivo ✨ Ahorita: Dorado Jubi. Temas por hora, según el sol,
+     · (sin nombre)
+     · (sin nombre) #2
+     · (sin nombre) #3
+     · (sin nombre) #4
+     · (sin nombre) #5
+     · (sin nombre) #6
+     · (sin nombre) #7
+     · (sin nombre) #8
+     · (sin nombre) #9
+     · (sin nombre) #10
+     · (sin nombre) #11
+     · (sin nombre) #12
+     · Personalizar con la rueda de color
+     · Ninguno
+     · Fuego
+     · Seda
+     · Agua
+     · Concierto
+     · Estrellas
+     · Aurora
+     · Eclipse
+     · Halo
+     · Cristal
+     · Onda de choque
+     · Constelaciones
+     · Galaxia
+     · Velas
+     · Ninguno #2
+     · Sombra
+     · Cápsula
+     · Resplandor
+     · Apagada
+     · Suave
+     · Viva
+     · Máxima
+     · (sin nombre) #13
+     · ✏️ Editar «Plano»
+     · ✋ Manual
+     · Plano
+     · Banda sinaloense
+     · (sin nombre) #14
+     · Sin
+     · 3 s
+     · 6 s
+     · 9 s
+     · 12 s
+     · Efectos de tu Samsung
+     · Te quiero Relleno
+     · Te quiero Palabra
+     · Te quiero Brinco
+     · Te quiero Arcoíris
+     · Te quiero Línea
+     · Aa Moderna
+     · Aa Suave
+     · Aa Clásica
+     · Aa A mano
+     · Aa Fiesta
+     · A
+     · (sin nombre) #15
+     · (sin nombre) #16
+     · (sin nombre) #17
+     · (sin nombre) #18
+     · (sin nombre) #19
+     · (sin nombre) #20
+     · (sin nombre) #21
+     · (sin nombre) #22
+     · (sin nombre) #23
+     · (sin nombre) #24
+     · Al centro
+     · A la izquierda
+     · Original y abajo traducida
+     · Traducida y abajo original
+     · Solo traducida
+     · Solo original
+     · (sin nombre) #25
+     · Solo video
+     · Con subtítulo
+     · Video y letra
+     · Solo letra
+     · Chico
+     · Auto
+     · 40 %
+     · 60 %
+     · 75 %
+     · 90 %
+     · Solo video #2
+     · Con subtítulo #2
+     · Video y letra #2
+     · Solo letra #2
+     · Ajustar
+     · 50 %
+     · 75 % #2
+     · 100 %
+     · Sólido
+     · 80 %
+     · 60 % #2
+     · 40 % #2
+     · Casi nada
+     · (sin nombre) #26
+     · 💎 Cristal
+     · 🌈 Neón
+     · 🏖️ Playa
+     · 💿 Vinilo
+     · 📼 Casete
+     · ▫️ Mínimo
+     · Mi ambiente
+     · (sin nombre) #27
+     · (sin nombre) #28
+     · (sin nombre) #29
+     · (sin nombre) #30
+     · (sin nombre) #31
+     · (sin nombre) #32
+     · (sin nombre) #33
+     · (sin nombre) #34
+     · (sin nombre) #35
+     · (sin nombre) #36
+     · (sin nombre) #37
+     · (sin nombre) #38
+     · (sin nombre) #39
+     · 🔥 Las que más escucho
+     · 📁 Mis carpetas en su orden
+     · Sin carpetas
+     · ✓ Joya dorada Oro pulido con reflejo y aros finos
+     · Anterior
+     · Pausa
+     · Siguiente
+     · Cristal Vidrio esmerilado con resplandor del ambiente
+     · Anterior #2
+     · Pausa #2
+     · Siguiente #2
+     · Minimal Solo iconos finos; el anillo del botón es la canción
+     · Anterior #3
+     · Pausa #3
+     · Siguiente #3
+     · Neón Aros de neón con los colores de la hora
+     · Anterior #4
+     · Pausa #4
+     · Siguiente #4
+     · ✓ Onda de tu canción La huella real del sonido: ves dónde viene el cor
+     · Hilo de oro Fina y elegante, perilla con brillo
+     · Cápsula de cristal Gruesa, fácil de tocar, con reflejo
+     · Neón Línea de luz con chispitas en la punta
+     · Perlas Puntitos que se encienden; la actual brilla
+     · (sin nombre) #40
+     · Nunca
+     · 1 s
+     · 2 s
+     · 3 s #2
+     · 5 s
+     · 7 s
+     · 10 s
+     · (sin nombre) #41
+     · (sin nombre) #42
+     · 5 s #2
+     · 10 s #2
+     · 15 s
+     · 30 s
+     · Menos
+     · Más
+     · (sin nombre) #43
+     · (sin nombre) #44
+     · (sin nombre) #45
+     · Aleatorio
+     · Anterior #5
+     · Pausa #5
+     · Siguiente #5
+     · Repetir
+     · Apagada #2
+     · Suave #2
+     · Normal
+     · Fuerte
+     · Nunca #2
+     · Solo Wi-Fi
+     · Wi-Fi y datos
+     · (sin nombre) #46
+     · (sin nombre) #47
+     · Buscar canciones repetidas
+     · Revisar mi carpeta otra vez
+     · Usar otra carpeta
+     · Novedades de cada versión
+     (foto 096)
+
+[97] Ajustes › Regresar › Ajustes › (sin nombre) #13
+     · Regresar
+     · 👑 Ambiente vivo ✨ Ahorita: Dorado Jubi. Temas por hora, según el sol,
+     · (sin nombre)
+     · (sin nombre) #2
+     · (sin nombre) #3
+     · (sin nombre) #4
+     · (sin nombre) #5
+     · (sin nombre) #6
+     · (sin nombre) #7
+     · (sin nombre) #8
+     · (sin nombre) #9
+     · (sin nombre) #10
+     · (sin nombre) #11
+     · (sin nombre) #12
+     · Personalizar con la rueda de color
+     · Ninguno
+     · Fuego
+     · Seda
+     · Agua
+     · Concierto
+     · Estrellas
+     · Aurora
+     · Eclipse
+     · Halo
+     · Cristal
+     · Onda de choque
+     · Constelaciones
+     · Galaxia
+     · Velas
+     · Auto
+     · Máxima
+     · Ahorro
+     · Tu color
+     · Dúo
+     · Arcoíris
+     · Ninguno #2
+     · Sombra
+     · Cápsula
+     · Resplandor
+     · Apagada
+     · Suave
+     · Viva
+     · Máxima #2
+     · (sin nombre) #13
+     · ✋ Manual
+     · Plano
+     · Banda sinaloense
+     · (sin nombre) #14
+     · Sin
+     · 3 s
+     · 6 s
+     · 9 s
+     · 12 s
+     · Efectos de tu Samsung
+     · Te quiero Relleno
+     · Te quiero Palabra
+     · Te quiero Brinco
+     · Te quiero Arcoíris
+     · Te quiero Línea
+     · Aa Moderna
+     · Aa Suave
+     · Aa Clásica
+     · Aa A mano
+     · Aa Fiesta
+     · A
+     · (sin nombre) #15
+     · (sin nombre) #16
+     · (sin nombre) #17
+     · (sin nombre) #18
+     · (sin nombre) #19
+     · (sin nombre) #20
+     · (sin nombre) #21
+     · (sin nombre) #22
+     · (sin nombre) #23
+     · (sin nombre) #24
+     · Al centro
+     · A la izquierda
+     · Original y abajo traducida
+     · Traducida y abajo original
+     · Solo traducida
+     · Solo original
+     · (sin nombre) #25
+     · Solo video
+     · Con subtítulo
+     · Video y letra
+     · Solo letra
+     · Chico
+     · Auto #2
+     · 40 %
+     · 60 %
+     · 75 %
+     · 90 %
+     · Solo video #2
+     · Con subtítulo #2
+     · Video y letra #2
+     · Solo letra #2
+     · Ajustar
+     · 50 %
+     · 75 % #2
+     · 100 %
+     · Sólido
+     · 80 %
+     · 60 % #2
+     · 40 % #2
+     · Casi nada
+     · (sin nombre) #26
+     · 💎 Cristal
+     · 🌈 Neón
+     · 🏖️ Playa
+     · 💿 Vinilo
+     · 📼 Casete
+     · ▫️ Mínimo
+     · Mi ambiente
+     · (sin nombre) #27
+     · (sin nombre) #28
+     · (sin nombre) #29
+     · (sin nombre) #30
+     · (sin nombre) #31
+     · (sin nombre) #32
+     · (sin nombre) #33
+     · (sin nombre) #34
+     · (sin nombre) #35
+     · (sin nombre) #36
+     · (sin nombre) #37
+     · (sin nombre) #38
+     · (sin nombre) #39
+     · 🔥 Las que más escucho
+     · 📁 Mis carpetas en su orden
+     · Sin carpetas
+     · ✓ Joya dorada Oro pulido con reflejo y aros finos
+     · Anterior
+     · Pausa
+     · Siguiente
+     · Cristal Vidrio esmerilado con resplandor del ambiente
+     · Anterior #2
+     · Pausa #2
+     · Siguiente #2
+     · Minimal Solo iconos finos; el anillo del botón es la canción
+     · Anterior #3
+     · Pausa #3
+     · Siguiente #3
+     · Neón Aros de neón con los colores de la hora
+     · Anterior #4
+     · Pausa #4
+     · Siguiente #4
+     · ✓ Onda de tu canción La huella real del sonido: ves dónde viene el cor
+     · Hilo de oro Fina y elegante, perilla con brillo
+     · Cápsula de cristal Gruesa, fácil de tocar, con reflejo
+     · Neón Línea de luz con chispitas en la punta
+     · Perlas Puntitos que se encienden; la actual brilla
+     · (sin nombre) #40
+     · Nunca
+     · 1 s
+     · 2 s
+     · 3 s #2
+     · 5 s
+     · 7 s
+     · 10 s
+     · (sin nombre) #41
+     · (sin nombre) #42
+     · 5 s #2
+     · 10 s #2
+     · 15 s
+     · 30 s
+     · Menos
+     · Más
+     · (sin nombre) #43
+     · (sin nombre) #44
+     · (sin nombre) #45
+     · Aleatorio
+     · Anterior #5
+     · Pausa #5
+     · Siguiente #5
+     · Repetir
+     · Apagada #2
+     · Suave #2
+     · Normal
+     · Fuerte
+     · Nunca #2
+     · Solo Wi-Fi
+     · Wi-Fi y datos
+     · (sin nombre) #46
+     · (sin nombre) #47
+     · Buscar canciones repetidas
+     · Revisar mi carpeta otra vez
+     · Usar otra carpeta
+     · Novedades de cada versión
+     (foto 097)
+
+[98] Ajustes › Regresar › Ajustes › ✏️ Editar «Plano»
+     · Regresar
+     · 👑 Ambiente vivo ✨ Ahorita: Dorado Jubi. Temas por hora, según el sol,
+     · (sin nombre)
+     · (sin nombre) #2
+     · (sin nombre) #3
+     · (sin nombre) #4
+     · (sin nombre) #5
+     · (sin nombre) #6
+     · (sin nombre) #7
+     · (sin nombre) #8
+     · (sin nombre) #9
+     · (sin nombre) #10
+     · (sin nombre) #11
+     · (sin nombre) #12
+     · Personalizar con la rueda de color
+     · Ninguno
+     · Fuego
+     · Seda
+     · Agua
+     · Concierto
+     · Estrellas
+     · Aurora
+     · Eclipse
+     · Halo
+     · Cristal
+     · Onda de choque
+     · Constelaciones
+     · Galaxia
+     · Velas
+     · Auto
+     · Máxima
+     · Ahorro
+     · Tu color
+     · Dúo
+     · Arcoíris
+     · Ninguno #2
+     · Sombra
+     · Cápsula
+     · Resplandor
+     · Apagada
+     · Suave
+     · Viva
+     · Máxima #2
+     · (sin nombre) #13
+     · Restablecer
+     · Cancelar
+     · Guardar como nuevo
+     · ✋ Manual
+     · Plano
+     · Banda sinaloense
+     · (sin nombre) #14
+     · Sin
+     · 3 s
+     · 6 s
+     · 9 s
+     · 12 s
+     · Efectos de tu Samsung
+     · Te quiero Relleno
+     · Te quiero Palabra
+     · Te quiero Brinco
+     · Te quiero Arcoíris
+     · Te quiero Línea
+     · Aa Moderna
+     · Aa Suave
+     · Aa Clásica
+     · Aa A mano
+     · Aa Fiesta
+     · A
+     · (sin nombre) #15
+     · (sin nombre) #16
+     · (sin nombre) #17
+     · (sin nombre) #18
+     · (sin nombre) #19
+     · (sin nombre) #20
+     · (sin nombre) #21
+     · (sin nombre) #22
+     · (sin nombre) #23
+     · (sin nombre) #24
+     · Al centro
+     · A la izquierda
+     · Original y abajo traducida
+     · Traducida y abajo original
+     · Solo traducida
+     · Solo original
+     · (sin nombre) #25
+     · Solo video
+     · Con subtítulo
+     · Video y letra
+     · Solo letra
+     · Chico
+     · Auto #2
+     · 40 %
+     · 60 %
+     · 75 %
+     · 90 %
+     · Solo video #2
+     · Con subtítulo #2
+     · Video y letra #2
+     · Solo letra #2
+     · Ajustar
+     · 50 %
+     · 75 % #2
+     · 100 %
+     · Sólido
+     · 80 %
+     · 60 % #2
+     · 40 % #2
+     · Casi nada
+     · (sin nombre) #26
+     · 💎 Cristal
+     · 🌈 Neón
+     · 🏖️ Playa
+     · 💿 Vinilo
+     · 📼 Casete
+     · ▫️ Mínimo
+     · Mi ambiente
+     · (sin nombre) #27
+     · (sin nombre) #28
+     · (sin nombre) #29
+     · (sin nombre) #30
+     · (sin nombre) #31
+     · (sin nombre) #32
+     · (sin nombre) #33
+     · (sin nombre) #34
+     · (sin nombre) #35
+     · (sin nombre) #36
+     · (sin nombre) #37
+     · (sin nombre) #38
+     · (sin nombre) #39
+     · 🔥 Las que más escucho
+     · 📁 Mis carpetas en su orden
+     · Sin carpetas
+     · ✓ Joya dorada Oro pulido con reflejo y aros finos
+     · Anterior
+     · Pausa
+     · Siguiente
+     · Cristal Vidrio esmerilado con resplandor del ambiente
+     · Anterior #2
+     · Pausa #2
+     · Siguiente #2
+     · Minimal Solo iconos finos; el anillo del botón es la canción
+     · Anterior #3
+     · Pausa #3
+     · Siguiente #3
+     · Neón Aros de neón con los colores de la hora
+     · Anterior #4
+     · Pausa #4
+     · Siguiente #4
+     · ✓ Onda de tu canción La huella real del sonido: ves dónde viene el cor
+     · Hilo de oro Fina y elegante, perilla con brillo
+     · Cápsula de cristal Gruesa, fácil de tocar, con reflejo
+     · Neón Línea de luz con chispitas en la punta
+     · Perlas Puntitos que se encienden; la actual brilla
+     · (sin nombre) #40
+     · Nunca
+     · 1 s
+     · 2 s
+     · 3 s #2
+     · 5 s
+     · 7 s
+     · 10 s
+     · (sin nombre) #41
+     · (sin nombre) #42
+     · 5 s #2
+     · 10 s #2
+     · 15 s
+     · 30 s
+     · Menos
+     · Más
+     · (sin nombre) #43
+     · (sin nombre) #44
+     · (sin nombre) #45
+     · Aleatorio
+     · Anterior #5
+     · Pausa #5
+     · Siguiente #5
+     · Repetir
+     · Apagada #2
+     · Suave #2
+     · Normal
+     · Fuerte
+     · Nunca #2
+     · Solo Wi-Fi
+     · Wi-Fi y datos
+     · (sin nombre) #46
+     · (sin nombre) #47
+     · Buscar canciones repetidas
+     · Revisar mi carpeta otra vez
+     · Usar otra carpeta
+     · Novedades de cada versión
+     (foto 098)
+
+[99] Ajustes › Regresar › Ajustes › ✋ Manual
+     · Regresar
+     · 👑 Ambiente vivo ✨ Ahorita: Dorado Jubi. Temas por hora, según el sol,
+     · (sin nombre)
+     · (sin nombre) #2
+     · (sin nombre) #3
+     · (sin nombre) #4
+     · (sin nombre) #5
+     · (sin nombre) #6
+     · (sin nombre) #7
+     · (sin nombre) #8
+     · (sin nombre) #9
+     · (sin nombre) #10
+     · (sin nombre) #11
+     · (sin nombre) #12
+     · Personalizar con la rueda de color
+     · Ninguno
+     · Fuego
+     · Seda
+     · Agua
+     · Concierto
+     · Estrellas
+     · Aurora
+     · Eclipse
+     · Halo
+     · Cristal
+     · Onda de choque
+     · Constelaciones
+     · Galaxia
+     · Velas
+     · Auto
+     · Máxima
+     · Ahorro
+     · Tu color
+     · Dúo
+     · Arcoíris
+     · Ninguno #2
+     · Sombra
+     · Cápsula
+     · Resplandor
+     · Apagada
+     · Suave
+     · Viva
+     · Máxima #2
+     · (sin nombre) #13
+     · Restablecer (plano)
+     · Guardar como nuevo
+     · ✋ Manual
+     · Plano
+     · Banda sinaloense
+     · (sin nombre) #14
+     · Sin
+     · 3 s
+     · 6 s
+     · 9 s
+     · 12 s
+     · Efectos de tu Samsung
+     · Te quiero Relleno
+     · Te quiero Palabra
+     · Te quiero Brinco
+     · Te quiero Arcoíris
+     · Te quiero Línea
+     · Aa Moderna
+     · Aa Suave
+     · Aa Clásica
+     · Aa A mano
+     · Aa Fiesta
+     · A
+     · (sin nombre) #15
+     · (sin nombre) #16
+     · (sin nombre) #17
+     · (sin nombre) #18
+     · (sin nombre) #19
+     · (sin nombre) #20
+     · (sin nombre) #21
+     · (sin nombre) #22
+     · (sin nombre) #23
+     · (sin nombre) #24
+     · Al centro
+     · A la izquierda
+     · Original y abajo traducida
+     · Traducida y abajo original
+     · Solo traducida
+     · Solo original
+     · (sin nombre) #25
+     · Solo video
+     · Con subtítulo
+     · Video y letra
+     · Solo letra
+     · Chico
+     · Auto #2
+     · 40 %
+     · 60 %
+     · 75 %
+     · 90 %
+     · Solo video #2
+     · Con subtítulo #2
+     · Video y letra #2
+     · Solo letra #2
+     · Ajustar
+     · 50 %
+     · 75 % #2
+     · 100 %
+     · Sólido
+     · 80 %
+     · 60 % #2
+     · 40 % #2
+     · Casi nada
+     · (sin nombre) #26
+     · 💎 Cristal
+     · 🌈 Neón
+     · 🏖️ Playa
+     · 💿 Vinilo
+     · 📼 Casete
+     · ▫️ Mínimo
+     · Mi ambiente
+     · (sin nombre) #27
+     · (sin nombre) #28
+     · (sin nombre) #29
+     · (sin nombre) #30
+     · (sin nombre) #31
+     · (sin nombre) #32
+     · (sin nombre) #33
+     · (sin nombre) #34
+     · (sin nombre) #35
+     · (sin nombre) #36
+     · (sin nombre) #37
+     · (sin nombre) #38
+     · (sin nombre) #39
+     · 🔥 Las que más escucho
+     · 📁 Mis carpetas en su orden
+     · Sin carpetas
+     · ✓ Joya dorada Oro pulido con reflejo y aros finos
+     · Anterior
+     · Pausa
+     · Siguiente
+     · Cristal Vidrio esmerilado con resplandor del ambiente
+     · Anterior #2
+     · Pausa #2
+     · Siguiente #2
+     · Minimal Solo iconos finos; el anillo del botón es la canción
+     · Anterior #3
+     · Pausa #3
+     · Siguiente #3
+     · Neón Aros de neón con los colores de la hora
+     · Anterior #4
+     · Pausa #4
+     · Siguiente #4
+     · ✓ Onda de tu canción La huella real del sonido: ves dónde viene el cor
+     · Hilo de oro Fina y elegante, perilla con brillo
+     · Cápsula de cristal Gruesa, fácil de tocar, con reflejo
+     · Neón Línea de luz con chispitas en la punta
+     · Perlas Puntitos que se encienden; la actual brilla
+     · (sin nombre) #40
+     · Nunca
+     · 1 s
+     · 2 s
+     · 3 s #2
+     · 5 s
+     · 7 s
+     · 10 s
+     · (sin nombre) #41
+     · (sin nombre) #42
+     · 5 s #2
+     · 10 s #2
+     · 15 s
+     · 30 s
+     · Menos
+     · Más
+     · (sin nombre) #43
+     · (sin nombre) #44
+     · (sin nombre) #45
+     · Aleatorio
+     · Anterior #5
+     · Pausa #5
+     · Siguiente #5
+     · Repetir
+     · Apagada #2
+     · Suave #2
+     · Normal
+     · Fuerte
+     · Nunca #2
+     · Solo Wi-Fi
+     · Wi-Fi y datos
+     · (sin nombre) #46
+     · (sin nombre) #47
+     · Buscar canciones repetidas
+     · Revisar mi carpeta otra vez
+     · Usar otra carpeta
+     · Novedades de cada versión
+     (foto 099)
+
+[100] Ajustes › Regresar › Ajustes › Banda sinaloense
+     · Regresar
+     · 👑 Ambiente vivo ✨ Ahorita: Dorado Jubi. Temas por hora, según el sol,
+     · (sin nombre)
+     · (sin nombre) #2
+     · (sin nombre) #3
+     · (sin nombre) #4
+     · (sin nombre) #5
+     · (sin nombre) #6
+     · (sin nombre) #7
+     · (sin nombre) #8
+     · (sin nombre) #9
+     · (sin nombre) #10
+     · (sin nombre) #11
+     · (sin nombre) #12
+     · Personalizar con la rueda de color
+     · Ninguno
+     · Fuego
+     · Seda
+     · Agua
+     · Concierto
+     · Estrellas
+     · Aurora
+     · Eclipse
+     · Halo
+     · Cristal
+     · Onda de choque
+     · Constelaciones
+     · Galaxia
+     · Velas
+     · Auto
+     · Máxima
+     · Ahorro
+     · Tu color
+     · Dúo
+     · Arcoíris
+     · Ninguno #2
+     · Sombra
+     · Cápsula
+     · Resplandor
+     · Apagada
+     · Suave
+     · Viva
+     · Máxima #2
+     · (sin nombre) #13
+     · ✏️ Editar «Banda sinaloense»
+     · ✋ Manual
+     · Plano
+     · Banda sinaloense
+     · (sin nombre) #14
+     · Sin
+     · 3 s
+     · 6 s
+     · 9 s
+     · 12 s
+     · Efectos de tu Samsung
+     · Te quiero Relleno
+     · Te quiero Palabra
+     · Te quiero Brinco
+     · Te quiero Arcoíris
+     · Te quiero Línea
+     · Aa Moderna
+     · Aa Suave
+     · Aa Clásica
+     · Aa A mano
+     · Aa Fiesta
+     · A
+     · (sin nombre) #15
+     · (sin nombre) #16
+     · (sin nombre) #17
+     · (sin nombre) #18
+     · (sin nombre) #19
+     · (sin nombre) #20
+     · (sin nombre) #21
+     · (sin nombre) #22
+     · (sin nombre) #23
+     · (sin nombre) #24
+     · Al centro
+     · A la izquierda
+     · Original y abajo traducida
+     · Traducida y abajo original
+     · Solo traducida
+     · Solo original
+     · (sin nombre) #25
+     · Solo video
+     · Con subtítulo
+     · Video y letra
+     · Solo letra
+     · Chico
+     · Auto #2
+     · 40 %
+     · 60 %
+     · 75 %
+     · 90 %
+     · Solo video #2
+     · Con subtítulo #2
+     · Video y letra #2
+     · Solo letra #2
+     · Ajustar
+     · 50 %
+     · 75 % #2
+     · 100 %
+     · Sólido
+     · 80 %
+     · 60 % #2
+     · 40 % #2
+     · Casi nada
+     · (sin nombre) #26
+     · 💎 Cristal
+     · 🌈 Neón
+     · 🏖️ Playa
+     · 💿 Vinilo
+     · 📼 Casete
+     · ▫️ Mínimo
+     · Mi ambiente
+     · (sin nombre) #27
+     · (sin nombre) #28
+     · (sin nombre) #29
+     · (sin nombre) #30
+     · (sin nombre) #31
+     · (sin nombre) #32
+     · (sin nombre) #33
+     · (sin nombre) #34
+     · (sin nombre) #35
+     · (sin nombre) #36
+     · (sin nombre) #37
+     · (sin nombre) #38
+     · (sin nombre) #39
+     · 🔥 Las que más escucho
+     · 📁 Mis carpetas en su orden
+     · Sin carpetas
+     · ✓ Joya dorada Oro pulido con reflejo y aros finos
+     · Anterior
+     · Pausa
+     · Siguiente
+     · Cristal Vidrio esmerilado con resplandor del ambiente
+     · Anterior #2
+     · Pausa #2
+     · Siguiente #2
+     · Minimal Solo iconos finos; el anillo del botón es la canción
+     · Anterior #3
+     · Pausa #3
+     · Siguiente #3
+     · Neón Aros de neón con los colores de la hora
+     · Anterior #4
+     · Pausa #4
+     · Siguiente #4
+     · ✓ Onda de tu canción La huella real del sonido: ves dónde viene el cor
+     · Hilo de oro Fina y elegante, perilla con brillo
+     · Cápsula de cristal Gruesa, fácil de tocar, con reflejo
+     · Neón Línea de luz con chispitas en la punta
+     · Perlas Puntitos que se encienden; la actual brilla
+     · (sin nombre) #40
+     · Nunca
+     · 1 s
+     · 2 s
+     · 3 s #2
+     · 5 s
+     · 7 s
+     · 10 s
+     · (sin nombre) #41
+     · (sin nombre) #42
+     · 5 s #2
+     · 10 s #2
+     · 15 s
+     · 30 s
+     · Menos
+     · Más
+     · (sin nombre) #43
+     · (sin nombre) #44
+     · (sin nombre) #45
+     · Aleatorio
+     · Anterior #5
+     · Pausa #5
+     · Siguiente #5
+     · Repetir
+     · Apagada #2
+     · Suave #2
+     · Normal
+     · Fuerte
+     · Nunca #2
+     · Solo Wi-Fi
+     · Wi-Fi y datos
+     · (sin nombre) #46
+     · (sin nombre) #47
+     · Buscar canciones repetidas
+     · Revisar mi carpeta otra vez
+     · Usar otra carpeta
+     · Novedades de cada versión
+     (foto 100)
+
+[101] Ajustes › Regresar › Ajustes › Solo video
+     · Regresar
+     · 👑 Ambiente vivo ✨ Ahorita: Dorado Jubi. Temas por hora, según el sol,
+     · (sin nombre)
+     · (sin nombre) #2
+     · (sin nombre) #3
+     · (sin nombre) #4
+     · (sin nombre) #5
+     · (sin nombre) #6
+     · (sin nombre) #7
+     · (sin nombre) #8
+     · (sin nombre) #9
+     · (sin nombre) #10
+     · (sin nombre) #11
+     · (sin nombre) #12
+     · Personalizar con la rueda de color
+     · Ninguno
+     · Fuego
+     · Seda
+     · Agua
+     · Concierto
+     · Estrellas
+     · Aurora
+     · Eclipse
+     · Halo
+     · Cristal
+     · Onda de choque
+     · Constelaciones
+     · Galaxia
+     · Velas
+     · Auto
+     · Máxima
+     · Ahorro
+     · Tu color
+     · Dúo
+     · Arcoíris
+     · Ninguno #2
+     · Sombra
+     · Cápsula
+     · Resplandor
+     · Apagada
+     · Suave
+     · Viva
+     · Máxima #2
+     · (sin nombre) #13
+     · ✏️ Editar «Plano»
+     · ✋ Manual
+     · Plano
+     · Banda sinaloense
+     · (sin nombre) #14
+     · Sin
+     · 3 s
+     · 6 s
+     · 9 s
+     · 12 s
+     · Efectos de tu Samsung
+     · Te quiero Relleno
+     · Te quiero Palabra
+     · Te quiero Brinco
+     · Te quiero Arcoíris
+     · Te quiero Línea
+     · Aa Moderna
+     · Aa Suave
+     · Aa Clásica
+     · Aa A mano
+     · Aa Fiesta
+     · A
+     · (sin nombre) #15
+     · (sin nombre) #16
+     · (sin nombre) #17
+     · (sin nombre) #18
+     · (sin nombre) #19
+     · (sin nombre) #20
+     · (sin nombre) #21
+     · (sin nombre) #22
+     · (sin nombre) #23
+     · (sin nombre) #24
+     · Al centro
+     · A la izquierda
+     · Original y abajo traducida
+     · Traducida y abajo original
+     · Solo traducida
+     · Solo original
+     · (sin nombre) #25
+     · Solo video
+     · Con subtítulo
+     · Video y letra
+     · Solo letra
+     · Ajustar
+     · 50 %
+     · 75 %
+     · 100 %
+     · Solo video #2
+     · Con subtítulo #2
+     · Video y letra #2
+     · Solo letra #2
+     · Ajustar #2
+     · 50 % #2
+     · 75 % #2
+     · 100 % #2
+     · Sólido
+     · 80 %
+     · 60 %
+     · 40 %
+     · Casi nada
+     · (sin nombre) #26
+     · 💎 Cristal
+     · 🌈 Neón
+     · 🏖️ Playa
+     · 💿 Vinilo
+     · 📼 Casete
+     · ▫️ Mínimo
+     · Mi ambiente
+     · (sin nombre) #27
+     · (sin nombre) #28
+     · (sin nombre) #29
+     · (sin nombre) #30
+     · (sin nombre) #31
+     · (sin nombre) #32
+     · (sin nombre) #33
+     · (sin nombre) #34
+     · (sin nombre) #35
+     · (sin nombre) #36
+     · (sin nombre) #37
+     · (sin nombre) #38
+     · (sin nombre) #39
+     · 🔥 Las que más escucho
+     · 📁 Mis carpetas en su orden
+     · Sin carpetas
+     · ✓ Joya dorada Oro pulido con reflejo y aros finos
+     · Anterior
+     · Pausa
+     · Siguiente
+     · Cristal Vidrio esmerilado con resplandor del ambiente
+     · Anterior #2
+     · Pausa #2
+     · Siguiente #2
+     · Minimal Solo iconos finos; el anillo del botón es la canción
+     · Anterior #3
+     · Pausa #3
+     · Siguiente #3
+     · Neón Aros de neón con los colores de la hora
+     · Anterior #4
+     · Pausa #4
+     · Siguiente #4
+     · ✓ Onda de tu canción La huella real del sonido: ves dónde viene el cor
+     · Hilo de oro Fina y elegante, perilla con brillo
+     · Cápsula de cristal Gruesa, fácil de tocar, con reflejo
+     · Neón Línea de luz con chispitas en la punta
+     · Perlas Puntitos que se encienden; la actual brilla
+     · (sin nombre) #40
+     · Nunca
+     · 1 s
+     · 2 s
+     · 3 s #2
+     · 5 s
+     · 7 s
+     · 10 s
+     · (sin nombre) #41
+     · (sin nombre) #42
+     · 5 s #2
+     · 10 s #2
+     · 15 s
+     · 30 s
+     · Menos
+     · Más
+     · (sin nombre) #43
+     · (sin nombre) #44
+     · (sin nombre) #45
+     · Aleatorio
+     · Anterior #5
+     · Pausa #5
+     · Siguiente #5
+     · Repetir
+     · Apagada #2
+     · Suave #2
+     · Normal
+     · Fuerte
+     · Nunca #2
+     · Solo Wi-Fi
+     · Wi-Fi y datos
+     · (sin nombre) #46
+     · (sin nombre) #47
+     · Buscar canciones repetidas
+     · Revisar mi carpeta otra vez
+     · Usar otra carpeta
+     · Novedades de cada versión
+     (foto 101)
+
+[102] Ajustes › Regresar › Ajustes › Solo letra
+     · Regresar
+     · 👑 Ambiente vivo ✨ Ahorita: Dorado Jubi. Temas por hora, según el sol,
+     · (sin nombre)
+     · (sin nombre) #2
+     · (sin nombre) #3
+     · (sin nombre) #4
+     · (sin nombre) #5
+     · (sin nombre) #6
+     · (sin nombre) #7
+     · (sin nombre) #8
+     · (sin nombre) #9
+     · (sin nombre) #10
+     · (sin nombre) #11
+     · (sin nombre) #12
+     · Personalizar con la rueda de color
+     · Ninguno
+     · Fuego
+     · Seda
+     · Agua
+     · Concierto
+     · Estrellas
+     · Aurora
+     · Eclipse
+     · Halo
+     · Cristal
+     · Onda de choque
+     · Constelaciones
+     · Galaxia
+     · Velas
+     · Auto
+     · Máxima
+     · Ahorro
+     · Tu color
+     · Dúo
+     · Arcoíris
+     · Ninguno #2
+     · Sombra
+     · Cápsula
+     · Resplandor
+     · Apagada
+     · Suave
+     · Viva
+     · Máxima #2
+     · (sin nombre) #13
+     · ✏️ Editar «Plano»
+     · ✋ Manual
+     · Plano
+     · Banda sinaloense
+     · (sin nombre) #14
+     · Sin
+     · 3 s
+     · 6 s
+     · 9 s
+     · 12 s
+     · Efectos de tu Samsung
+     · Te quiero Relleno
+     · Te quiero Palabra
+     · Te quiero Brinco
+     · Te quiero Arcoíris
+     · Te quiero Línea
+     · Aa Moderna
+     · Aa Suave
+     · Aa Clásica
+     · Aa A mano
+     · Aa Fiesta
+     · A
+     · (sin nombre) #15
+     · (sin nombre) #16
+     · (sin nombre) #17
+     · (sin nombre) #18
+     · (sin nombre) #19
+     · (sin nombre) #20
+     · (sin nombre) #21
+     · (sin nombre) #22
+     · (sin nombre) #23
+     · (sin nombre) #24
+     · Al centro
+     · A la izquierda
+     · Original y abajo traducida
+     · Traducida y abajo original
+     · Solo traducida
+     · Solo original
+     · (sin nombre) #25
+     · Solo video
+     · Con subtítulo
+     · Video y letra
+     · Solo letra
+     · Solo video #2
+     · Con subtítulo #2
+     · Video y letra #2
+     · Solo letra #2
+     · Ajustar
+     · 50 %
+     · 75 %
+     · 100 %
+     · Sólido
+     · 80 %
+     · 60 %
+     · 40 %
+     · Casi nada
+     · (sin nombre) #26
+     · 💎 Cristal
+     · 🌈 Neón
+     · 🏖️ Playa
+     · 💿 Vinilo
+     · 📼 Casete
+     · ▫️ Mínimo
+     · Mi ambiente
+     · (sin nombre) #27
+     · (sin nombre) #28
+     · (sin nombre) #29
+     · (sin nombre) #30
+     · (sin nombre) #31
+     · (sin nombre) #32
+     · (sin nombre) #33
+     · (sin nombre) #34
+     · (sin nombre) #35
+     · (sin nombre) #36
+     · (sin nombre) #37
+     · (sin nombre) #38
+     · (sin nombre) #39
+     · 🔥 Las que más escucho
+     · 📁 Mis carpetas en su orden
+     · Sin carpetas
+     · ✓ Joya dorada Oro pulido con reflejo y aros finos
+     · Anterior
+     · Pausa
+     · Siguiente
+     · Cristal Vidrio esmerilado con resplandor del ambiente
+     · Anterior #2
+     · Pausa #2
+     · Siguiente #2
+     · Minimal Solo iconos finos; el anillo del botón es la canción
+     · Anterior #3
+     · Pausa #3
+     · Siguiente #3
+     · Neón Aros de neón con los colores de la hora
+     · Anterior #4
+     · Pausa #4
+     · Siguiente #4
+     · ✓ Onda de tu canción La huella real del sonido: ves dónde viene el cor
+     · Hilo de oro Fina y elegante, perilla con brillo
+     · Cápsula de cristal Gruesa, fácil de tocar, con reflejo
+     · Neón Línea de luz con chispitas en la punta
+     · Perlas Puntitos que se encienden; la actual brilla
+     · (sin nombre) #40
+     · Nunca
+     · 1 s
+     · 2 s
+     · 3 s #2
+     · 5 s
+     · 7 s
+     · 10 s
+     · (sin nombre) #41
+     · (sin nombre) #42
+     · 5 s #2
+     · 10 s #2
+     · 15 s
+     · 30 s
+     · Menos
+     · Más
+     · (sin nombre) #43
+     · (sin nombre) #44
+     · (sin nombre) #45
+     · Aleatorio
+     · Anterior #5
+     · Pausa #5
+     · Siguiente #5
+     · Repetir
+     · Apagada #2
+     · Suave #2
+     · Normal
+     · Fuerte
+     · Nunca #2
+     · Solo Wi-Fi
+     · Wi-Fi y datos
+     · (sin nombre) #46
+     · (sin nombre) #47
+     · Buscar canciones repetidas
+     · Revisar mi carpeta otra vez
+     · Usar otra carpeta
+     · Novedades de cada versión
+     (foto 102)
+
+[103] Ajustes › Regresar › Ajustes › Video y letra #2
+     · Regresar
+     · 👑 Ambiente vivo ✨ Ahorita: Dorado Jubi. Temas por hora, según el sol,
+     · (sin nombre)
+     · (sin nombre) #2
+     · (sin nombre) #3
+     · (sin nombre) #4
+     · (sin nombre) #5
+     · (sin nombre) #6
+     · (sin nombre) #7
+     · (sin nombre) #8
+     · (sin nombre) #9
+     · (sin nombre) #10
+     · (sin nombre) #11
+     · (sin nombre) #12
+     · Personalizar con la rueda de color
+     · Ninguno
+     · Fuego
+     · Seda
+     · Agua
+     · Concierto
+     · Estrellas
+     · Aurora
+     · Eclipse
+     · Halo
+     · Cristal
+     · Onda de choque
+     · Constelaciones
+     · Galaxia
+     · Velas
+     · Auto
+     · Máxima
+     · Ahorro
+     · Tu color
+     · Dúo
+     · Arcoíris
+     · Ninguno #2
+     · Sombra
+     · Cápsula
+     · Resplandor
+     · Apagada
+     · Suave
+     · Viva
+     · Máxima #2
+     · (sin nombre) #13
+     · ✏️ Editar «Plano»
+     · ✋ Manual
+     · Plano
+     · Banda sinaloense
+     · (sin nombre) #14
+     · Sin
+     · 3 s
+     · 6 s
+     · 9 s
+     · 12 s
+     · Efectos de tu Samsung
+     · Te quiero Relleno
+     · Te quiero Palabra
+     · Te quiero Brinco
+     · Te quiero Arcoíris
+     · Te quiero Línea
+     · Aa Moderna
+     · Aa Suave
+     · Aa Clásica
+     · Aa A mano
+     · Aa Fiesta
+     · A
+     · (sin nombre) #15
+     · (sin nombre) #16
+     · (sin nombre) #17
+     · (sin nombre) #18
+     · (sin nombre) #19
+     · (sin nombre) #20
+     · (sin nombre) #21
+     · (sin nombre) #22
+     · (sin nombre) #23
+     · (sin nombre) #24
+     · Al centro
+     · A la izquierda
+     · Original y abajo traducida
+     · Traducida y abajo original
+     · Solo traducida
+     · Solo original
+     · (sin nombre) #25
+     · Solo video
+     · Con subtítulo
+     · Video y letra
+     · Solo letra
+     · Chico
+     · Auto #2
+     · 40 %
+     · 60 %
+     · 75 %
+     · 90 %
+     · Solo video #2
+     · Con subtítulo #2
+     · Video y letra #2
+     · Solo letra #2
+     · 50 / 50
+     · 60 / 40
+     · 70 / 30
+     · Izquierdo
+     · Derecho
+     · Sólido
+     · 80 %
+     · 60 % #2
+     · 40 % #2
+     · Casi nada
+     · (sin nombre) #26
+     · 💎 Cristal
+     · 🌈 Neón
+     · 🏖️ Playa
+     · 💿 Vinilo
+     · 📼 Casete
+     · ▫️ Mínimo
+     · Mi ambiente
+     · (sin nombre) #27
+     · (sin nombre) #28
+     · (sin nombre) #29
+     · (sin nombre) #30
+     · (sin nombre) #31
+     · (sin nombre) #32
+     · (sin nombre) #33
+     · (sin nombre) #34
+     · (sin nombre) #35
+     · (sin nombre) #36
+     · (sin nombre) #37
+     · (sin nombre) #38
+     · (sin nombre) #39
+     · 🔥 Las que más escucho
+     · 📁 Mis carpetas en su orden
+     · Sin carpetas
+     · ✓ Joya dorada Oro pulido con reflejo y aros finos
+     · Anterior
+     · Pausa
+     · Siguiente
+     · Cristal Vidrio esmerilado con resplandor del ambiente
+     · Anterior #2
+     · Pausa #2
+     · Siguiente #2
+     · Minimal Solo iconos finos; el anillo del botón es la canción
+     · Anterior #3
+     · Pausa #3
+     · Siguiente #3
+     · Neón Aros de neón con los colores de la hora
+     · Anterior #4
+     · Pausa #4
+     · Siguiente #4
+     · ✓ Onda de tu canción La huella real del sonido: ves dónde viene el cor
+     · Hilo de oro Fina y elegante, perilla con brillo
+     · Cápsula de cristal Gruesa, fácil de tocar, con reflejo
+     · Neón Línea de luz con chispitas en la punta
+     · Perlas Puntitos que se encienden; la actual brilla
+     · (sin nombre) #40
+     · Nunca
+     · 1 s
+     · 2 s
+     · 3 s #2
+     · 5 s
+     · 7 s
+     · 10 s
+     · (sin nombre) #41
+     · (sin nombre) #42
+     · 5 s #2
+     · 10 s #2
+     · 15 s
+     · 30 s
+     · Menos
+     · Más
+     · (sin nombre) #43
+     · (sin nombre) #44
+     · (sin nombre) #45
+     · Aleatorio
+     · Anterior #5
+     · Pausa #5
+     · Siguiente #5
+     · Repetir
+     · Apagada #2
+     · Suave #2
+     · Normal
+     · Fuerte
+     · Nunca #2
+     · Solo Wi-Fi
+     · Wi-Fi y datos
+     · (sin nombre) #46
+     · (sin nombre) #47
+     · Buscar canciones repetidas
+     · Revisar mi carpeta otra vez
+     · Usar otra carpeta
+     · Novedades de cada versión
+     (foto 103)
+
+[104] Ajustes › Regresar › Ajustes › Solo letra #2
+     · Regresar
+     · 👑 Ambiente vivo ✨ Ahorita: Dorado Jubi. Temas por hora, según el sol,
+     · (sin nombre)
+     · (sin nombre) #2
+     · (sin nombre) #3
+     · (sin nombre) #4
+     · (sin nombre) #5
+     · (sin nombre) #6
+     · (sin nombre) #7
+     · (sin nombre) #8
+     · (sin nombre) #9
+     · (sin nombre) #10
+     · (sin nombre) #11
+     · (sin nombre) #12
+     · Personalizar con la rueda de color
+     · Ninguno
+     · Fuego
+     · Seda
+     · Agua
+     · Concierto
+     · Estrellas
+     · Aurora
+     · Eclipse
+     · Halo
+     · Cristal
+     · Onda de choque
+     · Constelaciones
+     · Galaxia
+     · Velas
+     · Auto
+     · Máxima
+     · Ahorro
+     · Tu color
+     · Dúo
+     · Arcoíris
+     · Ninguno #2
+     · Sombra
+     · Cápsula
+     · Resplandor
+     · Apagada
+     · Suave
+     · Viva
+     · Máxima #2
+     · (sin nombre) #13
+     · ✏️ Editar «Plano»
+     · ✋ Manual
+     · Plano
+     · Banda sinaloense
+     · (sin nombre) #14
+     · Sin
+     · 3 s
+     · 6 s
+     · 9 s
+     · 12 s
+     · Efectos de tu Samsung
+     · Te quiero Relleno
+     · Te quiero Palabra
+     · Te quiero Brinco
+     · Te quiero Arcoíris
+     · Te quiero Línea
+     · Aa Moderna
+     · Aa Suave
+     · Aa Clásica
+     · Aa A mano
+     · Aa Fiesta
+     · A
+     · (sin nombre) #15
+     · (sin nombre) #16
+     · (sin nombre) #17
+     · (sin nombre) #18
+     · (sin nombre) #19
+     · (sin nombre) #20
+     · (sin nombre) #21
+     · (sin nombre) #22
+     · (sin nombre) #23
+     · (sin nombre) #24
+     · Al centro
+     · A la izquierda
+     · Original y abajo traducida
+     · Traducida y abajo original
+     · Solo traducida
+     · Solo original
+     · (sin nombre) #25
+     · Solo video
+     · Con subtítulo
+     · Video y letra
+     · Solo letra
+     · Chico
+     · Auto #2
+     · 40 %
+     · 60 %
+     · 75 %
+     · 90 %
+     · Solo video #2
+     · Con subtítulo #2
+     · Video y letra #2
+     · Solo letra #2
+     · Sólido
+     · 80 %
+     · 60 % #2
+     · 40 % #2
+     · Casi nada
+     · (sin nombre) #26
+     · 💎 Cristal
+     · 🌈 Neón
+     · 🏖️ Playa
+     · 💿 Vinilo
+     · 📼 Casete
+     · ▫️ Mínimo
+     · Mi ambiente
+     · (sin nombre) #27
+     · (sin nombre) #28
+     · (sin nombre) #29
+     · (sin nombre) #30
+     · (sin nombre) #31
+     · (sin nombre) #32
+     · (sin nombre) #33
+     · (sin nombre) #34
+     · (sin nombre) #35
+     · (sin nombre) #36
+     · (sin nombre) #37
+     · (sin nombre) #38
+     · (sin nombre) #39
+     · 🔥 Las que más escucho
+     · 📁 Mis carpetas en su orden
+     · Sin carpetas
+     · ✓ Joya dorada Oro pulido con reflejo y aros finos
+     · Anterior
+     · Pausa
+     · Siguiente
+     · Cristal Vidrio esmerilado con resplandor del ambiente
+     · Anterior #2
+     · Pausa #2
+     · Siguiente #2
+     · Minimal Solo iconos finos; el anillo del botón es la canción
+     · Anterior #3
+     · Pausa #3
+     · Siguiente #3
+     · Neón Aros de neón con los colores de la hora
+     · Anterior #4
+     · Pausa #4
+     · Siguiente #4
+     · ✓ Onda de tu canción La huella real del sonido: ves dónde viene el cor
+     · Hilo de oro Fina y elegante, perilla con brillo
+     · Cápsula de cristal Gruesa, fácil de tocar, con reflejo
+     · Neón Línea de luz con chispitas en la punta
+     · Perlas Puntitos que se encienden; la actual brilla
+     · (sin nombre) #40
+     · Nunca
+     · 1 s
+     · 2 s
+     · 3 s #2
+     · 5 s
+     · 7 s
+     · 10 s
+     · (sin nombre) #41
+     · (sin nombre) #42
+     · 5 s #2
+     · 10 s #2
+     · 15 s
+     · 30 s
+     · Menos
+     · Más
+     · (sin nombre) #43
+     · (sin nombre) #44
+     · (sin nombre) #45
+     · Aleatorio
+     · Anterior #5
+     · Pausa #5
+     · Siguiente #5
+     · Repetir
+     · Apagada #2
+     · Suave #2
+     · Normal
+     · Fuerte
+     · Nunca #2
+     · Solo Wi-Fi
+     · Wi-Fi y datos
+     · (sin nombre) #46
+     · (sin nombre) #47
+     · Buscar canciones repetidas
+     · Revisar mi carpeta otra vez
+     · Usar otra carpeta
+     · Novedades de cada versión
+     (foto 104)
+
+[105] Ajustes › Regresar › Ajustes › Cristal Vidrio esmerilado con resplandor del ambiente
+     · Regresar
+     · 👑 Ambiente vivo ✨ Ahorita: Dorado Jubi. Temas por hora, según el sol,
+     · (sin nombre)
+     · (sin nombre) #2
+     · (sin nombre) #3
+     · (sin nombre) #4
+     · (sin nombre) #5
+     · (sin nombre) #6
+     · (sin nombre) #7
+     · (sin nombre) #8
+     · (sin nombre) #9
+     · (sin nombre) #10
+     · (sin nombre) #11
+     · (sin nombre) #12
+     · Personalizar con la rueda de color
+     · Ninguno
+     · Fuego
+     · Seda
+     · Agua
+     · Concierto
+     · Estrellas
+     · Aurora
+     · Eclipse
+     · Halo
+     · Cristal
+     · Onda de choque
+     · Constelaciones
+     · Galaxia
+     · Velas
+     · Auto
+     · Máxima
+     · Ahorro
+     · Tu color
+     · Dúo
+     · Arcoíris
+     · Ninguno #2
+     · Sombra
+     · Cápsula
+     · Resplandor
+     · Apagada
+     · Suave
+     · Viva
+     · Máxima #2
+     · (sin nombre) #13
+     · ✏️ Editar «Plano»
+     · ✋ Manual
+     · Plano
+     · Banda sinaloense
+     · (sin nombre) #14
+     · Sin
+     · 3 s
+     · 6 s
+     · 9 s
+     · 12 s
+     · Efectos de tu Samsung
+     · Te quiero Relleno
+     · Te quiero Palabra
+     · Te quiero Brinco
+     · Te quiero Arcoíris
+     · Te quiero Línea
+     · Aa Moderna
+     · Aa Suave
+     · Aa Clásica
+     · Aa A mano
+     · Aa Fiesta
+     · A
+     · (sin nombre) #15
+     · (sin nombre) #16
+     · (sin nombre) #17
+     · (sin nombre) #18
+     · (sin nombre) #19
+     · (sin nombre) #20
+     · (sin nombre) #21
+     · (sin nombre) #22
+     · (sin nombre) #23
+     · (sin nombre) #24
+     · Al centro
+     · A la izquierda
+     · Original y abajo traducida
+     · Traducida y abajo original
+     · Solo traducida
+     · Solo original
+     · (sin nombre) #25
+     · Solo video
+     · Con subtítulo
+     · Video y letra
+     · Solo letra
+     · Chico
+     · Auto #2
+     · 40 %
+     · 60 %
+     · 75 %
+     · 90 %
+     · Solo video #2
+     · Con subtítulo #2
+     · Video y letra #2
+     · Solo letra #2
+     · Ajustar
+     · 50 %
+     · 75 % #2
+     · 100 %
+     · Sólido
+     · 80 %
+     · 60 % #2
+     · 40 % #2
+     · Casi nada
+     · (sin nombre) #26
+     · 💎 Cristal
+     · 🌈 Neón
+     · 🏖️ Playa
+     · 💿 Vinilo
+     · 📼 Casete
+     · ▫️ Mínimo
+     · Mi ambiente
+     · (sin nombre) #27
+     · (sin nombre) #28
+     · (sin nombre) #29
+     · (sin nombre) #30
+     · (sin nombre) #31
+     · (sin nombre) #32
+     · (sin nombre) #33
+     · (sin nombre) #34
+     · (sin nombre) #35
+     · (sin nombre) #36
+     · (sin nombre) #37
+     · (sin nombre) #38
+     · (sin nombre) #39
+     · 🔥 Las que más escucho
+     · 📁 Mis carpetas en su orden
+     · Sin carpetas
+     · Joya dorada Oro pulido con reflejo y aros finos
+     · Anterior
+     · Pausa
+     · Siguiente
+     · ✓ Cristal Vidrio esmerilado con resplandor del ambiente
+     · Anterior #2
+     · Pausa #2
+     · Siguiente #2
+     · Minimal Solo iconos finos; el anillo del botón es la canción
+     · Anterior #3
+     · Pausa #3
+     · Siguiente #3
+     · Neón Aros de neón con los colores de la hora
+     · Anterior #4
+     · Pausa #4
+     · Siguiente #4
+     · ✓ Onda de tu canción La huella real del sonido: ves dónde viene el cor
+     · Hilo de oro Fina y elegante, perilla con brillo
+     · Cápsula de cristal Gruesa, fácil de tocar, con reflejo
+     · Neón Línea de luz con chispitas en la punta
+     · Perlas Puntitos que se encienden; la actual brilla
+     · (sin nombre) #40
+     · Nunca
+     · 1 s
+     · 2 s
+     · 3 s #2
+     · 5 s
+     · 7 s
+     · 10 s
+     · (sin nombre) #41
+     · (sin nombre) #42
+     · 5 s #2
+     · 10 s #2
+     · 15 s
+     · 30 s
+     · Menos
+     · Más
+     · (sin nombre) #43
+     · (sin nombre) #44
+     · (sin nombre) #45
+     · Aleatorio
+     · Anterior #5
+     · Pausa #5
+     · Siguiente #5
+     · Repetir
+     · Apagada #2
+     · Suave #2
+     · Normal
+     · Fuerte
+     · Nunca #2
+     · Solo Wi-Fi
+     · Wi-Fi y datos
+     · (sin nombre) #46
+     · (sin nombre) #47
+     · Buscar canciones repetidas
+     · Revisar mi carpeta otra vez
+     · Usar otra carpeta
+     · Novedades de cada versión
+     (foto 105)
+
+[106] Ajustes › Regresar › Ajustes › Minimal Solo iconos finos; el anillo del botón es la canción
+     · Regresar
+     · 👑 Ambiente vivo ✨ Ahorita: Dorado Jubi. Temas por hora, según el sol,
+     · (sin nombre)
+     · (sin nombre) #2
+     · (sin nombre) #3
+     · (sin nombre) #4
+     · (sin nombre) #5
+     · (sin nombre) #6
+     · (sin nombre) #7
+     · (sin nombre) #8
+     · (sin nombre) #9
+     · (sin nombre) #10
+     · (sin nombre) #11
+     · (sin nombre) #12
+     · Personalizar con la rueda de color
+     · Ninguno
+     · Fuego
+     · Seda
+     · Agua
+     · Concierto
+     · Estrellas
+     · Aurora
+     · Eclipse
+     · Halo
+     · Cristal
+     · Onda de choque
+     · Constelaciones
+     · Galaxia
+     · Velas
+     · Auto
+     · Máxima
+     · Ahorro
+     · Tu color
+     · Dúo
+     · Arcoíris
+     · Ninguno #2
+     · Sombra
+     · Cápsula
+     · Resplandor
+     · Apagada
+     · Suave
+     · Viva
+     · Máxima #2
+     · (sin nombre) #13
+     · ✏️ Editar «Plano»
+     · ✋ Manual
+     · Plano
+     · Banda sinaloense
+     · (sin nombre) #14
+     · Sin
+     · 3 s
+     · 6 s
+     · 9 s
+     · 12 s
+     · Efectos de tu Samsung
+     · Te quiero Relleno
+     · Te quiero Palabra
+     · Te quiero Brinco
+     · Te quiero Arcoíris
+     · Te quiero Línea
+     · Aa Moderna
+     · Aa Suave
+     · Aa Clásica
+     · Aa A mano
+     · Aa Fiesta
+     · A
+     · (sin nombre) #15
+     · (sin nombre) #16
+     · (sin nombre) #17
+     · (sin nombre) #18
+     · (sin nombre) #19
+     · (sin nombre) #20
+     · (sin nombre) #21
+     · (sin nombre) #22
+     · (sin nombre) #23
+     · (sin nombre) #24
+     · Al centro
+     · A la izquierda
+     · Original y abajo traducida
+     · Traducida y abajo original
+     · Solo traducida
+     · Solo original
+     · (sin nombre) #25
+     · Solo video
+     · Con subtítulo
+     · Video y letra
+     · Solo letra
+     · Chico
+     · Auto #2
+     · 40 %
+     · 60 %
+     · 75 %
+     · 90 %
+     · Solo video #2
+     · Con subtítulo #2
+     · Video y letra #2
+     · Solo letra #2
+     · Ajustar
+     · 50 %
+     · 75 % #2
+     · 100 %
+     · Sólido
+     · 80 %
+     · 60 % #2
+     · 40 % #2
+     · Casi nada
+     · (sin nombre) #26
+     · 💎 Cristal
+     · 🌈 Neón
+     · 🏖️ Playa
+     · 💿 Vinilo
+     · 📼 Casete
+     · ▫️ Mínimo
+     · Mi ambiente
+     · (sin nombre) #27
+     · (sin nombre) #28
+     · (sin nombre) #29
+     · (sin nombre) #30
+     · (sin nombre) #31
+     · (sin nombre) #32
+     · (sin nombre) #33
+     · (sin nombre) #34
+     · (sin nombre) #35
+     · (sin nombre) #36
+     · (sin nombre) #37
+     · (sin nombre) #38
+     · (sin nombre) #39
+     · 🔥 Las que más escucho
+     · 📁 Mis carpetas en su orden
+     · Sin carpetas
+     · Joya dorada Oro pulido con reflejo y aros finos
+     · Anterior
+     · Pausa
+     · Siguiente
+     · Cristal Vidrio esmerilado con resplandor del ambiente
+     · Anterior #2
+     · Pausa #2
+     · Siguiente #2
+     · ✓ Minimal Solo iconos finos; el anillo del botón es la canción
+     · Anterior #3
+     · Pausa #3
+     · Siguiente #3
+     · Neón Aros de neón con los colores de la hora
+     · Anterior #4
+     · Pausa #4
+     · Siguiente #4
+     · ✓ Onda de tu canción La huella real del sonido: ves dónde viene el cor
+     · Hilo de oro Fina y elegante, perilla con brillo
+     · Cápsula de cristal Gruesa, fácil de tocar, con reflejo
+     · Neón Línea de luz con chispitas en la punta
+     · Perlas Puntitos que se encienden; la actual brilla
+     · (sin nombre) #40
+     · Nunca
+     · 1 s
+     · 2 s
+     · 3 s #2
+     · 5 s
+     · 7 s
+     · 10 s
+     · (sin nombre) #41
+     · (sin nombre) #42
+     · 5 s #2
+     · 10 s #2
+     · 15 s
+     · 30 s
+     · Menos
+     · Más
+     · (sin nombre) #43
+     · (sin nombre) #44
+     · (sin nombre) #45
+     · Aleatorio
+     · Anterior #5
+     · Pausa #5
+     · Siguiente #5
+     · Repetir
+     · Apagada #2
+     · Suave #2
+     · Normal
+     · Fuerte
+     · Nunca #2
+     · Solo Wi-Fi
+     · Wi-Fi y datos
+     · (sin nombre) #46
+     · (sin nombre) #47
+     · Buscar canciones repetidas
+     · Revisar mi carpeta otra vez
+     · Usar otra carpeta
+     · Novedades de cada versión
+     (foto 106)
+
+[107] Ajustes › Regresar › Ajustes › Neón Aros de neón con los colores de la hora
+     · Regresar
+     · 👑 Ambiente vivo ✨ Ahorita: Dorado Jubi. Temas por hora, según el sol,
+     · (sin nombre)
+     · (sin nombre) #2
+     · (sin nombre) #3
+     · (sin nombre) #4
+     · (sin nombre) #5
+     · (sin nombre) #6
+     · (sin nombre) #7
+     · (sin nombre) #8
+     · (sin nombre) #9
+     · (sin nombre) #10
+     · (sin nombre) #11
+     · (sin nombre) #12
+     · Personalizar con la rueda de color
+     · Ninguno
+     · Fuego
+     · Seda
+     · Agua
+     · Concierto
+     · Estrellas
+     · Aurora
+     · Eclipse
+     · Halo
+     · Cristal
+     · Onda de choque
+     · Constelaciones
+     · Galaxia
+     · Velas
+     · Auto
+     · Máxima
+     · Ahorro
+     · Tu color
+     · Dúo
+     · Arcoíris
+     · Ninguno #2
+     · Sombra
+     · Cápsula
+     · Resplandor
+     · Apagada
+     · Suave
+     · Viva
+     · Máxima #2
+     · (sin nombre) #13
+     · ✏️ Editar «Plano»
+     · ✋ Manual
+     · Plano
+     · Banda sinaloense
+     · (sin nombre) #14
+     · Sin
+     · 3 s
+     · 6 s
+     · 9 s
+     · 12 s
+     · Efectos de tu Samsung
+     · Te quiero Relleno
+     · Te quiero Palabra
+     · Te quiero Brinco
+     · Te quiero Arcoíris
+     · Te quiero Línea
+     · Aa Moderna
+     · Aa Suave
+     · Aa Clásica
+     · Aa A mano
+     · Aa Fiesta
+     · A
+     · (sin nombre) #15
+     · (sin nombre) #16
+     · (sin nombre) #17
+     · (sin nombre) #18
+     · (sin nombre) #19
+     · (sin nombre) #20
+     · (sin nombre) #21
+     · (sin nombre) #22
+     · (sin nombre) #23
+     · (sin nombre) #24
+     · Al centro
+     · A la izquierda
+     · Original y abajo traducida
+     · Traducida y abajo original
+     · Solo traducida
+     · Solo original
+     · (sin nombre) #25
+     · Solo video
+     · Con subtítulo
+     · Video y letra
+     · Solo letra
+     · Chico
+     · Auto #2
+     · 40 %
+     · 60 %
+     · 75 %
+     · 90 %
+     · Solo video #2
+     · Con subtítulo #2
+     · Video y letra #2
+     · Solo letra #2
+     · Ajustar
+     · 50 %
+     · 75 % #2
+     · 100 %
+     · Sólido
+     · 80 %
+     · 60 % #2
+     · 40 % #2
+     · Casi nada
+     · (sin nombre) #26
+     · 💎 Cristal
+     · 🌈 Neón
+     · 🏖️ Playa
+     · 💿 Vinilo
+     · 📼 Casete
+     · ▫️ Mínimo
+     · Mi ambiente
+     · (sin nombre) #27
+     · (sin nombre) #28
+     · (sin nombre) #29
+     · (sin nombre) #30
+     · (sin nombre) #31
+     · (sin nombre) #32
+     · (sin nombre) #33
+     · (sin nombre) #34
+     · (sin nombre) #35
+     · (sin nombre) #36
+     · (sin nombre) #37
+     · (sin nombre) #38
+     · (sin nombre) #39
+     · 🔥 Las que más escucho
+     · 📁 Mis carpetas en su orden
+     · Sin carpetas
+     · Joya dorada Oro pulido con reflejo y aros finos
+     · Anterior
+     · Pausa
+     · Siguiente
+     · Cristal Vidrio esmerilado con resplandor del ambiente
+     · Anterior #2
+     · Pausa #2
+     · Siguiente #2
+     · Minimal Solo iconos finos; el anillo del botón es la canción
+     · Anterior #3
+     · Pausa #3
+     · Siguiente #3
+     · ✓ Neón Aros de neón con los colores de la hora
+     · Anterior #4
+     · Pausa #4
+     · Siguiente #4
+     · ✓ Onda de tu canción La huella real del sonido: ves dónde viene el cor
+     · Hilo de oro Fina y elegante, perilla con brillo
+     · Cápsula de cristal Gruesa, fácil de tocar, con reflejo
+     · Neón Línea de luz con chispitas en la punta
+     · Perlas Puntitos que se encienden; la actual brilla
+     · (sin nombre) #40
+     · Nunca
+     · 1 s
+     · 2 s
+     · 3 s #2
+     · 5 s
+     · 7 s
+     · 10 s
+     · (sin nombre) #41
+     · (sin nombre) #42
+     · 5 s #2
+     · 10 s #2
+     · 15 s
+     · 30 s
+     · Menos
+     · Más
+     · (sin nombre) #43
+     · (sin nombre) #44
+     · (sin nombre) #45
+     · Aleatorio
+     · Anterior #5
+     · Pausa #5
+     · Siguiente #5
+     · Repetir
+     · Apagada #2
+     · Suave #2
+     · Normal
+     · Fuerte
+     · Nunca #2
+     · Solo Wi-Fi
+     · Wi-Fi y datos
+     · (sin nombre) #46
+     · (sin nombre) #47
+     · Buscar canciones repetidas
+     · Revisar mi carpeta otra vez
+     · Usar otra carpeta
+     · Novedades de cada versión
+     (foto 107)
+
+[108] Ajustes › Regresar › Ajustes › Hilo de oro Fina y elegante, perilla con brillo
+     · Regresar
+     · 👑 Ambiente vivo ✨ Ahorita: Dorado Jubi. Temas por hora, según el sol,
+     · (sin nombre)
+     · (sin nombre) #2
+     · (sin nombre) #3
+     · (sin nombre) #4
+     · (sin nombre) #5
+     · (sin nombre) #6
+     · (sin nombre) #7
+     · (sin nombre) #8
+     · (sin nombre) #9
+     · (sin nombre) #10
+     · (sin nombre) #11
+     · (sin nombre) #12
+     · Personalizar con la rueda de color
+     · Ninguno
+     · Fuego
+     · Seda
+     · Agua
+     · Concierto
+     · Estrellas
+     · Aurora
+     · Eclipse
+     · Halo
+     · Cristal
+     · Onda de choque
+     · Constelaciones
+     · Galaxia
+     · Velas
+     · Auto
+     · Máxima
+     · Ahorro
+     · Tu color
+     · Dúo
+     · Arcoíris
+     · Ninguno #2
+     · Sombra
+     · Cápsula
+     · Resplandor
+     · Apagada
+     · Suave
+     · Viva
+     · Máxima #2
+     · (sin nombre) #13
+     · ✏️ Editar «Plano»
+     · ✋ Manual
+     · Plano
+     · Banda sinaloense
+     · (sin nombre) #14
+     · Sin
+     · 3 s
+     · 6 s
+     · 9 s
+     · 12 s
+     · Efectos de tu Samsung
+     · Te quiero Relleno
+     · Te quiero Palabra
+     · Te quiero Brinco
+     · Te quiero Arcoíris
+     · Te quiero Línea
+     · Aa Moderna
+     · Aa Suave
+     · Aa Clásica
+     · Aa A mano
+     · Aa Fiesta
+     · A
+     · (sin nombre) #15
+     · (sin nombre) #16
+     · (sin nombre) #17
+     · (sin nombre) #18
+     · (sin nombre) #19
+     · (sin nombre) #20
+     · (sin nombre) #21
+     · (sin nombre) #22
+     · (sin nombre) #23
+     · (sin nombre) #24
+     · Al centro
+     · A la izquierda
+     · Original y abajo traducida
+     · Traducida y abajo original
+     · Solo traducida
+     · Solo original
+     · (sin nombre) #25
+     · Solo video
+     · Con subtítulo
+     · Video y letra
+     · Solo letra
+     · Chico
+     · Auto #2
+     · 40 %
+     · 60 %
+     · 75 %
+     · 90 %
+     · Solo video #2
+     · Con subtítulo #2
+     · Video y letra #2
+     · Solo letra #2
+     · Ajustar
+     · 50 %
+     · 75 % #2
+     · 100 %
+     · Sólido
+     · 80 %
+     · 60 % #2
+     · 40 % #2
+     · Casi nada
+     · (sin nombre) #26
+     · 💎 Cristal
+     · 🌈 Neón
+     · 🏖️ Playa
+     · 💿 Vinilo
+     · 📼 Casete
+     · ▫️ Mínimo
+     · Mi ambiente
+     · (sin nombre) #27
+     · (sin nombre) #28
+     · (sin nombre) #29
+     · (sin nombre) #30
+     · (sin nombre) #31
+     · (sin nombre) #32
+     · (sin nombre) #33
+     · (sin nombre) #34
+     · (sin nombre) #35
+     · (sin nombre) #36
+     · (sin nombre) #37
+     · (sin nombre) #38
+     · (sin nombre) #39
+     · 🔥 Las que más escucho
+     · 📁 Mis carpetas en su orden
+     · Sin carpetas
+     · ✓ Joya dorada Oro pulido con reflejo y aros finos
+     · Anterior
+     · Pausa
+     · Siguiente
+     · Cristal Vidrio esmerilado con resplandor del ambiente
+     · Anterior #2
+     · Pausa #2
+     · Siguiente #2
+     · Minimal Solo iconos finos; el anillo del botón es la canción
+     · Anterior #3
+     · Pausa #3
+     · Siguiente #3
+     · Neón Aros de neón con los colores de la hora
+     · Anterior #4
+     · Pausa #4
+     · Siguiente #4
+     · Onda de tu canción La huella real del sonido: ves dónde viene el coro
+     · ✓ Hilo de oro Fina y elegante, perilla con brillo
+     · Cápsula de cristal Gruesa, fácil de tocar, con reflejo
+     · Neón Línea de luz con chispitas en la punta
+     · Perlas Puntitos que se encienden; la actual brilla
+     · (sin nombre) #40
+     · Nunca
+     · 1 s
+     · 2 s
+     · 3 s #2
+     · 5 s
+     · 7 s
+     · 10 s
+     · (sin nombre) #41
+     · (sin nombre) #42
+     · 5 s #2
+     · 10 s #2
+     · 15 s
+     · 30 s
+     · Menos
+     · Más
+     · (sin nombre) #43
+     · (sin nombre) #44
+     · (sin nombre) #45
+     · Aleatorio
+     · Anterior #5
+     · Pausa #5
+     · Siguiente #5
+     · Repetir
+     · Apagada #2
+     · Suave #2
+     · Normal
+     · Fuerte
+     · Nunca #2
+     · Solo Wi-Fi
+     · Wi-Fi y datos
+     · (sin nombre) #46
+     · (sin nombre) #47
+     · Buscar canciones repetidas
+     · Revisar mi carpeta otra vez
+     · Usar otra carpeta
+     · Novedades de cada versión
+     (foto 108)
+
+[109] Ajustes › Regresar › Ajustes › Cápsula de cristal Gruesa, fácil de tocar, con reflejo
+     · Regresar
+     · 👑 Ambiente vivo ✨ Ahorita: Dorado Jubi. Temas por hora, según el sol,
+     · (sin nombre)
+     · (sin nombre) #2
+     · (sin nombre) #3
+     · (sin nombre) #4
+     · (sin nombre) #5
+     · (sin nombre) #6
+     · (sin nombre) #7
+     · (sin nombre) #8
+     · (sin nombre) #9
+     · (sin nombre) #10
+     · (sin nombre) #11
+     · (sin nombre) #12
+     · Personalizar con la rueda de color
+     · Ninguno
+     · Fuego
+     · Seda
+     · Agua
+     · Concierto
+     · Estrellas
+     · Aurora
+     · Eclipse
+     · Halo
+     · Cristal
+     · Onda de choque
+     · Constelaciones
+     · Galaxia
+     · Velas
+     · Auto
+     · Máxima
+     · Ahorro
+     · Tu color
+     · Dúo
+     · Arcoíris
+     · Ninguno #2
+     · Sombra
+     · Cápsula
+     · Resplandor
+     · Apagada
+     · Suave
+     · Viva
+     · Máxima #2
+     · (sin nombre) #13
+     · ✏️ Editar «Plano»
+     · ✋ Manual
+     · Plano
+     · Banda sinaloense
+     · (sin nombre) #14
+     · Sin
+     · 3 s
+     · 6 s
+     · 9 s
+     · 12 s
+     · Efectos de tu Samsung
+     · Te quiero Relleno
+     · Te quiero Palabra
+     · Te quiero Brinco
+     · Te quiero Arcoíris
+     · Te quiero Línea
+     · Aa Moderna
+     · Aa Suave
+     · Aa Clásica
+     · Aa A mano
+     · Aa Fiesta
+     · A
+     · (sin nombre) #15
+     · (sin nombre) #16
+     · (sin nombre) #17
+     · (sin nombre) #18
+     · (sin nombre) #19
+     · (sin nombre) #20
+     · (sin nombre) #21
+     · (sin nombre) #22
+     · (sin nombre) #23
+     · (sin nombre) #24
+     · Al centro
+     · A la izquierda
+     · Original y abajo traducida
+     · Traducida y abajo original
+     · Solo traducida
+     · Solo original
+     · (sin nombre) #25
+     · Solo video
+     · Con subtítulo
+     · Video y letra
+     · Solo letra
+     · Chico
+     · Auto #2
+     · 40 %
+     · 60 %
+     · 75 %
+     · 90 %
+     · Solo video #2
+     · Con subtítulo #2
+     · Video y letra #2
+     · Solo letra #2
+     · Ajustar
+     · 50 %
+     · 75 % #2
+     · 100 %
+     · Sólido
+     · 80 %
+     · 60 % #2
+     · 40 % #2
+     · Casi nada
+     · (sin nombre) #26
+     · 💎 Cristal
+     · 🌈 Neón
+     · 🏖️ Playa
+     · 💿 Vinilo
+     · 📼 Casete
+     · ▫️ Mínimo
+     · Mi ambiente
+     · (sin nombre) #27
+     · (sin nombre) #28
+     · (sin nombre) #29
+     · (sin nombre) #30
+     · (sin nombre) #31
+     · (sin nombre) #32
+     · (sin nombre) #33
+     · (sin nombre) #34
+     · (sin nombre) #35
+     · (sin nombre) #36
+     · (sin nombre) #37
+     · (sin nombre) #38
+     · (sin nombre) #39
+     · 🔥 Las que más escucho
+     · 📁 Mis carpetas en su orden
+     · Sin carpetas
+     · ✓ Joya dorada Oro pulido con reflejo y aros finos
+     · Anterior
+     · Pausa
+     · Siguiente
+     · Cristal Vidrio esmerilado con resplandor del ambiente
+     · Anterior #2
+     · Pausa #2
+     · Siguiente #2
+     · Minimal Solo iconos finos; el anillo del botón es la canción
+     · Anterior #3
+     · Pausa #3
+     · Siguiente #3
+     · Neón Aros de neón con los colores de la hora
+     · Anterior #4
+     · Pausa #4
+     · Siguiente #4
+     · Onda de tu canción La huella real del sonido: ves dónde viene el coro
+     · Hilo de oro Fina y elegante, perilla con brillo
+     · ✓ Cápsula de cristal Gruesa, fácil de tocar, con reflejo
+     · Neón Línea de luz con chispitas en la punta
+     · Perlas Puntitos que se encienden; la actual brilla
+     · (sin nombre) #40
+     · Nunca
+     · 1 s
+     · 2 s
+     · 3 s #2
+     · 5 s
+     · 7 s
+     · 10 s
+     · (sin nombre) #41
+     · (sin nombre) #42
+     · 5 s #2
+     · 10 s #2
+     · 15 s
+     · 30 s
+     · Menos
+     · Más
+     · (sin nombre) #43
+     · (sin nombre) #44
+     · (sin nombre) #45
+     · Aleatorio
+     · Anterior #5
+     · Pausa #5
+     · Siguiente #5
+     · Repetir
+     · Apagada #2
+     · Suave #2
+     · Normal
+     · Fuerte
+     · Nunca #2
+     · Solo Wi-Fi
+     · Wi-Fi y datos
+     · (sin nombre) #46
+     · (sin nombre) #47
+     · Buscar canciones repetidas
+     · Revisar mi carpeta otra vez
+     · Usar otra carpeta
+     · Novedades de cada versión
+     (foto 109)
+
+[110] Ajustes › Regresar › Ajustes › Neón Línea de luz con chispitas en la punta
+     · Regresar
+     · 👑 Ambiente vivo ✨ Ahorita: Dorado Jubi. Temas por hora, según el sol,
+     · (sin nombre)
+     · (sin nombre) #2
+     · (sin nombre) #3
+     · (sin nombre) #4
+     · (sin nombre) #5
+     · (sin nombre) #6
+     · (sin nombre) #7
+     · (sin nombre) #8
+     · (sin nombre) #9
+     · (sin nombre) #10
+     · (sin nombre) #11
+     · (sin nombre) #12
+     · Personalizar con la rueda de color
+     · Ninguno
+     · Fuego
+     · Seda
+     · Agua
+     · Concierto
+     · Estrellas
+     · Aurora
+     · Eclipse
+     · Halo
+     · Cristal
+     · Onda de choque
+     · Constelaciones
+     · Galaxia
+     · Velas
+     · Auto
+     · Máxima
+     · Ahorro
+     · Tu color
+     · Dúo
+     · Arcoíris
+     · Ninguno #2
+     · Sombra
+     · Cápsula
+     · Resplandor
+     · Apagada
+     · Suave
+     · Viva
+     · Máxima #2
+     · (sin nombre) #13
+     · ✏️ Editar «Plano»
+     · ✋ Manual
+     · Plano
+     · Banda sinaloense
+     · (sin nombre) #14
+     · Sin
+     · 3 s
+     · 6 s
+     · 9 s
+     · 12 s
+     · Efectos de tu Samsung
+     · Te quiero Relleno
+     · Te quiero Palabra
+     · Te quiero Brinco
+     · Te quiero Arcoíris
+     · Te quiero Línea
+     · Aa Moderna
+     · Aa Suave
+     · Aa Clásica
+     · Aa A mano
+     · Aa Fiesta
+     · A
+     · (sin nombre) #15
+     · (sin nombre) #16
+     · (sin nombre) #17
+     · (sin nombre) #18
+     · (sin nombre) #19
+     · (sin nombre) #20
+     · (sin nombre) #21
+     · (sin nombre) #22
+     · (sin nombre) #23
+     · (sin nombre) #24
+     · Al centro
+     · A la izquierda
+     · Original y abajo traducida
+     · Traducida y abajo original
+     · Solo traducida
+     · Solo original
+     · (sin nombre) #25
+     · Solo video
+     · Con subtítulo
+     · Video y letra
+     · Solo letra
+     · Chico
+     · Auto #2
+     · 40 %
+     · 60 %
+     · 75 %
+     · 90 %
+     · Solo video #2
+     · Con subtítulo #2
+     · Video y letra #2
+     · Solo letra #2
+     · Ajustar
+     · 50 %
+     · 75 % #2
+     · 100 %
+     · Sólido
+     · 80 %
+     · 60 % #2
+     · 40 % #2
+     · Casi nada
+     · (sin nombre) #26
+     · 💎 Cristal
+     · 🌈 Neón
+     · 🏖️ Playa
+     · 💿 Vinilo
+     · 📼 Casete
+     · ▫️ Mínimo
+     · Mi ambiente
+     · (sin nombre) #27
+     · (sin nombre) #28
+     · (sin nombre) #29
+     · (sin nombre) #30
+     · (sin nombre) #31
+     · (sin nombre) #32
+     · (sin nombre) #33
+     · (sin nombre) #34
+     · (sin nombre) #35
+     · (sin nombre) #36
+     · (sin nombre) #37
+     · (sin nombre) #38
+     · (sin nombre) #39
+     · 🔥 Las que más escucho
+     · 📁 Mis carpetas en su orden
+     · Sin carpetas
+     · ✓ Joya dorada Oro pulido con reflejo y aros finos
+     · Anterior
+     · Pausa
+     · Siguiente
+     · Cristal Vidrio esmerilado con resplandor del ambiente
+     · Anterior #2
+     · Pausa #2
+     · Siguiente #2
+     · Minimal Solo iconos finos; el anillo del botón es la canción
+     · Anterior #3
+     · Pausa #3
+     · Siguiente #3
+     · Neón Aros de neón con los colores de la hora
+     · Anterior #4
+     · Pausa #4
+     · Siguiente #4
+     · Onda de tu canción La huella real del sonido: ves dónde viene el coro
+     · Hilo de oro Fina y elegante, perilla con brillo
+     · Cápsula de cristal Gruesa, fácil de tocar, con reflejo
+     · ✓ Neón Línea de luz con chispitas en la punta
+     · Perlas Puntitos que se encienden; la actual brilla
+     · (sin nombre) #40
+     · Nunca
+     · 1 s
+     · 2 s
+     · 3 s #2
+     · 5 s
+     · 7 s
+     · 10 s
+     · (sin nombre) #41
+     · (sin nombre) #42
+     · 5 s #2
+     · 10 s #2
+     · 15 s
+     · 30 s
+     · Menos
+     · Más
+     · (sin nombre) #43
+     · (sin nombre) #44
+     · (sin nombre) #45
+     · Aleatorio
+     · Anterior #5
+     · Pausa #5
+     · Siguiente #5
+     · Repetir
+     · Apagada #2
+     · Suave #2
+     · Normal
+     · Fuerte
+     · Nunca #2
+     · Solo Wi-Fi
+     · Wi-Fi y datos
+     · (sin nombre) #46
+     · (sin nombre) #47
+     · Buscar canciones repetidas
+     · Revisar mi carpeta otra vez
+     · Usar otra carpeta
+     · Novedades de cada versión
+     (foto 110)
+
+[111] Ajustes › Regresar › Ajustes › Perlas Puntitos que se encienden; la actual brilla
+     · Regresar
+     · 👑 Ambiente vivo ✨ Ahorita: Dorado Jubi. Temas por hora, según el sol,
+     · (sin nombre)
+     · (sin nombre) #2
+     · (sin nombre) #3
+     · (sin nombre) #4
+     · (sin nombre) #5
+     · (sin nombre) #6
+     · (sin nombre) #7
+     · (sin nombre) #8
+     · (sin nombre) #9
+     · (sin nombre) #10
+     · (sin nombre) #11
+     · (sin nombre) #12
+     · Personalizar con la rueda de color
+     · Ninguno
+     · Fuego
+     · Seda
+     · Agua
+     · Concierto
+     · Estrellas
+     · Aurora
+     · Eclipse
+     · Halo
+     · Cristal
+     · Onda de choque
+     · Constelaciones
+     · Galaxia
+     · Velas
+     · Auto
+     · Máxima
+     · Ahorro
+     · Tu color
+     · Dúo
+     · Arcoíris
+     · Ninguno #2
+     · Sombra
+     · Cápsula
+     · Resplandor
+     · Apagada
+     · Suave
+     · Viva
+     · Máxima #2
+     · (sin nombre) #13
+     · ✏️ Editar «Plano»
+     · ✋ Manual
+     · Plano
+     · Banda sinaloense
+     · (sin nombre) #14
+     · Sin
+     · 3 s
+     · 6 s
+     · 9 s
+     · 12 s
+     · Efectos de tu Samsung
+     · Te quiero Relleno
+     · Te quiero Palabra
+     · Te quiero Brinco
+     · Te quiero Arcoíris
+     · Te quiero Línea
+     · Aa Moderna
+     · Aa Suave
+     · Aa Clásica
+     · Aa A mano
+     · Aa Fiesta
+     · A
+     · (sin nombre) #15
+     · (sin nombre) #16
+     · (sin nombre) #17
+     · (sin nombre) #18
+     · (sin nombre) #19
+     · (sin nombre) #20
+     · (sin nombre) #21
+     · (sin nombre) #22
+     · (sin nombre) #23
+     · (sin nombre) #24
+     · Al centro
+     · A la izquierda
+     · Original y abajo traducida
+     · Traducida y abajo original
+     · Solo traducida
+     · Solo original
+     · (sin nombre) #25
+     · Solo video
+     · Con subtítulo
+     · Video y letra
+     · Solo letra
+     · Chico
+     · Auto #2
+     · 40 %
+     · 60 %
+     · 75 %
+     · 90 %
+     · Solo video #2
+     · Con subtítulo #2
+     · Video y letra #2
+     · Solo letra #2
+     · Ajustar
+     · 50 %
+     · 75 % #2
+     · 100 %
+     · Sólido
+     · 80 %
+     · 60 % #2
+     · 40 % #2
+     · Casi nada
+     · (sin nombre) #26
+     · 💎 Cristal
+     · 🌈 Neón
+     · 🏖️ Playa
+     · 💿 Vinilo
+     · 📼 Casete
+     · ▫️ Mínimo
+     · Mi ambiente
+     · (sin nombre) #27
+     · (sin nombre) #28
+     · (sin nombre) #29
+     · (sin nombre) #30
+     · (sin nombre) #31
+     · (sin nombre) #32
+     · (sin nombre) #33
+     · (sin nombre) #34
+     · (sin nombre) #35
+     · (sin nombre) #36
+     · (sin nombre) #37
+     · (sin nombre) #38
+     · (sin nombre) #39
+     · 🔥 Las que más escucho
+     · 📁 Mis carpetas en su orden
+     · Sin carpetas
+     · ✓ Joya dorada Oro pulido con reflejo y aros finos
+     · Anterior
+     · Pausa
+     · Siguiente
+     · Cristal Vidrio esmerilado con resplandor del ambiente
+     · Anterior #2
+     · Pausa #2
+     · Siguiente #2
+     · Minimal Solo iconos finos; el anillo del botón es la canción
+     · Anterior #3
+     · Pausa #3
+     · Siguiente #3
+     · Neón Aros de neón con los colores de la hora
+     · Anterior #4
+     · Pausa #4
+     · Siguiente #4
+     · Onda de tu canción La huella real del sonido: ves dónde viene el coro
+     · Hilo de oro Fina y elegante, perilla con brillo
+     · Cápsula de cristal Gruesa, fácil de tocar, con reflejo
+     · Neón Línea de luz con chispitas en la punta
+     · ✓ Perlas Puntitos que se encienden; la actual brilla
+     · (sin nombre) #40
+     · Nunca
+     · 1 s
+     · 2 s
+     · 3 s #2
+     · 5 s
+     · 7 s
+     · 10 s
+     · (sin nombre) #41
+     · (sin nombre) #42
+     · 5 s #2
+     · 10 s #2
+     · 15 s
+     · 30 s
+     · Menos
+     · Más
+     · (sin nombre) #43
+     · (sin nombre) #44
+     · (sin nombre) #45
+     · Aleatorio
+     · Anterior #5
+     · Pausa #5
+     · Siguiente #5
+     · Repetir
+     · Apagada #2
+     · Suave #2
+     · Normal
+     · Fuerte
+     · Nunca #2
+     · Solo Wi-Fi
+     · Wi-Fi y datos
+     · (sin nombre) #46
+     · (sin nombre) #47
+     · Buscar canciones repetidas
+     · Revisar mi carpeta otra vez
+     · Usar otra carpeta
+     · Novedades de cada versión
+     (foto 111)
+
+[112] Ajustes › Regresar › Ajustes › (sin nombre) #42
+     · Regresar
+     · 👑 Ambiente vivo ✨ Ahorita: Dorado Jubi. Temas por hora, según el sol,
+     · (sin nombre)
+     · (sin nombre) #2
+     · (sin nombre) #3
+     · (sin nombre) #4
+     · (sin nombre) #5
+     · (sin nombre) #6
+     · (sin nombre) #7
+     · (sin nombre) #8
+     · (sin nombre) #9
+     · (sin nombre) #10
+     · (sin nombre) #11
+     · (sin nombre) #12
+     · Personalizar con la rueda de color
+     · Ninguno
+     · Fuego
+     · Seda
+     · Agua
+     · Concierto
+     · Estrellas
+     · Aurora
+     · Eclipse
+     · Halo
+     · Cristal
+     · Onda de choque
+     · Constelaciones
+     · Galaxia
+     · Velas
+     · Auto
+     · Máxima
+     · Ahorro
+     · Tu color
+     · Dúo
+     · Arcoíris
+     · Ninguno #2
+     · Sombra
+     · Cápsula
+     · Resplandor
+     · Apagada
+     · Suave
+     · Viva
+     · Máxima #2
+     · (sin nombre) #13
+     · ✏️ Editar «Plano»
+     · ✋ Manual
+     · Plano
+     · Banda sinaloense
+     · (sin nombre) #14
+     · Sin
+     · 3 s
+     · 6 s
+     · 9 s
+     · 12 s
+     · Efectos de tu Samsung
+     · Te quiero Relleno
+     · Te quiero Palabra
+     · Te quiero Brinco
+     · Te quiero Arcoíris
+     · Te quiero Línea
+     · Aa Moderna
+     · Aa Suave
+     · Aa Clásica
+     · Aa A mano
+     · Aa Fiesta
+     · A
+     · (sin nombre) #15
+     · (sin nombre) #16
+     · (sin nombre) #17
+     · (sin nombre) #18
+     · (sin nombre) #19
+     · (sin nombre) #20
+     · (sin nombre) #21
+     · (sin nombre) #22
+     · (sin nombre) #23
+     · (sin nombre) #24
+     · Al centro
+     · A la izquierda
+     · Original y abajo traducida
+     · Traducida y abajo original
+     · Solo traducida
+     · Solo original
+     · (sin nombre) #25
+     · Solo video
+     · Con subtítulo
+     · Video y letra
+     · Solo letra
+     · Chico
+     · Auto #2
+     · 40 %
+     · 60 %
+     · 75 %
+     · 90 %
+     · Solo video #2
+     · Con subtítulo #2
+     · Video y letra #2
+     · Solo letra #2
+     · Ajustar
+     · 50 %
+     · 75 % #2
+     · 100 %
+     · Sólido
+     · 80 %
+     · 60 % #2
+     · 40 % #2
+     · Casi nada
+     · (sin nombre) #26
+     · 💎 Cristal
+     · 🌈 Neón
+     · 🏖️ Playa
+     · 💿 Vinilo
+     · 📼 Casete
+     · ▫️ Mínimo
+     · Mi ambiente
+     · (sin nombre) #27
+     · (sin nombre) #28
+     · (sin nombre) #29
+     · (sin nombre) #30
+     · (sin nombre) #31
+     · (sin nombre) #32
+     · (sin nombre) #33
+     · (sin nombre) #34
+     · (sin nombre) #35
+     · (sin nombre) #36
+     · (sin nombre) #37
+     · (sin nombre) #38
+     · (sin nombre) #39
+     · 🔥 Las que más escucho
+     · 📁 Mis carpetas en su orden
+     · Sin carpetas
+     · ✓ Joya dorada Oro pulido con reflejo y aros finos
+     · Anterior
+     · Pausa
+     · Siguiente
+     · Cristal Vidrio esmerilado con resplandor del ambiente
+     · Anterior #2
+     · Pausa #2
+     · Siguiente #2
+     · Minimal Solo iconos finos; el anillo del botón es la canción
+     · Anterior #3
+     · Pausa #3
+     · Siguiente #3
+     · Neón Aros de neón con los colores de la hora
+     · Anterior #4
+     · Pausa #4
+     · Siguiente #4
+     · ✓ Onda de tu canción La huella real del sonido: ves dónde viene el cor
+     · Hilo de oro Fina y elegante, perilla con brillo
+     · Cápsula de cristal Gruesa, fácil de tocar, con reflejo
+     · Neón Línea de luz con chispitas en la punta
+     · Perlas Puntitos que se encienden; la actual brilla
+     · (sin nombre) #40
+     · Nunca
+     · 1 s
+     · 2 s
+     · 3 s #2
+     · 5 s
+     · 7 s
+     · 10 s
+     · (sin nombre) #41
+     · (sin nombre) #42
+     · (sin nombre) #43
+     · (sin nombre) #44
+     · (sin nombre) #45
+     · Aleatorio
+     · Anterior #5
+     · Pausa #5
+     · Siguiente #5
+     · Repetir
+     · Apagada #2
+     · Suave #2
+     · Normal
+     · Fuerte
+     · Nunca #2
+     · Solo Wi-Fi
+     · Wi-Fi y datos
+     · (sin nombre) #46
+     · (sin nombre) #47
+     · Buscar canciones repetidas
+     · Revisar mi carpeta otra vez
+     · Usar otra carpeta
+     · Novedades de cada versión
+     (foto 112)
+
+[113] Ajustes › Regresar › Ajustes › Nunca #2
+     · Regresar
+     · 👑 Ambiente vivo ✨ Ahorita: Dorado Jubi. Temas por hora, según el sol,
+     · (sin nombre)
+     · (sin nombre) #2
+     · (sin nombre) #3
+     · (sin nombre) #4
+     · (sin nombre) #5
+     · (sin nombre) #6
+     · (sin nombre) #7
+     · (sin nombre) #8
+     · (sin nombre) #9
+     · (sin nombre) #10
+     · (sin nombre) #11
+     · (sin nombre) #12
+     · Personalizar con la rueda de color
+     · Ninguno
+     · Fuego
+     · Seda
+     · Agua
+     · Concierto
+     · Estrellas
+     · Aurora
+     · Eclipse
+     · Halo
+     · Cristal
+     · Onda de choque
+     · Constelaciones
+     · Galaxia
+     · Velas
+     · Auto
+     · Máxima
+     · Ahorro
+     · Tu color
+     · Dúo
+     · Arcoíris
+     · Ninguno #2
+     · Sombra
+     · Cápsula
+     · Resplandor
+     · Apagada
+     · Suave
+     · Viva
+     · Máxima #2
+     · (sin nombre) #13
+     · ✏️ Editar «Plano»
+     · ✋ Manual
+     · Plano
+     · Banda sinaloense
+     · (sin nombre) #14
+     · Sin
+     · 3 s
+     · 6 s
+     · 9 s
+     · 12 s
+     · Efectos de tu Samsung
+     · Te quiero Relleno
+     · Te quiero Palabra
+     · Te quiero Brinco
+     · Te quiero Arcoíris
+     · Te quiero Línea
+     · Aa Moderna
+     · Aa Suave
+     · Aa Clásica
+     · Aa A mano
+     · Aa Fiesta
+     · A
+     · (sin nombre) #15
+     · (sin nombre) #16
+     · (sin nombre) #17
+     · (sin nombre) #18
+     · (sin nombre) #19
+     · (sin nombre) #20
+     · (sin nombre) #21
+     · (sin nombre) #22
+     · (sin nombre) #23
+     · (sin nombre) #24
+     · Al centro
+     · A la izquierda
+     · Original y abajo traducida
+     · Traducida y abajo original
+     · Solo traducida
+     · Solo original
+     · (sin nombre) #25
+     · Solo video
+     · Con subtítulo
+     · Video y letra
+     · Solo letra
+     · Chico
+     · Auto #2
+     · 40 %
+     · 60 %
+     · 75 %
+     · 90 %
+     · Solo video #2
+     · Con subtítulo #2
+     · Video y letra #2
+     · Solo letra #2
+     · Ajustar
+     · 50 %
+     · 75 % #2
+     · 100 %
+     · Sólido
+     · 80 %
+     · 60 % #2
+     · 40 % #2
+     · Casi nada
+     · (sin nombre) #26
+     · 💎 Cristal
+     · 🌈 Neón
+     · 🏖️ Playa
+     · 💿 Vinilo
+     · 📼 Casete
+     · ▫️ Mínimo
+     · Mi ambiente
+     · (sin nombre) #27
+     · (sin nombre) #28
+     · (sin nombre) #29
+     · (sin nombre) #30
+     · (sin nombre) #31
+     · (sin nombre) #32
+     · (sin nombre) #33
+     · (sin nombre) #34
+     · (sin nombre) #35
+     · (sin nombre) #36
+     · (sin nombre) #37
+     · (sin nombre) #38
+     · (sin nombre) #39
+     · 🔥 Las que más escucho
+     · 📁 Mis carpetas en su orden
+     · Sin carpetas
+     · ✓ Joya dorada Oro pulido con reflejo y aros finos
+     · Anterior
+     · Pausa
+     · Siguiente
+     · Cristal Vidrio esmerilado con resplandor del ambiente
+     · Anterior #2
+     · Pausa #2
+     · Siguiente #2
+     · Minimal Solo iconos finos; el anillo del botón es la canción
+     · Anterior #3
+     · Pausa #3
+     · Siguiente #3
+     · Neón Aros de neón con los colores de la hora
+     · Anterior #4
+     · Pausa #4
+     · Siguiente #4
+     · ✓ Onda de tu canción La huella real del sonido: ves dónde viene el cor
+     · Hilo de oro Fina y elegante, perilla con brillo
+     · Cápsula de cristal Gruesa, fácil de tocar, con reflejo
+     · Neón Línea de luz con chispitas en la punta
+     · Perlas Puntitos que se encienden; la actual brilla
+     · (sin nombre) #40
+     · Nunca
+     · 1 s
+     · 2 s
+     · 3 s #2
+     · 5 s
+     · 7 s
+     · 10 s
+     · (sin nombre) #41
+     · (sin nombre) #42
+     · 5 s #2
+     · 10 s #2
+     · 15 s
+     · 30 s
+     · Menos
+     · Más
+     · (sin nombre) #43
+     · (sin nombre) #44
+     · (sin nombre) #45
+     · Aleatorio
+     · Anterior #5
+     · Pausa #5
+     · Siguiente #5
+     · Repetir
+     · Apagada #2
+     · Suave #2
+     · Normal
+     · Fuerte
+     · Nunca #2
+     · Solo Wi-Fi
+     · Wi-Fi y datos
+     · (sin nombre) #46
+     · Buscar canciones repetidas
+     · Revisar mi carpeta otra vez
+     · Usar otra carpeta
+     · Novedades de cada versión
+     (foto 113)
+
+[114] Novedades › Regresar › Ajustes › Novedades de cada versión
+     · Regresar
+     (foto 114)
+
+[115] Inicio › Regresar › Fiesta Cocoteando 🍻 Que todos tengan la letra en su celular › Regresar
+     · Regresar
+     · ¡Arma la fiesta!
+     (foto 115)
+
+[116] VerCarpeta › Regresar › 📥 Por acomodar 1 › Portada de la carpeta: foto o video
+     · Foto de tu galería
+     · Video de tu galería (hasta 8 s)
+     · Un momento de tus videos musicales
+     (foto 116)
+
+[117] VerCarpeta › Regresar › 📥 Por acomodar 1 › Color de la carpeta
+     · (sin nombre)
+     · (sin nombre) #2
+     · (sin nombre) #3
+     · (sin nombre) #4
+     · (sin nombre) #5
+     · (sin nombre) #6
+     · (sin nombre) #7
+     · (sin nombre) #8
+     · (sin nombre) #9
+     · (sin nombre) #10
+     · (sin nombre) #11
+     · (sin nombre) #12
+     · (sin nombre) #13
+     · (sin nombre) #14
+     · (sin nombre) #15
+     · (sin nombre) #16
+     · (sin nombre) #17
+     · (sin nombre) #18
+     · (sin nombre) #19
+     · (sin nombre) #20
+     · (sin nombre) #21
+     · (sin nombre) #22
+     · (sin nombre) #23
+     · (sin nombre) #24
+     · Cancelar
+     · Usar este color
+     (foto 117)
+
+[118] Reproduciendo › Regresar › 📥 Por acomodar 1 › Reproducir
+     · No hay un momento que no esté pensando en ti
+     · Y te metiste como el agua entre mis manos
+     · Para quedarte siempre, siempre junto a mí
+     · Y te metiste así como no queriendo
+     · Me ilusionaste, me enamoraste y hoy soy solo para ti
+     · Regresar
+     · Bloquear la pantalla
+     · Karaoke encendido
+     · Vista: cómo acomodar video y letra
+     · Girar pantalla
+     · Más opciones
+     · Esconder controles
+     · Quitar de favoritas
+     · Compartir este momento en redes
+     · 3:37
+     · Aleatorio apagado
+     · Anterior
+     · Reproducir
+     · Siguiente
+     · No repetir
+     (foto 118)
+
+[119] VerCarpeta › Regresar › 📥 Por acomodar 1 › Agregar a favoritas
+     · Regresar
+     · Portada de la carpeta: foto o video
+     · Color de la carpeta
+     · Reproducir
+     · Al azar
+     · Mi Vecinita Plan B Letra Video 3:25
+     · Quitar de favoritas
+     · Más opciones
+     · Te Metiste Ariel Camacho y Los Plebes Del Rancho
+     · Anterior
+     · Reproducir #2
+     · Siguiente
+     (foto 119)
+
+[120] VerCarpeta › Regresar › 📥 Por acomodar 1 › Más opciones
+     · Reproducir a continuación
+     · Agregar a la cola
+     · Agregar a una carpeta
+     · Ya está acomodada (sacarla de aquí)
+     · Quitar de favoritas
+     · Buscar la letra en internet
+     · Sincronizar letra: «Toca al ritmo»
+     · Corregir nombre y artista
+     · Género: sin género · cambiar
+     · Borrar de mi app
+     (foto 120)
+
+[121] Inicio › Regresar › 🎶 Todas mis canciones 6 › Regresar
+     · 👑 Dorado Jubi
+     · Te Metiste Ariel Camacho y Los Plebes Del Rancho
+     · Anterior
+     · Reproducir
+     · Siguiente
+     · Buscar canción o un pedazo de la letra
+     · Agregar canciones
+     · Ajustes
+     · Fiesta Cocoteando 🍻 Que todos tengan la letra en su celular
+     · 📥 Por acomodar 1
+     · 🎶 Todas mis canciones 6
+     · ❤️ Favoritas 3
+     · ➕ Crear mi mezcla Tú pones las reglas: géneros, ritmo y energía
+     · 🎺 Banda 2 canciones
+     · 🪕 Sierreño 1 canción
+     · 🎸 Rock 1 canción
+     (foto 121)
+
+[122] VerCarpeta › Regresar › 🎶 Todas mis canciones 6 › Orden: Como las acomodé
+     · Como las acomodé Como la arma Jubi
+     · De la A a la Z Por el nombre de la canción
+     · De la Z a la A Por el nombre, al revés
+     · Las más nuevas primero Las últimas que descargaste, arriba
+     · Las más viejas primero Las primeras que agregaste, arriba
+     · Solo en esta carpeta
+     · En todas mis carpetas Y las carpetas nuevas que crees ya nacen así
+     · Escoger en cuáles
+     · Listo
+     (foto 122)
+
+[123] VerCarpeta › Regresar › 🎶 Todas mis canciones 6 › Agregar a favoritas
+     · Regresar
+     · Portada de la carpeta: foto o video
+     · Color de la carpeta
+     · Reproducir
+     · Al azar
+     · Orden: Como las acomodé
+     · Amor Tumbado Natanael Cano Letra 2:54
+     · Quitar de favoritas
+     · Más opciones
+     · Mi Vecinita Plan B Letra Video 3:25
+     · Quitar de favoritas #2
+     · Más opciones #2
+     · Sonne Rammstein Letra Video 4:32
+     · Agregar a favoritas
+     · Más opciones #3
+     · Te Hubieras Ido Antes Julión Álvarez y su Norteño Banda Letra 3:51
+     · Agregar a favoritas #2
+     · Más opciones #4
+     · Te Metiste Ariel Camacho y Los Plebes Del Rancho Letra Video 3:37
+     · Quitar de favoritas #3
+     · Más opciones #5
+     · Ya Supérame Grupo Firme Letra 3:18
+     · Quitar de favoritas #4
+     · Más opciones #6
+     · Te Metiste Ariel Camacho y Los Plebes Del Rancho
+     · Anterior
+     · Reproducir #2
+     · Siguiente
+     (foto 123)
+
+[124] VerCarpeta › Regresar › 🎶 Todas mis canciones 6 › Más opciones
+     · Reproducir a continuación
+     · Agregar a la cola
+     · Agregar a una carpeta
+     · Quitar de favoritas
+     · Buscar la letra en internet
+     · Sincronizar letra: «Toca al ritmo»
+     · Corregir nombre y artista
+     · Género: 🤠 Corridos · cambiar
+     · Borrar de mi app
+     (foto 124)
+
+[125] VerCarpeta › Regresar › 🎶 Todas mis canciones 6 › Agregar a favoritas #2
+     · Regresar
+     · Portada de la carpeta: foto o video
+     · Color de la carpeta
+     · Reproducir
+     · Al azar
+     · Orden: Como las acomodé
+     · Amor Tumbado Natanael Cano Letra 2:54
+     · Quitar de favoritas
+     · Más opciones
+     · Mi Vecinita Plan B Letra Video 3:25
+     · Quitar de favoritas #2
+     · Más opciones #2
+     · Sonne Rammstein Letra Video 4:32
+     · Agregar a favoritas
+     · Más opciones #3
+     · Te Hubieras Ido Antes Julión Álvarez y su Norteño Banda Letra 3:51
+     · Quitar de favoritas #3
+     · Más opciones #4
+     · Te Metiste Ariel Camacho y Los Plebes Del Rancho Letra Video 3:37
+     · Quitar de favoritas #4
+     · Más opciones #5
+     · Ya Supérame Grupo Firme Letra 3:18
+     · Quitar de favoritas #5
+     · Más opciones #6
+     · Te Metiste Ariel Camacho y Los Plebes Del Rancho
+     · Anterior
+     · Reproducir #2
+     · Siguiente
+     (foto 125)
+
+[126] VerCarpeta › Regresar › 🎶 Todas mis canciones 6 › Más opciones #2
+     · Reproducir a continuación
+     · Agregar a la cola
+     · Agregar a una carpeta
+     · Quitar de favoritas
+     · Buscar la letra en internet
+     · Sincronizar letra: «Toca al ritmo»
+     · Corregir nombre y artista
+     · Género: sin género · cambiar
+     · Borrar de mi app
+     (foto 126)
+
+[127] VerCarpeta › Regresar › 🎶 Todas mis canciones 6 › Más opciones #3
+     · Reproducir a continuación
+     · Agregar a la cola
+     · Agregar a una carpeta
+     · Agregar a favoritas
+     · Buscar la letra en internet
+     · Sincronizar letra: «Toca al ritmo»
+     · Corregir nombre y artista
+     · Género: 🎸 Rock · cambiar
+     · Borrar de mi app
+     (foto 127)
+
+[128] VerCarpeta › Regresar › 🎶 Todas mis canciones 6 › Más opciones #4
+     · Reproducir a continuación
+     · Agregar a la cola
+     · Agregar a una carpeta
+     · Quitar de favoritas
+     · Buscar la letra en internet
+     · Sincronizar letra: «Toca al ritmo»
+     · Corregir nombre y artista
+     · Género: 🎺 Banda · cambiar
+     · Borrar de mi app
+     (foto 128)
+
+[129] VerCarpeta › Regresar › 🎶 Todas mis canciones 6 › Más opciones #5
+     · Reproducir a continuación
+     · Agregar a la cola
+     · Agregar a una carpeta
+     · Quitar de favoritas
+     · Buscar la letra en internet
+     · Sincronizar letra: «Toca al ritmo»
+     · Corregir nombre y artista
+     · Género: 🪕 Sierreño · cambiar
+     · Borrar de mi app
+     (foto 129)
+
+[130] Inicio › Regresar › ➕ Crear mi mezcla Tú pones las reglas: géneros, ritmo y energía › 🏋️ Gimnasio de corridos
+     · Close sheet
+     · 🏋️ Gimnasio de corridos
+     · 🏃 Salsa cardio
+     · 🎉 Fiesta total
+     · 🚗 Para el carro
+     · 🌹 Románticas
+     · 🎸 Rock pesado
+     · (sin nombre)
+     · 🎧
+     · 🔥
+     · 💪
+     · 🏋️
+     · 🏃
+     · 💃
+     · 🎉
+     · 🚗
+     · 🌹
+     · 😌
+     · 🍻
+     · 🌮
+     · 🤠
+     · 🎸
+     · 🎺
+     · 🥥
+     · 🌙
+     · ☀️
+     · ⚡
+     · 👑
+     · (sin nombre) #2
+     · (sin nombre) #3
+     · (sin nombre) #4
+     · (sin nombre) #5
+     · (sin nombre) #6
+     · (sin nombre) #7
+     · (sin nombre) #8
+     · (sin nombre) #9
+     · (sin nombre) #10
+     · (sin nombre) #11
+     · 🎺 Banda
+     · 🪗 Norteño
+     · 🤠 Corridos
+     · 🪕 Sierreño
+     · 🎻 Mariachi y ranchera
+     · 🇲🇽 Regional mexicano
+     · 💫 Grupera
+     · 💃 Cumbia
+     · 🔥 Salsa
+     · 🌹 Bachata
+     · 🥁 Merengue
+     · 🎧 Reggaetón y urbano
+     · 🌟 Pop latino
+     · 💕 Baladas y boleros
+     · 🎸 Rock
+     · 🎤 Pop
+     · 🎙️ Hip hop y rap
+     · 🎛️ Electrónica
+     · 🙏 Cristiana
+     · 🎵 Otros
+     · Crear mi mezcla
+     · Cancelar
+     (foto 130)
+
+[131] Inicio › Regresar › ➕ Crear mi mezcla Tú pones las reglas: géneros, ritmo y energía › Ej. «Gimnasio de la mañana»
+     · Close sheet
+     · 🏋️ Gimnasio de corridos
+     · 🏃 Salsa cardio
+     · 🎉 Fiesta total
+     · 🚗 Para el carro
+     · 🌹 Románticas
+     · 🎸 Rock pesado
+     · Ej. «Gimnasio de la mañana»
+     · 🎧
+     · 🔥
+     · 💪
+     · 🏋️
+     · 🏃
+     · 💃
+     · 🎉
+     · 🚗
+     · 🌹
+     · 😌
+     · 🍻
+     · 🌮
+     · 🤠
+     · 🎸
+     · 🎺
+     · 🥥
+     · 🌙
+     · ☀️
+     · ⚡
+     · 👑
+     · (sin nombre)
+     · (sin nombre) #2
+     · (sin nombre) #3
+     · (sin nombre) #4
+     · (sin nombre) #5
+     · (sin nombre) #6
+     · (sin nombre) #7
+     · (sin nombre) #8
+     · (sin nombre) #9
+     · (sin nombre) #10
+     · 🎺 Banda
+     · 🪗 Norteño
+     · 🤠 Corridos
+     · 🪕 Sierreño
+     · 🎻 Mariachi y ranchera
+     · 🇲🇽 Regional mexicano
+     · 💫 Grupera
+     · 💃 Cumbia
+     · 🔥 Salsa
+     · 🌹 Bachata
+     · 🥁 Merengue
+     · 🎧 Reggaetón y urbano
+     · 🌟 Pop latino
+     · 💕 Baladas y boleros
+     · 🎸 Rock
+     · 🎤 Pop
+     · 🎙️ Hip hop y rap
+     · 🎛️ Electrónica
+     · 🙏 Cristiana
+     · 🎵 Otros
+     · Cancelar
+     (foto 131)
+
+[132] Inicio › Regresar › ➕ Crear mi mezcla Tú pones las reglas: géneros, ritmo y energía › Cancelar
+     · 👑 Dorado Jubi
+     · Te Metiste Ariel Camacho y Los Plebes Del Rancho
+     · Anterior
+     · Reproducir
+     · Siguiente
+     · Buscar canción o un pedazo de la letra
+     · Agregar canciones
+     · Ajustes
+     · Fiesta Cocoteando 🍻 Que todos tengan la letra en su celular
+     · 📥 Por acomodar 1
+     · 🎶 Todas mis canciones 6
+     · ❤️ Favoritas 4
+     · ➕ Crear mi mezcla Tú pones las reglas: géneros, ritmo y energía
+     · 🎺 Banda 2 canciones
+     · 🪕 Sierreño 1 canción
+     · 🎸 Rock 1 canción
+     (foto 132)
+
+[133] VerCarpeta › Regresar › 🎺 Banda 2 canciones › Agregar canciones
+     · Por carpeta Traes todas las canciones de una o varias carpetas (tuyas 
+     · Por canción Escoges una por una de toda tu música.
+     (foto 133)
+
+[134] VerCarpeta › Regresar › 🎺 Banda 2 canciones › Más opciones
+     · Reproducir a continuación
+     · Agregar a la cola
+     · Agregar a una carpeta
+     · Quitar de esta carpeta
+     · Agregar a favoritas
+     · Buscar la letra en internet
+     · Sincronizar letra: «Toca al ritmo»
+     · Corregir nombre y artista
+     · Género: 🎺 Banda · cambiar
+     · Borrar de mi app
+     (foto 134)
+
+[135] VerCarpeta › Regresar › 🎺 Banda 2 canciones › Agregar a favoritas
+     · Regresar
+     · Portada de la carpeta: foto o video
+     · Color de la carpeta
+     · Reproducir
+     · Al azar
+     · Orden: Como las acomodé
+     · Agregar canciones
+     · Portada
+     · Ya Supérame Grupo Firme Letra 3:18
+     · Quitar de favoritas
+     · Más opciones
+     · Te Hubieras Ido Antes Julión Álvarez y su Norteño Banda Letra 3:51
+     · Quitar de favoritas #2
+     · Más opciones #2
+     · Te Metiste Ariel Camacho y Los Plebes Del Rancho
+     · Anterior
+     · Reproducir #2
+     · Siguiente
+     (foto 135)
+
+[136] VerCarpeta › Regresar › 🎺 Banda 2 canciones › Más opciones #2
+     · Reproducir a continuación
+     · Agregar a la cola
+     · Agregar a una carpeta
+     · Quitar de esta carpeta
+     · Quitar de favoritas
+     · Buscar la letra en internet
+     · Sincronizar letra: «Toca al ritmo»
+     · Corregir nombre y artista
+     · Género: 🎺 Banda · cambiar
+     · Borrar de mi app
+     (foto 136)
+
+[137] VerCarpeta › Regresar › 🪕 Sierreño 1 canción › Más opciones
+     · Reproducir a continuación
+     · Agregar a la cola
+     · Agregar a una carpeta
+     · Quitar de esta carpeta
+     · Quitar de favoritas
+     · Buscar la letra en internet
+     · Sincronizar letra: «Toca al ritmo»
+     · Corregir nombre y artista
+     · Género: 🪕 Sierreño · cambiar
+     · Borrar de mi app
+     (foto 137)
+
+[138] VerCarpeta › Regresar › 🪕 Sierreño 1 canción › Anterior
+     · Regresar
+     · Portada de la carpeta: foto o video
+     · Color de la carpeta
+     · Reproducir
+     · Al azar
+     · Agregar canciones
+     · Portada
+     · Te Metiste Ariel Camacho y Los Plebes Del Rancho Letra Video 3:37
+     · Quitar de favoritas
+     · Más opciones
+     · Te Metiste Ariel Camacho y Los Plebes Del Rancho
+     · Anterior
+     · Reproducir #2
+     · Siguiente
+     (foto 138)
+
+[139] VerCarpeta › Regresar › 🎸 Rock 1 canción › Agregar a favoritas
+     · Regresar
+     · Portada de la carpeta: foto o video
+     · Color de la carpeta
+     · Reproducir
+     · Al azar
+     · Agregar canciones
+     · Portada
+     · Sonne Rammstein Letra Video 4:32
+     · Quitar de favoritas
+     · Más opciones
+     · Te Metiste Ariel Camacho y Los Plebes Del Rancho
+     · Anterior
+     · Reproducir #2
+     · Siguiente
+     (foto 139)
+
+[140] VerCarpeta › Regresar › 🎸 Rock 1 canción › Más opciones
+     · Reproducir a continuación
+     · Agregar a la cola
+     · Agregar a una carpeta
+     · Quitar de esta carpeta
+     · Quitar de favoritas
+     · Buscar la letra en internet
+     · Sincronizar letra: «Toca al ritmo»
+     · Corregir nombre y artista
+     · Género: 🎸 Rock · cambiar
+     · Borrar de mi app
+     (foto 140)
+
+[141] Reproduciendo › Bloquear la pantalla › Para quedarte siempre, siempre junto a mí › No hay un momento que no esté pensando en ti
+     · No hay un momento que no esté pensando en ti
+     · Y te metiste como el agua entre mis manos
+     · Para quedarte siempre, siempre junto a mí
+     · Y te metiste así como no queriendo
+     · Me ilusionaste, me enamoraste y hoy soy solo para ti
+     (foto 141)
+
+[142] Reproduciendo › Vista: cómo acomodar video y letra › Solo video › Close sheet
+     · Regresar
+     · Bloquear la pantalla
+     · Karaoke encendido
+     · Vista: cómo acomodar video y letra
+     · Girar pantalla
+     · Más opciones
+     · Esconder controles
+     · Quitar de favoritas
+     · Compartir este momento en redes
+     · 3:37
+     · Aleatorio apagado
+     · Anterior
+     · Reproducir
+     · Siguiente
+     · No repetir
+     (foto 142)
+
+[143] Reproduciendo › Vista: cómo acomodar video y letra › Solo video › Ninguno
+     · Close sheet
+     · Solo video
+     · Con subtítulo
+     · Video y letra
+     · Solo letra
+     · Ajustar
+     · 50 %
+     · 75 %
+     · 100 %
+     · Ninguno
+     · Fuego
+     · Seda
+     · Agua
+     · Concierto
+     · Estrellas
+     · Aurora
+     · Eclipse
+     · Halo
+     · Cristal
+     · Onda de choque
+     · Constelaciones
+     · Galaxia
+     · Velas
+     · Apagada
+     · Suave
+     · Viva
+     · Máxima
+     (foto 143)
+
+[144] Reproduciendo › Vista: cómo acomodar video y letra › Con subtítulo › Ninguno #2
+     · Close sheet
+     · Solo video
+     · Con subtítulo
+     · Video y letra
+     · Solo letra
+     · Ajustar
+     · 50 %
+     · 75 %
+     · 100 %
+     · Ninguno
+     · Sombra
+     · Cápsula
+     · Resplandor
+     · Ninguno #2
+     · Fuego
+     · Seda
+     · Agua
+     · Concierto
+     · Estrellas
+     · Aurora
+     · Eclipse
+     · Halo
+     · Cristal
+     · Onda de choque
+     · Constelaciones
+     · Galaxia
+     · Velas
+     · Apagada
+     · Suave
+     · Viva
+     · Máxima
+     (foto 144)
+
+[145] Reproduciendo › Vista: cómo acomodar video y letra › Solo letra › Ninguno #2
+     · Close sheet
+     · Solo video
+     · Con subtítulo
+     · Video y letra
+     · Solo letra
+     · Ninguno
+     · Sombra
+     · Cápsula
+     · Resplandor
+     · Ninguno #2
+     · Fuego
+     · Seda
+     · Agua
+     · Concierto
+     · Estrellas
+     · Aurora
+     · Eclipse
+     · Halo
+     · Cristal
+     · Onda de choque
+     · Constelaciones
+     · Galaxia
+     · Velas
+     · Apagada
+     · Suave
+     · Viva
+     · Máxima
+     (foto 145)
+
+[146] Reproduciendo › Más opciones › Letra Sincronizada · Relleno › Empezar a tocar
+     · Listo
+     (foto 146)
+
+Al azar (semilla 2): 350 pasos
+
+
+══════ TEXTOS QUE NO CABEN O SE CORTAN (0) ══════
+
+
+══════ VENTANAS CON CAMPO DE TEXTO (se prueban en el celular virtual):  ══════
+
+══════ FALLAS (0) ══════
