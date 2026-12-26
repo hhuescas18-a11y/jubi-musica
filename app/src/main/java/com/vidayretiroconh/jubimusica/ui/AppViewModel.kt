@@ -169,14 +169,13 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     // ── Karaoke (se declara antes del init: el oyente del reproductor lo usa) ──
     private val _karaokeEncendido = MutableStateFlow(false)
     val karaokeEncendido: StateFlow<Boolean> = _karaokeEncendido.asStateFlow()
-    private val _karaoke = MutableStateFlow(EstadoKaraoke())
+    // la fila del karaoke vive fuera de la pantalla (sigue aunque cierres la app)
+    private val _karaoke = com.vidayretiroconh.jubimusica.data.ColaKaraoke.estado
     val karaoke: StateFlow<EstadoKaraoke> = _karaoke.asStateFlow()
     private val _karaokeListos = MutableStateFlow<Set<String>>(emptySet())
     /** Canciones que ya tienen su karaoke preparado. */
     val karaokeListos: StateFlow<Set<String>> = _karaokeListos.asStateFlow()
     private var idEnKaraoke: String? = null
-    private val colaKaraoke = ArrayDeque<String>()
-    private var trabajoKaraoke: Job? = null
 
     // (se declara antes del init: refrescar() la usa desde el arranque)
     private val _cola = MutableStateFlow<List<EntradaCola>>(emptyList())
@@ -303,6 +302,9 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                 delay(120)
             }
         }
+        // la fila del karaoke: cada canción que termina (aunque haya sido con la app cerrada) y retomar si quedó pendiente
+        viewModelScope.launch(seguro) { com.vidayretiroconh.jubimusica.data.ColaKaraoke.terminadas.collect { (id, err) -> alTerminarKaraoke(id, err) } }
+        if (!demoActivo) runCatching { com.vidayretiroconh.jubimusica.data.ColaKaraoke.arrancar(getApplication()) }
         // El ADN de la canción que suena (para que los efectos la vivan): se lee del disco o se estudia ahorita mismo
         AdnActual.posicion = { runCatching { posicionAhora() }.getOrDefault(-1L) }
         viewModelScope.launch(seguro) {
@@ -384,38 +386,26 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    /** Prepara el karaoke de una o varias canciones, una tras otra (aunque cierres el reproductor). */
+    /** Prepara el karaoke de una o varias canciones, una tras otra, aunque cierres la app (con su notificación). */
     fun prepararKaraoke(ids: List<String>) {
-        ids.filter { it !in _karaokeListos.value && it !in colaKaraoke && it != _karaoke.value.preparando }.forEach { colaKaraoke.addLast(it) }
-        _karaoke.value = _karaoke.value.copy(pendientes = colaKaraoke.size)
-        if (trabajoKaraoke?.isActive == true) return
-        trabajoKaraoke = viewModelScope.launch(seguro) {
-            while (colaKaraoke.isNotEmpty()) {
-                val id = colaKaraoke.removeFirst()
-                val c = biblio.estado.value.canciones.firstOrNull { it.id == id } ?: continue
-                val inicio = android.os.SystemClock.elapsedRealtime()
-                _karaoke.value = EstadoKaraoke(id, "Empezando", 0f, colaKaraoke.size, inicio)
-                val error = SeparadorVoz.preparar(getApplication(), c.mediaUri, id, doble = prefs.ajustes.value.karaokeMaxima) { etapa, f ->
-                    _karaoke.value = EstadoKaraoke(id, etapa, f, colaKaraoke.size, inicio)
-                }
-                if (error != null) aviso("«${c.titulo}»: $error")
-                else {
-                    _karaokeListos.value = _karaokeListos.value + id
-                    if (cancionActual()?.id == id) { _karaokeEncendido.value = true; aplicarKaraoke(); aviso("¡Karaoke listo! Mueve las barras de voz y música.") }
-                    // con la voz ya separada, la letra se afina sola (o porque lo pediste)
-                    afinarLetra(id, solo = id !in pendienteAfinar); pendienteAfinar -= id
-                }
-            }
-            _karaoke.value = EstadoKaraoke()
-        }
+        if (demoActivo) return
+        com.vidayretiroconh.jubimusica.data.ColaKaraoke.agregar(getApplication(), ids.filter { it !in _karaokeListos.value })
+    }
+
+    /** Lo que pasa al terminar cada canción de la fila (aunque se haya preparado con la app cerrada). */
+    private fun alTerminarKaraoke(id: String, error: String?) {
+        val c = biblio.estado.value.canciones.firstOrNull { it.id == id }
+        if (error != null) { aviso("«${c?.titulo ?: "Una canción"}»: $error"); return }
+        _karaokeListos.value = _karaokeListos.value + id
+        if (cancionActual()?.id == id) { _karaokeEncendido.value = true; aplicarKaraoke(); aviso("¡Karaoke listo! Mueve las barras de voz y música.") }
+        // con la voz ya separada, la letra se afina sola (o porque lo pediste)
+        afinarLetra(id, solo = id !in pendienteAfinar); pendienteAfinar -= id
     }
 
     /** Solo para las fotos de revisión. */
     fun demoKaraoke(estado: EstadoKaraoke) { _karaoke.value = estado }
 
-    fun cancelarKaraoke() {
-        colaKaraoke.clear(); trabajoKaraoke?.cancel(); trabajoKaraoke = null; _karaoke.value = EstadoKaraoke()
-    }
+    fun cancelarKaraoke() { com.vidayretiroconh.jubimusica.data.ColaKaraoke.cancelar(getApplication()) }
 
     /** Desde la carpeta «Karaoke»: suena directo sin la voz para cantar (en el reproductor se le puede regresar). */
     fun cantar(lista: List<Cancion>, i: Int, aleatorio: Boolean = false) {
@@ -1173,7 +1163,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         if (!SeparadorVoz.listo(ctx, id) && !fino && !solo) { afinarRapido(id); return@launch }
         if (!SeparadorVoz.listo(ctx, id)) {
             if (!solo) {
-                val yaVa = _karaoke.value.preparando == id || id in colaKaraoke
+                val yaVa = _karaoke.value.preparando == id || id in com.vidayretiroconh.jubimusica.data.ColaKaraoke.ids(ctx)
                 aviso(if (yaVa) "Ya estoy separando la voz de esta canción. Mira el avance en ⋮ → Letra; al terminar afino la letra sola."
                     else "Paso 1 de 2: separo la voz con IA (la primera vez tarda unos minutos). Mira el avance en ⋮ → Letra; al terminar afino la letra sola.")
                 pendienteAfinar += id; prepararKaraoke(listOf(id))
@@ -1274,7 +1264,11 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     fun demoSeguir(u: com.vidayretiroconh.jubimusica.playback.Recuerdo.Ultima?) { _seguir.value = u }
 
     /** ¿Está en la fila del karaoke (esperando su turno)? Regresa cuántas van antes, o null. */
-    fun enFilaKaraoke(id: String): Int? = colaKaraoke.indexOf(id).takeIf { it >= 0 }?.let { it + if (_karaoke.value.preparando != null) 1 else 0 }
+    fun enFilaKaraoke(id: String): Int? {
+        if (_karaoke.value.preparando == id) return null
+        val fila = com.vidayretiroconh.jubimusica.data.ColaKaraoke.ids(getApplication()).filter { it != _karaoke.value.preparando }
+        return fila.indexOf(id).takeIf { it >= 0 }?.let { it + if (_karaoke.value.preparando != null) 1 else 0 }
+    }
 
     // ───────────── sincronizar al instante: tocas cuando empieza a cantar ─────────────
     data class EstadoToque(val activo: Boolean = false, val toques: Int = 0, val corregidoMs: Long = 0, val ultimoMs: Long? = null)

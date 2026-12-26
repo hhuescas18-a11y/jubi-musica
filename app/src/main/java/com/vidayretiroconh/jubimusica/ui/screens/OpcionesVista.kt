@@ -32,6 +32,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
@@ -269,11 +270,45 @@ fun DrawScope.dibujarResalte(r: Resalte, fuerza: Float, pos: Offset, tam: Size, 
 
 // ───────────────────────── efectos con la música ─────────────────────────
 
+/**
+ * Cuántas canciones ya tienen su ADN (el estudio de golpes, bajo, voz y platillos que mueve los efectos).
+ * Solo sale mientras falten: cuando todas están listas, no estorba.
+ */
+@Composable
+fun AvanceAdn(vm: AppViewModel) {
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    val e by vm.biblioteca.collectAsState()
+    val av by com.vidayretiroconh.jubimusica.data.ServicioAdn.avance.collectAsState()
+    LaunchedEffect(e.canciones.size) {
+        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            com.vidayretiroconh.jubimusica.data.ServicioAdn.contar(ctx, e.canciones.map { it.id })
+        }
+    }
+    if (av.total == 0 || av.listas >= av.total) return
+    Column(
+        Modifier.fillMaxWidth().padding(bottom = 12.dp).clip(RoundedCornerShape(16.dp)).background(Jc.Cristal)
+            .border(1.dp, Jc.BordeCristal, RoundedCornerShape(16.dp)).padding(12.dp),
+    ) {
+        Text("🧬 ADN listo en ${av.listas} de ${av.total} canciones", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = Jc.Texto)
+        Spacer(Modifier.height(6.dp))
+        androidx.compose.material3.LinearProgressIndicator(
+            progress = { av.listas / av.total.toFloat() }, modifier = Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(3.dp)),
+            color = Jc.Oro, trackColor = Color.White.copy(alpha = .12f),
+        )
+        Text(
+            if (av.estudiando && av.actual.isNotBlank()) "Estudiando «${av.actual}»… Las demás siguen solas, aunque cierres la app."
+            else "Se estudian solas en segundo plano, aunque cierres la app. La que pongas se estudia al momento.",
+            fontSize = 12.sp, lineHeight = 16.sp, color = Jc.TextoSuave, modifier = Modifier.padding(top = 6.dp), maxLines = 3,
+        )
+    }
+}
+
 @Composable
 fun PanelEfectos(a: Ajustes, vm: AppViewModel) {
     val vibrar = LocalVibrar.current
     TituloHoja("Efecto con la música")
     Text("Cada uno escucha la canción de verdad y late justo con el bombo y la tarola, ya sincronizado con tu bocina o tus audífonos Bluetooth.", fontSize = 12.sp, color = Jc.TextoSuave, modifier = Modifier.padding(bottom = 10.dp))
+    AvanceAdn(vm)
     BoxWithConstraints(Modifier.fillMaxWidth()) {
         val columnas = if (maxWidth > 520.dp) 3 else 2
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -299,6 +334,23 @@ fun PanelEfectos(a: Ajustes, vm: AppViewModel) {
             Text("Al máximo", fontSize = 11.sp, color = Jc.TextoSuave)
         }
         Spacer(Modifier.height(10.dp))
+        val ctxG = androidx.compose.ui.platform.LocalContext.current
+        val gama = remember { com.vidayretiroconh.jubimusica.ui.components.GamaCelular.de(ctxG) }
+        TituloHoja("Calidad del efecto")
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            listOf(0 to "Auto", 1 to "Máxima", 2 to "Ahorro").forEach { (n, t) ->
+                ChipElegir(t, a.calidadEfecto == n, Modifier.weight(1f)) { vibrar(Toque.LIGERO); vm.cambiarAjustes { it.copy(calidadEfecto = n) } }
+            }
+        }
+        Text(
+            when (a.calidadEfecto) {
+                1 -> "Siempre a resolución completa, lo más nítido. Gasta un poco más de batería."
+                2 -> "Se pinta más chico y se amplía suave: dura más la batería."
+                else -> "Tu celular es de gama ${gama.nombre}: " + (if (gama.escala >= 1f) "se pinta a resolución completa, nítido." else "se pinta al ${(gama.escala * 100).roundToInt()} % y se amplía suave.") +
+                    " Si se calienta o activas el ahorro de batería, baja solito."
+            },
+            fontSize = 12.sp, lineHeight = 16.sp, color = Jc.TextoSuave, modifier = Modifier.padding(top = 6.dp, bottom = 10.dp),
+        )
         TituloHoja("Colores del efecto")
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             listOf(ColorEfecto.ACENTO to "Tu color", ColorEfecto.DUO to "Dúo", ColorEfecto.ARCOIRIS to "Arcoíris").forEach { (m, t) ->

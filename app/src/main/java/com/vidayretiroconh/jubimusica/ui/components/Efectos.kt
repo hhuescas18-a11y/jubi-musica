@@ -17,6 +17,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
+import kotlinx.coroutines.flow.first
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
@@ -176,6 +177,12 @@ class Musica {
     var fuerzaAhora = .5f; private set
     /** Las últimas 4 ondas (para «Onda de choque»): momento en que nacieron (reloj t), fuerza, lado y nada. */
     val ondas = Array(4) { floatArrayOf(-99f, 0f, 0f, 0f) }
+    /**
+     * Impacto: la música regresa de golpe (después de un silencio, un corte o un «drop») o entra un momento
+     * mucho más fuerte. Vale 1 en ese instante y se apaga en ~1 s: todos los efectos lo sienten a la vez.
+     */
+    var impacto = 0f; private set
+    private var promCorto = 0f; private var promLargo = 0f; private var ultimoImpacto = -10f
     private var ultimoIndiceAdn = Int.MIN_VALUE
     private var ultimaCuentaVivo = 0
     private var platVivo = 0f
@@ -320,6 +327,35 @@ class Musica {
         chasquido *= exp(-dt * 9f)
         latir(dt, real || demo)
         mezclarAdn(dt, real)
+        vivirMomentos(dt, real)
+    }
+
+    /** Más vida en los momentos fuertes: regresos después de un silencio, drops, y picos de bajo o de voz. */
+    private fun vivirMomentos(dt: Float, real: Boolean) {
+        val e = uIntensidad
+        promCorto += (e - promCorto) * min(1f, dt * 9f)      // lo de este instante (~0.1 s)
+        promLargo += (e - promLargo) * min(1f, dt * .7f)     // lo de hace un momento (~1.5 s)
+        if (real) {
+            val salto = promCorto - promLargo
+            // de casi nada a fuerte: regreso después de un silencio o un corte (el momento que más se siente)
+            val regreso = promLargo < .22f && promCorto > .5f
+            if ((salto > .26f || regreso) && t - ultimoImpacto > 1.1f) {
+                impacto = (salto * 2.2f + if (regreso) .45f else .2f).coerceIn(.45f, 1f)
+                ultimoImpacto = t
+                nuevaOnda(impacto, 0f)
+                golpe = max(golpe, impacto); chasquido = max(chasquido, impacto * .6f)
+            }
+        }
+        impacto *= exp(-dt * 2.4f)
+        // los picos de bajo y de voz se marcan más (lo suave queda suave, lo fuerte se nota de verdad)
+        fun picos(x: Float) = (x * (.82f + .5f * x)).coerceIn(0f, 1f)
+        uBajo = picos(uBajo); uVoz = picos(uVoz)
+        if (impacto > .01f) {
+            uGolpe = max(uGolpe, impacto * .95f)
+            uPlatillos = max(uPlatillos, impacto * .7f)
+            uIntensidad = min(1f, uIntensidad + impacto * .35f)
+            uBajo = max(uBajo, impacto * .8f)
+        }
     }
 
     private fun nuevoGolpe(fuerza: Float) {
@@ -360,7 +396,7 @@ private fun coloresDe(modo: ColorEfecto, acento: Color, t: Float): Pair<Color, C
 /** Atajo: dibuja el efecto que el usuario eligió en Ajustes. */
 @Composable
 fun FondoMusical(a: Ajustes, sonando: Boolean, modifier: Modifier, semilla: Int = 0) =
-    FondoMusical(a.efecto, sonando, modifier, a.intensidadEfecto, a.colorEfecto, semilla = semilla)
+    FondoMusical(a.efecto, sonando, modifier, a.intensidadEfecto, a.colorEfecto, semilla = semilla, calidad = a.calidadEfecto)
 
 /**
  * Fondo que reacciona a la música real (lee el sonido del reproductor, sin micrófono).
@@ -371,6 +407,7 @@ fun FondoMusical(
     efectoGuardado: Efecto, sonando: Boolean, modifier: Modifier,
     intensidad: Float = .7f, modoColor: ColorEfecto = ColorEfecto.ACENTO, demo: Boolean = false,
     semilla: Int = 0,   // cada canción mueve un poco el segundo color: ninguna se ve igual a otra
+    calidad: Int = 0,   // 0 automática (según la gama del celular) · 1 máxima · 2 cuida la batería
 ) {
     val efecto = when (efectoGuardado) { Efecto.LAVA -> Efecto.ONDA; Efecto.BRUMA -> Efecto.CONCIERTO; Efecto.CONFETI -> Efecto.CONCIERTO; else -> efectoGuardado }
     if (efecto == Efecto.NINGUNO) return
@@ -378,16 +415,26 @@ fun FondoMusical(
     var cuadro by remember { mutableIntStateOf(0) }
     val suena by rememberUpdatedState(sonando)
     val esDemo = demo || ModoCaptura.activo
+    // «Máxima»: en pantallas de 120 Hz se pinta a 120 cuadros (lo más fluido); si no, a 60 (cuida batería, igual de suave)
+    val cada by rememberUpdatedState(if (calidad == 1) 7_000_000L else 15_500_000L)
     LaunchedEffect(esDemo) {
         var antes = 0L
         var ultimoDibujo = 0L
+        // en pausa el efecto se congela (frena suave en ~0.3 s) y revive al darle play
+        var vida = if (suena || esDemo) 1f else 0f
         while (true) {
+            if (!esDemo && !suena && vida <= .01f) {
+                // congelado: no gasta nada mientras está en pausa; espera al play
+                androidx.compose.runtime.snapshotFlow { suena }.first { it }
+                antes = 0L
+            }
             withFrameNanos { ahora ->
                 val dt = if (antes == 0L) .016f else ((ahora - antes) / 1e9f).coerceIn(0f, .05f)
                 antes = ahora
-                m.avanzar(dt, suena, esDemo)
-                // cuida la batería: en pantallas de 120 Hz se dibuja a 60 cuadros (se ve igual de fluido)
-                if (ahora - ultimoDibujo >= 15_500_000L) { ultimoDibujo = ahora; cuadro++ }
+                vida = if (suena || esDemo) min(1f, vida + dt * 5f) else max(0f, vida - dt * 3.5f)
+                val d = dt * vida
+                m.avanzar(d, suena || (vida > .01f && !esDemo), esDemo)
+                if (ahora - ultimoDibujo >= cada) { ultimoDibujo = ahora; cuadro++ }
             }
         }
     }
@@ -404,10 +451,14 @@ fun FondoMusical(
     val picos = remember(efecto) { FloatArray(33) }
     val acento = Jc.Oro
     val k = intensidad.coerceIn(.05f, 1f)
-    // cuida la batería: la tarjeta gráfica pinta el efecto a la mitad de resolución y se amplía (los efectos son de luz
-    // suave: no se nota). Las líneas finas (Cristal, Constelaciones) se pintan a 3/4.
-    val escala = when (efecto) { Efecto.CRISTAL, Efecto.CONSTELACIONES, Efecto.HALO -> .75f; else -> .5f }
-    val usaGrafica = sombreador != null && Build.VERSION.SDK_INT >= 33 && !ModoCaptura.activo
+    // la resolución según la gama del celular: en uno de gama alta/ultra (como el S26 Ultra) se pinta completo, nítido
+    // y sin cuadritos; en los más sencillos se pinta más chico y se amplía suave para cuidar batería y que no se trabe.
+    // Si el celular se calienta o está en ahorro de batería, baja un escalón solito.
+    val ctxEf = androidx.compose.ui.platform.LocalContext.current
+    var escalon by remember { mutableIntStateOf(0) }
+    LaunchedEffect(Unit) { while (true) { escalon = GamaCelular.escalonExtra(ctxEf); kotlinx.coroutines.delay(10_000) } }
+    val escala = remember(efecto, calidad, escalon) { GamaCelular.escala(ctxEf, efecto, calidad, escalon) }
+    val usaGrafica = sombreador != null && Build.VERSION.SDK_INT >= 33 && !ModoCaptura.activo && escala < .999f
     val modCanvas = if (usaGrafica) Modifier.fillMaxSize(escala).graphicsLayer {
         scaleX = 1f / escala; scaleY = 1f / escala
         transformOrigin = TransformOrigin(0f, 0f)
@@ -454,6 +505,51 @@ fun FondoMusical(
                 else -> dibujarAuraSimple(m, c1, c2, k) // celulares con Android 12 o menos
             }
         }
+    }
+}
+
+/**
+ * La gama del celular decide qué tan fino se pinta cada efecto:
+ * ultra = resolución completa · alta = 85 % · media = 70 % · básica = 55 % (se amplía suave, sin cuadritos).
+ */
+object GamaCelular {
+    enum class Gama(val nombre: String, val escala: Float) { BASICA("básica", .55f), MEDIA("media", .7f), ALTA("alta", .85f), ULTRA("ultra", 1f) }
+    @Volatile private var cache: Gama? = null
+
+    fun de(ctx: android.content.Context): Gama = cache ?: run {
+        val am = ctx.getSystemService(android.app.ActivityManager::class.java)
+        val mi = android.app.ActivityManager.MemoryInfo().also { am?.getMemoryInfo(it) }
+        val gb = mi.totalMem / 1_000_000_000.0
+        val clase = if (Build.VERSION.SDK_INT >= 31) Build.VERSION.MEDIA_PERFORMANCE_CLASS else 0
+        val nucleos = Runtime.getRuntime().availableProcessors()
+        val g = when {
+            am?.isLowRamDevice == true || gb < 3.6 || nucleos <= 4 -> Gama.BASICA
+            gb < 5.6 -> Gama.MEDIA
+            gb >= 9.5 && Build.VERSION.SDK_INT >= 34 || clase >= 34 -> Gama.ULTRA
+            else -> Gama.ALTA
+        }
+        cache = g; g
+    }
+
+    /** 1 escalón abajo si el celular está en ahorro de batería o calentándose; 2 si ya está muy caliente. */
+    fun escalonExtra(ctx: android.content.Context): Int = runCatching {
+        val pm = ctx.getSystemService(android.os.PowerManager::class.java) ?: return 0
+        val calor = pm.currentThermalStatus
+        when {
+            calor >= android.os.PowerManager.THERMAL_STATUS_SEVERE -> 2
+            calor >= android.os.PowerManager.THERMAL_STATUS_MODERATE || pm.isPowerSaveMode -> 1
+            else -> 0
+        }
+    }.getOrDefault(0)
+
+    fun escala(ctx: android.content.Context, e: Efecto, calidad: Int, escalon: Int): Float {
+        val base = when (calidad) {
+            1 -> 1f
+            2 -> .55f
+            else -> Gama.entries[(de(ctx).ordinal - escalon).coerceAtLeast(0)].escala
+        }
+        // las líneas finas (Cristal, Constelaciones, Halo) nunca bajan de 3/4
+        return if (e == Efecto.CRISTAL || e == Efecto.CONSTELACIONES || e == Efecto.HALO) max(base, .75f) else base
     }
 }
 

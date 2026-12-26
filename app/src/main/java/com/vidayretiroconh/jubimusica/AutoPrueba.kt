@@ -95,6 +95,22 @@ object AutoPrueba {
         }.onFailure { errores++; log("ERROR afinador: $it") }
         SeparadorVoz.borrar(ctx, c.id)
 
+        // 3b) ADN: se estudia de verdad, se guarda y se reconoce; un archivo de versión vieja NO cuenta como listo
+        runCatching {
+            val sd = com.vidayretiroconh.jubimusica.data.ServicioAdn
+            val viejo = com.vidayretiroconh.jubimusica.data.AdnCancion.archivo(ctx, c.id)
+            viejo.parentFile?.mkdirs()
+            java.io.DataOutputStream(java.util.zip.GZIPOutputStream(viejo.outputStream())).use { it.writeInt(2) }
+            if (sd.tiene(ctx, c.id)) { errores++; log("ERROR adn: un ADN de versión vieja contó como listo") }
+            val t0d = SystemClock.elapsedRealtime()
+            val adn = sd.basico(ctx, c)
+            val ms = SystemClock.elapsedRealtime() - t0d
+            val leido = sd.leer(ctx, c.id)
+            log("adn: estudiado en $ms ms · golpes=${adn?.golpesT?.size} · listo=${sd.tiene(ctx, c.id)} · se lee=${leido != null}")
+            if (adn == null || leido == null || !sd.tiene(ctx, c.id)) { errores++; log("ERROR adn: no se estudió o no se guardó") }
+            viejo.delete()
+        }.onFailure { errores++; log("ERROR adn: $it") }
+
         // 3c) huella de sonido: el mismo archivo debe reconocerse; uno distinto, no
         runCatching {
             val t0h = SystemClock.elapsedRealtime()

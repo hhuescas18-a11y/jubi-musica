@@ -1,3 +1,5 @@
+@file:OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+
 package com.vidayretiroconh.jubimusica.ui.compartir
 
 import android.content.ContentValues
@@ -13,6 +15,8 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.foundation.lazy.items
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.gestures.awaitEachGesture
@@ -133,13 +137,25 @@ object CargaCompartir {
 private enum class Formato(val nombre: String, val w: Int, val h: Int) { HISTORIA("Historia", 1080, 1920), PUBLICACION("Publicación", 1080, 1350) }
 
 /** Lo que se toca dentro de la imagen para moverlo, agrandarlo o girarlo con los dedos. */
-private sealed class Tocado { data class Sticker(val i: Int) : Tocado(); object Texto : Tocado(); object Marca : Tocado() }
+private sealed class Tocado {
+    data class Sticker(val i: Int) : Tocado(); object Texto : Tocado(); object Marca : Tocado()
+    object Letra : Tocado(); object Titulo : Tocado(); object PortadaL : Tocado()
+}
+
+/** Las secciones de herramientas del editor (como en las apps de diseño). */
+private enum class Seccion(val nombre: String) { DISENOS("🎨 Diseños"), FONDOS("🖼️ Fondos"), LETRA("🔤 Letra"), STICKERS("😍 Stickers"), TEXTO("✍️ Texto"), LIBRE("✏️ Libre"), MARCA("🥥 Marca") }
+
+/** Imanes del giro: 0°, 45°, 90°… (a 4° de distancia se pega solito). */
+private fun imanGiro(g: Float): Pair<Float, Boolean> {
+    val m = (Math.round(g / 45f) * 45f)
+    return if (kotlin.math.abs(g - m) < 4f) m to true else g to false
+}
 
 /**
- * Compartir en redes. El momento se CONGELA al tocar compartir (canción, letra y pantalla), aunque siga sonando la música.
- * Tú escoges cuánta letra (de una línea a toda), el diseño, el fondo (hasta tu pantalla con el efecto), el estilo de la letra,
- * tu texto y stickers que mueves, agrandas y giras directo con los dedos. La marca también se mueve, pero nunca se achica
- * ni se sale de la imagen. Deshacer, rehacer y empezar de nuevo.
+ * Compartir en redes: un editor completo.
+ * Arriba la imagen (todo se mueve con los dedos: un dedo arrastra, dos dedos agrandan y giran, como en Instagram);
+ * abajo las herramientas por secciones: diseños, fondos, letra, stickers, tu texto, modo libre y la marca.
+ * La marca COCOTEANDO ATM va siempre dentro de la zona que ninguna red recorta, y nunca más chica que su tamaño normal.
  */
 @Composable
 fun PantallaCompartir(c: Cancion, letra: Letra?, posMs: Long, durMs: Long, captura: Bitmap? = null, alCerrar: () -> Unit) {
@@ -153,27 +169,26 @@ fun PantallaCompartir(c: Cancion, letra: Letra?, posMs: Long, durMs: Long, captu
         val l = letra?.lineas?.filter { it.texto.isNotBlank() }.orEmpty()
         if (letra?.sincronizada == true) l.indexOfLast { it.tiempoMs <= posMs }.coerceAtLeast(0) else 0
     }
-    // cuánta letra: 1, 2, 4, 6, 8, 12 líneas o TODA (99)
     var cuanta by remember { mutableIntStateOf(1) }
     var formato by remember { mutableStateOf(Formato.HISTORIA) }
-    var tanda by remember { mutableIntStateOf(0) }
-    var elegido by remember { mutableIntStateOf(0) }
-    var edicionActual by remember { mutableStateOf(Tarjetas.Edicion(fondo = if (captura != null) Tarjetas.Fondo.PORTADA else Tarjetas.Fondo.PORTADA)) }
+    var seccion by remember { mutableStateOf(Seccion.DISENOS) }
+    var edicionActual by remember { mutableStateOf(Tarjetas.Edicion()) }
     val escogidas = remember { mutableStateListOf<Int>() }
-    var aMano by remember { mutableStateOf(false) }       // ¿escogiste las líneas tú?
+    var aMano by remember { mutableStateOf(false) }
     var escogiendo by remember { mutableStateOf(false) }
     var portada by remember { mutableStateOf<Bitmap?>(null) }
     var onda by remember { mutableStateOf<FloatArray?>(null) }
-    var vistas by remember { mutableStateOf<List<Pair<ImageBitmap, Tarjetas.LugarMarca>>>(emptyList()) }
+    var foto by remember { mutableStateOf<Bitmap?>(null) }
+    var vista by remember { mutableStateOf<Pair<ImageBitmap, Tarjetas.LugarMarca>?>(null) }
     val historial = remember { mutableStateListOf<Tarjetas.Edicion>() }
     val rehacer = remember { mutableStateListOf<Tarjetas.Edicion>() }
     var tocado by remember { mutableStateOf<Tocado?>(null) }
+    var guias by remember { mutableStateOf(Triple(false, false, false)) }   // centro vertical, centro horizontal, zona de la marca
     var ocupado by remember { mutableStateOf(false) }
     val acento = Jc.Oro.toArgb()
 
-    fun guardarPaso(antes: Tarjetas.Edicion) { historial.add(antes); if (historial.size > 60) historial.removeAt(0); rehacer.clear() }
+    fun guardarPaso(antes: Tarjetas.Edicion) { historial.add(antes); if (historial.size > 80) historial.removeAt(0); rehacer.clear() }
     fun cambiar(nueva: Tarjetas.Edicion) { if (nueva == edicionActual) return; guardarPaso(edicionActual); edicionActual = nueva }
-    // las líneas que entran: alrededor de la que sonaba (o las que tú escogiste)
     fun ventana(n: Int): List<Int> {
         if (lineas.isEmpty()) return emptyList()
         if (n >= 99) return lineas.indices.toList()
@@ -181,55 +196,63 @@ fun PantallaCompartir(c: Cancion, letra: Letra?, posMs: Long, durMs: Long, captu
         return (ini until (ini + n).coerceAtMost(lineas.size)).toList()
     }
     val estrofa = cuanta > 1 && lineas.isNotEmpty()
-    // lo que se dibuja como diseño (sin tu texto, stickers ni marca: esos se mueven al instante encima)
-    val edicionBase = edicionActual.copy(textoPropio = "", pegados = emptyList(), marcaX = null, marcaY = null, marcaEsc = 1f, marcaGiro = 0f)
+    val disenos = remember(estrofa, cuanta, captura) {
+        val todos = Tarjetas.Diseno.deEstrofa + (if (!estrofa) Tarjetas.Diseno.sueltos else emptyList())
+        when {
+            cuanta >= 99 -> listOf(Tarjetas.Diseno.MURO) + todos
+            !estrofa && captura != null -> listOf(Tarjetas.Diseno.PANTALLA) + todos
+            else -> todos
+        }
+    }
+    var elegido by remember { mutableStateOf(Tarjetas.Diseno.ESCENARIO) }
+    val diseno = if (elegido in disenos) elegido else disenos.first()
+    val libre = diseno == Tarjetas.Diseno.LIBRE
+    // lo que se dibuja como diseño; lo que tú mueves (texto, stickers, marca y en Libre la letra, el título y la portada) va encima al instante
+    val d0 = Tarjetas.Edicion()
+    val edicionBase = edicionActual.copy(
+        textoPropio = "", pegados = emptyList(), marcaX = null, marcaY = null, marcaEsc = 1f, marcaGiro = 0f, textoGiro = 0f,
+        letraX = d0.letraX, letraY = d0.letraY, letraEsc = 1f, letraGiro = 0f, tituloX = d0.tituloX, tituloY = d0.tituloY, tituloEsc = 1f, tituloGiro = 0f,
+        portadaX = d0.portadaX, portadaY = d0.portadaY, portadaEsc = 1f, portadaGiro = 0f, conPortada = true, fuenteLetra = 0, colorLetra = d0.colorLetra,
+    )
 
     LaunchedEffect(c.id) {
         portada = withContext(Dispatchers.IO) { CargaCompartir.portada(ctx, c) }
         onda = withContext(Dispatchers.Default) { CargaCompartir.onda(ctx, c) }
     }
-    val disenos = remember(tanda, estrofa, cuanta, captura) {
-        val base = Tarjetas.tresPara(c.id, tanda, estrofa)
-        when {
-            cuanta >= 99 -> listOf(Tarjetas.Diseno.MURO) + base
-            !estrofa && captura != null -> listOf(Tarjetas.Diseno.PANTALLA) + base
-            else -> base
+    val elegirFoto = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia()) { uri ->
+        if (uri != null) alcance.launch {
+            foto = withContext(Dispatchers.IO) { leerFoto(ctx, uri) }
+            if (foto != null) cambiar(edicionActual.copy(fondo = Tarjetas.Fondo.FOTO))
         }
     }
 
     fun datos(): Tarjetas.Datos {
         val orden = (if (aMano && escogidas.isNotEmpty()) escogidas.toList() else ventana(cuanta)).sorted()
-        val est = orden.map { lineas[it] }
         return Tarjetas.Datos(
             titulo = c.titulo, artista = c.artista,
             linea = lineas.getOrNull(actual) ?: c.titulo,
             antes = lineas.getOrNull(actual - 1).orEmpty(), despues = lineas.getOrNull(actual + 1).orEmpty(),
             posMs = posMs, durMs = durMs, portada = portada, onda = onda ?: FloatArray(0),
-            estrofa = est, actual = orden.indexOf(actual), acento = acento,
-            captura = captura, todas = lineas, indiceTodas = actual,
+            estrofa = orden.map { lineas[it] }, actual = orden.indexOf(actual), acento = acento,
+            captura = captura, todas = lineas, indiceTodas = actual, foto = foto,
         )
     }
-
-    // vistas previas (a media resolución, rápido)
-    LaunchedEffect(disenos, edicionBase, formato, portada, onda, escogidas.toList(), cuanta, aMano) {
+    val wv = formato.w / 2; val hv = formato.h / 2
+    LaunchedEffect(diseno, edicionBase, formato, portada, onda, foto, escogidas.toList(), cuanta, aMano) {
         val d = datos()
-        vistas = withContext(Dispatchers.Default) {
-            disenos.map { Tarjetas.capas(ctx, it, d, edicionBase, formato.w / 2, formato.h / 2).let { (b, lugar) -> b.asImageBitmap() to lugar } }
-        }
-        if (elegido >= vistas.size) elegido = 0
+        vista = withContext(Dispatchers.Default) { Tarjetas.capas(ctx, diseno, d, edicionBase, wv, hv).let { (b, l) -> b.asImageBitmap() to l } }
     }
-
-    fun final(): Bitmap = Tarjetas.dibujar(ctx, disenos[elegido.coerceIn(0, disenos.size - 1)], datos(), edicionActual, formato.w, formato.h)
+    fun final(): Bitmap = Tarjetas.dibujar(ctx, diseno, datos(), edicionActual, formato.w, formato.h)
 
     Dialog(onDismissRequest = alCerrar, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
-        Column(Modifier.fillMaxSize().background(Jc.Fondo).statusBarsPadding().navigationBarsPadding().verticalScroll(rememberScrollState())) {
-            Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                IconButton(onClick = alCerrar, modifier = Modifier.size(56.dp)) { Icon(Icons.Rounded.Close, "Cerrar", tint = Jc.Texto, modifier = Modifier.size(30.dp)) }
+        Column(Modifier.fillMaxSize().background(Jc.Fondo).statusBarsPadding().navigationBarsPadding()) {
+            // ── arriba: cerrar, título, deshacer y rehacer ──
+            Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                IconButton(onClick = alCerrar, modifier = Modifier.size(52.dp)) { Icon(Icons.Rounded.Close, "Cerrar", tint = Jc.Texto, modifier = Modifier.size(28.dp)) }
                 Column(Modifier.weight(1f)) {
-                    Text("Compartir en redes", fontFamily = Titulos, fontSize = 22.sp, color = Jc.Texto)
+                    Text("Compartir en redes", fontFamily = Titulos, fontSize = 20.sp, color = Jc.Texto, maxLines = 1)
                     Text("Momento congelado: ${c.titulo} · ${tiempoCorto(posMs)}", fontSize = 12.sp, color = Jc.Oro, maxLines = 1)
                 }
-                // deshacer y rehacer siempre a la mano
                 IconButton(onClick = { if (historial.isNotEmpty()) { vibrar(Toque.CLIC); rehacer.add(edicionActual); edicionActual = historial.removeAt(historial.size - 1) } }, enabled = historial.isNotEmpty()) {
                     Icon(Icons.Rounded.Undo, "Deshacer", tint = if (historial.isNotEmpty()) Jc.Texto else Jc.TextoSuave.copy(alpha = .4f))
                 }
@@ -237,206 +260,288 @@ fun PantallaCompartir(c: Cancion, letra: Letra?, posMs: Long, durMs: Long, captu
                     Icon(Icons.Rounded.Redo, "Rehacer", tint = if (rehacer.isNotEmpty()) Jc.Texto else Jc.TextoSuave.copy(alpha = .4f))
                 }
             }
-            // cuánta letra · historia o publicación
-            Text("¿Cuánta letra?", fontSize = 15.sp, fontWeight = FontWeight.Bold, color = Jc.Oro, modifier = Modifier.padding(horizontal = 16.dp))
-            Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            // ── cuánta letra y medida ──
+            Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 12.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 val opciones = if (lineas.isEmpty()) listOf(1) else listOf(1, 2, 4, 6, 8, 12, 99).filter { it == 99 || it <= lineas.size }
-                opciones.forEach { n ->
-                    Ficha(when (n) { 1 -> "Una línea"; 99 -> "📜 Toda la letra"; else -> "$n líneas" }, cuanta == n) { vibrar(Toque.CLIC); cuanta = n; aMano = false; escogidas.clear(); elegido = 0 }
-                }
-            }
-            Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                opciones.forEach { n -> Ficha(when (n) { 1 -> "Una línea"; 99 -> "📜 Toda"; else -> "$n líneas" }, cuanta == n) { vibrar(Toque.CLIC); cuanta = n; aMano = false; escogidas.clear() } }
                 Formato.entries.forEach { f -> Ficha(f.nombre, formato == f) { vibrar(Toque.CLIC); formato = f } }
             }
-            Spacer(Modifier.height(12.dp))
-            // la vista grande: el diseño; encima tu texto y stickers, y hasta arriba la marca (todo se mueve con los dedos)
-            Box(Modifier.fillMaxWidth().padding(horizontal = 40.dp), contentAlignment = Alignment.Center) {
-                val v = vistas.getOrNull(elegido)
-                val wv = formato.w / 2; val hv = formato.h / 2
+            // ── la imagen: se toca, se mueve, se agranda y se gira ──
+            Box(Modifier.fillMaxWidth().weight(1f).padding(horizontal = 12.dp, vertical = 6.dp), contentAlignment = Alignment.Center) {
+                val v = vista
                 Box(
-                    Modifier.fillMaxWidth().aspectRatio(formato.w.toFloat() / formato.h).clip(RoundedCornerShape(18.dp)).background(Color.Black)
-                        .pointerInput(formato, v) {
+                    Modifier.aspectRatio(formato.w.toFloat() / formato.h).clip(RoundedCornerShape(16.dp)).background(Color.Black)
+                        .pointerInput(formato, v, libre) {
                             val lugar = v?.second ?: return@pointerInput
                             awaitEachGesture {
                                 val primero = awaitFirstDown(requireUnconsumed = false)
+                                primero.consume()
                                 val fx = primero.position.x / size.width; val fy = primero.position.y / size.height
                                 val e0 = edicionActual
-                                // ¿qué tocaste? lo más cercano bajo el dedo: un sticker, tu texto o la marca
-                                var cual: Tocado? = null; var dist = 1f
+                                val d = datos()
+                                val asp = formato.h.toFloat() / formato.w
+                                // ¿qué hay bajo el dedo? gana lo más chico (lo más específico)
+                                val candidatos = mutableListOf<Pair<Tocado, Float>>()
                                 e0.pegados.forEachIndexed { k, pg ->
-                                    val dd = kotlin.math.hypot(fx - pg.x, (fy - pg.y) * formato.h / formato.w)
-                                    if (dd < maxOf(pg.tam * .8f, .07f) && dd < dist) { dist = dd; cual = Tocado.Sticker(k) }
+                                    val r = maxOf(pg.tam * .75f, .07f)
+                                    if (kotlin.math.hypot(fx - pg.x, (fy - pg.y) * asp) < r) candidatos += Tocado.Sticker(k) to r
                                 }
-                                if (cual == null && e0.textoPropio.isNotBlank() && kotlin.math.abs(fx - e0.textoX) < .45f && kotlin.math.abs(fy - e0.textoY) < e0.textoTam * 2.2f) cual = Tocado.Texto
-                                if (cual == null) {
-                                    val m = Tarjetas.cajaMarca(e0, lugar, wv, hv)
-                                    if (kotlin.math.abs(fx - m[0]) < m[2] / 2 + .03f && kotlin.math.abs(fy - m[1]) < m[3] / 2 + .03f) cual = Tocado.Marca
+                                if (e0.textoPropio.isNotBlank() && kotlin.math.abs(fx - e0.textoX) < .45f && kotlin.math.abs(fy - e0.textoY) < e0.textoTam * 1.6f + .03f) candidatos += Tocado.Texto to .4f
+                                if (libre) {
+                                    listOf(Tocado.Titulo to 1, Tocado.Letra to 0, Tocado.PortadaL to 2).forEach { (t, i) ->
+                                        if (i == 2 && (!e0.conPortada || d.portada == null)) return@forEach
+                                        val b = Tarjetas.cajaLibre(i, e0, d, formato.w, formato.h)
+                                        if (kotlin.math.abs(fx - b[0]) < b[2] + .02f && kotlin.math.abs(fy - b[1]) < b[3] + .02f) candidatos += t to b[2] * b[3]
+                                    }
                                 }
-                                val elegidoAhora = cual ?: return@awaitEachGesture
-                                tocado = elegidoAhora; vibrar(Toque.LIGERO)
-                                var movio = false
+                                val m = Tarjetas.cajaMarca(e0, lugar, wv, hv)
+                                if (kotlin.math.abs(fx - m[0]) < m[2] / 2 + .04f && kotlin.math.abs(fy - m[1]) < m[3] / 2 + .04f) candidatos += Tocado.Marca to m[2] * m[3]
+                                var objetivo: Tocado? = candidatos.minByOrNull { it.second }?.first
+                                if (objetivo != null && objetivo != tocado) { tocado = objetivo; vibrar(Toque.LIGERO) }
+                                // valores «crudos» del gesto (sin imanes): así girar poquito a poco sí funciona
+                                fun valores(t: Tocado, e: Tarjetas.Edicion): FloatArray = when (t) {
+                                    is Tocado.Sticker -> e.pegados.getOrNull(t.i)?.let { floatArrayOf(it.x, it.y, it.tam, it.giro) } ?: floatArrayOf(.5f, .5f, .1f, 0f)
+                                    Tocado.Texto -> floatArrayOf(e.textoX, e.textoY, e.textoTam, e.textoGiro)
+                                    Tocado.Marca -> floatArrayOf(e.marcaX ?: lugar.x, e.marcaY ?: lugar.y, e.marcaEsc, e.marcaGiro)
+                                    Tocado.Letra -> floatArrayOf(e.letraX, e.letraY, e.letraEsc, e.letraGiro)
+                                    Tocado.Titulo -> floatArrayOf(e.tituloX, e.tituloY, e.tituloEsc, e.tituloGiro)
+                                    Tocado.PortadaL -> floatArrayOf(e.portadaX, e.portadaY, e.portadaEsc, e.portadaGiro)
+                                }
+                                var crudo = objetivo?.let { valores(it, e0) }
+                                var movio = false; var enImanGiro = true; var enImanX = false; var enImanY = false
                                 do {
                                     val ev = awaitPointerEvent()
-                                    val zoom = ev.calculateZoom(); val giro = ev.calculateRotation(); val pan = ev.calculatePan()
-                                    if (zoom != 1f || giro != 0f || pan != androidx.compose.ui.geometry.Offset.Zero) {
-                                        movio = true
-                                        val dx = pan.x / size.width; val dy = pan.y / size.height
-                                        val e = edicionActual
-                                        edicionActual = when (val t = elegidoAhora) {
-                                            is Tocado.Sticker -> e.copy(pegados = e.pegados.mapIndexed { k, pg ->
-                                                if (k == t.i) pg.copy(x = (pg.x + dx).coerceIn(0f, 1f), y = (pg.y + dy).coerceIn(0f, 1f), tam = (pg.tam * zoom).coerceIn(.04f, .5f), giro = pg.giro + giro) else pg })
-                                            Tocado.Texto -> e.copy(textoX = (e.textoX + dx).coerceIn(.05f, .95f), textoY = (e.textoY + dy).coerceIn(.04f, .96f), textoTam = (e.textoTam * zoom).coerceIn(.03f, .16f))
-                                            Tocado.Marca -> {
-                                                val esc = (e.marcaEsc * zoom).coerceIn(1f, 2.6f)   // nunca más chica que su tamaño original
-                                                val caja = Tarjetas.cajaMarca(e.copy(marcaEsc = esc), lugar, wv, hv)
-                                                val mx = ((e.marcaX ?: lugar.x) + dx).coerceIn(caja[2] / 2, 1f - caja[2] / 2)
-                                                val my = ((e.marcaY ?: lugar.y) + dy).coerceIn(caja[3] / 2, 1f - caja[3] / 2)
-                                                e.copy(marcaX = mx, marcaY = my, marcaEsc = esc, marcaGiro = (e.marcaGiro + giro).let { g -> if (kotlin.math.abs(g) < 3f) 0f else g })
+                                    // con dos dedos, si el primero no cayó sobre nada, se mueve lo que ya tenías escogido
+                                    if (objetivo == null && ev.changes.count { it.pressed } >= 2 && tocado != null) { objetivo = tocado; crudo = valores(objetivo!!, edicionActual) }
+                                    val t = objetivo
+                                    val cr = crudo
+                                    if (t != null && cr != null) {
+                                        val zoom = ev.calculateZoom(); val giro = ev.calculateRotation(); val pan = ev.calculatePan()
+                                        if (zoom != 1f || giro != 0f || pan != androidx.compose.ui.geometry.Offset.Zero) {
+                                            movio = true
+                                            cr[0] += pan.x / size.width; cr[1] += pan.y / size.height; cr[2] *= zoom; cr[3] += giro
+                                            val (g, pegadoG) = imanGiro(cr[3])
+                                            if (pegadoG && !enImanGiro) vibrar(Toque.LIGERO); enImanGiro = pegadoG
+                                            val pegX = kotlin.math.abs(cr[0] - .5f) < .012f; val pegY = kotlin.math.abs(cr[1] - .5f) < .010f
+                                            if ((pegX && !enImanX) || (pegY && !enImanY)) vibrar(Toque.LIGERO); enImanX = pegX; enImanY = pegY
+                                            val x = if (pegX) .5f else cr[0]; val y = if (pegY) .5f else cr[1]
+                                            val e = edicionActual
+                                            edicionActual = when (t) {
+                                                is Tocado.Sticker -> e.copy(pegados = e.pegados.mapIndexed { k, pg -> if (k == t.i) pg.copy(x = x.coerceIn(0f, 1f), y = y.coerceIn(0f, 1f), tam = cr[2].coerceIn(.04f, .6f), giro = g) else pg })
+                                                Tocado.Texto -> e.copy(textoX = x.coerceIn(.03f, .97f), textoY = y.coerceIn(.03f, .97f), textoTam = cr[2].coerceIn(.025f, .2f), textoGiro = g)
+                                                Tocado.Letra -> e.copy(letraX = x.coerceIn(0f, 1f), letraY = y.coerceIn(0f, 1f), letraEsc = cr[2].coerceIn(.35f, 2.2f), letraGiro = g)
+                                                Tocado.Titulo -> e.copy(tituloX = x.coerceIn(0f, 1f), tituloY = y.coerceIn(0f, 1f), tituloEsc = cr[2].coerceIn(.4f, 3f), tituloGiro = g)
+                                                Tocado.PortadaL -> e.copy(portadaX = x.coerceIn(0f, 1f), portadaY = y.coerceIn(0f, 1f), portadaEsc = cr[2].coerceIn(.3f, 2.3f), portadaGiro = g)
+                                                // la marca: nunca más chica que su tamaño normal y siempre dentro de la zona que no se recorta
+                                                Tocado.Marca -> Tarjetas.acomodarMarca(e.copy(marcaX = x, marcaY = y, marcaEsc = cr[2].coerceIn(1f, 3f), marcaGiro = g), lugar, wv, hv)
                                             }
+                                            if (t == Tocado.Marca && cr[2] < 1f) { if (cr[2] < .97f) vibrar(Toque.TOPE); cr[2] = 1f }
+                                            guias = Triple(pegX, pegY, t == Tocado.Marca)
                                         }
-                                        ev.changes.forEach { if (it.positionChanged()) it.consume() }
+                                        ev.changes.forEach { it.consume() }
                                     }
                                 } while (ev.changes.any { it.pressed })
+                                guias = Triple(false, false, false)
                                 if (movio && e0 != edicionActual) guardarPaso(e0)
+                                if (!movio && objetivo == null) tocado = null      // tocaste en lo vacío: se suelta lo escogido
                             }
                         },
                     contentAlignment = Alignment.Center,
                 ) {
                     if (v != null) {
                         Image(v.first, "Vista previa", Modifier.fillMaxSize(), contentScale = ContentScale.Fit)
+                        val d = datos()
                         androidx.compose.foundation.Canvas(Modifier.fillMaxSize()) {
                             drawIntoCanvas { lienzo ->
                                 val nc = lienzo.nativeCanvas
                                 nc.save(); nc.scale(size.width / wv, size.height / hv)
-                                Tarjetas.encima(nc, edicionActual, wv, hv)
+                                Tarjetas.encima(nc, edicionActual, wv, hv, d, libre)
                                 Tarjetas.marcaEncima(nc, edicionActual, v.second, wv, hv)
                                 nc.restore()
+                            }
+                            val (gx, gy, gz) = guias
+                            val linea = androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(14f, 10f))
+                            if (gx) drawLine(Color(0xFFFF4FA3), androidx.compose.ui.geometry.Offset(size.width / 2, 0f), androidx.compose.ui.geometry.Offset(size.width / 2, size.height), 2.dp.toPx(), pathEffect = linea)
+                            if (gy) drawLine(Color(0xFFFF4FA3), androidx.compose.ui.geometry.Offset(0f, size.height / 2), androidx.compose.ui.geometry.Offset(size.width, size.height / 2), 2.dp.toPx(), pathEffect = linea)
+                            if (gz) {
+                                val z = Tarjetas.zona(formato.w, formato.h)
+                                drawRect(Color(0xFFFFE27A), androidx.compose.ui.geometry.Offset(z[0] * size.width, z[1] * size.height),
+                                    androidx.compose.ui.geometry.Size((z[2] - z[0]) * size.width, (z[3] - z[1]) * size.height),
+                                    style = androidx.compose.ui.graphics.drawscope.Stroke(2.dp.toPx(), pathEffect = linea))
+                            }
+                            // lo que tienes escogido lleva su marquito
+                            val sel = tocado
+                            val caja: FloatArray? = when (sel) {
+                                is Tocado.Sticker -> edicionActual.pegados.getOrNull(sel.i)?.let { floatArrayOf(it.x, it.y, it.tam * .62f, it.tam * .62f * formato.w / formato.h, it.giro) }
+                                Tocado.Texto -> if (edicionActual.textoPropio.isNotBlank()) floatArrayOf(edicionActual.textoX, edicionActual.textoY, .44f, edicionActual.textoTam * 1.3f * formato.w / formato.h, edicionActual.textoGiro) else null
+                                Tocado.Marca -> Tarjetas.cajaMarca(edicionActual, v.second, wv, hv).let { floatArrayOf(it[0], it[1], it[2] / 2 + .01f, it[3] / 2 + .01f, edicionActual.marcaGiro) }
+                                Tocado.Letra, Tocado.Titulo, Tocado.PortadaL -> if (!libre) null else {
+                                    val i = when (sel) { Tocado.Letra -> 0; Tocado.Titulo -> 1; else -> 2 }
+                                    val b = Tarjetas.cajaLibre(i, edicionActual, d, formato.w, formato.h)
+                                    floatArrayOf(b[0], b[1], b[2], b[3], when (sel) { Tocado.Letra -> edicionActual.letraGiro; Tocado.Titulo -> edicionActual.tituloGiro; else -> edicionActual.portadaGiro })
+                                }
+                                null -> null
+                            }
+                            if (caja != null) {
+                                val cx = caja[0] * size.width; val cy = caja[1] * size.height
+                                rotate(caja[4], androidx.compose.ui.geometry.Offset(cx, cy)) {
+                                    drawRoundRect(Color.White.copy(alpha = .9f), androidx.compose.ui.geometry.Offset(cx - caja[2] * size.width, cy - caja[3] * size.height),
+                                        androidx.compose.ui.geometry.Size(caja[2] * 2 * size.width, caja[3] * 2 * size.height), androidx.compose.ui.geometry.CornerRadius(10.dp.toPx()),
+                                        style = androidx.compose.ui.graphics.drawscope.Stroke(1.5.dp.toPx(), pathEffect = linea))
+                                }
                             }
                         }
                     } else CircularProgressIndicator(color = Jc.Oro)
                 }
             }
-            Text("Con los dedos: arrastra para mover, pellizca para agrandar y gira con dos dedos cualquier sticker, tu texto o la marca.",
-                fontSize = 12.sp, color = Jc.TextoSuave, modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp))
-            Spacer(Modifier.height(8.dp))
-            // los diseños de esta canción
-            Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                disenos.forEachIndexed { i, dis ->
-                    Column(Modifier.width(104.dp).clip(RoundedCornerShape(14.dp)).clickable { vibrar(Toque.CLIC); elegido = i }
-                        .then(if (i == elegido) Modifier.border(2.dp, Jc.Oro, RoundedCornerShape(14.dp)) else Modifier).padding(6.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally) {
-                        val v = vistas.getOrNull(i)
-                        Box(Modifier.fillMaxWidth().aspectRatio(formato.w.toFloat() / formato.h).clip(RoundedCornerShape(10.dp)).background(Color.Black)) {
-                            if (v != null) Image(v.first, dis.nombre, Modifier.fillMaxSize(), contentScale = ContentScale.Fit)
-                        }
-                        Text(dis.nombre, fontSize = 12.sp, color = if (i == elegido) Jc.Oro else Jc.TextoSuave, fontWeight = FontWeight.SemiBold, maxLines = 1, modifier = Modifier.padding(top = 4.dp))
-                    }
-                }
-            }
-            if (!estrofa) {
-                Spacer(Modifier.height(10.dp))
-                Row(Modifier.padding(horizontal = 16.dp)) { Ficha("🔀 Otros diseños", false) { vibrar(Toque.CLIC); tanda++; elegido = 0 } }
-            }
-            if (estrofa && cuanta < 99) {
-                Spacer(Modifier.height(10.dp))
-                Row(Modifier.padding(horizontal = 16.dp)) {
-                    Ficha(if (escogiendo) "Listo con las líneas" else "Escoger las líneas a mano", escogiendo) {
-                        vibrar(Toque.CLIC)
-                        if (!escogiendo && !aMano) { escogidas.clear(); escogidas.addAll(ventana(cuanta)) }
-                        escogiendo = !escogiendo; aMano = true
-                    }
-                }
-                if (escogiendo) Column(Modifier.padding(horizontal = 16.dp, vertical = 6.dp)) {
-                    lineas.forEachIndexed { i, l ->
-                        val marcada = i in escogidas
-                        Row(Modifier.fillMaxWidth().heightIn(min = 52.dp).clip(RoundedCornerShape(12.dp))
-                            .clickable { vibrar(Toque.CLIC); if (marcada) escogidas.remove(i) else if (escogidas.size < 12) escogidas.add(i) }
-                            .background(if (i == actual) Jc.Oro.copy(alpha = .10f) else Color.Transparent).padding(horizontal = 8.dp, vertical = 6.dp),
-                            verticalAlignment = Alignment.CenterVertically) {
-                            Icon(if (marcada) Icons.Rounded.CheckBox else Icons.Rounded.CheckBoxOutlineBlank, null, tint = if (marcada) Jc.Oro else Jc.TextoSuave, modifier = Modifier.size(26.dp))
-                            Spacer(Modifier.width(10.dp))
-                            Text(l, fontSize = 17.sp, color = if (i == actual) Jc.Oro else Jc.Texto, modifier = Modifier.weight(1f))
-                        }
-                    }
-                }
-            }
-            // estilo de la letra
-            Spacer(Modifier.height(14.dp))
-            Text("Estilo de la letra", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = Jc.Oro, modifier = Modifier.padding(horizontal = 16.dp))
-            Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Tarjetas.EstiloLetra.entries.forEach { st -> Ficha(st.nombre, edicionActual.estiloLetra == st) { vibrar(Toque.CLIC); cambiar(edicionActual.copy(estiloLetra = st)) } }
-                Ficha("Letra más chica", false) { vibrar(Toque.CLIC); cambiar(edicionActual.copy(texto = (edicionActual.texto - .1f).coerceAtLeast(.6f))) }
-                Ficha("Letra más grande", false) { vibrar(Toque.CLIC); cambiar(edicionActual.copy(texto = (edicionActual.texto + .1f).coerceAtMost(1.5f))) }
-            }
-            Text("Fondo", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = Jc.Oro, modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp))
-            Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Tarjetas.Fondo.entries.filter { it != Tarjetas.Fondo.PANTALLA || captura != null }.forEach { f ->
-                    Ficha(f.nombre, edicionActual.fondo == f) { vibrar(Toque.CLIC); cambiar(edicionActual.copy(fondo = f, color = if (f == Tarjetas.Fondo.AMBIENTE) acento else null)) }
-                }
-                Ficha(if (edicionActual.neon) "✨ Luces de neón: sí" else "Luces de neón: no", edicionActual.neon) { vibrar(Toque.CLIC); cambiar(edicionActual.copy(neon = !edicionActual.neon)) }
-            }
-            // color principal del diseño
-            Text("Color del diseño", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = Jc.Oro, modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp))
-            Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
-                Ficha("De la portada", edicionActual.acento == null) { vibrar(Toque.CLIC); cambiar(edicionActual.copy(acento = null)) }
-                listOf(0xFFDFBE7A, 0xFFFF4FA3, 0xFF3AD7FF, 0xFF4DE8B0, 0xFFA66BFF, 0xFFFF8A3D, 0xFFFF3B3B, 0xFFFFE27A, 0xFFFFFFFF).forEach { col ->
-                    val ci = col.toInt()
-                    Box(Modifier.size(40.dp).clip(RoundedCornerShape(50)).background(Color(ci))
-                        .border(if (edicionActual.acento == ci) 3.dp else 1.dp, if (edicionActual.acento == ci) Jc.Texto else Color.White.copy(alpha = .3f), RoundedCornerShape(50))
-                        .clickable { vibrar(Toque.CLIC); cambiar(edicionActual.copy(acento = ci)) })
-                }
-            }
-            // tu propio texto
-            Text("Tu texto (opcional)", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = Jc.Oro, modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp))
-            androidx.compose.material3.OutlinedTextField(
-                edicionActual.textoPropio, { t -> edicionActual = edicionActual.copy(textoPropio = t.take(90)) },
-                placeholder = { Text("Ej.: Mi canción del día 💛", color = Jc.TextoSuave) },
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp), singleLine = false, maxLines = 3,
-                colors = androidx.compose.material3.OutlinedTextFieldDefaults.colors(focusedTextColor = Jc.Texto, unfocusedTextColor = Jc.Texto, focusedBorderColor = Jc.Oro, cursorColor = Jc.Oro),
+            Text(
+                when (tocado) {
+                    null -> "Toca algo para escogerlo. Un dedo lo mueve; con dos dedos lo agrandas y lo giras (se pega solito derecho o en diagonal)."
+                    Tocado.Marca -> "La marca: muévela, agrándala o gírala. Siempre se queda en la zona que ninguna red recorta."
+                    else -> "Escogido. Con dos dedos en cualquier parte de la imagen lo agrandas y lo giras."
+                },
+                fontSize = 12.sp, lineHeight = 15.sp, color = Jc.TextoSuave, maxLines = 2, modifier = Modifier.padding(horizontal = 16.dp),
             )
-            if (edicionActual.textoPropio.isNotBlank()) {
-                Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Tarjetas.fuentesTexto.forEachIndexed { k, nf -> Ficha(nf, edicionActual.textoFuente == k) { vibrar(Toque.CLIC); cambiar(edicionActual.copy(textoFuente = k)) } }
-                }
-                Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    listOf(0xFFFFFFFF, 0xFFDFBE7A, 0xFFFFE27A, 0xFFFF4FA3, 0xFF3AD7FF, 0xFF4DE8B0, 0xFFFF3B3B, 0xFF1E1233).forEach { col ->
-                        val ci = col.toInt()
-                        Box(Modifier.size(34.dp).clip(RoundedCornerShape(50)).background(Color(ci))
-                            .border(if (edicionActual.textoColor == ci) 3.dp else 1.dp, if (edicionActual.textoColor == ci) Jc.Oro else Color.White.copy(alpha = .3f), RoundedCornerShape(50))
-                            .clickable { vibrar(Toque.CLIC); cambiar(edicionActual.copy(textoColor = ci)) })
+            // ── las secciones de herramientas ──
+            Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 12.dp, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Seccion.entries.filter { it != Seccion.LIBRE || libre }.forEach { s -> Ficha(s.nombre, seccion == s) { vibrar(Toque.CLIC); seccion = s } }
+            }
+            Column(Modifier.fillMaxWidth().heightIn(min = 120.dp, max = 230.dp).verticalScroll(rememberScrollState()).padding(horizontal = 12.dp)) {
+                when (if (seccion == Seccion.LIBRE && !libre) Seccion.DISENOS else seccion) {
+                    Seccion.DISENOS -> {
+                        Text("${disenos.size} diseños · desliza para ver todos", fontSize = 12.sp, color = Jc.TextoSuave)
+                        androidx.compose.foundation.lazy.LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp), contentPadding = androidx.compose.foundation.layout.PaddingValues(vertical = 6.dp)) {
+                            items(disenos.size) { i ->
+                                val dis = disenos[i]
+                                val mini by androidx.compose.runtime.produceState<ImageBitmap?>(null, dis, edicionBase, formato, portada, onda, foto, cuanta, escogidas.toList()) {
+                                    val d = datos()
+                                    value = withContext(Dispatchers.Default) { Tarjetas.capas(ctx, dis, d, edicionBase, formato.w / 6, formato.h / 6).first.asImageBitmap() }
+                                }
+                                Column(Modifier.width(86.dp).clip(RoundedCornerShape(12.dp)).clickable { vibrar(Toque.CLIC); elegido = dis; if (dis == Tarjetas.Diseno.LIBRE) seccion = Seccion.LIBRE }
+                                    .then(if (dis == diseno) Modifier.border(2.dp, Jc.Oro, RoundedCornerShape(12.dp)) else Modifier).padding(4.dp),
+                                    horizontalAlignment = Alignment.CenterHorizontally) {
+                                    Box(Modifier.fillMaxWidth().aspectRatio(formato.w.toFloat() / formato.h).clip(RoundedCornerShape(8.dp)).background(Color.Black), contentAlignment = Alignment.Center) {
+                                        mini?.let { Image(it, dis.nombre, Modifier.fillMaxSize(), contentScale = ContentScale.Fit) } ?: CircularProgressIndicator(color = Jc.Oro, modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
+                                    }
+                                    Text(dis.nombre, fontSize = 11.sp, lineHeight = 13.sp, color = if (dis == diseno) Jc.Oro else Jc.TextoSuave, fontWeight = FontWeight.SemiBold, maxLines = 2,
+                                        textAlign = androidx.compose.ui.text.style.TextAlign.Center, modifier = Modifier.padding(top = 3.dp))
+                                }
+                            }
+                        }
+                        if (estrofa && cuanta < 99) {
+                            Ficha(if (escogiendo) "✓ Listo con las líneas" else "Escoger las líneas a mano", escogiendo) {
+                                vibrar(Toque.CLIC)
+                                if (!escogiendo && !aMano) { escogidas.clear(); escogidas.addAll(ventana(cuanta)) }
+                                escogiendo = !escogiendo; aMano = true
+                            }
+                            if (escogiendo) lineas.forEachIndexed { i, l ->
+                                val marcada = i in escogidas
+                                Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(RoundedCornerShape(12.dp))
+                                    .clickable { vibrar(Toque.CLIC); if (marcada) escogidas.remove(i) else if (escogidas.size < 12) escogidas.add(i) }
+                                    .background(if (i == actual) Jc.Oro.copy(alpha = .10f) else Color.Transparent).padding(horizontal = 8.dp, vertical = 4.dp),
+                                    verticalAlignment = Alignment.CenterVertically) {
+                                    Icon(if (marcada) Icons.Rounded.CheckBox else Icons.Rounded.CheckBoxOutlineBlank, null, tint = if (marcada) Jc.Oro else Jc.TextoSuave, modifier = Modifier.size(24.dp))
+                                    Spacer(Modifier.width(10.dp))
+                                    Text(l, fontSize = 16.sp, color = if (i == actual) Jc.Oro else Jc.Texto, modifier = Modifier.weight(1f))
+                                }
+                            }
+                        }
+                    }
+                    Seccion.FONDOS -> {
+                        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Ficha("📷 Tu foto", edicionActual.fondo == Tarjetas.Fondo.FOTO) {
+                                vibrar(Toque.CLIC)
+                                if (foto == null) elegirFoto.launch(androidx.activity.result.PickVisualMediaRequest(androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia.ImageOnly))
+                                else cambiar(edicionActual.copy(fondo = Tarjetas.Fondo.FOTO))
+                            }
+                            if (foto != null) Ficha("Cambiar foto", false) { elegirFoto.launch(androidx.activity.result.PickVisualMediaRequest(androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia.ImageOnly)) }
+                            Tarjetas.Fondo.entries.filter { it != Tarjetas.Fondo.EXTRA && it != Tarjetas.Fondo.FOTO && (it != Tarjetas.Fondo.PANTALLA || captura != null) }.forEach { f ->
+                                Ficha(f.nombre, edicionActual.fondo == f) { vibrar(Toque.CLIC); cambiar(edicionActual.copy(fondo = f, color = if (f == Tarjetas.Fondo.AMBIENTE) acento else null)) }
+                            }
+                        }
+                        Text("Repertorio de fondos", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = Jc.Oro, modifier = Modifier.padding(top = 4.dp))
+                        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Tarjetas.fondosExtra.forEachIndexed { i, n -> Ficha(n, edicionActual.fondo == Tarjetas.Fondo.EXTRA && edicionActual.fondoExtra == i) { vibrar(Toque.CLIC); cambiar(edicionActual.copy(fondo = Tarjetas.Fondo.EXTRA, fondoExtra = i)) } }
+                        }
+                        Ficha(if (edicionActual.neon) "✨ Luces de neón: sí" else "Luces de neón: no", edicionActual.neon) { vibrar(Toque.CLIC); cambiar(edicionActual.copy(neon = !edicionActual.neon)) }
+                    }
+                    Seccion.LETRA -> {
+                        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Tarjetas.EstiloLetra.entries.forEach { st -> Ficha(st.nombre, edicionActual.estiloLetra == st) { vibrar(Toque.CLIC); cambiar(edicionActual.copy(estiloLetra = st)) } }
+                        }
+                        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Ficha("A− Más chica", false) { vibrar(Toque.CLIC); cambiar(edicionActual.copy(texto = (edicionActual.texto - .1f).coerceAtLeast(.6f))) }
+                            Ficha("A+ Más grande", false) { vibrar(Toque.CLIC); cambiar(edicionActual.copy(texto = (edicionActual.texto + .1f).coerceAtMost(1.6f))) }
+                        }
+                        Text("Color del diseño", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = Jc.Oro, modifier = Modifier.padding(top = 4.dp))
+                        FilaColores(edicionActual.acento, conPortada = true) { col -> vibrar(Toque.CLIC); cambiar(edicionActual.copy(acento = col)) }
+                    }
+                    Seccion.STICKERS -> {
+                        androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            Tarjetas.stickers.forEach { em ->
+                                Text(em, fontSize = 28.sp, modifier = Modifier.clip(RoundedCornerShape(12.dp)).background(Jc.Fondo2).clickable {
+                                    vibrar(Toque.CLIC)
+                                    val n = edicionActual.pegados.size
+                                    cambiar(edicionActual.copy(pegados = edicionActual.pegados + Tarjetas.Pegado(em, .3f + (n % 3) * .2f, .3f + (n / 3 % 3) * .12f)))
+                                    tocado = Tocado.Sticker(n)
+                                }.padding(horizontal = 6.dp, vertical = 2.dp))
+                            }
+                        }
+                        val sel = (tocado as? Tocado.Sticker)?.let { edicionActual.pegados.getOrNull(it.i) }
+                        if (sel != null) Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                            val k = (tocado as Tocado.Sticker).i
+                            Text("${sel.emoji}:", fontSize = 18.sp, color = Jc.Texto)
+                            Ficha("Duplicar", false) { vibrar(Toque.CLIC); cambiar(edicionActual.copy(pegados = edicionActual.pegados + sel.copy(x = (sel.x + .08f).coerceAtMost(.95f), y = (sel.y + .05f).coerceAtMost(.95f)))) }
+                            Ficha("Enderezar", false) { vibrar(Toque.CLIC); cambiar(edicionActual.copy(pegados = edicionActual.pegados.mapIndexed { j, p -> if (j == k) p.copy(giro = 0f) else p })) }
+                            Ficha("Quitar", false) { vibrar(Toque.CLIC); cambiar(edicionActual.copy(pegados = edicionActual.pegados.filterIndexed { j, _ -> j != k })); tocado = null }
+                        }
+                    }
+                    Seccion.TEXTO -> {
+                        androidx.compose.material3.OutlinedTextField(
+                            edicionActual.textoPropio, { t -> edicionActual = edicionActual.copy(textoPropio = t.take(90)); if (t.isNotBlank()) tocado = Tocado.Texto },
+                            placeholder = { Text("Ej.: Mi canción del día 💛", color = Jc.TextoSuave) },
+                            modifier = Modifier.fillMaxWidth(), singleLine = false, maxLines = 3,
+                            colors = androidx.compose.material3.OutlinedTextFieldDefaults.colors(focusedTextColor = Jc.Texto, unfocusedTextColor = Jc.Texto, focusedBorderColor = Jc.Oro, cursorColor = Jc.Oro),
+                        )
+                        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Tarjetas.fuentesTexto.forEachIndexed { k, nf -> Ficha(nf, edicionActual.textoFuente == k) { vibrar(Toque.CLIC); cambiar(edicionActual.copy(textoFuente = k)) } }
+                            Ficha("Enderezar", false) { vibrar(Toque.CLIC); cambiar(edicionActual.copy(textoGiro = 0f)) }
+                        }
+                        FilaColores(edicionActual.textoColor, conPortada = false) { col -> vibrar(Toque.CLIC); cambiar(edicionActual.copy(textoColor = col ?: android.graphics.Color.WHITE)) }
+                    }
+                    Seccion.LIBRE -> {
+                        Text("En Libre tú acomodas todo: toca la letra, el título o la portada y muévelos, agrándalos o gíralos.", fontSize = 12.sp, lineHeight = 16.sp, color = Jc.TextoSuave)
+                        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Ficha(if (edicionActual.conPortada) "🖼️ Portada: sí" else "🖼️ Portada: no", edicionActual.conPortada) { vibrar(Toque.CLIC); cambiar(edicionActual.copy(conPortada = !edicionActual.conPortada)) }
+                            Ficha("Acomodar todo de nuevo", false) { vibrar(Toque.CLIC); val d1 = Tarjetas.Edicion(); cambiar(edicionActual.copy(letraX = d1.letraX, letraY = d1.letraY, letraEsc = 1f, letraGiro = 0f, tituloX = d1.tituloX, tituloY = d1.tituloY, tituloEsc = 1f, tituloGiro = 0f, portadaX = d1.portadaX, portadaY = d1.portadaY, portadaEsc = 1f, portadaGiro = 0f)) }
+                        }
+                        Text("Letra de las líneas", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = Jc.Oro)
+                        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Tarjetas.fuentesTexto.forEachIndexed { k, nf -> Ficha(nf, edicionActual.fuenteLetra == k) { vibrar(Toque.CLIC); cambiar(edicionActual.copy(fuenteLetra = k)) } }
+                        }
+                        FilaColores(edicionActual.colorLetra, conPortada = false) { col -> vibrar(Toque.CLIC); cambiar(edicionActual.copy(colorLetra = col ?: android.graphics.Color.WHITE)) }
+                    }
+                    Seccion.MARCA -> {
+                        Text("La marca COCOTEANDO ATM va siempre dentro de la zona que ninguna red recorta (la línea amarilla que ves al moverla). Puedes agrandarla y girarla; más chica que su tamaño normal, no.",
+                            fontSize = 12.sp, lineHeight = 16.sp, color = Jc.TextoSuave)
+                        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Ficha("Escogerla", tocado == Tocado.Marca) { vibrar(Toque.CLIC); tocado = Tocado.Marca }
+                            listOf(0f to "Derecha", -30f to "↗ Diagonal", 30f to "↘ Diagonal inversa", -90f to "Vertical").forEach { (g, n) ->
+                                Ficha(n, kotlin.math.abs(edicionActual.marcaGiro - g) < .5f) {
+                                    vibrar(Toque.CLIC); val l = vista?.second
+                                    if (l != null) cambiar(Tarjetas.acomodarMarca(edicionActual.copy(marcaGiro = g, marcaX = edicionActual.marcaX ?: l.x, marcaY = edicionActual.marcaY ?: l.y), l, wv, hv))
+                                    tocado = Tocado.Marca
+                                }
+                            }
+                            Ficha("Que Jubi la acomode", false) { vibrar(Toque.CLIC); cambiar(edicionActual.copy(marcaX = null, marcaY = null, marcaEsc = 1f, marcaGiro = 0f)) }
+                        }
+                        if (edicionActual != Tarjetas.Edicion()) Ficha("Empezar todo de nuevo", false) { vibrar(Toque.CLIC); cambiar(Tarjetas.Edicion()); tocado = null }
                     }
                 }
             }
-            // stickers: se pegan y luego se mueven, agrandan y giran directo con los dedos
-            Text("Stickers", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = Jc.Oro, modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp))
-            Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                Tarjetas.stickers.forEach { em ->
-                    Text(em, fontSize = 28.sp, modifier = Modifier.clip(RoundedCornerShape(12.dp)).background(Jc.Fondo2).clickable {
-                        vibrar(Toque.CLIC)
-                        val n = edicionActual.pegados.size
-                        cambiar(edicionActual.copy(pegados = edicionActual.pegados + Tarjetas.Pegado(em, .3f + (n % 3) * .2f, .3f + (n / 3 % 3) * .12f)))
-                        tocado = Tocado.Sticker(n)
-                    }.padding(horizontal = 8.dp, vertical = 4.dp))
-                }
-            }
-            val sel = (tocado as? Tocado.Sticker)?.let { edicionActual.pegados.getOrNull(it.i) }
-            if (sel != null) {
-                Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text("Sticker ${sel.emoji}:", fontSize = 15.sp, color = Jc.Texto)
-                    val k = (tocado as Tocado.Sticker).i
-                    Ficha("Duplicar", false) { vibrar(Toque.CLIC); cambiar(edicionActual.copy(pegados = edicionActual.pegados + sel.copy(x = (sel.x + .08f).coerceAtMost(.95f), y = (sel.y + .05f).coerceAtMost(.95f)))) }
-                    Ficha("Quitar", false) { vibrar(Toque.CLIC); cambiar(edicionActual.copy(pegados = edicionActual.pegados.filterIndexed { j, _ -> j != k })); tocado = null }
-                }
-            }
-            Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                if (edicionActual.marcaX != null || edicionActual.marcaEsc != 1f || edicionActual.marcaGiro != 0f)
-                    Ficha("Marca: que Jubi la acomode", false) { vibrar(Toque.CLIC); cambiar(edicionActual.copy(marcaX = null, marcaY = null, marcaEsc = 1f, marcaGiro = 0f)) }
-                if (edicionActual != Tarjetas.Edicion()) Ficha("Empezar de nuevo", false) { vibrar(Toque.CLIC); cambiar(Tarjetas.Edicion()); tocado = null }
-            }
-            Text("La marca COCOTEANDO ATM va siempre: Jubi la pone donde no tape tu letra, y tú la puedes mover o agrandar.", fontSize = 12.sp, color = Jc.TextoSuave, modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp))
-            Spacer(Modifier.height(10.dp))
-            Column(Modifier.padding(horizontal = 16.dp).padding(bottom = 20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                BotonOro(if (ocupado) "Preparando…" else "Compartir", Icons.Rounded.Share, Modifier.fillMaxWidth(), habilitado = !ocupado && vistas.isNotEmpty()) {
+            // ── abajo: compartir y guardar ──
+            Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                BotonOro(if (ocupado) "Preparando…" else "Compartir", Icons.Rounded.Share, Modifier.weight(1f), habilitado = !ocupado && vista != null) {
                     ocupado = true
                     alcance.launch {
                         val f = withContext(Dispatchers.Default) { guardarTemporal(ctx, final()) }
@@ -444,7 +549,7 @@ fun PantallaCompartir(c: Cancion, letra: Letra?, posMs: Long, durMs: Long, captu
                         compartir(ctx, f)
                     }
                 }
-                BotonBorde("Guardar en mi galería", Icons.Rounded.Download, Modifier.fillMaxWidth()) {
+                BotonBorde("Guardar", Icons.Rounded.Download, Modifier.weight(1f)) {
                     if (ocupado) return@BotonBorde
                     ocupado = true
                     alcance.launch {
@@ -453,14 +558,40 @@ fun PantallaCompartir(c: Cancion, letra: Letra?, posMs: Long, durMs: Long, captu
                         mensajeGuardado = if (ok) "✅ Guardada en tu galería (carpeta Cocoteando)." else "No pude guardarla. Intenta otra vez."
                     }
                 }
-                mensajeGuardado?.let { m ->
-                    LaunchedEffect(m) { kotlinx.coroutines.delay(3500); mensajeGuardado = null }
-                    Text(m, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = Jc.Oro, modifier = Modifier.fillMaxWidth().padding(top = 2.dp), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
-                }
+            }
+            mensajeGuardado?.let { m ->
+                LaunchedEffect(m) { kotlinx.coroutines.delay(3500); mensajeGuardado = null }
+                Text(m, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = Jc.Oro, modifier = Modifier.fillMaxWidth().padding(bottom = 6.dp), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
             }
         }
     }
 }
+
+/** Fila de colores: null = el de la portada. */
+@Composable
+private fun FilaColores(actual: Int?, conPortada: Boolean, alElegir: (Int?) -> Unit) {
+    Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+        if (conPortada) Ficha("De la portada", actual == null) { alElegir(null) }
+        listOf(0xFFFFFFFF, 0xFFDFBE7A, 0xFFFFE27A, 0xFFFF4FA3, 0xFFFF2D95, 0xFF3AD7FF, 0xFF4DE8B0, 0xFFA66BFF, 0xFFFF8A3D, 0xFFFF3B3B, 0xFF7CFF4F, 0xFF1E1233, 0xFF000000).forEach { col ->
+            val ci = col.toInt()
+            Box(Modifier.size(38.dp).clip(RoundedCornerShape(50)).background(Color(ci))
+                .border(if (actual == ci) 3.dp else 1.dp, if (actual == ci) Jc.Oro else Color.White.copy(alpha = .3f), RoundedCornerShape(50))
+                .clickable { alElegir(ci) })
+        }
+    }
+}
+
+/** Tu foto de la galería, ya chica (para que no gaste memoria). */
+private fun leerFoto(ctx: Context, uri: Uri): Bitmap? = runCatching {
+    val op = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+    ctx.contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, op) }
+    var muestra = 1
+    while (maxOf(op.outWidth, op.outHeight) / (muestra * 2) >= 1600) muestra *= 2
+    val b = ctx.contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, BitmapFactory.Options().apply { inSampleSize = muestra }) } ?: return null
+    // respeta cómo se tomó la foto (de lado o de cabeza)
+    val giro = ctx.contentResolver.openInputStream(uri)?.use { androidx.exifinterface.media.ExifInterface(it).rotationDegrees } ?: 0
+    if (giro == 0) b else Bitmap.createBitmap(b, 0, 0, b.width, b.height, android.graphics.Matrix().apply { postRotate(giro.toFloat()) }, true)
+}.getOrNull()
 
 private fun tiempoCorto(ms: Long): String { val s = ms / 1000; return "${s / 60}:${(s % 60).toString().padStart(2, '0')}" }
 

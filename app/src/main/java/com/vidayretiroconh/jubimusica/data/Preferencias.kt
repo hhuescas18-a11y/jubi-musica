@@ -93,6 +93,7 @@ data class Ajustes(
     // ── Efectos ──
     val efecto: Efecto = Efecto.CONCIERTO,
     val intensidadEfecto: Float = .7f,          // 0.1 a 1
+    val calidadEfecto: Int = 0,                 // 0 automática (según la gama del celular) · 1 máxima · 2 cuida la batería
     val colorEfecto: ColorEfecto = ColorEfecto.ACENTO,
     val luzIntensidad: Float = .8f,             // luz ambiental: 0 = apagada
     val resalte: Resalte = Resalte.SOMBRA,
@@ -219,6 +220,7 @@ class Preferencias(context: Context) {
                 "APAGADAS" -> Efecto.NINGUNO; "BARRAS" -> Efecto.CRISTAL; "AURA" -> Efecto.AURORA; else -> d.efecto
             }.let { when (it) { Efecto.LAVA -> Efecto.ONDA; Efecto.BRUMA -> Efecto.CONCIERTO; Efecto.CONFETI -> Efecto.CONCIERTO; else -> it } },
             intensidadEfecto = sp.getFloat("intensidadEfecto", d.intensidadEfecto),
+            calidadEfecto = sp.getInt("calidadEfecto", d.calidadEfecto).coerceIn(0, 2),
             colorEfecto = enumDe("colorEfecto", d.colorEfecto),
             luzIntensidad = if (sp.contains("luzIntensidad")) sp.getFloat("luzIntensidad", d.luzIntensidad)
                 else if (sp.getBoolean("luzAmbiental", true)) d.luzIntensidad else 0f,
@@ -331,6 +333,7 @@ class Preferencias(context: Context) {
             .putBoolean("tiempoRestante", n.tiempoRestante)
             .putString("efecto", n.efecto.name)
             .putFloat("intensidadEfecto", n.intensidadEfecto)
+            .putInt("calidadEfecto", n.calidadEfecto)
             .putString("colorEfecto", n.colorEfecto.name)
             .putFloat("luzIntensidad", n.luzIntensidad)
             .putString("resalte", n.resalte.name)

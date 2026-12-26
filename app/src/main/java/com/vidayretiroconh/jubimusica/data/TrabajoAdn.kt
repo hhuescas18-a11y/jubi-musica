@@ -39,8 +39,22 @@ object ServicioAdn {
     /** En las pruebas automáticas (Robolectric) no hay sonido real que estudiar: no se hace nada. */
     private val enPrueba = android.os.Build.FINGERPRINT?.contains("robolectric", ignoreCase = true) == true
 
-    fun tiene(ctx: Context, id: String) = AdnCancion.archivo(ctx, id).exists()
+    /**
+     * Tiene ADN de verdad: el archivo existe Y es de la versión actual. (Antes bastaba con que existiera,
+     * y las canciones estudiadas con una versión vieja se quedaban para siempre sin ADN nuevo.)
+     */
+    fun tiene(ctx: Context, id: String) = AdnCancion.valido(AdnCancion.archivo(ctx, id))
     fun leer(ctx: Context, id: String): AdnCancion? = AdnCancion.leer(AdnCancion.archivo(ctx, id))
+
+    /** Avance real: cuántas canciones ya tienen su ADN listo de cuántas hay, y si se está estudiando ahorita. */
+    data class Avance(val listas: Int = 0, val total: Int = 0, val estudiando: Boolean = false, val actual: String = "")
+    val avance = kotlinx.coroutines.flow.MutableStateFlow(Avance())
+
+    /** Cuenta (sin estudiar nada) cuántas ya están listas. */
+    fun contar(ctx: Context, ids: List<String>) {
+        val n = ids.count { tiene(ctx, it) }
+        avance.value = avance.value.copy(listas = n, total = ids.size)
+    }
 
     fun cargando(ctx: Context): Boolean {
         val bm = ctx.getSystemService(Context.BATTERY_SERVICE) as? BatteryManager ?: return false
@@ -57,6 +71,7 @@ object ServicioAdn {
             // si ya tiene karaoke hecho, la voz sale gratis de ahí
             vozDeKaraoke(ctx, c.id)?.let { (v, t) -> EstudioAdn.agregarVoz(adn, v, t) }
             adn.guardar(AdnCancion.archivo(ctx, c.id))
+            val a = avance.value; if (a.total > 0) avance.value = a.copy(listas = (a.listas + 1).coerceAtMost(a.total))
             adn
         }
     }
@@ -108,6 +123,8 @@ object ServicioAdn {
         val wm = WorkManager.getInstance(ctx)
         val basico = OneTimeWorkRequestBuilder<TrabajoAdn>()
             .setConstraints(Constraints.Builder().setRequiresBatteryNotLow(true).build())
+            // si se acaba su turno (Android da ~10 min por vez), vuelve a los pocos segundos a seguir donde se quedó
+            .setBackoffCriteria(androidx.work.BackoffPolicy.LINEAR, 15, TimeUnit.SECONDS)
             .build()
         wm.enqueueUniqueWork("adn_basico", if (ahora) ExistingWorkPolicy.REPLACE else ExistingWorkPolicy.KEEP, basico)
         val conVoz = PeriodicWorkRequestBuilder<TrabajoAdn>(6, TimeUnit.HOURS)
@@ -123,15 +140,30 @@ class TrabajoAdn(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, 
         val app = applicationContext as? JubiApp ?: return Result.success()
         val biblio = app.biblioteca
         if (!biblio.estado.value.lista) runCatching { biblio.cargar() }
+        // primero las que más escuchas y las recién agregadas: son las que vas a poner
         val canciones = biblio.estado.value.canciones
-        for (c in canciones) {
-            coroutineContext.ensureActive()
-            if (!ServicioAdn.tiene(applicationContext, c.id)) ServicioAdn.basico(applicationContext, c)
-        }
-        for (c in canciones) {
-            coroutineContext.ensureActive()
-            if (!ServicioAdn.cargando(applicationContext)) break
-            ServicioAdn.voz(applicationContext, c)
+            .sortedWith(compareByDescending<Cancion> { it.msEscuchado }.thenByDescending { it.agregadaEn })
+        ServicioAdn.contar(applicationContext, canciones.map { it.id })
+        val inicio = android.os.SystemClock.elapsedRealtime()
+        // turno de 8 minutos: Android corta a los 10; mejor pausar limpio y volver enseguida
+        val turnoMs = 8 * 60_000L
+        try {
+            for (c in canciones) {
+                coroutineContext.ensureActive()
+                if (ServicioAdn.tiene(applicationContext, c.id)) continue
+                if (android.os.SystemClock.elapsedRealtime() - inicio > turnoMs) return Result.retry()
+                ServicioAdn.avance.value = ServicioAdn.avance.value.copy(estudiando = true, actual = c.titulo)
+                ServicioAdn.basico(applicationContext, c)
+            }
+            ServicioAdn.contar(applicationContext, canciones.map { it.id })
+            for (c in canciones) {
+                coroutineContext.ensureActive()
+                if (!ServicioAdn.cargando(applicationContext)) break
+                if (android.os.SystemClock.elapsedRealtime() - inicio > turnoMs) return Result.retry()
+                ServicioAdn.voz(applicationContext, c)
+            }
+        } finally {
+            ServicioAdn.avance.value = ServicioAdn.avance.value.copy(estudiando = false, actual = "")
         }
         return Result.success()
     }

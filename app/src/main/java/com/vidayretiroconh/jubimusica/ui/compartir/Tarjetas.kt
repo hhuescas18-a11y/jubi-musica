@@ -38,15 +38,27 @@ object Tarjetas {
         ONDA("Onda gigante"), CASETE("Casete"), REVISTA("Revista"), LETRERO("Letrero de neón"),
         LED("Marquesina"), ELEGANTE("Elegante"), STICKERS("Stickers"), RADIO("Radio Coco FM"),
         HOJA("Hoja de letra", true), CITA("Cita", true), ESCENARIO("Escenario", true),
-        MURO("Muro de letra", true), PANTALLA("Tu pantalla");
+        MURO("Muro de letra", true), PANTALLA("Tu pantalla"),
+        LIBRE("✏️ Libre: tú lo armas", true), NOTA("Nota del celular", true), CHAT("Chat", true), RECIBO("Ticket de la peda", true),
+        PIZARRON("Pizarrón de cantina", true), PALENQUE("Cartel de palenque", true), LADRILLO("Neón en la pared", true),
+        ATARDECER("Atardecer", true), DISCO("Lado A del disco", true), POSTAL("Postal", true), KARAOKE("Pantalla de karaoke", true),
+        CINE("Película", true), PERIODICO("Periódico", true), NOCHE("Noche estrellada", true);
 
         companion object {
             val sueltos = entries.filter { !it.estrofa && it != PANTALLA }
-            val deEstrofa = entries.filter { it.estrofa && it != MURO }
+            /** Los que sirven con una o varias líneas (Libre primero). */
+            val deEstrofa = listOf(LIBRE) + entries.filter { it.estrofa && it != MURO && it != LIBRE }
         }
     }
 
-    enum class Fondo(val nombre: String) { PORTADA("Portada"), AMBIENTE("Mi ambiente"), DEGRADADO("Degradado"), NEGRO("Negro"), PANTALLA("Mi pantalla con el efecto") }
+    enum class Fondo(val nombre: String) { PORTADA("Portada"), AMBIENTE("Mi ambiente"), DEGRADADO("Degradado"), NEGRO("Negro"), PANTALLA("Mi pantalla con el efecto"), FOTO("📷 Tu foto"), EXTRA("Repertorio") }
+
+    /** El repertorio de fondos (todos dibujados por la app: originales de Cocoteando). */
+    val fondosExtra = listOf(
+        "🌅 Atardecer", "🌴 Palmeras", "🥥 Cocos", "🎶 Notas", "🎉 Confeti", "✨ Destellos", "🌌 Galaxia", "⭐ Estrellas",
+        "🟣 Synthwave", "☀️ Rayos de sol", "🌊 Mar", "🔥 Fuego", "🍬 Pastel", "🏆 Oro", "🌿 Selva", "⚪ Lunares",
+        "📏 Rayas retro", "🏁 Cuadros", "〰️ Ondas", "💗 Corazones", "🪩 Bola disco", "🧱 Ladrillo", "🎸 Escenario", "🍹 Coctel",
+    )
 
     /** Cómo se pinta la letra: normal, neón, fiesta (arcoíris), degradado o con contorno. */
     enum class EstiloLetra(val nombre: String) { NORMAL("Normal"), NEON("✨ Neón"), FIESTA("🎉 Fiesta"), DEGRADADO("Degradado"), CONTORNO("Contorno") }
@@ -63,10 +75,24 @@ object Tarjetas {
         // la marca: null = Jubi la pone sola donde no estorbe; si la mueves, se queda donde la dejes
         val marcaX: Float? = null, val marcaY: Float? = null, val marcaEsc: Float = 1f, val marcaGiro: Float = 0f,
         val estiloLetra: EstiloLetra = EstiloLetra.NORMAL,
+        val textoGiro: Float = 0f,
+        val fondoExtra: Int = 0,                       // cuál del repertorio (si fondo = EXTRA)
+        // modo Libre: la letra, el título y la portada se mueven, agrandan y giran como stickers
+        val letraX: Float = .5f, val letraY: Float = .42f, val letraEsc: Float = 1f, val letraGiro: Float = 0f,
+        val tituloX: Float = .5f, val tituloY: Float = .7f, val tituloEsc: Float = 1f, val tituloGiro: Float = 0f,
+        val portadaX: Float = .5f, val portadaY: Float = .2f, val portadaEsc: Float = 1f, val portadaGiro: Float = 0f,
+        val conPortada: Boolean = true, val fuenteLetra: Int = 0, val colorLetra: Int = Color.WHITE,
     )
 
-    val fuentesTexto = listOf("Gordita", "Moderna", "Elegante", "Sencilla")
-    val stickers = listOf("🔥", "❤️", "⭐", "🎶", "🥥", "😍", "💃", "🎤", "✨", "👑", "🌴", "🍹", "🎉", "💯", "😭", "🙌")
+    val fuentesTexto = listOf("Gordita", "Moderna", "Elegante", "Sencilla", "Delgada", "Máquina")
+    val stickers = listOf(
+        "🔥", "❤️", "❤️‍🔥", "💔", "❤️‍🩹", "💯", "😍", "🥰", "😘", "😚", "🤩", "🥳", "🤠", "🥵", "😈", "🫦", "🫠", "🫶", "🫰",
+        "🤣", "😁", "😄", "☺️", "😢", "😭", "🥺", "🙌", "👏", "🤘", "💃", "🕺", "🎤", "🎶", "🎧", "🎸", "🥁", "🎺",
+        "🍻", "🍺", "🥂", "🍹", "🍾", "🥃", "🥥", "🌴", "🌊", "🌅", "🌙", "⭐", "✨", "🎉", "🎊", "🪩", "👑", "💎", "🌹", "🌺",
+    )
+
+    /** La zona que ninguna red recorta (historias y publicaciones): ahí vive siempre la marca. [izq, arriba, der, abajo] en fracción. */
+    fun zona(W: Int, H: Int): FloatArray = if (H.toFloat() / W > 1.5f) floatArrayOf(.06f, .16f, .94f, .80f) else floatArrayOf(.07f, .07f, .93f, .93f)
 
     class Datos(
         val titulo: String, val artista: String,
@@ -78,6 +104,7 @@ object Tarjetas {
         val captura: Bitmap? = null,          // la pantalla del reproductor (con el efecto y la letra) congelada al tocar compartir
         val todas: List<String> = emptyList(), // toda la letra (para el «Muro de letra»)
         val indiceTodas: Int = 0,
+        val foto: Bitmap? = null,              // tu foto de la galería (fondo «Tu foto»)
     ) { val avance get() = if (durMs > 0) (posMs.toFloat() / durMs).coerceIn(0f, 1f) else .35f }
 
     /** 3 diseños para esta canción (siempre los mismos para la misma canción; «Otros 3» avanza la tanda). */
@@ -155,6 +182,8 @@ object Tarjetas {
         val p = d.portada
         val cap = d.captura
         when {
+            ed.fondo == Fondo.EXTRA -> { fondoRepertorio(c, ed.fondoExtra, pal, W, H); c.drawColor(alfa(Color.BLACK, oscuro * .35f)) }
+            ed.fondo == Fondo.FOTO && d.foto != null -> { recortarLlenando(c, d.foto, W, H); c.drawColor(alfa(Color.BLACK, oscuro * .6f)) }
             (ed.fondo == Fondo.PANTALLA && cap != null) -> {
                 recortarLlenando(c, cap, W, H)
                 c.drawColor(alfa(Color.BLACK, oscuro * .55f))
@@ -335,7 +364,7 @@ object Tarjetas {
     fun dibujar(ctx: Context, dis: Diseno, d: Datos, ed: Edicion, W: Int, H: Int): Bitmap {
         val (base, lugar) = capas(ctx, dis, d, ed, W, H)
         val c = Canvas(base)
-        encima(c, ed, W, H)
+        encima(c, ed, W, H, d, dis == Diseno.LIBRE)
         marcaEncima(c, ed, lugar, W, H)
         return base
     }
@@ -353,17 +382,15 @@ object Tarjetas {
         estilo = ed.estiloLetra; estiloAcento = ed.acento ?: paleta(d).vivo; estiloW = W; estiloK = W / 1080f
         val base = try { soloDiseno(ctx, dis, d, ed, W, H) } finally { diferirMarca = false; estilo = EstiloLetra.NORMAL }
         val k = W / 1080f
-        val (cx0, y0, esc0) = marcaPendiente ?: Triple(W / 2f, H - 220f * k, k * .8f)
+        val (cx0, y0, esc0Diseno) = marcaPendiente ?: Triple(W / 2f, H - 220f * k, k * .8f)
+        // el tamaño de siempre es el mínimo: nunca más chica que esto
+        val esc0 = max(esc0Diseno, k * .7f)
+        val z = zona(W, H)
+        val zl = z[0] * W; val zt = z[1] * H; val zr = z[2] * W; val zb = z[3] * H
         val anchoM = 760f * esc0; val altoM = 170f * esc0
-        // candidatos: donde la puso el diseño, abajo, arriba y las 4 esquinas (más chica)
-        val candidatos = listOf(
-            Triple(cx0, y0 + altoM / 2, esc0), Triple(W / 2f, H - 60f * k - altoM / 2, esc0), Triple(W / 2f, 60f * k + altoM / 2, esc0),
-            Triple(W * .27f, H - 50f * k - altoM * .35f, esc0 * .62f), Triple(W * .73f, H - 50f * k - altoM * .35f, esc0 * .62f),
-            Triple(W * .27f, 50f * k + altoM * .35f, esc0 * .62f), Triple(W * .73f, 50f * k + altoM * .35f, esc0 * .62f),
-        )
         fun ocupado(cx: Float, cy: Float, e: Float): Float {
             val w = 760f * e; val h = 170f * e
-            var suma = 0.0; var n = 0; var prev = -1f
+            var suma = 0.0; var n = 0; var prev: Float
             val x0 = (cx - w / 2).toInt().coerceIn(0, W - 1); val x1 = (cx + w / 2).toInt().coerceIn(0, W - 1)
             val ya = (cy - h / 2).toInt().coerceIn(0, H - 1); val yb = (cy + h / 2).toInt().coerceIn(0, H - 1)
             val paso = max(2, (w / 40).toInt())
@@ -378,16 +405,52 @@ object Tarjetas {
                 }
                 y += paso
             }
-            val salirse = if (cx - w / 2 < 0 || cx + w / 2 > W || cy - h / 2 < 0 || cy + h / 2 > H) 10f else 0f
-            return (suma / max(1, n)).toFloat() + salirse
+            return (suma / max(1, n)).toFloat()
         }
-        // el lugar del diseño tiene ventaja (se ve mejor ahí) si no tapa nada
-        val mejor = candidatos.withIndex().minBy { (i, t) -> ocupado(t.first, t.second, t.third) * (if (i == 0) .7f else 1f) }.value
-        return base to LugarMarca(mejor.first / W, mejor.second / H, mejor.third / k)
+        // SIEMPRE dentro de la zona que no se recorta: se prueban lugares ahí y se escoge el más tranquilo (sin tapar letra)
+        val candidatos = mutableListOf<Pair<Float, Float>>()
+        val ys = generateSequence(zt + altoM / 2) { it + 34f * k }.takeWhile { it <= zb - altoM / 2 }.toList()
+        val xs = listOf(W / 2f, zl + anchoM / 2, zr - anchoM / 2).filter { it - anchoM / 2 >= zl - 1 && it + anchoM / 2 <= zr + 1 }.distinct()
+        for (y in ys) for (x in xs) candidatos += x to y
+        // donde el diseño la quería, metida a la zona
+        val propio = cx0.coerceIn(zl + anchoM / 2, zr - anchoM / 2) to (y0 + altoM / 2).coerceIn(zt + altoM / 2, zb - altoM / 2)
+        candidatos += propio
+        val zc = (zt + zb) / 2
+        val mejor = candidatos.minBy { (x, y) ->
+            ocupado(x, y, esc0) * (if (x to y == propio) .8f else 1f) + abs(y - zc) / H * .02f + abs(x - W / 2f) / W * .01f
+        }
+        return base to LugarMarca(mejor.first / W, mejor.second / H, esc0 / k)
+    }
+
+    /** Medio ancho y medio alto (fracción de la imagen) que ocupa la marca girada: para no salirse de la zona. */
+    fun mitadesMarca(ed: Edicion, lugar: LugarMarca, W: Int, H: Int): Pair<Float, Float> {
+        val esc = lugar.esc * (W / 1080f) * ed.marcaEsc.coerceAtLeast(1f)
+        val w = 760f * esc; val h = 190f * esc
+        val a = Math.toRadians(ed.marcaGiro.toDouble())
+        val ca = abs(cos(a)).toFloat(); val sa = abs(sin(a)).toFloat()
+        return ((w / 2 * ca + h / 2 * sa) / W) to ((w / 2 * sa + h / 2 * ca) / H)
+    }
+
+    /** Mete la marca a la zona que no se recorta (y la achica si giraste y ya no cabe, sin bajar de su tamaño normal). */
+    fun acomodarMarca(ed: Edicion, lugar: LugarMarca, W: Int, H: Int): Edicion {
+        val z = zona(W, H)
+        var e = ed.copy(marcaEsc = ed.marcaEsc.coerceIn(1f, 3f))
+        while (e.marcaEsc > 1f) {
+            val (mw, mh) = mitadesMarca(e, lugar, W, H)
+            if (mw * 2 <= z[2] - z[0] && mh * 2 <= z[3] - z[1]) break
+            e = e.copy(marcaEsc = max(1f, e.marcaEsc * .97f))
+        }
+        val (mw, mh) = mitadesMarca(e, lugar, W, H)
+        fun dentro(v: Float, a: Float, b: Float) = if (a <= b) v.coerceIn(a, b) else (a + b) / 2
+        return e.copy(
+            marcaX = dentro(e.marcaX ?: lugar.x, z[0] + mw, z[2] - mw),
+            marcaY = dentro(e.marcaY ?: lugar.y, z[1] + mh, z[3] - mh),
+        )
     }
 
     /** La marca, siempre hasta arriba: donde Jubi la acomodó o donde tú la dejaste (agrandada o girada). */
-    fun marcaEncima(c: Canvas, ed: Edicion, lugar: LugarMarca, W: Int, H: Int) {
+    fun marcaEncima(c: Canvas, edOriginal: Edicion, lugar: LugarMarca, W: Int, H: Int) {
+        val ed = if (edOriginal.marcaX == null && edOriginal.marcaGiro == 0f && edOriginal.marcaEsc == 1f) edOriginal else acomodarMarca(edOriginal, lugar, W, H)
         val k = W / 1080f
         val cx = (ed.marcaX ?: lugar.x) * W; val cy = (ed.marcaY ?: lugar.y) * H
         val esc = lugar.esc * k * ed.marcaEsc.coerceAtLeast(1f)
@@ -399,13 +462,15 @@ object Tarjetas {
     }
 
     /** Centro y tamaño (en fracción de la imagen) que ocupa la marca: para tocarla y moverla con el dedo. */
-    fun cajaMarca(ed: Edicion, lugar: LugarMarca, W: Int, H: Int): FloatArray {
+    fun cajaMarca(edOriginal: Edicion, lugar: LugarMarca, W: Int, H: Int): FloatArray {
+        val ed = if (edOriginal.marcaX == null && edOriginal.marcaGiro == 0f && edOriginal.marcaEsc == 1f) edOriginal else acomodarMarca(edOriginal, lugar, W, H)
         val esc = lugar.esc * (W / 1080f) * ed.marcaEsc.coerceAtLeast(1f)
         return floatArrayOf(ed.marcaX ?: lugar.x, ed.marcaY ?: lugar.y, 760f * esc / W, 170f * esc / H)
     }
 
-    /** Lo que agregaste tú: tu texto y tus stickers. */
-    fun encima(c: Canvas, ed: Edicion, W: Int, H: Int) {
+    /** Lo que agregaste tú: (en Libre) tu portada, la letra y el título; luego tus stickers y tu texto. */
+    fun encima(c: Canvas, ed: Edicion, W: Int, H: Int, d: Datos? = null, libre: Boolean = false) {
+        if (libre && d != null) libreEncima(c, ed, d, W, H)
         for (p in ed.pegados) {
             val tp = TextPaint(Paint.ANTI_ALIAS_FLAG).apply { textSize = p.tam * W; setShadowLayer(p.tam * W * .08f, 0f, p.tam * W * .04f, Color.argb(120, 0, 0, 0)) }
             val fm = tp.fontMetrics
@@ -414,15 +479,71 @@ object Tarjetas {
             c.restore()
         }
         if (ed.textoPropio.isNotBlank()) {
-            val f = when (ed.textoFuente) { 0 -> Fuente(titan ?: Typeface.DEFAULT_BOLD, 400, false); 1 -> peso(outfit, 800); 2 -> peso(outfit, 300, true); else -> peso(manrope, 700) }
             val tp = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
-                textSize = ed.textoTam * W; color = ed.textoColor; aplicar(this, f)
+                textSize = ed.textoTam * W; color = ed.textoColor; aplicar(this, fuenteDe(ed.textoFuente))
                 setShadowLayer(ed.textoTam * W * .12f, 0f, ed.textoTam * W * .05f, Color.argb(170, 0, 0, 0))
             }
             val ancho = (W * .86f).toInt()
             val lay = StaticLayout.Builder.obtain(ed.textoPropio, 0, ed.textoPropio.length, tp, ancho).setAlignment(Layout.Alignment.ALIGN_CENTER).setLineSpacing(0f, 1.02f).build()
-            c.save(); c.translate(ed.textoX * W - ancho / 2f, ed.textoY * H - lay.height / 2f); lay.draw(c); c.restore()
+            c.save(); c.rotate(ed.textoGiro, ed.textoX * W, ed.textoY * H)
+            c.translate(ed.textoX * W - ancho / 2f, ed.textoY * H - lay.height / 2f); lay.draw(c); c.restore()
         }
+    }
+
+    private fun fuenteDe(i: Int): Fuente = when (i) {
+        0 -> Fuente(titan ?: Typeface.DEFAULT_BOLD, 400, false)
+        1 -> peso(outfit, 800)
+        2 -> peso(outfit, 300, true)
+        3 -> peso(manrope, 700)
+        4 -> peso(outfit, 200)
+        else -> Fuente(Typeface.create(Typeface.MONOSPACE, Typeface.BOLD), 700, false)
+    }
+
+    /** Modo Libre: la portada, la letra y el título donde tú los pongas (con su tamaño y su giro). */
+    private fun libreEncima(c: Canvas, ed: Edicion, d: Datos, W: Int, H: Int) {
+        val k = W / 1080f
+        val p = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
+        val acento = ed.acento ?: paleta(d).vivo
+        if (ed.conPortada && d.portada != null) {
+            val lado = W * .42f * ed.portadaEsc
+            val cx = ed.portadaX * W; val cy = ed.portadaY * H
+            c.save(); c.rotate(ed.portadaGiro, cx, cy)
+            val r = RectF(cx - lado / 2, cy - lado / 2, cx + lado / 2, cy + lado / 2)
+            p.color = Color.argb(150, 0, 0, 0); p.maskFilter = BlurMaskFilter(28f * k, BlurMaskFilter.Blur.NORMAL)
+            c.drawRoundRect(RectF(r.left + 8 * k, r.top + 18 * k, r.right + 8 * k, r.bottom + 18 * k), 28f * k, 28f * k, p); p.maskFilter = null
+            c.save(); val ruta = Path().apply { addRoundRect(r, 28f * k * ed.portadaEsc, 28f * k * ed.portadaEsc, Path.Direction.CW) }; c.clipPath(ruta)
+            portadaEn(c, d.portada, r); c.restore()
+            c.restore()
+        }
+        // la letra: un bloque que se acomoda solo
+        val lineas = lineasEstrofa(d)
+        val ancho = W * .84f * ed.letraEsc
+        val base = (if (lineas.size <= 1) 78f else if (lineas.size <= 4) 60f else 46f) * k * ed.texto * ed.letraEsc
+        val f = fuenteDe(ed.fuenteLetra)
+        val lays = lineas.mapIndexed { i, l ->
+            val es = i == d.actual || lineas.size == 1
+            val tp = texto(base * (if (es) 1.08f else 1f), if (es) ed.colorLetra else alfa(ed.colorLetra, .72f), f, if (es && ed.neon) acento else null, 22f * k)
+            tp.setShadowLayer(if (es && ed.neon) 22f * k else 10f * k, 0f, if (es && ed.neon) 0f else 4f * k, if (es && ed.neon) acento else Color.argb(160, 0, 0, 0))
+            StaticLayout.Builder.obtain(l, 0, l.length, tp, ancho.toInt().coerceAtLeast(20)).setAlignment(Layout.Alignment.ALIGN_CENTER).setLineSpacing(0f, 1.02f).setIncludePad(false).build()
+        }
+        val total = lays.sumOf { it.height } + (lays.size - 1) * 14f * k * ed.letraEsc
+        c.save(); c.rotate(ed.letraGiro, ed.letraX * W, ed.letraY * H)
+        var y = ed.letraY * H - total / 2
+        for (l in lays) { c.save(); c.translate(ed.letraX * W - ancho / 2, y); l.draw(c); c.restore(); y += l.height + 14f * k * ed.letraEsc }
+        c.restore()
+        // el título y el artista
+        c.save(); c.rotate(ed.tituloGiro, ed.tituloX * W, ed.tituloY * H)
+        val e = ed.tituloEsc
+        centrado(c, d.titulo, ed.tituloX * W, ed.tituloY * H, texto(54f * k * e, Color.WHITE, peso(outfit, 800)), W * .9f * e)
+        if (d.artista.isNotBlank()) centrado(c, d.artista, ed.tituloX * W, ed.tituloY * H + 52f * k * e, texto(34f * k * e, acento, peso(manrope, 700)), W * .9f * e)
+        c.restore()
+    }
+
+    /** Caja (centro y medio tamaño, en fracción) de cada elemento del modo Libre: para tocarlo. */
+    fun cajaLibre(cual: Int, ed: Edicion, d: Datos, W: Int, H: Int): FloatArray = when (cual) {
+        0 -> floatArrayOf(ed.letraX, ed.letraY, .42f * ed.letraEsc, (lineasEstrofa(d).size * .045f + .03f) * ed.letraEsc * W / H * 1.78f)
+        1 -> floatArrayOf(ed.tituloX, ed.tituloY + .012f, .42f * ed.tituloEsc, .045f * ed.tituloEsc)
+        else -> floatArrayOf(ed.portadaX, ed.portadaY, .21f * ed.portadaEsc, .21f * ed.portadaEsc * W / H)
     }
 
     private fun soloDiseno(ctx: Context, dis: Diseno, d: Datos, ed: Edicion, W: Int, H: Int): Bitmap {
@@ -452,6 +573,20 @@ object Tarjetas {
             Diseno.ESCENARIO -> escenario(c, d, ed, pal, W, H, k, alto, t, neon)
             Diseno.MURO -> muro(c, d, ed, pal, W, H, k, alto, t, neon)
             Diseno.PANTALLA -> pantalla(c, d, ed, pal, W, H, k, alto, t)
+            Diseno.LIBRE -> fondo(c, d, ed, pal, W, H, .45f)       // lo demás lo acomodas tú (va encima)
+            Diseno.NOTA -> nota(c, d, ed, pal, W, H, k, t)
+            Diseno.CHAT -> chat(c, d, ed, pal, W, H, k, t)
+            Diseno.RECIBO -> recibo(c, d, ed, pal, W, H, k, t)
+            Diseno.PIZARRON -> pizarron(c, d, ed, pal, W, H, k, t)
+            Diseno.PALENQUE -> palenque(c, d, ed, pal, W, H, k, t)
+            Diseno.LADRILLO -> ladrillo(c, d, ed, pal, W, H, k, t, neon)
+            Diseno.ATARDECER -> atardecer(c, d, ed, pal, W, H, k, t)
+            Diseno.DISCO -> disco(c, d, ed, pal, W, H, k, t)
+            Diseno.POSTAL -> postal(c, d, ed, pal, W, H, k, t)
+            Diseno.KARAOKE -> pantallaKaraoke(c, d, ed, pal, W, H, k, t, neon)
+            Diseno.CINE -> cine(c, d, ed, pal, W, H, k, t)
+            Diseno.PERIODICO -> periodico(c, d, ed, pal, W, H, k, t)
+            Diseno.NOCHE -> noche(c, d, ed, pal, W, H, k, t, neon)
         }
         return bmp
     }
@@ -913,5 +1048,372 @@ object Tarjetas {
         tituloArtista(c, d, W / 2f, H - 380f * k * alto.coerceAtLeast(.7f), W * .86f, k, t)
         onda(c, d.onda, W * .12f, H - 290f * k * alto.coerceAtLeast(.7f), W * .76f, 50f * k, d.avance, pal.vivo, Color.argb(60, 255, 255, 255), n = 70)
         marca(c, W / 2f, H - 200f * k * alto.coerceAtLeast(.7f), k * .7f)
+    }
+
+    // ───────────────────────── el repertorio de fondos ─────────────────────────
+    private fun fondoRepertorio(c: Canvas, i: Int, pal: Paleta, W: Int, H: Int) {
+        val w = W.toFloat(); val h = H.toFloat(); val k = W / 1080f
+        val p = Paint(Paint.ANTI_ALIAS_FLAG)
+        fun degradado(vararg cols: Int, x1: Float = 0f, y1: Float = h) { p.shader = LinearGradient(0f, 0f, x1, y1, cols, null, Shader.TileMode.CLAMP); c.drawRect(0f, 0f, w, h, p); p.shader = null }
+        fun patron(s: String, tam: Float, paso: Float, alfaV: Float, giro: Float = 0f) {
+            val tp = TextPaint(Paint.ANTI_ALIAS_FLAG).apply { textSize = tam; alpha = (alfaV * 255).toInt() }
+            var fila = 0; var y = -paso / 2
+            while (y < h + paso) { var x = if (fila % 2 == 0) 0f else paso / 2
+                while (x < w + paso) { c.save(); c.rotate(giro + (if ((fila + (x / paso).toInt()) % 2 == 0) 12f else -12f), x, y); c.drawText(s, x - tam / 2, y + tam / 3, tp); c.restore(); x += paso }
+                y += paso * .8f; fila++ }
+        }
+        val r = Random(i * 31 + 7)
+        when (i % fondosExtra.size) {
+            0 -> { degradado(Color.rgb(46, 20, 90), Color.rgb(214, 64, 120), Color.rgb(255, 160, 80))
+                luz(c, w / 2, h * .62f, w * .42f, Color.rgb(255, 214, 120), .95f) }
+            1 -> { degradado(Color.rgb(255, 120, 90), Color.rgb(120, 40, 120), Color.rgb(20, 12, 40))
+                p.color = Color.rgb(12, 6, 20)
+                for (lado in listOf(-1, 1)) { val bx = if (lado < 0) w * .12f else w * .88f
+                    p.strokeWidth = 26f * k; p.style = Paint.Style.STROKE; c.drawLine(bx, h, bx + lado * -60f * k, h * .45f, p); p.style = Paint.Style.FILL
+                    for (j in 0 until 7) { val ang = (j / 6f - .5f) * 2.6f; val hoja = Path(); val tx = bx + lado * -60f * k; val ty = h * .45f
+                        hoja.moveTo(tx, ty); hoja.quadTo(tx + cos(ang) * 200f * k, ty - 80f * k + sin(ang) * 60f * k, tx + cos(ang) * 330f * k, ty + 60f * k + abs(sin(ang)) * 90f * k)
+                        hoja.quadTo(tx + cos(ang) * 180f * k, ty + 10f * k, tx, ty); c.drawPath(hoja, p) } }
+                c.drawRect(0f, h * .9f, w, h, p) }
+            2 -> { degradado(Color.rgb(32, 110, 90), Color.rgb(16, 50, 60)); patron("🥥", 90f * k, 200f * k, .55f) }
+            3 -> { degradado(pal.oscuro, mezclar(pal.vivo, Color.BLACK, .4f)); patron("♪", 110f * k, 190f * k, .25f) ; patron("♫", 70f * k, 260f * k, .18f, 20f) }
+            4 -> { degradado(Color.rgb(30, 14, 52), Color.rgb(70, 20, 90))
+                val cols = intArrayOf(Color.rgb(255, 79, 163), Color.rgb(255, 226, 122), Color.rgb(77, 232, 176), Color.rgb(58, 215, 255), Color.rgb(166, 107, 255))
+                repeat(260) { p.color = cols[it % cols.size]; val x = r.nextFloat() * w; val y = r.nextFloat() * h; c.save(); c.rotate(r.nextFloat() * 360f, x, y)
+                    if (it % 3 == 0) c.drawCircle(x, y, 9f * k, p) else c.drawRect(x - 7f * k, y - 15f * k, x + 7f * k, y + 15f * k, p); c.restore() } }
+            5 -> { degradado(Color.rgb(16, 10, 28), mezclar(pal.vivo, Color.BLACK, .6f))
+                repeat(60) { luz(c, r.nextFloat() * w, r.nextFloat() * h, (30f + r.nextFloat() * 120f) * k, if (it % 2 == 0) pal.vivo else Color.rgb(255, 220, 160), .18f + r.nextFloat() * .3f) } }
+            6 -> { degradado(Color.rgb(8, 6, 26), Color.rgb(36, 12, 60))
+                luz(c, w * .3f, h * .35f, w * .8f, Color.rgb(140, 60, 220), .45f); luz(c, w * .75f, h * .6f, w * .7f, Color.rgb(40, 140, 255), .35f)
+                p.color = Color.WHITE; repeat(400) { p.alpha = 60 + r.nextInt(195); c.drawCircle(r.nextFloat() * w, r.nextFloat() * h, r.nextFloat() * 2.4f * k, p) } }
+            7 -> { degradado(Color.rgb(6, 8, 30), Color.rgb(20, 24, 70)); p.color = Color.WHITE
+                repeat(320) { p.alpha = 80 + r.nextInt(175); val x = r.nextFloat() * w; val y = r.nextFloat() * h; val s = r.nextFloat() * 3f * k; c.drawCircle(x, y, s, p) }
+                repeat(14) { val x = r.nextFloat() * w; val y = r.nextFloat() * h; luz(c, x, y, 26f * k, Color.WHITE, .8f) } }
+            8 -> { degradado(Color.rgb(20, 4, 40), Color.rgb(90, 10, 110), Color.rgb(255, 60, 160))
+                p.shader = LinearGradient(0f, h * .3f, 0f, h * .55f, intArrayOf(Color.rgb(255, 230, 90), Color.rgb(255, 60, 140)), null, Shader.TileMode.CLAMP)
+                c.drawCircle(w / 2, h * .42f, w * .3f, p); p.shader = null; p.color = Color.rgb(20, 4, 40)
+                for (j in 0 until 7) c.drawRect(0f, h * (.42f + .02f * j * j * .5f), w, h * (.42f + .02f * j * j * .5f) + (4f + j * 3f) * k, p)
+                c.drawRect(0f, h * .58f, w, h, p); p.color = Color.rgb(255, 60, 200); p.strokeWidth = 3f * k
+                for (j in 0..14) { val y = h * .58f + (j * j) * 4f * k; c.drawLine(0f, y, w, y, p) }
+                for (j in -10..10) c.drawLine(w / 2 + j * 30f * k, h * .58f, w / 2 + j * 220f * k, h, p) }
+            9 -> { degradado(Color.rgb(255, 196, 60), Color.rgb(255, 110, 50)); p.color = Color.argb(60, 255, 255, 255)
+                for (j in 0 until 24 step 2) { val a0 = j * 15f; val ruta = Path(); ruta.moveTo(w / 2, h * .4f)
+                    ruta.lineTo(w / 2 + cos(Math.toRadians(a0.toDouble())).toFloat() * h * 2, h * .4f + sin(Math.toRadians(a0.toDouble())).toFloat() * h * 2)
+                    ruta.lineTo(w / 2 + cos(Math.toRadians((a0 + 15).toDouble())).toFloat() * h * 2, h * .4f + sin(Math.toRadians((a0 + 15).toDouble())).toFloat() * h * 2); ruta.close(); c.drawPath(ruta, p) } }
+            10 -> { degradado(Color.rgb(20, 160, 200), Color.rgb(10, 60, 110), Color.rgb(5, 20, 50))
+                p.style = Paint.Style.STROKE; p.strokeWidth = 5f * k
+                for (j in 0 until 18) { p.color = Color.argb(30 + j * 3, 255, 255, 255); val ruta = Path(); val y0 = h * (.15f + j * .05f); ruta.moveTo(0f, y0)
+                    var x = 0f; while (x <= w) { ruta.lineTo(x, y0 + sin(x / w * 6.28f * 2 + j) * 22f * k); x += 20f * k }; c.drawPath(ruta, p) }
+                p.style = Paint.Style.FILL }
+            11 -> { degradado(Color.rgb(40, 0, 0), Color.rgb(200, 40, 10), Color.rgb(255, 170, 30))
+                repeat(40) { luz(c, r.nextFloat() * w, h * (.55f + r.nextFloat() * .5f), (60f + r.nextFloat() * 160f) * k, Color.rgb(255, 120 + r.nextInt(100), 20), .25f) } }
+            12 -> { degradado(Color.rgb(255, 205, 225), Color.rgb(205, 190, 255), Color.rgb(170, 225, 255)); repeat(10) { luz(c, r.nextFloat() * w, r.nextFloat() * h, 260f * k, Color.WHITE, .35f) } }
+            13 -> { degradado(Color.rgb(60, 40, 10), Color.rgb(200, 150, 60), Color.rgb(255, 230, 150), Color.rgb(150, 100, 30), x1 = w, y1 = h)
+                p.color = Color.argb(40, 255, 255, 255); repeat(30) { c.drawCircle(r.nextFloat() * w, r.nextFloat() * h, r.nextFloat() * 6f * k, p) } }
+            14 -> { degradado(Color.rgb(10, 50, 30), Color.rgb(30, 110, 60)); p.color = Color.argb(70, 0, 30, 10)
+                repeat(40) { val x = r.nextFloat() * w; val y = r.nextFloat() * h; val ruta = Path(); ruta.moveTo(x, y); ruta.quadTo(x + 120f * k, y - 160f * k, x + 40f * k, y - 320f * k); ruta.quadTo(x - 30f * k, y - 150f * k, x, y); c.drawPath(ruta, p) } }
+            15 -> { c.drawColor(mezclar(pal.vivo, Color.BLACK, .25f)); p.color = Color.argb(70, 255, 255, 255)
+                var y = 0f; var fila = 0; while (y < h + 80f * k) { var x = if (fila % 2 == 0) 0f else 60f * k; while (x < w + 60f * k) { c.drawCircle(x, y, 22f * k, p); x += 120f * k }; y += 100f * k; fila++ } }
+            16 -> { val cols = intArrayOf(Color.rgb(250, 210, 120), Color.rgb(240, 120, 60), Color.rgb(200, 60, 70), Color.rgb(90, 40, 80))
+                val alto = h / 16; for (j in 0 until 16) { p.color = cols[j % 4]; c.drawRect(0f, j * alto, w, (j + 1) * alto, p) } }
+            17 -> { val lado = 90f * k; var y = 0f; var f = 0; while (y < h) { var x = 0f; var col = f; while (x < w) { p.color = if (col % 2 == 0) Color.rgb(25, 18, 40) else mezclar(pal.vivo, Color.BLACK, .35f); c.drawRect(x, y, x + lado, y + lado, p); x += lado; col++ }; y += lado; f++ } }
+            18 -> { degradado(mezclar(pal.vivo, Color.BLACK, .2f), Color.rgb(20, 12, 40)); p.style = Paint.Style.STROKE; p.strokeWidth = 14f * k
+                for (j in 0 until 14) { p.color = Color.argb(40 + j * 6, 255, 255, 255); val ruta = Path(); val y0 = h * j / 13f; ruta.moveTo(0f, y0); var x = 0f
+                    while (x <= w) { ruta.lineTo(x, y0 + sin(x / w * 9.4f + j * .7f) * 60f * k); x += 18f * k }; c.drawPath(ruta, p) }; p.style = Paint.Style.FILL }
+            19 -> { degradado(Color.rgb(255, 90, 140), Color.rgb(140, 20, 70)); patron("♥", 70f * k, 160f * k, .3f) }
+            20 -> { degradado(Color.rgb(16, 8, 30), Color.rgb(40, 16, 70)); val cx = w / 2; val cy = h * .3f; val rr = w * .26f
+                for (fy in -8..8) for (fx in -8..8) { val dx = fx / 8f; val dy = fy / 8f; if (dx * dx + dy * dy > 1f) continue
+                    p.color = Color.rgb(140 + r.nextInt(115), 140 + r.nextInt(115), 160 + r.nextInt(95)); c.drawRect(cx + dx * rr - 13f * k, cy + dy * rr - 13f * k, cx + dx * rr + 13f * k, cy + dy * rr + 13f * k, p) }
+                repeat(30) { luz(c, r.nextFloat() * w, r.nextFloat() * h, 40f * k, if (it % 2 == 0) Color.rgb(255, 80, 200) else Color.rgb(80, 220, 255), .5f) } }
+            21 -> ladrillos(c, W, H, k)
+            22 -> { c.drawColor(Color.rgb(10, 6, 16))
+                for (j in 0 until 5) { val x0 = w * (.1f + .2f * j); val col = if (j % 2 == 0) pal.vivo else Color.rgb(58, 215, 255)
+                    p.shader = LinearGradient(x0, 0f, x0 + (j - 2) * 140f * k, h, alfa(col, .45f), Color.TRANSPARENT, Shader.TileMode.CLAMP)
+                    val cam = Path(); cam.moveTo(x0 - 8f * k, 0f); cam.lineTo(x0 + 8f * k, 0f); cam.lineTo(x0 + (j - 2) * 140f * k + 200f * k, h); cam.lineTo(x0 + (j - 2) * 140f * k - 200f * k, h); cam.close(); c.drawPath(cam, p) }
+                p.shader = null }
+            else -> { degradado(Color.rgb(255, 150, 60), Color.rgb(255, 80, 120), Color.rgb(120, 40, 160)); patron("🍹", 80f * k, 220f * k, .35f) }
+        }
+    }
+
+    private fun ladrillos(c: Canvas, W: Int, H: Int, k: Float) {
+        val p = Paint(Paint.ANTI_ALIAS_FLAG); c.drawColor(Color.rgb(40, 18, 16))
+        val bw = 150f * k; val bh = 62f * k; val r = Random(3); var y = 0f; var f = 0
+        while (y < H) { var x = if (f % 2 == 0) 0f else -bw / 2
+            while (x < W) { p.color = Color.rgb(90 + r.nextInt(40), 36 + r.nextInt(20), 30 + r.nextInt(14)); c.drawRect(x + 4f * k, y + 4f * k, x + bw - 4f * k, y + bh - 4f * k, p); x += bw }
+            y += bh; f++ }
+        c.drawColor(Color.argb(110, 0, 0, 0))
+    }
+
+    // ───────────────────────── bloque de letra (sirve para 1 o 12 líneas) ─────────────────────────
+    /**
+     * Pinta las líneas dentro de [caja], achicando la letra hasta que quepan todas.
+     * [color] para las normales, [colorYa] para la que sonaba. Devuelve dónde terminó (y).
+     */
+    private fun bloque(c: Canvas, d: Datos, caja: RectF, tam0: Float, color: Int, colorYa: Int, f: Fuente, fYa: Fuente = f,
+                       alin: Layout.Alignment = Layout.Alignment.ALIGN_CENTER, brillo: Int? = null, inter: Float = 14f,
+                       fondoYa: ((RectF) -> Unit)? = null): Float {
+        val lineas = lineasEstrofa(d)
+        val actual = if (lineas.size == 1) 0 else d.actual
+        var tam = tam0 * (if (lineas.size == 1) 1.35f else if (lineas.size <= 3) 1.1f else 1f)
+        fun armar(t: Float) = lineas.mapIndexed { i, l ->
+            val es = i == actual
+            val tp = texto(t * (if (es && lineas.size > 1) 1.06f else 1f), if (es) colorYa else color, if (es) fYa else f, if (es) brillo else null, t * .4f)
+            StaticLayout.Builder.obtain(l, 0, l.length, tp, caja.width().toInt().coerceAtLeast(20)).setAlignment(alin).setLineSpacing(0f, 1.02f).setIncludePad(false).build()
+        }
+        var lays = armar(tam)
+        while (tam > tam0 * .35f && lays.sumOf { it.height } + inter * (lays.size - 1) > caja.height()) { tam *= .92f; lays = armar(tam) }
+        val total = lays.sumOf { it.height } + inter * (lays.size - 1)
+        var y = caja.top + max(0f, (caja.height() - total) / 2)
+        lays.forEachIndexed { i, l ->
+            if (i == actual && fondoYa != null) fondoYa(RectF(caja.left - 14f, y - 8f, caja.right + 14f, y + l.height + 8f))
+            c.save(); c.translate(caja.left, y); l.draw(c); c.restore()
+            y += l.height + inter
+        }
+        return y
+    }
+
+    private fun sombraCaja(c: Canvas, r: RectF, k: Float, radio: Float = 24f) {
+        val p = Paint(Paint.ANTI_ALIAS_FLAG); p.color = Color.argb(150, 0, 0, 0); p.maskFilter = BlurMaskFilter(34f * k, BlurMaskFilter.Blur.NORMAL)
+        c.drawRoundRect(RectF(r.left + 8f * k, r.top + 22f * k, r.right + 8f * k, r.bottom + 22f * k), radio * k, radio * k, p)
+    }
+
+    // N1. NOTA DEL CELULAR
+    private fun nota(c: Canvas, d: Datos, ed: Edicion, pal: Paleta, W: Int, H: Int, k: Float, t: Float) {
+        fondo(c, d, ed, pal, W, H, .5f)
+        val r = RectF(W * .07f, H * .17f, W * .93f, H * .78f); sombraCaja(c, r, k, 40f)
+        val p = Paint(Paint.ANTI_ALIAS_FLAG); p.color = Color.rgb(255, 248, 214); c.drawRoundRect(r, 40f * k, 40f * k, p)
+        c.drawText("‹ Mis canciones", r.left + 40f * k, r.top + 80f * k, texto(34f * k, Color.rgb(214, 160, 20), peso(manrope, 700)))
+        c.drawText("${d.titulo}".take(28), r.left + 40f * k, r.top + 170f * k, texto(56f * k * t, Color.rgb(30, 24, 20), peso(outfit, 800)))
+        c.drawText(d.artista.take(36), r.left + 40f * k, r.top + 220f * k, texto(30f * k, Color.rgb(140, 120, 90), peso(manrope, 600)))
+        bloque(c, d, RectF(r.left + 40f * k, r.top + 270f * k, r.right - 40f * k, r.bottom - 60f * k), 44f * k * t, Color.rgb(70, 60, 50), Color.rgb(20, 16, 12),
+            peso(outfit, 500), peso(outfit, 800), Layout.Alignment.ALIGN_NORMAL, fondoYa = { rr -> p.color = Color.argb(120, 255, 214, 80); c.drawRoundRect(rr, 10f * k, 10f * k, p) })
+    }
+
+    // N2. CHAT: cada línea es un mensaje
+    private fun chat(c: Canvas, d: Datos, ed: Edicion, pal: Paleta, W: Int, H: Int, k: Float, t: Float) {
+        fondo(c, d, ed, pal, W, H, .72f)
+        val p = Paint(Paint.ANTI_ALIAS_FLAG)
+        val cab = RectF(0f, H * .16f, W.toFloat(), H * .16f + 130f * k); p.color = Color.argb(200, 20, 16, 30); c.drawRect(cab, p)
+        val av = RectF(40f * k, cab.top + 20f * k, 130f * k, cab.top + 110f * k)
+        if (d.portada != null) { c.save(); c.clipPath(Path().apply { addOval(av, Path.Direction.CW) }); portadaEn(c, d.portada, av); c.restore() } else { p.color = pal.vivo; c.drawOval(av, p) }
+        c.drawText(d.artista.ifBlank { d.titulo }.take(26), 160f * k, cab.top + 62f * k, texto(40f * k, Color.WHITE, peso(outfit, 700)))
+        c.drawText("cantando ahorita…", 160f * k, cab.top + 104f * k, texto(28f * k, alfa(pal.vivo, .95f), peso(manrope, 600)))
+        val lineas = lineasEstrofa(d)
+        var y = cab.bottom + 40f * k
+        val tam = (if (lineas.size <= 3) 46f else if (lineas.size <= 6) 38f else 30f) * k * t
+        lineas.forEachIndexed { i, l ->
+            val mio = i % 2 == 1
+            val tp = texto(tam, if (mio) Color.rgb(20, 16, 24) else Color.WHITE, peso(outfit, if (i == d.actual) 800 else 500))
+            val ancho = (W * .62f).toInt()
+            val lay = StaticLayout.Builder.obtain(l, 0, l.length, tp, ancho).setIncludePad(false).build()
+            val wReal = (0 until lay.lineCount).maxOf { lay.getLineWidth(it) } + 60f * k
+            val x = if (mio) W - 50f * k - wReal else 50f * k
+            if (y + lay.height + 50f * k > H * .8f) return@forEachIndexed
+            val b = RectF(x, y, x + wReal, y + lay.height + 44f * k)
+            p.color = if (mio) mezclar(pal.vivo, Color.WHITE, .25f) else Color.argb(235, 52, 46, 66); c.drawRoundRect(b, 34f * k, 34f * k, p)
+            c.save(); c.translate(x + 30f * k, y + 22f * k); lay.draw(c); c.restore()
+            if (mio) c.drawText("✓✓", b.right - 60f * k, b.bottom + 30f * k, texto(24f * k, Color.rgb(90, 200, 255), peso(manrope, 700)))
+            y = b.bottom + 38f * k
+        }
+    }
+
+    // N3. TICKET DE LA PEDA
+    private fun recibo(c: Canvas, d: Datos, ed: Edicion, pal: Paleta, W: Int, H: Int, k: Float, t: Float) {
+        fondo(c, d, ed, pal, W, H, .55f)
+        val r = RectF(W * .12f, H * .16f, W * .88f, H * .8f); sombraCaja(c, r, k, 6f)
+        val p = Paint(Paint.ANTI_ALIAS_FLAG); p.color = Color.rgb(250, 248, 242)
+        val ruta = Path(); ruta.moveTo(r.left, r.top); ruta.lineTo(r.right, r.top); ruta.lineTo(r.right, r.bottom)
+        var x = r.right; var abajo = true; while (x > r.left) { x -= 22f * k; ruta.lineTo(max(x, r.left), if (abajo) r.bottom + 18f * k else r.bottom); abajo = !abajo }
+        ruta.close(); c.drawPath(ruta, p)
+        val tinta = Color.rgb(40, 36, 40)
+        val mono = Fuente(Typeface.create(Typeface.MONOSPACE, Typeface.BOLD), 700, false)
+        val monoN = Fuente(Typeface.MONOSPACE, 400, false)
+        centrado(c, "COCOTEANDO ATM", W / 2f, r.top + 80f * k, texto(44f * k, tinta, mono))
+        centrado(c, "TICKET DE LA PEDA", W / 2f, r.top + 128f * k, texto(28f * k, tinta, monoN))
+        val f = java.text.SimpleDateFormat("dd/MM/yyyy  HH:mm", java.util.Locale("es", "MX")).format(java.util.Date())
+        centrado(c, f, W / 2f, r.top + 170f * k, texto(26f * k, tinta, monoN))
+        p.color = tinta; p.strokeWidth = 2f * k; p.pathEffect = android.graphics.DashPathEffect(floatArrayOf(10f * k, 8f * k), 0f)
+        c.drawLine(r.left + 40f * k, r.top + 200f * k, r.right - 40f * k, r.top + 200f * k, p)
+        centrado(c, d.titulo.uppercase().take(26), W / 2f, r.top + 255f * k, texto(36f * k * t, tinta, mono), r.width() - 80f * k)
+        val fin = bloque(c, d, RectF(r.left + 50f * k, r.top + 290f * k, r.right - 50f * k, r.bottom - 300f * k), 34f * k * t, Color.rgb(90, 84, 90), tinta, monoN, mono, Layout.Alignment.ALIGN_NORMAL, inter = 12f * k)
+        c.drawLine(r.left + 40f * k, r.bottom - 270f * k, r.right - 40f * k, r.bottom - 270f * k, p); p.pathEffect = null
+        c.drawText("TOTAL", r.left + 50f * k, r.bottom - 210f * k, texto(36f * k, tinta, mono))
+        val tot = "💯 PURO SENTIMIENTO"; c.drawText(tot, r.right - 50f * k - texto(30f * k, tinta, mono).measureText(tot), r.bottom - 210f * k, texto(30f * k, tinta, mono))
+        val rb = Random(d.titulo.hashCode()); var bx = r.left + 80f * k
+        while (bx < r.right - 80f * k) { val bwid = (2 + rb.nextInt(6)) * k * 1.6f; c.drawRect(bx, r.bottom - 160f * k, bx + bwid, r.bottom - 60f * k, Paint().apply { color = tinta }); bx += bwid + (2 + rb.nextInt(5)) * k * 1.6f }
+        @Suppress("UNUSED_VARIABLE") val u = fin
+    }
+
+    // N4. PIZARRÓN DE CANTINA
+    private fun pizarron(c: Canvas, d: Datos, ed: Edicion, pal: Paleta, W: Int, H: Int, k: Float, t: Float) {
+        fondo(c, d, ed, pal, W, H, .6f)
+        val marco = RectF(W * .06f, H * .17f, W * .94f, H * .79f); sombraCaja(c, marco, k, 12f)
+        val p = Paint(Paint.ANTI_ALIAS_FLAG); p.shader = LinearGradient(marco.left, 0f, marco.right, 0f, intArrayOf(Color.rgb(120, 70, 30), Color.rgb(160, 100, 50), Color.rgb(110, 60, 25)), null, Shader.TileMode.CLAMP)
+        c.drawRoundRect(marco, 16f * k, 16f * k, p); p.shader = null
+        val tabla = RectF(marco.left + 34f * k, marco.top + 34f * k, marco.right - 34f * k, marco.bottom - 34f * k)
+        p.color = Color.rgb(32, 52, 40); c.drawRect(tabla, p)
+        val rr = Random(9); p.color = Color.argb(18, 255, 255, 255); repeat(900) { c.drawCircle(tabla.left + rr.nextFloat() * tabla.width(), tabla.top + rr.nextFloat() * tabla.height(), rr.nextFloat() * 3f * k, p) }
+        val tiza = Color.rgb(240, 236, 220); val tizaAm = Color.rgb(255, 222, 120)
+        centrado(c, "♪ ${d.titulo} ♪", W / 2f, tabla.top + 100f * k, texto(52f * k * t, tizaAm, peso(outfit, 600)), tabla.width() - 60f * k)
+        centrado(c, d.artista, W / 2f, tabla.top + 150f * k, texto(32f * k, alfa(tiza, .8f), peso(outfit, 300, true)), tabla.width() - 60f * k)
+        bloque(c, d, RectF(tabla.left + 50f * k, tabla.top + 190f * k, tabla.right - 50f * k, tabla.bottom - 50f * k), 48f * k * t, alfa(tiza, .78f), tiza, peso(outfit, 400), peso(outfit, 700))
+    }
+
+    // N5. CARTEL DE PALENQUE
+    private fun palenque(c: Canvas, d: Datos, ed: Edicion, pal: Paleta, W: Int, H: Int, k: Float, t: Float) {
+        val p = Paint(Paint.ANTI_ALIAS_FLAG)
+        p.shader = LinearGradient(0f, 0f, 0f, H.toFloat(), intArrayOf(Color.rgb(255, 214, 60), Color.rgb(255, 120, 40), Color.rgb(200, 30, 60)), null, Shader.TileMode.CLAMP)
+        c.drawRect(0f, 0f, W.toFloat(), H.toFloat(), p); p.shader = null
+        if (ed.fondo != Fondo.PORTADA) fondo(c, d, ed, pal, W, H, .2f)
+        // focos alrededor
+        p.color = Color.rgb(255, 250, 200); val m = 40f * k
+        var x = m; while (x < W - m) { luz(c, x, m, 26f * k, Color.WHITE, .9f); luz(c, x, H - m, 26f * k, Color.WHITE, .9f); x += 70f * k }
+        var y = m; while (y < H - m) { luz(c, m, y, 26f * k, Color.WHITE, .9f); luz(c, W - m, y, 26f * k, Color.WHITE, .9f); y += 70f * k }
+        centrado(c, "★ ¡HOY! ★", W / 2f, H * .22f, texto(64f * k, Color.rgb(60, 10, 30), titan ?: Typeface.DEFAULT_BOLD))
+        val tit = texto(110f * k * t, Color.WHITE, titan ?: Typeface.DEFAULT_BOLD); tit.setShadowLayer(0.1f, 8f * k, 10f * k, Color.rgb(60, 10, 30))
+        val hT = parrafo(c, d.titulo.uppercase(), W * .08f, H * .25f, W * .84f, tit, 2)
+        centrado(c, d.artista.uppercase(), W / 2f, H * .25f + hT + 70f * k, texto(46f * k, Color.rgb(60, 10, 30), peso(outfit, 800)), W * .84f)
+        val banda = RectF(W * .06f, H * .25f + hT + 110f * k, W * .94f, H * .78f)
+        p.color = Color.argb(235, 255, 250, 235); c.drawRoundRect(banda, 20f * k, 20f * k, p)
+        bloque(c, d, RectF(banda.left + 40f * k, banda.top + 30f * k, banda.right - 40f * k, banda.bottom - 30f * k), 46f * k * t, Color.rgb(90, 40, 50), Color.rgb(200, 30, 60), peso(outfit, 600), peso(outfit, 900))
+    }
+
+    // N6. NEÓN EN LA PARED
+    private fun ladrillo(c: Canvas, d: Datos, ed: Edicion, pal: Paleta, W: Int, H: Int, k: Float, t: Float, neon: Boolean) {
+        if (ed.fondo == Fondo.PORTADA) ladrillos(c, W, H, k) else fondo(c, d, ed, pal, W, H, .5f)
+        val rosa = Color.rgb(255, 79, 200); val cian = Color.rgb(80, 230, 255)
+        val tt = texto(62f * k * t, Color.rgb(255, 235, 250), peso(outfit, 600), rosa, 34f * k)
+        centrado(c, d.titulo, W / 2f, H * .24f, tt, W * .86f)
+        val lineas = lineasEstrofa(d)
+        val caja = RectF(W * .08f, H * .28f, W * .92f, H * .76f)
+        var tam = (if (lineas.size == 1) 86f else if (lineas.size <= 4) 62f else 46f) * k * t
+        fun alto(tm: Float) = lineas.sumOf { StaticLayout.Builder.obtain(it, 0, it.length, texto(tm, Color.WHITE, peso(outfit, 600)), caja.width().toInt()).build().height.toInt() } + (lineas.size - 1) * 30f * k
+        while (alto(tam) > caja.height() && tam > 20f * k) tam *= .92f
+        var y = caja.top + max(0f, (caja.height() - alto(tam)) / 2)
+        lineas.forEachIndexed { i, l ->
+            val col = if (i % 2 == 0) rosa else cian
+            val es = i == d.actual || lineas.size == 1
+            val tp = texto(tam, if (es) Color.WHITE else mezclar(col, Color.WHITE, .5f), peso(outfit, if (es) 800 else 600), if (neon || es) col else null, (if (es) 40f else 24f) * k)
+            y += parrafo(c, l, caja.left, y, caja.width(), tp, 3) + 30f * k
+        }
+        centrado(c, d.artista, W / 2f, H * .79f, texto(36f * k, cian, peso(outfit, 600), cian, 20f * k), W * .86f)
+    }
+
+    // N7. ATARDECER
+    private fun atardecer(c: Canvas, d: Datos, ed: Edicion, pal: Paleta, W: Int, H: Int, k: Float, t: Float) {
+        if (ed.fondo == Fondo.PORTADA) fondoRepertorio(c, 1, pal, W, H) else fondo(c, d, ed, pal, W, H, .4f)
+        luz(c, W / 2f, H * .5f, W * .35f, Color.rgb(255, 210, 120), .7f)
+        bloque(c, d, RectF(W * .1f, H * .19f, W * .9f, H * .6f), 54f * k * t, alfa(Color.WHITE, .85f), Color.WHITE, peso(outfit, 600), peso(outfit, 900))
+        tituloArtista(c, d, W / 2f, H * .68f, W * .86f, k, t, Color.WHITE, Color.rgb(255, 214, 150))
+    }
+
+    // N8. LADO A DEL DISCO: tus líneas como la lista de canciones de un disco
+    private fun disco(c: Canvas, d: Datos, ed: Edicion, pal: Paleta, W: Int, H: Int, k: Float, t: Float) {
+        val p = Paint(Paint.ANTI_ALIAS_FLAG)
+        if (ed.fondo == Fondo.PORTADA) c.drawColor(Color.rgb(236, 226, 205)) else fondo(c, d, ed, pal, W, H, .3f)
+        val r = RectF(W * .07f, H * .17f, W * .93f, H * .79f)
+        p.color = Color.rgb(244, 236, 218); c.drawRect(r, p); p.style = Paint.Style.STROKE; p.strokeWidth = 4f * k; p.color = Color.rgb(60, 40, 30); c.drawRect(r, p); p.style = Paint.Style.FILL
+        // el disco asomándose
+        p.color = Color.rgb(20, 18, 20); c.drawCircle(r.right - 40f * k, r.top + 190f * k, 150f * k, p)
+        p.color = pal.vivo; c.drawCircle(r.right - 40f * k, r.top + 190f * k, 50f * k, p)
+        c.drawText("LADO A", r.left + 50f * k, r.top + 90f * k, texto(36f * k, Color.rgb(180, 60, 40), peso(outfit, 900)))
+        c.drawText(d.titulo.uppercase().take(20), r.left + 50f * k, r.top + 160f * k, texto(56f * k * t, Color.rgb(40, 28, 24), titan ?: Typeface.DEFAULT_BOLD))
+        c.drawText(d.artista.take(30), r.left + 50f * k, r.top + 210f * k, texto(32f * k, Color.rgb(110, 80, 60), peso(manrope, 700)))
+        val lineas = lineasEstrofa(d)
+        var y = r.top + 300f * k
+        val tam = (if (lineas.size <= 4) 40f else if (lineas.size <= 8) 32f else 26f) * k * t
+        lineas.forEachIndexed { i, l ->
+            if (y > r.bottom - 60f * k) return@forEachIndexed
+            val es = i == d.actual
+            val seg = (d.posMs / 1000 + (i - d.actual) * 4).coerceAtLeast(0)
+            val col = if (es) Color.rgb(180, 60, 40) else Color.rgb(50, 36, 30)
+            c.drawText("${i + 1}.", r.left + 50f * k, y + tam, texto(tam, col, peso(outfit, 800)))
+            val tp = texto(tam, col, peso(outfit, if (es) 800 else 500))
+            val hh = parrafo(c, l, r.left + 120f * k, y, r.width() - 300f * k, tp, 2, Layout.Alignment.ALIGN_NORMAL)
+            c.drawText("%d:%02d".format(seg / 60, seg % 60), r.right - 150f * k, y + tam, texto(tam * .85f, alfa(col, .7f), peso(manrope, 600)))
+            y += hh + 22f * k
+        }
+    }
+
+    // N9. POSTAL
+    private fun postal(c: Canvas, d: Datos, ed: Edicion, pal: Paleta, W: Int, H: Int, k: Float, t: Float) {
+        fondo(c, d, ed, pal, W, H, .5f)
+        c.save(); c.rotate(-3f, W / 2f, H / 2f)
+        val r = RectF(W * .07f, H * .2f, W * .93f, H * .76f); sombraCaja(c, r, k, 10f)
+        val p = Paint(Paint.ANTI_ALIAS_FLAG); p.color = Color.rgb(252, 248, 238); c.drawRoundRect(r, 10f * k, 10f * k, p)
+        val foto = RectF(r.left + 30f * k, r.top + 30f * k, r.right - 30f * k, r.top + r.height() * .42f)
+        if (d.portada != null) portadaEn(c, d.portada, foto) else { p.color = pal.vivo; c.drawRect(foto, p) }
+        c.drawText("Saludos desde la fiesta 🌴", foto.left + 20f * k, foto.bottom - 26f * k, texto(44f * k, Color.WHITE, titan ?: Typeface.DEFAULT_BOLD).apply { setShadowLayer(8f * k, 0f, 4f * k, Color.BLACK) })
+        // estampilla
+        val st = RectF(r.right - 170f * k, foto.bottom + 30f * k, r.right - 40f * k, foto.bottom + 190f * k)
+        p.color = pal.vivo; c.drawRect(st, p); c.drawText("🥥", st.left + 28f * k, st.top + 105f * k, texto(70f * k, Color.WHITE, peso(outfit, 400)))
+        bloque(c, d, RectF(r.left + 40f * k, foto.bottom + 40f * k, r.right - 200f * k, r.bottom - 120f * k), 42f * k * t, Color.rgb(60, 50, 70), Color.rgb(30, 20, 50), peso(outfit, 300, true), peso(outfit, 700, true), Layout.Alignment.ALIGN_NORMAL)
+        c.drawText("— ${d.titulo}, ${d.artista}".take(40), r.left + 40f * k, r.bottom - 50f * k, texto(28f * k, Color.rgb(120, 100, 110), peso(manrope, 600)))
+        c.restore()
+    }
+
+    // N10. PANTALLA DE KARAOKE
+    private fun pantallaKaraoke(c: Canvas, d: Datos, ed: Edicion, pal: Paleta, W: Int, H: Int, k: Float, t: Float, neon: Boolean) {
+        val p = Paint(Paint.ANTI_ALIAS_FLAG)
+        if (ed.fondo == Fondo.PORTADA) { p.shader = LinearGradient(0f, 0f, 0f, H.toFloat(), intArrayOf(Color.rgb(10, 20, 90), Color.rgb(40, 10, 110), Color.rgb(5, 5, 40)), null, Shader.TileMode.CLAMP); c.drawRect(0f, 0f, W.toFloat(), H.toFloat(), p); p.shader = null }
+        else fondo(c, d, ed, pal, W, H, .55f)
+        val rr = Random(4); repeat(50) { luz(c, rr.nextFloat() * W, rr.nextFloat() * H, (10f + rr.nextFloat() * 40f) * k, Color.WHITE, .5f) }
+        centrado(c, "🎤 ${d.titulo}", W / 2f, H * .22f, texto(50f * k * t, Color.rgb(255, 230, 120), peso(outfit, 800)), W * .86f)
+        val lineas = lineasEstrofa(d)
+        val actual = if (lineas.size == 1) 0 else d.actual
+        val caja = RectF(W * .07f, H * .27f, W * .93f, H * .72f)
+        var tam = (if (lineas.size == 1) 84f else if (lineas.size <= 4) 60f else 44f) * k * t
+        fun lay(i: Int, tm: Float, col: Int) = StaticLayout.Builder.obtain(lineas[i], 0, lineas[i].length, texto(tm, col, peso(outfit, 800), Color.BLACK, 6f * k).apply { setShadowLayer(6f * k, 0f, 4f * k, Color.BLACK) }, caja.width().toInt()).setAlignment(Layout.Alignment.ALIGN_CENTER).setIncludePad(false).build()
+        while (lineas.indices.sumOf { lay(it, tam, Color.WHITE).height } + 26f * k * lineas.size > caja.height() && tam > 20f * k) tam *= .92f
+        var y = caja.top + max(0f, (caja.height() - lineas.indices.sumOf { lay(it, tam, Color.WHITE).height } - 26f * k * lineas.size) / 2)
+        lineas.indices.forEach { i ->
+            val blanco = lay(i, tam, Color.WHITE)
+            c.save(); c.translate(caja.left, y); blanco.draw(c); c.restore()
+            if (i == actual) {
+                // el relleno de color de karaoke, hasta la mitad de la línea
+                val lleno = lay(i, tam, if (neon) pal.vivo else Color.rgb(80, 200, 255))
+                c.save(); c.clipRect(caja.left, y, caja.left + caja.width() * .58f, y + lleno.height); c.translate(caja.left, y); lleno.draw(c); c.restore()
+            } else if (i < actual) { val ya = lay(i, tam, alfa(Color.rgb(80, 200, 255), .9f)); c.save(); c.translate(caja.left, y); ya.draw(c); c.restore() }
+            y += blanco.height + 26f * k
+        }
+        val barra = RectF(W * .1f, H * .75f, W * .9f, H * .75f + 14f * k); p.color = Color.argb(90, 255, 255, 255); c.drawRoundRect(barra, 7f * k, 7f * k, p)
+        p.color = Color.rgb(255, 230, 120); c.drawRoundRect(RectF(barra.left, barra.top, barra.left + barra.width() * d.avance, barra.bottom), 7f * k, 7f * k, p)
+        c.drawText("♪ 98 pts", barra.right - 170f * k, barra.top - 18f * k, texto(32f * k, Color.rgb(255, 230, 120), peso(outfit, 800)))
+    }
+
+    // N11. PELÍCULA: tus líneas como subtítulos
+    private fun cine(c: Canvas, d: Datos, ed: Edicion, pal: Paleta, W: Int, H: Int, k: Float, t: Float) {
+        fondo(c, d, ed, pal, W, H, .35f)
+        val p = Paint(); p.color = Color.BLACK
+        c.drawRect(0f, 0f, W.toFloat(), H * .2f, p); c.drawRect(0f, H * .8f, W.toFloat(), H.toFloat(), p)
+        centrado(c, "UNA CANCIÓN DE", W / 2f, H * .26f, texto(28f * k, alfa(Color.WHITE, .8f), peso(manrope, 600)))
+        centrado(c, d.artista.uppercase().ifBlank { "COCOTEANDO" }, W / 2f, H * .31f, texto(54f * k, Color.WHITE, peso(outfit, 300)), W * .86f)
+        centrado(c, "« ${d.titulo} »", W / 2f, H * .36f, texto(40f * k * t, Color.rgb(255, 225, 140), peso(outfit, 700, true)), W * .86f)
+        bloque(c, d, RectF(W * .08f, H * .5f, W * .92f, H * .78f), 44f * k * t, alfa(Color.rgb(255, 240, 160), .8f), Color.rgb(255, 240, 160), peso(manrope, 600), peso(manrope, 800)).also { }
+    }
+
+    // N12. PERIÓDICO
+    private fun periodico(c: Canvas, d: Datos, ed: Edicion, pal: Paleta, W: Int, H: Int, k: Float, t: Float) {
+        fondo(c, d, ed, pal, W, H, .55f)
+        val r = RectF(W * .07f, H * .17f, W * .93f, H * .79f); sombraCaja(c, r, k, 4f)
+        val p = Paint(Paint.ANTI_ALIAS_FLAG); p.color = Color.rgb(238, 232, 218); c.drawRect(r, p)
+        val tinta = Color.rgb(30, 28, 26)
+        val serif = Fuente(Typeface.create(Typeface.SERIF, Typeface.BOLD), 700, false); val serifN = Fuente(Typeface.SERIF, 400, false)
+        centrado(c, "EL COCOTERO", W / 2f, r.top + 100f * k, texto(78f * k, tinta, serif))
+        p.color = tinta; c.drawRect(r.left + 40f * k, r.top + 125f * k, r.right - 40f * k, r.top + 129f * k, p)
+        c.drawText("EDICIÓN DE LA FIESTA", r.left + 40f * k, r.top + 165f * k, texto(24f * k, tinta, serifN))
+        val tit = texto(70f * k * t, tinta, serif); val hT = parrafo(c, d.titulo.uppercase(), r.left + 40f * k, r.top + 190f * k, r.width() - 80f * k, tit, 2, Layout.Alignment.ALIGN_NORMAL)
+        c.drawText("Por ${d.artista}".take(40), r.left + 40f * k, r.top + 230f * k + hT, texto(30f * k, tinta, Fuente(Typeface.create(Typeface.SERIF, Typeface.ITALIC), 400, false)))
+        val foto = RectF(r.left + 40f * k, r.top + 270f * k + hT, r.left + r.width() * .45f, r.top + 270f * k + hT + r.width() * .4f)
+        if (d.portada != null) { val gris = Paint(Paint.FILTER_BITMAP_FLAG); gris.colorFilter = android.graphics.ColorMatrixColorFilter(android.graphics.ColorMatrix().apply { setSaturation(0f) }); portadaEn(c, d.portada, foto, gris) }
+        bloque(c, d, RectF(foto.right + 30f * k, foto.top, r.right - 40f * k, r.bottom - 50f * k), 36f * k * t, Color.rgb(70, 66, 62), tinta, serifN, serif, Layout.Alignment.ALIGN_NORMAL, inter = 10f * k)
+    }
+
+    // N13. NOCHE ESTRELLADA
+    private fun noche(c: Canvas, d: Datos, ed: Edicion, pal: Paleta, W: Int, H: Int, k: Float, t: Float, neon: Boolean) {
+        if (ed.fondo == Fondo.PORTADA) fondoRepertorio(c, 7, pal, W, H) else fondo(c, d, ed, pal, W, H, .5f)
+        luz(c, W * .78f, H * .2f, 120f * k, Color.rgb(255, 250, 220), .9f)
+        val p = Paint(Paint.ANTI_ALIAS_FLAG); p.color = Color.rgb(255, 250, 225); c.drawCircle(W * .78f, H * .2f, 56f * k, p)
+        bloque(c, d, RectF(W * .1f, H * .28f, W * .9f, H * .66f), 52f * k * t, alfa(Color.WHITE, .7f), Color.WHITE, peso(outfit, 300), peso(outfit, 700), brillo = if (neon) Color.rgb(160, 200, 255) else null)
+        tituloArtista(c, d, W / 2f, H * .72f, W * .86f, k, t, Color.WHITE, Color.rgb(170, 200, 255))
     }
 }

@@ -79,6 +79,11 @@ class AdnCancion(
         fun carpeta(ctx: Context) = File(ctx.filesDir, "adn").apply { mkdirs() }
         fun archivo(ctx: Context, id: String) = File(carpeta(ctx), id.hashCode().toUInt().toString(16) + "_" + id.length + ".adn")
 
+        /** Solo revisa la cabecera: rápido para contar cientos de canciones. */
+        fun valido(f: File): Boolean = f.exists() && runCatching {
+            DataInputStream(GZIPInputStream(f.inputStream().buffered(64))).use { it.readInt() == VERSION }
+        }.getOrDefault(false)
+
         fun leer(f: File): AdnCancion? = runCatching {
             if (!f.exists()) return null
             DataInputStream(GZIPInputStream(f.inputStream().buffered())).use { i ->

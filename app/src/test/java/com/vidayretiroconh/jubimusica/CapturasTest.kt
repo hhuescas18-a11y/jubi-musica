@@ -442,6 +442,36 @@ class CapturasTest {
         FileOutputStream(File(dir, "z16_compartir_publicacion.png")).use { b.compress(Bitmap.CompressFormat.PNG, 100, it) }
     }
 
+    /** El repertorio de fondos (en modo Libre) y Libre con todo movido y la marca girada; más los diseños nuevos con una sola línea. */
+    @Test @Config(qualifiers = DE_PIE) fun z02_compartir_fondos_y_libre() {
+        val ctx = ApplicationProvider.getApplicationContext<android.content.Context>()
+        val T = com.vidayretiroconh.jubimusica.ui.compartir.Tarjetas
+        val port = Bitmap.createBitmap(600, 600, Bitmap.Config.ARGB_8888)
+        Canvas(port).drawColor(0xFF2E7DA8.toInt())
+        val d = T.Datos(titulo = "Mar de Fondo", artista = "Los Del Puerto", linea = "Me llevas como la marea", antes = "", despues = "",
+            posMs = 112_000, durMs = 224_000, portada = port, onda = FloatArray(0), estrofa = listOf("Te vi llegar de madrugada", "Me llevas como la marea", "Y no me quiero regresar"),
+            actual = 1, acento = 0xFFDFBE7A.toInt())
+        val dir = File("build/capturas").apply { mkdirs() }
+        T.fondosExtra.indices.forEach { i ->
+            val b = T.dibujar(ctx, T.Diseno.LIBRE, d, T.Edicion(fondo = T.Fondo.EXTRA, fondoExtra = i), 270, 480)
+            FileOutputStream(File(dir, "z5%02d_fondo.png".format(i))).use { b.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        }
+        val movida = T.Edicion(fondo = T.Fondo.EXTRA, fondoExtra = 0, letraX = .45f, letraY = .55f, letraGiro = -8f, letraEsc = 1.2f, tituloY = .78f, tituloGiro = 5f,
+            portadaX = .7f, portadaY = .25f, portadaGiro = 12f, marcaX = .5f, marcaY = .2f, marcaGiro = -30f, marcaEsc = 1.4f,
+            pegados = listOf(T.Pegado("🔥", .15f, .3f, .14f, -15f), T.Pegado("❤️‍🔥", .85f, .62f, .12f, 20f)), textoPropio = "Mi canción del día 💛", textoY = .9f, textoGiro = -4f)
+        val b = T.dibujar(ctx, T.Diseno.LIBRE, d, movida, 540, 960)
+        FileOutputStream(File(dir, "z40_compartir_libre_movido.png")).use { b.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        // la marca jalada fuera de la zona: debe regresar adentro
+        val afuera = T.dibujar(ctx, T.Diseno.ESCENARIO, d, T.Edicion(marcaX = .5f, marcaY = .97f, marcaGiro = 45f, marcaEsc = 3f), 540, 960)
+        FileOutputStream(File(dir, "z41_compartir_marca_en_zona.png")).use { afuera.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        val una = T.Datos(titulo = "Mar de Fondo", artista = "Los Del Puerto", linea = "Me llevas como la marea", antes = "", despues = "",
+            posMs = 112_000, durMs = 224_000, portada = port, onda = FloatArray(0), estrofa = listOf("Me llevas como la marea"), actual = 0, acento = 0xFFDFBE7A.toInt())
+        listOf(T.Diseno.NOTA, T.Diseno.CHAT, T.Diseno.RECIBO, T.Diseno.KARAOKE, T.Diseno.LADRILLO, T.Diseno.PALENQUE).forEachIndexed { i, dis ->
+            val bb = T.dibujar(ctx, dis, una, T.Edicion(), 540, 675)
+            FileOutputStream(File(dir, "z6%d_una_linea_%s.png".format(i, dis.name.lowercase()))).use { bb.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        }
+    }
+
     private fun fotoWidget(nombre: String, lay: Int, wDp: Int, hDp: Int, id: String) {
         val ctx = ApplicationProvider.getApplicationContext<android.content.Context>()
         val p = com.vidayretiroconh.jubimusica.data.Ambiente.presets.first { it.id == id }

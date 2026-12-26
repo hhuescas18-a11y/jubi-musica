@@ -39,6 +39,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
@@ -148,16 +149,18 @@ fun HojaKaraoke(vm: AppViewModel, c: Cancion, a: Ajustes) {
                 }
             }
             Spacer(Modifier.height(16.dp))
-            // ── Preparar varias de una vez ──
-            val top = vm.cancionesDe(Especial.MAS, e).take(10).map { it.id }.filter { it !in listos }
-            if (top.isNotEmpty() && estado.preparando == null) {
-                BotonBorde("Preparar también mis ${top.size} más escuchadas", Icons.Rounded.PlaylistAddCheck, Modifier.fillMaxWidth()) {
-                    vibrar(Toque.CLIC); vm.prepararKaraoke(top)
-                }
-                Text("Se preparan una tras otra mientras usas la app. Consejo: hazlo con el celular cargando.", fontSize = 12.sp, lineHeight = 16.sp, color = Jc.TextoSuave, modifier = Modifier.padding(top = 4.dp))
-            } else if (estado.preparando != null && !preparandoEsta) {
-                Text("Preparando otra canción… faltan ${estado.pendientes + 1}.", fontSize = 13.sp, color = Jc.Oro)
-            }
+            // ── Preparar varias de una vez: tú escoges cuáles (por carpeta o canción por canción) ──
+            var eligiendo by remember { mutableStateOf(false) }
+            if (eligiendo) ElegirKaraokes(vm) { eligiendo = false }
+            val faltanTodas = e.canciones.count { it.id !in listos }
+            if (faltanTodas > 0) {
+                BotonBorde("Preparar más karaokes", Icons.Rounded.PlaylistAddCheck, Modifier.fillMaxWidth()) { eligiendo = true }
+                Text(
+                    if (estado.preparando != null && !preparandoEsta) "Preparando otra canción… faltan ${estado.pendientes + 1}. Las que escojas se forman en la fila."
+                    else "Escoge por carpeta o canción por canción. Se preparan una tras otra aunque cierres la app.",
+                    fontSize = 12.sp, lineHeight = 16.sp, color = Jc.TextoSuave, modifier = Modifier.padding(top = 4.dp),
+                )
+            } else Text("🍻 Todas tus canciones ya tienen karaoke.", fontSize = 13.sp, color = Jc.Oro)
             Spacer(Modifier.height(14.dp))
             FilaInterruptor(
                 "Calidad estudio máxima",

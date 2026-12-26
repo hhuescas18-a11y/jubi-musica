@@ -102,6 +102,7 @@ dependencies {
     implementation("androidx.work:work-runtime-ktx:2.10.0")
     // QR de la Fiesta Cocoteando
     implementation("com.google.zxing:core:3.5.3")
+    implementation("androidx.exifinterface:exifinterface:1.3.7")
 
     // Fotos automáticas de las pantallas (solo para revisión; no van dentro de la app)
     testImplementation("junit:junit:4.13.2")
