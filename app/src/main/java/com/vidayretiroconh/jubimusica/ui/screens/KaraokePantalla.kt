@@ -164,7 +164,7 @@ fun HojaKaraoke(vm: AppViewModel, c: Cancion, a: Ajustes) {
             Spacer(Modifier.height(14.dp))
             FilaInterruptor(
                 "Calidad estudio máxima",
-                if (a.karaokeMaxima) "La IA revisa cada canción dos veces para quitar hasta el último siseo. Tarda el doble." else "Una sola pasada: más rápido, casi igual de limpio.",
+                if (a.karaokeMaxima) "Dos inteligencias artificiales distintas (una escucha la voz y otra la música) y se juntan: lo más fino que hay. Tarda como el doble." else "Una inteligencia artificial que escucha la música: rápida y muy limpia.",
                 a.karaokeMaxima,
             ) { v -> vibrar(Toque.LIGERO); vm.cambiarAjustes { it.copy(karaokeMaxima = v) } }
             Spacer(Modifier.height(14.dp))
@@ -182,6 +182,10 @@ fun HojaKaraoke(vm: AppViewModel, c: Cancion, a: Ajustes) {
             )
             if (listo) {
                 Spacer(Modifier.height(8.dp))
+                if (!remember(listos) { SeparadorVoz.esNueva(ctx, c.id) } && estado.preparando == null) {
+                    BotonBorde("✨ Rehacerla con la IA nueva (más fina)", Icons.Rounded.AutoAwesome, Modifier.fillMaxWidth()) { vibrar(Toque.CLIC); vm.rehacerKaraoke(c.id) }
+                    Text("Esta se hizo con la IA de antes. La nueva deja la música más limpia (medido con pistas de estudio).", fontSize = 12.sp, lineHeight = 16.sp, color = Jc.TextoSuave, modifier = Modifier.padding(top = 4.dp, bottom = 8.dp))
+                }
                 BotonBorde("Borrar el karaoke de esta canción", Icons.Rounded.DeleteOutline, Modifier.fillMaxWidth()) { vibrar(Toque.CLIC); vm.borrarKaraoke(c.id) }
             }
         }

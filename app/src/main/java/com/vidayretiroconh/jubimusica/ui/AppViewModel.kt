@@ -405,6 +405,16 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     /** Solo para las fotos de revisión. */
     fun demoKaraoke(estado: EstadoKaraoke) { _karaoke.value = estado }
 
+    /** Rehace el karaoke con la IA nueva: mientras, sigue sonando el de antes. */
+    fun rehacerKaraoke(id: String) {
+        if (demoActivo) return
+        val ctx = getApplication<android.app.Application>()
+        // se borra el de antes y se forma en la fila (al terminar se prende solo si es la que suena)
+        if (cancionActual()?.id == id && _karaokeEncendido.value) { _karaokeEncendido.value = false; aplicarKaraoke() }
+        SeparadorVoz.borrar(ctx, id); _karaokeListos.value = _karaokeListos.value - id
+        com.vidayretiroconh.jubimusica.data.ColaKaraoke.agregar(ctx, listOf(id))
+    }
+
     fun cancelarKaraoke() { com.vidayretiroconh.jubimusica.data.ColaKaraoke.cancelar(getApplication()) }
 
     /** Desde la carpeta «Karaoke»: suena directo sin la voz para cantar (en el reproductor se le puede regresar). */

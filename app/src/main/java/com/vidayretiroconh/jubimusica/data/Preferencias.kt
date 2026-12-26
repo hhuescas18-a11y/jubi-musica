@@ -131,7 +131,7 @@ data class Ajustes(
     // ── Karaoke (v7) ──
     val karaokeVoz: Float = 0f,                 // 0 = sin voz; 1 = como el original; hasta 1.5
     val karaokeMusica: Float = 1f,
-    val karaokeMaxima: Boolean = false,         // segunda pasada que limpia el siseo (tarda el doble)
+    val karaokeMaxima: Boolean = true,          // dos IA (voz y música) juntas: lo más fino (tarda como el doble)
     val gestosVideo: Boolean = true,
     val ventanaFlotante: Boolean = true,
     // ── Apariencia ──
@@ -264,7 +264,7 @@ class Preferencias(context: Context) {
             alTerminar = enumDe("alTerminar", d.alTerminar),
             karaokeVoz = sp.getFloat("karaokeVoz", d.karaokeVoz),
             karaokeMusica = sp.getFloat("karaokeMusica", d.karaokeMusica),
-            karaokeMaxima = sp.getBoolean("karaokeMaxima", d.karaokeMaxima),
+            karaokeMaxima = sp.getBoolean("karaokeMaxima2", d.karaokeMaxima),
             gestosVideo = sp.getBoolean("gestosVideo", d.gestosVideo),
             ventanaFlotante = sp.getBoolean("ventanaFlotante", d.ventanaFlotante),
             acento = sp.getLong("acento", d.acento),
@@ -376,7 +376,7 @@ class Preferencias(context: Context) {
             .putString("alTerminar", n.alTerminar.name)
             .putFloat("karaokeVoz", n.karaokeVoz)
             .putFloat("karaokeMusica", n.karaokeMusica)
-            .putBoolean("karaokeMaxima", n.karaokeMaxima)
+            .putBoolean("karaokeMaxima2", n.karaokeMaxima)
             .putBoolean("gestosVideo", n.gestosVideo)
             .putBoolean("ventanaFlotante", n.ventanaFlotante)
             .putLong("acento", n.acento)

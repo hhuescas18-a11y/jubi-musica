@@ -40,7 +40,9 @@ object SeparadorVoz {
     fun listo(ctx: Context, id: String) = archivo(ctx, id).let { it.exists() && it.length() > 1000 }
     fun espacioUsado(ctx: Context): Pair<Int, Long> = carpeta(ctx).listFiles { f -> f.name.endsWith(".wav") }
         ?.let { l -> l.size to l.sumOf { it.length() } } ?: (0 to 0L)
-    fun borrar(ctx: Context, id: String) = archivo(ctx, id).delete()
+    fun borrar(ctx: Context, id: String) { File(carpeta(ctx), "$id.v2").delete(); archivo(ctx, id).delete() }
+    /** ¿Se hizo con la IA nueva (Inst_HQ_4)? Las de antes se pueden rehacer más finas. */
+    fun esNueva(ctx: Context, id: String) = File(carpeta(ctx), "$id.v2").exists()
     fun borrarTodo(ctx: Context) = carpeta(ctx).listFiles()?.forEach { it.delete() }
 
     /**
@@ -103,12 +105,12 @@ object SeparadorVoz {
     }
 
     /** El modelo va dentro de la app; la primera vez se copia a una carpeta privada para abrirlo sin gastar memoria. */
-    private fun rutaModelo(ctx: Context): File? = runCatching {
-        val destino = File(ctx.noBackupFilesDir, "voc_ft.onnx")
-        val tam = ctx.assets.openFd("mdx/voc_ft.onnx").use { it.length }
+    private fun rutaModelo(ctx: Context, archivo: String = "voc_ft.onnx"): File? = runCatching {
+        val destino = File(ctx.noBackupFilesDir, archivo)
+        val tam = ctx.assets.openFd("mdx/$archivo").use { it.length }
         if (!destino.exists() || destino.length() != tam) {
-            val tmp = File(ctx.noBackupFilesDir, "voc_ft.tmp")
-            ctx.assets.open("mdx/voc_ft.onnx").use { e -> FileOutputStream(tmp).use { s -> e.copyTo(s, 1 shl 16) } }
+            val tmp = File(ctx.noBackupFilesDir, "$archivo.tmp")
+            ctx.assets.open("mdx/$archivo").use { e -> FileOutputStream(tmp).use { s -> e.copyTo(s, 1 shl 16) } }
             tmp.renameTo(destino)
         }
         destino
@@ -116,7 +118,8 @@ object SeparadorVoz {
 
     /**
      * Prepara el karaoke de una canción. [progreso] recibe la etapa y el avance de 0 a 1.
-     * [doble] = calidad máxima (una segunda pasada que limpia el siseo; tarda el doble).
+     * Normal: el modelo de MÚSICA (Inst_HQ_4), el que dejó la música más limpia en las pruebas.
+     * [doble] = calidad máxima: además el modelo de VOZ (Voc_FT) y se promedian los dos (tarda como el doble).
      * Devuelve un mensaje de error o null si todo salió bien.
      */
     suspend fun preparar(ctx: Context, mediaUri: String, id: String, doble: Boolean = false, progreso: (String, Float) -> Unit): String? = withContext(Dispatchers.Default) {
@@ -129,28 +132,37 @@ object SeparadorVoz {
         if (pcm.size < 2 * 8192) return@withContext "La canción es demasiado corta."
         coroutineContext.ensureActive()
         progreso("Despertando la inteligencia artificial", .08f)
-        val ruta = rutaModelo(ctx) ?: return@withContext "Falta el modelo de voz dentro de la app."
+        val modelos = if (doble) listOf(ModeloMdx.MUSICA_HQ4, ModeloMdx.VOZ_FT) else listOf(ModeloMdx.MUSICA_HQ4)
         val env = OrtEnvironment.getEnvironment()
-        val medido = medicion(ctx)
-        var sesion = (if (medido?.chip == true) abrir(env, ruta, chip = true) else null) ?: abrir(env, ruta) ?: return@withContext "No se pudo abrir el modelo de voz."
-        var porCalibrar = medido == null
         val tmp = File(carpeta(ctx), "$id.tmp")
         val trabajo = coroutineContext.job
-        val forma = longArrayOf(1, 4, Mdx.DIM_F.toLong(), Mdx.DIM_T.toLong())
+        val voces = ArrayList<ShortArray>()
+        var sesion: OrtSession? = null
         try {
-            Mdx.separar(pcm, tmp, doble, { x ->
-                trabajo.ensureActive()
-                if (porCalibrar) {
-                    porCalibrar = false
-                    val (s2, r) = calibrar(ctx, env, ruta, sesion, x, forma); sesion = s2; r
-                } else correr(env, sesion, x, forma)
-            }) { f ->
-                trabajo.ensureActive() // si tocas «Detener», se para aquí mismo
-                progreso("Separando la voz de la música", .08f + f * .91f)
+            modelos.forEachIndexed { k, mo ->
+                val ruta = rutaModelo(ctx, mo.archivo) ?: return@withContext "Falta el modelo de voz dentro de la app."
+                val medido = medicion(ctx)
+                sesion = (if (medido?.chip == true) abrir(env, ruta, chip = true) else null) ?: abrir(env, ruta) ?: return@withContext "No se pudo abrir el modelo de voz."
+                var porCalibrar = medido == null && k == 0
+                val etapa = if (modelos.size == 1) "Separando la voz de la música" else "Separando la voz de la música (${k + 1} de ${modelos.size})"
+                voces += MdxV2.voz(pcm, mo, false, { x ->
+                    trabajo.ensureActive()
+                    if (porCalibrar) {
+                        porCalibrar = false
+                        val (s2, r) = calibrar(ctx, env, ruta, sesion!!, x, mo.forma); sesion = s2; r
+                    } else correr(env, sesion!!, x, mo.forma)
+                }) { f ->
+                    trabajo.ensureActive() // si tocas «Detener», se para aquí mismo
+                    progreso(etapa, .08f + (k + f) / modelos.size * .88f)
+                }
+                runCatching { sesion?.close() }; sesion = null
             }
+            progreso("Guardando", .97f)
+            MdxV2.escribir(pcm, voces, tmp)
             val final = archivo(ctx, id)
             final.delete()
             if (!tmp.renameTo(final)) return@withContext "No pude guardar el karaoke."
+            runCatching { File(carpeta(ctx), "$id.v2").writeText(if (doble) "maxima" else "normal") }
             progreso("¡Listo!", 1f)
             null
         } catch (e: OutOfMemoryError) {
@@ -160,7 +172,7 @@ object SeparadorVoz {
         } catch (e: Exception) {
             "No se pudo separar esta canción (${e.javaClass.simpleName})."
         } finally {
-            tmp.delete(); sesion.close()
+            tmp.delete(); runCatching { sesion?.close() }
         }
     }
 

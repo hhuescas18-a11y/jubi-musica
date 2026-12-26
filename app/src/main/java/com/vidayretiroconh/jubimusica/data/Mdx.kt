@@ -12,17 +12,19 @@ import kotlin.math.sin
  * Transformada rápida de Fourier para tamaños 3·2^k (aquí 6144 = 3 × 2048), ida y vuelta.
  */
 class Fft3(val n: Int) {
-    private val m = n / 3
+    /** n = r · 2^k con r chiquito (3 para 6144, 5 para 5120): r transformadas de 2^k y se juntan. */
+    private val r = n shr Integer.numberOfTrailingZeros(n)
+    private val m = n / r
     private val bits = Integer.numberOfTrailingZeros(m)
     private val rev = IntArray(m) { Integer.reverse(it) ushr (32 - bits) }
     private val cm = DoubleArray(m / 2) { cos(2 * PI * it / m) }
     private val sm = DoubleArray(m / 2) { -sin(2 * PI * it / m) }
     private val cn = DoubleArray(n) { cos(2 * PI * it / n) }
     private val sn = DoubleArray(n) { -sin(2 * PI * it / n) }
-    private val sr = Array(3) { DoubleArray(m) }
-    private val si = Array(3) { DoubleArray(m) }
+    private val sr = Array(r) { DoubleArray(m) }
+    private val si = Array(r) { DoubleArray(m) }
 
-    init { require(m * 3 == n && Integer.bitCount(m) == 1) { "tamaño $n no es 3·2^k" } }
+    init { require(r in 1..7 && m * r == n && Integer.bitCount(m) == 1) { "tamaño $n no se puede" } }
 
     private fun fft2(re: DoubleArray, im: DoubleArray, inversa: Boolean) {
         for (i in 0 until m) { val j = rev[i]; if (j > i) { var t = re[i]; re[i] = re[j]; re[j] = t; t = im[i]; im[i] = im[j]; im[j] = t } }
@@ -48,19 +50,19 @@ class Fft3(val n: Int) {
 
     /** Transformada compleja (in = out permitido). La inversa ya viene dividida entre n. */
     fun transformar(xr: DoubleArray, xi: DoubleArray, yr: DoubleArray, yi: DoubleArray, inversa: Boolean) {
-        for (r in 0..2) {
-            val a = sr[r]; val b = si[r]
-            for (j in 0 until m) { a[j] = xr[3 * j + r]; b[j] = xi[3 * j + r] }
+        for (q in 0 until r) {
+            val a = sr[q]; val b = si[q]
+            for (j in 0 until m) { a[j] = xr[r * j + q]; b[j] = xi[r * j + q] }
             fft2(a, b, inversa)
         }
         val s = if (inversa) 1.0 / n else 1.0
         for (k in 0 until n) {
             val kk = k % m
             var outR = sr[0][kk]; var outI = si[0][kk]
-            for (r in 1..2) {
-                val idx = (r * k) % n
+            for (q in 1 until r) {
+                val idx = (q * k) % n
                 val wr = cn[idx]; val wi = if (inversa) -sn[idx] else sn[idx]
-                val ar = sr[r][kk]; val ai = si[r][kk]
+                val ar = sr[q][kk]; val ai = si[q][kk]
                 outR += ar * wr - ai * wi; outI += ar * wi + ai * wr
             }
             yr[k] = outR * s; yi[k] = outI * s
@@ -251,4 +253,104 @@ object Mdx {
     }
 
     private fun corto(x: Double): Short = (x * 32768.0).toInt().coerceIn(-32768, 32767).toShort()
+}
+
+/** Un modelo MDX: su tamaño de ventana, cuántas frecuencias ve y si regresa la voz o la música. */
+class ModeloMdx(val archivo: String, val nFft: Int, val dimF: Int, val compensar: Double, val daVoz: Boolean) {
+    companion object {
+        /** UVR-MDX-NET Voc_FT: saca la VOZ. */
+        val VOZ_FT = ModeloMdx("voc_ft.onnx", 6144, 3072, 1.021, true)
+        /** UVR-MDX-NET Inst_HQ_4: saca la MÚSICA. En pruebas con pistas reales separadas dejó la música más limpia que Voc_FT. */
+        val MUSICA_HQ4 = ModeloMdx("inst_hq4.onnx", 5120, 2560, 1.02, false)
+    }
+    val forma = longArrayOf(1, 4, dimF.toLong(), Mdx.DIM_T.toLong())
+}
+
+object MdxV2 {
+    /**
+     * La voz que encuentra [mo] en toda la canción (estéreo intercalado, 16 bits). Por pedazos de ~5.8 s con
+     * contexto a cada lado. Si el modelo regresa la música, la voz es lo que sobra (original − música).
+     * [doble] = pasada extra con la señal invertida (quita el siseo del modelo).
+     */
+    suspend fun voz(pcm: ShortArray, mo: ModeloMdx, doble: Boolean, modelo: (FloatArray) -> FloatArray, avance: (Float) -> Unit): ShortArray {
+        val nF = mo.nFft; val dimF = mo.dimF; val T = Mdx.DIM_T; val salto = Mdx.SALTO
+        val pedazo = salto * (T - 1); val recorte = nF / 2; val util = pedazo - 2 * recorte
+        val bins = nF / 2 + 1
+        val ventana = DoubleArray(nF) { .5 - .5 * cos(2 * PI * it / nF) }
+        val n = pcm.size / 2
+        val pedazos = (n + util - 1) / util
+        val fft = Fft3(nF)
+        val entrada = FloatArray(4 * dimF * T)
+        val negada = if (doble) FloatArray(entrada.size) else null
+        val buf = Array(2) { DoubleArray(pedazo) }
+        val tr = DoubleArray(nF); val ti = DoubleArray(nF)
+        val ola = DoubleArray(pedazo + nF); val pesos = DoubleArray(pedazo + nF)
+        for (t in 0 until T) for (i in 0 until nF) pesos[t * salto + i] += ventana[i] * ventana[i]
+        val res = ShortArray(pcm.size)
+        for (p in 0 until pedazos) {
+            coroutineContext.ensureActive()
+            val inicio = p * util
+            for (ch in 0..1) { val b = buf[ch]; for (i in 0 until pedazo) { val idx = inicio + i - recorte; b[i] = if (idx in 0 until n) pcm[idx * 2 + ch] / 32768.0 else 0.0 } }
+            for (ch in 0..1) {
+                val b = buf[ch]; val baseR = (ch * 2) * dimF * T; val baseI = (ch * 2 + 1) * dimF * T
+                for (t in 0 until T) {
+                    val c0 = t * salto - nF / 2
+                    for (i in 0 until nF) { var j = c0 + i; if (j < 0) j = -j; if (j >= pedazo) j = 2 * (pedazo - 1) - j; tr[i] = b[j] * ventana[i]; ti[i] = 0.0 }
+                    fft.transformar(tr, ti, tr, ti, false)
+                    for (f in 0 until dimF) { entrada[baseR + f * T + t] = tr[f].toFloat(); entrada[baseI + f * T + t] = ti[f].toFloat() }
+                }
+            }
+            avance((p + .15f) / pedazos)
+            var sal = modelo(entrada)
+            if (negada != null) {
+                for (i in entrada.indices) negada[i] = -entrada[i]
+                val sal2 = modelo(negada)
+                val prom = FloatArray(sal.size); for (i in prom.indices) prom[i] = (sal[i] - sal2[i]) * .5f; sal = prom
+            }
+            coroutineContext.ensureActive()
+            val cuantas = min(util, n - inicio)
+            for (ch in 0..1) {
+                java.util.Arrays.fill(ola, 0.0)
+                val baseR = (ch * 2) * dimF * T; val baseI = (ch * 2 + 1) * dimF * T
+                for (t in 0 until T) {
+                    for (f in 0 until bins) { if (f < dimF) { tr[f] = sal[baseR + f * T + t].toDouble(); ti[f] = sal[baseI + f * T + t].toDouble() } else { tr[f] = 0.0; ti[f] = 0.0 } }
+                    ti[0] = 0.0; ti[nF / 2] = 0.0
+                    for (f in 1 until nF / 2) { tr[nF - f] = tr[f]; ti[nF - f] = -ti[f] }
+                    fft.transformar(tr, ti, tr, ti, true)
+                    val o = t * salto
+                    for (i in 0 until nF) ola[o + i] += tr[i] * ventana[i]
+                }
+                for (i in 0 until cuantas) {
+                    val k = nF / 2 + recorte + i
+                    val est = ola[k] / pesos[k] * mo.compensar
+                    val orig = pcm[(inicio + i) * 2 + ch] / 32768.0
+                    val v = if (mo.daVoz) est else orig - est
+                    res[(inicio + i) * 2 + ch] = (v * 32768.0).toInt().coerceIn(-32768, 32767).toShort()
+                }
+            }
+            avance((p + 1f) / pedazos)
+        }
+        return res
+    }
+
+    /** Guarda el karaoke: voz (promedio de las que haya) y música = original − voz, en 4 canales. */
+    fun escribir(pcm: ShortArray, voces: List<ShortArray>, salida: File) {
+        EscritorWav(salida, 4, SeparadorVoz.TASA).use { wav ->
+            val n = pcm.size / 2; val bloque = 8192
+            var i0 = 0
+            while (i0 < n) {
+                val c = min(bloque, n - i0)
+                val out = ShortArray(c * 4)
+                for (i in 0 until c) for (ch in 0..1) {
+                    var v = 0
+                    for (vz in voces) v += vz[(i0 + i) * 2 + ch]
+                    val voz = v / voces.size
+                    val orig = pcm[(i0 + i) * 2 + ch].toInt()
+                    out[i * 4 + ch] = voz.coerceIn(-32768, 32767).toShort()
+                    out[i * 4 + 2 + ch] = (orig - voz).coerceIn(-32768, 32767).toShort()
+                }
+                wav.escribir(out); i0 += c
+            }
+        }
+    }
 }

@@ -31,6 +31,8 @@ jobs:
           mkdir -p app/src/main/assets/mdx
           curl -sSL --retry 3 -o app/src/main/assets/mdx/voc_ft.onnx https://github.com/k2-fsa/sherpa-onnx/releases/download/source-separation-models/UVR-MDX-NET-Voc_FT.onnx
           echo "e411182ce2c53541fefdcc99a8f46f2fe03978eb22038b9497c1d9d95a00fad4  app/src/main/assets/mdx/voc_ft.onnx" | sha256sum -c -
+          curl -sSL --retry 3 -o app/src/main/assets/mdx/inst_hq4.onnx https://github.com/k2-fsa/sherpa-onnx/releases/download/source-separation-models/UVR-MDX-NET-Inst_HQ_4.onnx
+          echo "af6de857b80f3ea7c4fd7b0380e7138f5ecf91da3e5f140c463b5aa6d927636f  app/src/main/assets/mdx/inst_hq4.onnx" | sha256sum -c -
           ls -la app/src/main/assets/mdx
 
       - name: Preparar la llave de firma
@@ -153,6 +155,8 @@ jobs:
           mkdir -p app/src/main/assets/mdx
           curl -sSL --retry 3 -o app/src/main/assets/mdx/voc_ft.onnx https://github.com/k2-fsa/sherpa-onnx/releases/download/source-separation-models/UVR-MDX-NET-Voc_FT.onnx
           echo "e411182ce2c53541fefdcc99a8f46f2fe03978eb22038b9497c1d9d95a00fad4  app/src/main/assets/mdx/voc_ft.onnx" | sha256sum -c -
+          curl -sSL --retry 3 -o app/src/main/assets/mdx/inst_hq4.onnx https://github.com/k2-fsa/sherpa-onnx/releases/download/source-separation-models/UVR-MDX-NET-Inst_HQ_4.onnx
+          echo "af6de857b80f3ea7c4fd7b0380e7138f5ecf91da3e5f140c463b5aa6d927636f  app/src/main/assets/mdx/inst_hq4.onnx" | sha256sum -c -
 
       - name: Recorrido del robot (parte ${{ matrix.parte }})
         continue-on-error: true
@@ -219,6 +223,8 @@ jobs:
           mkdir -p app/src/main/assets/mdx
           curl -sSL --retry 3 -o app/src/main/assets/mdx/voc_ft.onnx https://github.com/k2-fsa/sherpa-onnx/releases/download/source-separation-models/UVR-MDX-NET-Voc_FT.onnx
           echo "e411182ce2c53541fefdcc99a8f46f2fe03978eb22038b9497c1d9d95a00fad4  app/src/main/assets/mdx/voc_ft.onnx" | sha256sum -c -
+          curl -sSL --retry 3 -o app/src/main/assets/mdx/inst_hq4.onnx https://github.com/k2-fsa/sherpa-onnx/releases/download/source-separation-models/UVR-MDX-NET-Inst_HQ_4.onnx
+          echo "af6de857b80f3ea7c4fd7b0380e7138f5ecf91da3e5f140c463b5aa6d927636f  app/src/main/assets/mdx/inst_hq4.onnx" | sha256sum -c -
 
       - name: Armar la versión de prueba (igual a la real + autoprueba + todos los procesadores)
         env:
