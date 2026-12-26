@@ -249,12 +249,18 @@ private fun Vacio() {
 
 @Composable
 private fun TarjetaAcceso(a: Acceso, onClick: () -> Unit) {
+    val f = a.apariencia?.forma ?: 0
+    if (com.vidayretiroconh.jubimusica.ui.components.FormasCarpeta.esFigura(f)) {
+        TarjetaFigura(com.vidayretiroconh.jubimusica.ui.components.FormasCarpeta.forma(f, CircleShape), a.apariencia, a.emoji, a.nombre, "${a.cuantas}", a.color, Modifier.width(124.dp), null, onClick)
+        return
+    }
+    val forma = com.vidayretiroconh.jubimusica.ui.components.FormasCarpeta.forma(f, RoundedCornerShape(22.dp))
     // con letra grande la tarjeta crece para que el nombre y el número siempre se vean completos
     val escala = androidx.compose.ui.platform.LocalDensity.current.fontScale.coerceIn(1f, 2f)
     Box(
-        Modifier.width(150.dp * (1f + (escala - 1f) * .5f)).height(132.dp * escala).contornoNeon(22.dp).clip(RoundedCornerShape(22.dp))
+        Modifier.width(150.dp * (1f + (escala - 1f) * .5f)).height(132.dp * escala).contornoNeon(22.dp, forma = if (f == 0) null else forma).clip(forma)
             .background(Brush.linearGradient(listOf(a.color.copy(alpha = .85f), a.color.copy(alpha = .25f), Jc.Tarjeta)))
-            .border(1.dp, if (Jc.Neon.isEmpty()) Color.White.copy(alpha = .12f) else Color.Transparent, RoundedCornerShape(22.dp))
+            .border(1.dp, if (Jc.Neon.isEmpty()) Color.White.copy(alpha = .12f) else Color.Transparent, forma)
             .clickable(onClick = onClick),
     ) {
         val ap = a.apariencia
@@ -274,10 +280,14 @@ private fun TarjetaAcceso(a: Acceso, onClick: () -> Unit) {
 
 @Composable
 fun TarjetaCarpeta(c: Carpeta, onClick: () -> Unit) {
-    val forma = RoundedCornerShape(24.dp)
+    if (com.vidayretiroconh.jubimusica.ui.components.FormasCarpeta.esFigura(c.forma)) {
+        TarjetaFigura(com.vidayretiroconh.jubimusica.ui.components.FormasCarpeta.forma(c.forma, CircleShape), c, c.emoji, c.nombre, plural(c.canciones.size, "canción", "canciones"), Color(c.color), Modifier.fillMaxWidth(), null, onClick)
+        return
+    }
+    val forma = com.vidayretiroconh.jubimusica.ui.components.FormasCarpeta.forma(c.forma, RoundedCornerShape(24.dp))
     Box(
         Modifier.fillMaxWidth().aspectRatio(.92f)
-            .contornoNeon(24.dp)
+            .contornoNeon(24.dp, forma = if (c.forma == 0) null else forma)
             .clip(forma)
             .background(Brush.linearGradient(listOf(Color(c.color), Color(c.color).copy(alpha = .4f), Jc.Fondo2)))
             .border(1.dp, if (Jc.Neon.isEmpty()) Color.White.copy(alpha = .14f) else Color.Transparent, forma)
@@ -346,7 +356,7 @@ private fun AcomodoInteligente(vm: AppViewModel, e: com.vidayretiroconh.jubimusi
                 TarjetaAuto("➕", "Crear mi mezcla", "Tú pones las reglas: géneros, ritmo y energía", Jc.OroFuerte) { crearMezcla = true }
             }
             items(propias, key = { "p" + it.first.id }) { (mp, n) ->
-                TarjetaAuto(mp.emoji, mp.nombre, "${plural(n, "canción", "canciones")} · tu mezcla", Color(mp.color)) {
+                TarjetaAuto(mp.emoji, mp.nombre, "${plural(n, "canción", "canciones")} · tu mezcla", Color(mp.color), e.apariencia(Especial.PROPIA + mp.id)) {
                     vm.ir(Pantalla.VerCarpeta(Especial.PROPIA + mp.id))
                 }
             }
@@ -355,7 +365,7 @@ private fun AcomodoInteligente(vm: AppViewModel, e: com.vidayretiroconh.jubimusi
             Titulo("🎤 Tus artistas", "Una carpeta por artista con 2 canciones o más")
             LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp), contentPadding = PaddingValues(horizontal = 6.dp, vertical = 9.dp)) {
                 items(artistas, key = { com.vidayretiroconh.jubimusica.data.Organizador.clave(it.first) }) { (nombre, n, c) ->
-                    TarjetaArtista(nombre, n, c) { vm.ir(Pantalla.VerCarpeta(Especial.ARTISTA + nombre)) }
+                    TarjetaArtista(nombre, n, c, e.apariencia(Especial.ARTISTA + nombre)) { vm.ir(Pantalla.VerCarpeta(Especial.ARTISTA + nombre)) }
                 }
             }
         }
@@ -363,8 +373,8 @@ private fun AcomodoInteligente(vm: AppViewModel, e: com.vidayretiroconh.jubimusi
             Titulo("🎺 Tus géneros", if (organizando) "Acomodando por género…" else "Si alguna está mal, cámbiala con un toque (⋮ → Género)")
             LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp), contentPadding = PaddingValues(horizontal = 6.dp, vertical = 9.dp)) {
                 items(generos, key = { it.first?.name ?: "ninguno" }) { (g, n) ->
-                    if (g != null) TarjetaAuto(g.emoji, g.nombre, plural(n, "canción", "canciones"), Color(g.color)) { vm.ir(Pantalla.VerCarpeta(Especial.GENERO + g.name)) }
-                    else TarjetaAuto("❔", "Sin género", "${plural(n, "canción", "canciones")} · ponles uno", Color(0xFF5A5A5A)) { vm.ir(Pantalla.VerCarpeta(Especial.SIN_GENERO)) }
+                    if (g != null) TarjetaAuto(g.emoji, g.nombre, plural(n, "canción", "canciones"), Color(g.color), e.apariencia(Especial.GENERO + g.name)) { vm.ir(Pantalla.VerCarpeta(Especial.GENERO + g.name)) }
+                    else TarjetaAuto("❔", "Sin género", "${plural(n, "canción", "canciones")} · ponles uno", Color(0xFF5A5A5A), e.apariencia(Especial.SIN_GENERO)) { vm.ir(Pantalla.VerCarpeta(Especial.SIN_GENERO)) }
                 }
             }
         }
@@ -385,14 +395,24 @@ private fun Titulo(t: String, sub: String) {
 }
 
 @Composable
-private fun TarjetaAuto(emoji: String, nombre: String, detalle: String, color: Color, onClick: () -> Unit) {
+private fun TarjetaAuto(emoji: String, nombre: String, detalle: String, color: Color, ap: Carpeta? = null, onClick: () -> Unit) {
+    val f = ap?.forma ?: 0
+    if (com.vidayretiroconh.jubimusica.ui.components.FormasCarpeta.esFigura(f)) {
+        TarjetaFigura(com.vidayretiroconh.jubimusica.ui.components.FormasCarpeta.forma(f, CircleShape), ap, emoji, nombre, detalle, color, Modifier.width(130.dp), null, onClick)
+        return
+    }
     // con letra grande la tarjeta crece en vez de cortar el texto
     val escala = androidx.compose.ui.platform.LocalDensity.current.fontScale.coerceIn(1f, 2f)
+    val forma = com.vidayretiroconh.jubimusica.ui.components.FormasCarpeta.forma(f, RoundedCornerShape(22.dp))
     Box(
-        Modifier.width(156.dp * (1f + (escala - 1f) * .5f)).height(146.dp * escala).contornoNeon(22.dp).clip(RoundedCornerShape(22.dp))
+        Modifier.width(156.dp * (1f + (escala - 1f) * .5f)).height(146.dp * escala).contornoNeon(22.dp, forma = if (f == 0) null else forma).clip(forma)
             .background(Brush.linearGradient(listOf(color.copy(alpha = .9f), color.copy(alpha = .3f), Jc.Tarjeta)))
             .clickable(onClick = onClick),
     ) {
+        if (ap != null && ap.tienePortada) {
+            MediaEncuadrada(ap.portadaUri, ap.videoUri, ap.escala, ap.despX, ap.despY, Modifier.matchParentSize())
+            Box(Modifier.matchParentSize().background(Brush.verticalGradient(listOf(Color.Black.copy(alpha = .15f), Color.Black.copy(alpha = .78f)))))
+        }
         Column(Modifier.matchParentSize().padding(14.dp), verticalArrangement = Arrangement.SpaceBetween) {
             Text(emoji, fontSize = 28.sp)
             Column {
@@ -404,14 +424,32 @@ private fun TarjetaAuto(emoji: String, nombre: String, detalle: String, color: C
 }
 
 @Composable
-private fun TarjetaArtista(nombre: String, n: Int, c: com.vidayretiroconh.jubimusica.data.Cancion, onClick: () -> Unit) {
-    Column(Modifier.width(120.dp).clickable(onClick = onClick), horizontalAlignment = Alignment.CenterHorizontally) {
-        Box(Modifier.size(108.dp).contornoNeon(54.dp).clip(androidx.compose.foundation.shape.CircleShape)) {
-            com.vidayretiroconh.jubimusica.ui.components.Portada(c, Modifier.matchParentSize(), 54.dp)
+private fun TarjetaArtista(nombre: String, n: Int, c: com.vidayretiroconh.jubimusica.data.Cancion, ap: Carpeta?, onClick: () -> Unit) {
+    // su foto: la que tú escojas (foto o video) o, si no, la portada de una de sus canciones
+    TarjetaFigura(com.vidayretiroconh.jubimusica.ui.components.FormasCarpeta.forma(ap?.forma ?: 0, CircleShape), ap, "🎤", nombre, plural(n, "canción", "canciones"), Jc.Tarjeta2, Modifier.width(120.dp), c, onClick)
+}
+
+/** Una carpeta como figura (círculo, corazón, flor, hexágono…) con su nombre abajo. */
+@Composable
+private fun TarjetaFigura(
+    forma: androidx.compose.ui.graphics.Shape, ap: Carpeta?, emoji: String, nombre: String, detalle: String, color: Color,
+    modifier: Modifier, cancion: com.vidayretiroconh.jubimusica.data.Cancion?, onClick: () -> Unit,
+) {
+    Column(modifier.clickable(onClick = onClick), horizontalAlignment = Alignment.CenterHorizontally) {
+        Box(
+            Modifier.fillMaxWidth().padding(horizontal = 6.dp).aspectRatio(1f).contornoNeon(54.dp, forma = forma).clip(forma)
+                .background(Brush.linearGradient(listOf(color.copy(alpha = .9f), color.copy(alpha = .35f), Jc.Tarjeta))),
+            contentAlignment = Alignment.Center,
+        ) {
+            when {
+                ap != null && ap.tienePortada -> MediaEncuadrada(ap.portadaUri, ap.videoUri, ap.escala, ap.despX, ap.despY, Modifier.matchParentSize())
+                cancion != null -> com.vidayretiroconh.jubimusica.ui.components.Portada(cancion, Modifier.matchParentSize(), 0.dp)
+                else -> Text(emoji, fontSize = 44.sp)
+            }
         }
         Spacer(Modifier.height(8.dp))
         Text(nombre, fontWeight = FontWeight.Bold, fontSize = 14.sp, lineHeight = 17.sp, color = Jc.Texto, maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
-        Text(plural(n, "canción", "canciones"), fontSize = 12.sp, color = Jc.TextoSuave)
+        Text(detalle, fontSize = 12.sp, lineHeight = 15.sp, color = Jc.TextoSuave, maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
     }
 }
 

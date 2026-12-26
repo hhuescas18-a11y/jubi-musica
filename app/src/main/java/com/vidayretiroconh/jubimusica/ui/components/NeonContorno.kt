@@ -17,6 +17,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ShaderBrush
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.addOutline
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.toArgb
@@ -34,6 +35,7 @@ fun Modifier.contornoNeon(
     grosorDp: Float? = null,
     brillo: Float? = null,
     movimiento: Boolean? = null,
+    forma: androidx.compose.ui.graphics.Shape? = null,   // si la carpeta tiene otra forma (círculo, corazón…), el neón la sigue
 ): Modifier = composed {
     val cols = colores ?: Jc.Neon
     if (cols.isEmpty()) return@composed this
@@ -52,7 +54,12 @@ fun Modifier.contornoNeon(
         val tt = reloj.floatValue
         val giro = if (mov) (tt * 360f / 7f) % 360f else 30f
         val pulso = if (mov) .89f + .11f * kotlin.math.sin(tt * 2f * Math.PI.toFloat() / 3.4f) else 1f
-        dibujarNeon(radio.toPx(), cols, g, b, giro, pulso)
+        if (forma == null) dibujarNeon(radio.toPx(), cols, g, b, giro, pulso)
+        else {
+            val contorno = forma.createOutline(size, layoutDirection, this)
+            val ruta = androidx.compose.ui.graphics.Path().apply { addOutline(contorno) }
+            dibujarNeonRuta(ruta, cols, g, b, giro, pulso)
+        }
     }
 }
 
@@ -74,4 +81,20 @@ fun DrawScope.dibujarNeon(radioPx: Float, cols: List<Color>, grosorDp: Float, br
     // el tubo de neón y su brillo blanco del centro
     drawRoundRect(brocha, Offset.Zero, tam, esquina, style = Stroke(grosor))
     drawRoundRect(Color.White, Offset.Zero, tam, esquina, alpha = .55f * pulso, style = Stroke(grosor * .32f))
+}
+
+
+/** El mismo neón, siguiendo cualquier forma. */
+fun DrawScope.dibujarNeonRuta(ruta: androidx.compose.ui.graphics.Path, cols: List<Color>, grosorDp: Float, brillo: Float, giro: Float, pulso: Float) {
+    val grosor = grosorDp * density
+    val brocha: Brush = if (cols.size == 1) SolidColor(cols[0]) else {
+        val lista = (cols + cols.first()).map { it.toArgb() }.toIntArray()
+        val sombreador = android.graphics.SweepGradient(size.width / 2f, size.height / 2f, lista, null)
+        sombreador.setLocalMatrix(android.graphics.Matrix().apply { setRotate(giro, size.width / 2f, size.height / 2f) })
+        ShaderBrush(sombreador)
+    }
+    if (brillo > 0f) for ((ancho, alfa) in listOf(5.2f to .08f, 3.4f to .14f, 2.1f to .26f))
+        drawPath(ruta, brocha, alpha = (alfa * brillo * pulso).coerceIn(0f, 1f), style = Stroke(grosor * ancho))
+    drawPath(ruta, brocha, style = Stroke(grosor))
+    drawPath(ruta, Color.White, alpha = .55f * pulso, style = Stroke(grosor * .32f))
 }

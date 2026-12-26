@@ -84,12 +84,12 @@ import kotlin.math.roundToInt
 
 /** Proporción del encabezado de la carpeta (ancho / alto): la portada se acomoda pensando en él. */
 const val PROPORCION_ENCABEZADO = 1.45f
-const val MAX_VIDEO_MS = 8000L
+const val MAX_VIDEO_MS = 10_000L
 private const val MIN_VIDEO_MS = 1000L
 
 /**
  * Editor de la portada: pellizcar para acercar o alejar, arrastrar para acomodar,
- * doble toque para alternar «Llenar» y «Completa». Si es video, se elige el momento (hasta 8 s).
+ * doble toque para alternar «Llenar» y «Completa». Si es video, se elige el momento (hasta 10 s).
  */
 @Composable
 fun PantallaPortada(vm: AppViewModel, id: String, uri: String, esVideo: Boolean) {
@@ -231,7 +231,7 @@ fun PantallaPortada(vm: AppViewModel, id: String, uri: String, esVideo: Boolean)
                 val i = info
                 if (esVideo && !yaGuardada && i != null) {
                     Spacer(Modifier.height(14.dp))
-                    TituloHoja("Elige el momento (hasta 8 segundos)")
+                    TituloHoja("Elige el momento (hasta 10 segundos)")
                     TiraRecorte(
                         duracionMs = i.duracionMs, inicioMs = inicio, finMs = fin, cuadros = cuadros,
                         alMover = { a0, b0 -> inicio = a0; fin = b0 },
@@ -277,7 +277,7 @@ private fun segundos(ms: Long): String {
     return "%d:%04.1f".format(m, s - m * 60)
 }
 
-/** Tira de cuadros del video con una ventana (máximo 8 s) que se arrastra y se estira. */
+/** Tira de cuadros del video con una ventana (máximo 10 s) que se arrastra y se estira. */
 @Composable
 private fun TiraRecorte(
     duracionMs: Long, inicioMs: Long, finMs: Long, cuadros: List<ImageBitmap>,

@@ -51,6 +51,16 @@ data class Version(val numero: Int, val nombre: String, val titulo: String, val 
 object Versiones {
     val lista = listOf(
         Version(
+            15, "13.1", "Carpetas a tu forma", "26 de diciembre de 2026",
+            listOf(
+                "🔷 Cada carpeta escoge su forma en el inicio: círculo, curvitas, cuadrada, arco, hexágono, flor o corazón (con su neón siguiendo la forma). Sirve en todas: las tuyas, Favoritas, Karaoke, tus artistas, tus géneros y tus mezclas.",
+                "🎤 La foto de tus artistas ya se puede cambiar: pon la foto o el video que quieras y así se ve en el inicio.",
+                "🎬 Los videos de portada ahora duran hasta 10 segundos, en todas las carpetas.",
+                "🍻 «Preparar más karaokes»: el botón ✓ Preparar ahora está arriba, siempre a la vista, y se forman en la fila una tras otra.",
+                "🧹 Las carpetas que arma Jubi solas ya no traen «Guardarla como mi carpeta».",
+            ),
+        ),
+        Version(
             14, "13", "Personalización extrema", "26 de diciembre de 2026",
             listOf(
                 "📸 Compartir en redes, rehecho: 30 diseños (Ticket de la peda, Chat, Nota del celular, Pizarrón de cantina, Cartel de palenque, Neón en la pared, Pantalla de karaoke, Periódico, Postal…), 24 fondos más tu propia foto, 60 stickers y el modo Libre para armarla desde cero.",

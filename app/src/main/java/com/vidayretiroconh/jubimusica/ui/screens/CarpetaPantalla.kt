@@ -7,6 +7,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -283,12 +284,6 @@ fun PantallaCarpeta(vm: AppViewModel, id: String, espacioAbajo: Int) {
                             },
                             fontSize = 13.sp, lineHeight = 18.sp, color = Color.White.copy(alpha = .85f),
                         )
-                        if (id != Especial.ACOMODAR && id != Especial.SIN_GENERO && !esKaraoke && !id.startsWith(Especial.GENERO) && todas.isNotEmpty() && miMezcla == null) {
-                            Spacer(Modifier.height(10.dp))
-                            BotonBorde("Guardarla como mi carpeta", Icons.Rounded.CreateNewFolder, Modifier.fillMaxWidth()) {
-                                vm.guardarComoCarpeta(id, titulo, emoji, color.toArgb().toLong() and 0xFFFFFFFF)
-                            }
-                        }
                     }
                     Spacer(Modifier.height(12.dp))
                 }
@@ -386,12 +381,32 @@ fun PantallaCarpeta(vm: AppViewModel, id: String, espacioAbajo: Int) {
         ModalBottomSheet(onDismissRequest = { hojaPortada = false }, sheetState = estadoHoja, containerColor = Jc.Fondo2) {
             Column(Modifier.navigationBarsPadding().padding(horizontal = 18.dp).padding(bottom = 18.dp)) {
                 Text("Portada de «$titulo»", fontFamily = Titulos, fontSize = 22.sp, fontWeight = FontWeight.SemiBold, color = Jc.Texto)
-                Text("Una foto o un video de hasta 8 segundos que da vida a la carpeta. Después la acomodas a tu gusto.", fontSize = 13.sp, lineHeight = 18.sp, color = Jc.TextoSuave)
-                Spacer(Modifier.height(10.dp))
+                Text("Una foto o un video de hasta 10 segundos que da vida a la carpeta. Después la acomodas a tu gusto.", fontSize = 13.sp, lineHeight = 18.sp, color = Jc.TextoSuave)
+                Spacer(Modifier.height(12.dp))
+                // la forma con la que se ve en el inicio
+                Text("Forma en el inicio", fontSize = 15.sp, fontWeight = FontWeight.Bold, color = Jc.Oro)
+                val formaActual = apariencia?.forma ?: 0
+                Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    com.vidayretiroconh.jubimusica.ui.components.FormasCarpeta.nombres.forEachIndexed { i, n ->
+                        val defecto = if (id.startsWith(Especial.ARTISTA)) androidx.compose.foundation.shape.CircleShape else RoundedCornerShape(18.dp)
+                        val f = com.vidayretiroconh.jubimusica.ui.components.FormasCarpeta.forma(i, defecto)
+                        val elegida = formaActual == i
+                        Column(Modifier.width(66.dp).clickable { vm.formaCarpeta(id, i) }, horizontalAlignment = Alignment.CenterHorizontally) {
+                            Box(
+                                Modifier.size(58.dp).clip(f).background(Brush.linearGradient(listOf(color, color.copy(alpha = .4f))))
+                                    .border(if (elegida) 3.dp else 1.dp, if (elegida) Jc.Oro else Color.White.copy(alpha = .25f), f),
+                            ) {
+                                if (apariencia != null && apariencia.tienePortada) MediaEncuadrada(apariencia.portadaUri, null, apariencia.escala, apariencia.despX, apariencia.despY, Modifier.matchParentSize())
+                            }
+                            Text(n, fontSize = 11.sp, lineHeight = 13.sp, color = if (elegida) Jc.Oro else Jc.TextoSuave, maxLines = 2, textAlign = androidx.compose.ui.text.style.TextAlign.Center, modifier = Modifier.padding(top = 4.dp))
+                        }
+                    }
+                }
+                Spacer(Modifier.height(6.dp))
                 OpcionMenu(Icons.Rounded.Image, "Foto de tu galería") {
                     hojaPortada = false; elegirFoto.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
                 }
-                OpcionMenu(Icons.Rounded.Movie, "Video de tu galería (hasta 8 s)") {
+                OpcionMenu(Icons.Rounded.Movie, "Video de tu galería (hasta 10 s)") {
                     hojaPortada = false; elegirVideo.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.VideoOnly))
                 }
                 if (e.canciones.any { it.esVideo }) OpcionMenu(Icons.Rounded.MusicVideo, "Un momento de tus videos musicales") { hojaPortada = false; deMisVideos = true }

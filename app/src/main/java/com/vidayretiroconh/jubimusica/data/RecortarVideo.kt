@@ -40,7 +40,7 @@ object RecortarVideo {
         } finally { r.release() }
     }.getOrNull()
 
-    /** Cuadritos del video repartidos a lo largo (para la tira donde se eligen los 8 segundos). */
+    /** Cuadritos del video repartidos a lo largo (para la tira donde se eligen los 10 segundos). */
     fun cuadros(ctx: Context, uri: Uri, cuantos: Int, duracionMs: Long): List<Bitmap> = runCatching {
         val r = MediaMetadataRetriever()
         try {
@@ -54,7 +54,7 @@ object RecortarVideo {
     }.getOrDefault(emptyList())
 
     /**
-     * Corta el pedazo elegido (máximo 8 s), le quita el sonido y lo deja ligero (720 de alto).
+     * Corta el pedazo elegido (máximo 10 s), le quita el sonido y lo deja ligero (720 de alto).
      * Lo hace el propio celular, sin internet. Devuelve el archivo o null si falló.
      */
     @androidx.annotation.OptIn(UnstableApi::class)

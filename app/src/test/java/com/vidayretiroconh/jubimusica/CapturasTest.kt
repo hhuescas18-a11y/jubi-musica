@@ -443,6 +443,14 @@ class CapturasTest {
     }
 
     /** El repertorio de fondos (en modo Libre) y Libre con todo movido y la marca girada; más los diseños nuevos con una sola línea. */
+    /** Carpetas con distintas formas en el inicio (círculo, curvitas, hexágono, flor, corazón…). */
+    @Test @Config(qualifiers = DE_PIE) fun z03_inicio_formas() {
+        val v = vm(); org(v)
+        carpetas.forEachIndexed { i, c -> v.formaCarpeta(c.id, 1 + i % 7) }
+        v.formaCarpeta(Especial.ARTISTA + "Ariel Camacho y Los Plebes Del Rancho", 7)
+        Thread.sleep(600); regla.waitForIdle()
+        foto("z70_inicio_formas") { PantallaInicio(v, 110) }
+    }
     @Test @Config(qualifiers = DE_PIE) fun z02_compartir_fondos_y_libre() {
         val ctx = ApplicationProvider.getApplicationContext<android.content.Context>()
         val port = Bitmap.createBitmap(600, 600, Bitmap.Config.ARGB_8888)

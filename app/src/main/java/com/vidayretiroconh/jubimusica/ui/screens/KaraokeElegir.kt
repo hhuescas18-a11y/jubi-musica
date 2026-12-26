@@ -17,6 +17,9 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -102,7 +105,12 @@ fun ElegirKaraokes(vm: AppViewModel, alCerrar: () -> Unit) {
     }
 
     Dialog(onDismissRequest = alCerrar, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
-        Column(Modifier.fillMaxSize().background(Jc.Fondo2).statusBarsPadding().navigationBarsPadding().padding(horizontal = 16.dp)) {
+        Column(
+            Modifier.fillMaxSize().background(Jc.Fondo2)
+                // a salvo de la barra de arriba y de los botones/gestos de abajo (en todos los celulares)
+                .windowInsetsPadding(androidx.compose.foundation.layout.WindowInsets.safeDrawing)
+                .padding(horizontal = 16.dp).padding(bottom = 12.dp),
+        ) {
             Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                 IconButton(onClick = { if (vista == "inicio") alCerrar() else { vista = "inicio"; filtro = "" } }, modifier = Modifier.size(52.dp)) {
                     Icon(if (vista == "inicio") Icons.Rounded.Close else Icons.Rounded.ArrowBack, if (vista == "inicio") "Cerrar" else "Atrás", tint = Jc.Texto)
@@ -114,6 +122,12 @@ fun ElegirKaraokes(vm: AppViewModel, alCerrar: () -> Unit) {
                     )
                     Text("Iluminadas: les falta karaoke · Apagadas: ya lo tienen", fontSize = 12.sp, color = Jc.TextoSuave, maxLines = 2)
                 }
+                // ✓ Aceptar arriba, siempre a la vista
+                if (elegidas.isNotEmpty()) Box(
+                    Modifier.padding(start = 8.dp).clip(RoundedCornerShape(50)).background(Jc.Oro)
+                        .clickable { vibrar(Toque.EXITO); vm.prepararKaraoke(elegidas.toList()); alCerrar() }
+                        .padding(horizontal = 14.dp, vertical = 10.dp),
+                ) { Text("✓ Preparar ${elegidas.size}", fontSize = 15.sp, fontWeight = FontWeight.Bold, color = Jc.sobre(Jc.Oro), maxLines = 1) }
             }
             if (vista != "inicio") { CampoTexto(filtro, { filtro = it }, "Buscar"); Spacer(Modifier.height(6.dp)) }
 
@@ -204,11 +218,15 @@ fun ElegirKaraokes(vm: AppViewModel, alCerrar: () -> Unit) {
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
-                    if (ids.isEmpty()) "Escoge al menos una" else "Preparar " + plural(ids.size, "canción", "canciones"),
+                    if (ids.isEmpty()) "Escoge al menos una" else "✓ Preparar " + plural(ids.size, "canción", "canciones") + " (se forman en la fila)",
                     fontSize = 18.sp, fontWeight = FontWeight.Bold, color = if (ids.isNotEmpty()) Jc.sobre(Jc.Oro) else Jc.TextoSuave,
                     modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
                 )
             }
+            // algunos celulares (barras de botones personalizadas) no avisan cuánto mide su barra de abajo:
+            // se deja siempre un mínimo de aire para que los botones nunca queden debajo de ella
+            val barraAbajo = androidx.compose.foundation.layout.WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+            Spacer(Modifier.height((52.dp - barraAbajo).coerceAtLeast(0.dp)))
         }
     }
 }

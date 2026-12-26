@@ -700,6 +700,14 @@ class Biblioteca(private val ctx: Context, private val prefs: Preferencias) {
         }
     }
 
+    /** La forma con la que se ve la carpeta en el inicio (círculo, corazón, flor…). Sirve en todas, también las automáticas. */
+    suspend fun formaCarpeta(id: String, forma: Int) = withContext(Dispatchers.IO) {
+        mutex.withLock {
+            cambiarApariencia(id) { it.copy(forma = forma) }
+            guardarSinCandado()
+        }
+    }
+
     suspend fun encuadreCarpeta(id: String, escala: Float, x: Float, y: Float) = withContext(Dispatchers.IO) {
         mutex.withLock {
             cambiarApariencia(id) { it.copy(escala = escala, despX = x, despY = y) }

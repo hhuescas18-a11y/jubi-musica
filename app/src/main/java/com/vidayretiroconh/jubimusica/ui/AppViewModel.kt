@@ -1558,6 +1558,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     }
     fun encuadreCarpeta(id: String, escala: Float, x: Float, y: Float) = viewModelScope.launch(seguro) { biblio.encuadreCarpeta(id, escala, x, y) }
     fun quitarPortada(id: String) = viewModelScope.launch(seguro) { biblio.portadaCarpeta(id, null) }
+    fun formaCarpeta(id: String, forma: Int) = viewModelScope.launch(seguro) { biblio.formaCarpeta(id, forma) }
     fun videoCarpeta(id: String, uri: Uri, inicioMs: Long, finMs: Long, escala: Float, x: Float, y: Float, alTerminar: (Boolean) -> Unit) =
         viewModelScope.launch(seguro) {
             _preparandoVideo.value = 0f

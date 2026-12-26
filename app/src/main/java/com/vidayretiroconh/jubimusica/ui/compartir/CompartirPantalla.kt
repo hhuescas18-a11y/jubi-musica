@@ -2,6 +2,9 @@
 
 package com.vidayretiroconh.jubimusica.ui.compartir
 
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.navigationBars
 import android.content.ContentValues
 import android.content.Context
 import android.content.Intent
@@ -245,7 +248,7 @@ fun PantallaCompartir(c: Cancion, letra: Letra?, posMs: Long, durMs: Long, captu
     fun final(): Bitmap = Tarjetas.dibujar(ctx, diseno, datos(), edicionActual, formato.w, formato.h)
 
     Dialog(onDismissRequest = alCerrar, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
-        Column(Modifier.fillMaxSize().background(Jc.Fondo).statusBarsPadding().navigationBarsPadding()) {
+        Column(Modifier.fillMaxSize().background(Jc.Fondo).windowInsetsPadding(androidx.compose.foundation.layout.WindowInsets.safeDrawing).padding(bottom = 8.dp)) {
             // ── arriba: cerrar, título, deshacer y rehacer ──
             Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                 IconButton(onClick = alCerrar, modifier = Modifier.size(52.dp)) { Icon(Icons.Rounded.Close, "Cerrar", tint = Jc.Texto, modifier = Modifier.size(28.dp)) }
@@ -581,6 +584,10 @@ fun PantallaCompartir(c: Cancion, letra: Letra?, posMs: Long, durMs: Long, captu
                 LaunchedEffect(m) { kotlinx.coroutines.delay(3500); mensajeGuardado = null }
                 Text(m, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = Jc.Oro, modifier = Modifier.fillMaxWidth().padding(bottom = 6.dp), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
             }
+            // algunos celulares (barras de botones personalizadas) no avisan cuánto mide su barra de abajo:
+            // se deja siempre un mínimo de aire para que los botones nunca queden debajo de ella
+            val barraAbajo = androidx.compose.foundation.layout.WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+            Spacer(Modifier.height((52.dp - barraAbajo).coerceAtLeast(0.dp)))
         }
     }
 }

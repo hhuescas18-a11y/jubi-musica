@@ -89,10 +89,11 @@ data class Carpeta(
     val portadaUri: String? = null, // foto propia (o el primer cuadro del video), copiada a la biblioteca
     val canciones: List<String> = emptyList(),
     val orden: Int = 0,
-    val videoUri: String? = null,   // video corto (hasta 8 s, sin sonido) que da vida a la portada
+    val videoUri: String? = null,   // video corto (hasta 10 s, sin sonido) que da vida a la portada
     val escala: Float = 1f,         // encuadre: 1 = llena el recuadro; menos de 1 = se ve completa
     val despX: Float = 0f,          // encuadre: movimiento horizontal (parte del ancho)
     val despY: Float = 0f,          // encuadre: movimiento vertical (parte del alto)
+    val forma: Int = 0,             // forma en el inicio: 0 la de siempre · 1 círculo · 2 curvitas · 3 cuadrada · 4 arco · 5 hexágono · 6 flor · 7 corazón
 ) {
     val tienePortada get() = portadaUri != null || videoUri != null
 
@@ -102,7 +103,7 @@ data class Carpeta(
         .put("videoUri", videoUri ?: JSONObject.NULL)
         .put("escala", escala.toDouble()).put("despX", despX.toDouble()).put("despY", despY.toDouble())
         .put("canciones", JSONArray(canciones))
-        .put("orden", orden)
+        .put("orden", orden).put("forma", forma)
 
     companion object {
         fun desde(o: JSONObject): Carpeta {
@@ -119,6 +120,7 @@ data class Carpeta(
                 escala = o.optDouble("escala", 1.0).toFloat(),
                 despX = o.optDouble("despX", 0.0).toFloat(),
                 despY = o.optDouble("despY", 0.0).toFloat(),
+                forma = o.optInt("forma", 0),
             )
         }
     }
