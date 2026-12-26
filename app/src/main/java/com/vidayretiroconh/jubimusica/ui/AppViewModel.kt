@@ -62,6 +62,7 @@ sealed class Pantalla {
     data object Resumen : Pantalla()
     data object Buscar : Pantalla()
     data object Ambiente : Pantalla()
+    data object Fiesta : Pantalla()
     /** Acomodar la portada de una carpeta (foto o video nuevos, o la que ya tiene). */
     data class EditarPortada(val carpetaId: String, val uri: String, val esVideo: Boolean) : Pantalla()
 }
@@ -316,6 +317,14 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                 }
             }
         }
+        // Fiesta Cocoteando: la pantalla le presta la portada, la letra y la traducción que ya tiene
+        com.vidayretiroconh.jubimusica.fiesta.Fiesta.portadaDe = { id -> portadaChica(id) }
+        com.vidayretiroconh.jubimusica.fiesta.Fiesta.extraDe = { id ->
+            if (_repro.value.cancion?.id == id && !demoActivo)
+                com.vidayretiroconh.jubimusica.fiesta.Fiesta.Extra(_letra.value, _traduccion.value, _karaokeEncendido.value && id in _karaokeListos.value)
+            else null
+        }
+        viewModelScope.launch(seguro) { com.vidayretiroconh.jubimusica.fiesta.Fiesta.avisos.collect { aviso(it) } }
         // Cargar la letra cada vez que cambia la canción o su letra
         viewModelScope.launch(seguro) {
             combine(_repro.map { it.cancion?.id }.distinctUntilChanged(), biblio.estado) { id, e ->
@@ -331,6 +340,39 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                     }
                 }
         }
+    }
+
+    // ───────────── Fiesta Cocoteando ─────────────
+
+    /** Abre la fiesta: tus amigos ven la letra en su celular. Regresa false si no se pudo. */
+    fun abrirFiesta(): Boolean {
+        if (demoActivo) return false
+        val ok = com.vidayretiroconh.jubimusica.fiesta.Fiesta.abrir(getApplication())
+        if (ok) arrancarFiesta() else aviso("No pude abrir la fiesta. Revisa que estés en un Wi-Fi o con tu punto de acceso prendido.")
+        return ok
+    }
+
+    fun terminarFiesta() {
+        com.vidayretiroconh.jubimusica.fiesta.Fiesta.terminar(getApplication())
+    }
+
+    private fun arrancarFiesta() {
+        com.vidayretiroconh.jubimusica.fiesta.Fiesta.arrancar(getApplication())
+    }
+
+    /** La portada de una canción, chiquita (para los celulares de la fiesta). */
+    private fun portadaChica(id: String): ByteArray? {
+        val c = biblio.estado.value.canciones.firstOrNull { it.id == id } ?: return null
+        val u = c.portadaUri?.substringBefore('#') ?: return null
+        val cr = getApplication<Application>().contentResolver
+        val o = android.graphics.BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        cr.openInputStream(Uri.parse(u))?.use { android.graphics.BitmapFactory.decodeStream(it, null, o) }
+        var m = 1; while (o.outWidth / (m * 2) >= 300 && o.outHeight / (m * 2) >= 300) m *= 2
+        val b = cr.openInputStream(Uri.parse(u))?.use { android.graphics.BitmapFactory.decodeStream(it, null, android.graphics.BitmapFactory.Options().apply { inSampleSize = m }) } ?: return null
+        val lado = minOf(b.width, b.height)
+        val cuadro = android.graphics.Bitmap.createBitmap(b, (b.width - lado) / 2, (b.height - lado) / 2, lado, lado)
+        val chico = android.graphics.Bitmap.createScaledBitmap(cuadro, 256, 256, true)
+        return java.io.ByteArrayOutputStream().use { chico.compress(android.graphics.Bitmap.CompressFormat.JPEG, 82, it); it.toByteArray() }
     }
 
     // ───────────── karaoke con IA ─────────────
@@ -1649,6 +1691,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     override fun onCleared() {
+        // la fiesta sigue sin la pantalla: lee la letra del disco
+        com.vidayretiroconh.jubimusica.fiesta.Fiesta.extraDe = null
         if (!demoActivo) com.vidayretiroconh.jubimusica.playback.Recuerdo.guardar(getApplication(), player, ya = true)
         Transmision.alCambiarCancion = null
         Transmision.alTerminar = null

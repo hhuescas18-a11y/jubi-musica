@@ -16,7 +16,7 @@ android {
         minSdk = 29          // Android 10 en adelante
         targetSdk = 35
         versionCode = (System.getenv("JUBI_VERSION_CODE") ?: "1").toInt()
-        versionName = "11"
+        versionName = "12"
         // Solo celulares reales (todos usan procesador ARM): el instalable pesa mucho menos
         if (System.getenv("JUBI_TODAS_ABI") != "1") ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
         // la autoprueba solo existe en el armado del celular virtual de GitHub
@@ -100,6 +100,8 @@ dependencies {
     implementation("io.coil-kt:coil-compose:2.7.0")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
     implementation("androidx.work:work-runtime-ktx:2.10.0")
+    // QR de la Fiesta Cocoteando
+    implementation("com.google.zxing:core:3.5.3")
 
     // Fotos automáticas de las pantallas (solo para revisión; no van dentro de la app)
     testImplementation("junit:junit:4.13.2")

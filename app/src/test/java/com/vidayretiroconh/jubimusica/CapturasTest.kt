@@ -323,6 +323,21 @@ class CapturasTest {
     @Test @Config(qualifiers = DE_PIE) fun q08_carpeta_karaoke() {
         val v = vm(); foto("q08_carpeta_karaoke") { PantallaCarpeta(v, com.vidayretiroconh.jubimusica.ui.Especial.KARAOKE, 0) }
     }
+    // ── Fiesta Cocoteando ──
+    @Test @Config(qualifiers = LARGO) fun q09_fiesta_antes() {
+        val v = vm(); foto("q09_fiesta_antes") { com.vidayretiroconh.jubimusica.ui.screens.PantallaFiesta(v) }
+    }
+    @Test @Config(qualifiers = LARGO) fun q10_fiesta_en_vivo() {
+        val v = vm()
+        val ctx = androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>()
+        org.junit.Assert.assertTrue("la fiesta debe abrir", com.vidayretiroconh.jubimusica.fiesta.Fiesta.abrir(ctx))
+        foto("q10_fiesta_en_vivo") { com.vidayretiroconh.jubimusica.ui.screens.PantallaFiesta(v) }
+        com.vidayretiroconh.jubimusica.fiesta.Fiesta.terminar(ctx)
+    }
+    @Test @Config(qualifiers = DE_PIE) fun q11_menu_con_fiesta() {
+        val v = vm(); foto("q11_menu_con_fiesta") { androidx.compose.foundation.layout.Column(androidx.compose.ui.Modifier.padding(16.dp)) { com.vidayretiroconh.jubimusica.ui.screens.TarjetaFiestaMenu {} } }
+    }
+
     @Test @Config(qualifiers = DE_PIE) fun q04_borrar_carpeta() {
         val v = vm(); foto("q04_borrar_carpeta") { com.vidayretiroconh.jubimusica.ui.screens.DialogoBorrarCarpeta(v, carpetas[0]) {} }
     }

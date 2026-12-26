@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#1c0f3d">
+<title>Fiesta Cocoteando 🍻</title>
+<style>
+@font-face{font-family:Titan;src:url(/a/titan.ttf);font-display:swap}
+@font-face{font-family:Outfit;src:url(/a/outfit.ttf);font-display:swap}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:#120a2a;color:#fff;font-family:Outfit,system-ui,sans-serif;-webkit-user-select:none;user-select:none}
+:root{--letra:1;--relleno:#FFC83D;--base:#fff;--pasada:rgba(255,255,255,.45)}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+input{font:inherit}
+.capa{position:fixed;inset:0}
+#fondo{z-index:0;overflow:hidden;transition:background 1s}
+#vista{z-index:2;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 14px) 16px calc(env(safe-area-inset-bottom) + 14px)}
+.oculto{display:none!important}
+.titan{font-family:Titan,Outfit,sans-serif;letter-spacing:.5px}
+.marca{display:flex;align-items:center;gap:8px;min-height:40px}
+.marca img{width:38px;height:38px;border-radius:10px}
+.mini{font-family:Titan;font-size:17px;color:#FFD6EC;-webkit-text-stroke:1px #2a1238;text-shadow:0 2px 0 #2a1238;white-space:nowrap}
+.atm{display:inline-block;font-family:Titan;font-size:10px;background:#FFC83D;color:#2a1238;border:2px solid #2a1238;border-radius:7px;padding:0 5px;margin-left:4px;transform:rotate(-6deg) translateY(-2px);-webkit-text-stroke:0;text-shadow:none}
+.estado{margin-left:auto;font-size:12px;font-weight:700;padding:5px 10px;border-radius:20px;display:flex;align-items:center;gap:6px;white-space:nowrap;background:rgba(255,60,110,.22);border:1px solid rgba(255,90,130,.6);color:#ffd0dc}
+.estado i{width:7px;height:7px;border-radius:50%;background:#ff4f7e;box-shadow:0 0 8px #ff4f7e;animation:late 1.4s infinite}
+.estado.pausa{background:rgba(255,200,61,.18);border-color:rgba(255,200,61,.6);color:#FFE07A}.estado.pausa i{background:#FFC83D;box-shadow:0 0 8px #FFC83D}
+@keyframes late{50%{opacity:.35}}
+.cancion{margin-top:12px;display:flex;align-items:center;gap:10px;background:rgba(20,10,40,.55);border:1px solid rgba(255,200,61,.35);border-radius:16px;padding:8px}
+.port{width:52px;height:52px;flex:none;border-radius:10px;background:linear-gradient(135deg,#ff8a3d,#c2185b);display:flex;align-items:center;justify-content:center;font-size:26px;overflow:hidden}
+.port img{width:100%;height:100%;object-fit:cover}
+.ct{font-weight:800;font-size:16px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.ca{font-size:13px;color:#FFC83D;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.dj{font-size:11px;color:#d8c8f5;margin-top:2px;display:flex;align-items:center;gap:4px}
+.djmini{width:20px;height:20px;border-radius:50%;background:#26215C url(/a/jubi_dj.png) center/125% no-repeat;border:1.5px solid #FFC83D;flex:none}
+.chipk{font-size:11px;font-weight:800;background:#FFC83D;color:#2a1238;border-radius:10px;padding:1px 7px;margin-left:6px}
+#letra{flex:1;display:flex;flex-direction:column;justify-content:center;gap:calc(14px*var(--letra));text-align:center;padding:0 2px;min-height:0;overflow:hidden}
+.ln{font-weight:700;line-height:1.25;transition:opacity .35s,transform .35s,font-size .35s;overflow-wrap:anywhere}
+.ln.p{font-size:calc(17px*var(--letra));color:var(--pasada)}
+.ln.a{font-size:calc(28px*var(--letra));font-weight:800;color:transparent;-webkit-background-clip:text;background-clip:text;text-shadow:none;filter:drop-shadow(0 2px 8px rgba(0,0,0,.55))}
+.ln.s{font-size:calc(19px*var(--letra));color:var(--base);opacity:.78}
+.ln.s2{font-size:calc(17px*var(--letra));color:var(--base);opacity:.45}
+.tr{font-size:calc(14px*var(--letra));color:#cfe8ff;font-style:italic;margin-top:-6px}
+.prog{height:5px;border-radius:3px;background:rgba(255,255,255,.18);margin:6px 2px 4px;overflow:hidden}
+.prog div{height:5px;width:0;border-radius:3px;background:linear-gradient(90deg,#FFC83D,#ff7eb6)}
+.tiempos{display:flex;justify-content:space-between;font-size:11px;color:#d8c8f5;margin-bottom:10px}
+.abajo{display:flex;align-items:center;gap:8px}
+.reac{display:flex;gap:2px;background:rgba(20,10,40,.65);border-radius:26px;padding:4px 6px}
+.reac button{font-size:23px;padding:3px 4px;border-radius:50%;transition:transform .12s}
+.reac button:active{transform:scale(1.35)}
+.bmi{margin-left:auto;background:#FFC83D;color:#2a1238;font-weight:800;font-size:13px;border-radius:22px;padding:9px 12px;border:2px solid #2a1238;box-shadow:0 3px 0 #2a1238;white-space:nowrap}
+.centro{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:12px;min-height:0}
+.grande{font-family:Titan;font-size:30px;color:#FFD6EC;-webkit-text-stroke:1.5px #2a1238;text-shadow:0 3px 0 #2a1238;line-height:1.15}
+.txt{font-size:16px;color:#f1e6ff;line-height:1.4}
+.peq{font-size:13px;color:#d9c9f2;line-height:1.4}
+.boton{background:#FFC83D;color:#2a1238;font-family:Titan;font-size:19px;border-radius:26px;padding:13px 20px;text-align:center;border:3px solid #2a1238;box-shadow:0 5px 0 #2a1238;width:100%}
+.boton:active{transform:translateY(3px);box-shadow:0 2px 0 #2a1238}
+.boton2{background:rgba(255,255,255,.1);border:1.5px solid rgba(255,214,236,.6);color:#FFD6EC;font-weight:700;font-size:15px;border-radius:24px;padding:11px;text-align:center;width:100%}
+.campo{width:100%;background:rgba(255,255,255,.12);border:1.5px solid rgba(255,255,255,.35);border-radius:16px;padding:12px 14px;font-size:16px;color:#fff;outline:none}
+.campo::placeholder{color:#e2d4ff}
+.jubi{width:min(68vw,280px);filter:drop-shadow(0 8px 18px rgba(0,0,0,.35))}
+.wm{font-family:Titan;font-size:clamp(30px,10.5vw,44px);color:#FFD6EC;-webkit-text-stroke:2px #2a1238;text-shadow:0 4px 0 #2a1238;line-height:1}
+.wmatm{font-family:Titan;font-size:18px;background:#FFC83D;color:#2a1238;border:3px solid #2a1238;border-radius:10px;padding:0 11px;transform:rotate(-6deg);margin:-8px 0 0 40%;box-shadow:0 3px 0 #2a1238}
+.djbox{display:flex;flex-direction:column;align-items:center}
+.djbox img{width:min(52vw,200px);position:relative;z-index:1;filter:drop-shadow(0 0 18px rgba(255,200,61,.45))}
+.deck{position:relative;z-index:2;margin-top:-52px;width:min(66vw,250px);height:64px;border-radius:14px;background:linear-gradient(180deg,#3a2a5c,#1b1030);border:3px solid #2a1238;box-shadow:0 6px 0 #2a1238,0 0 26px rgba(255,200,61,.35);display:flex;align-items:center;justify-content:space-between;padding:0 14px}
+.disco{width:50px;height:50px;border-radius:50%;background:repeating-radial-gradient(circle,#111 0 3px,#2b2b2b 3px 5px);border:2px solid #FFC83D;display:flex;align-items:center;justify-content:center;animation:gira 1.8s linear infinite}
+.disco::after{content:"";width:15px;height:15px;border-radius:50%;background:#ff5fa2;border:2px solid #FFC83D}
+@keyframes gira{to{transform:rotate(360deg)}}
+.mezc{display:flex;gap:6px}.mezc i{width:6px;height:30px;border-radius:3px;background:#120a24;position:relative;display:block}
+.mezc i::after{content:"";position:absolute;left:-4px;width:14px;height:8px;border-radius:3px;background:#FFC83D;animation:sube 1.6s ease-in-out infinite alternate}
+.mezc i:nth-child(2)::after{animation-delay:.4s}.mezc i:nth-child(3)::after{animation-delay:.8s}
+@keyframes sube{from{top:2px}to{top:20px}}
+.puntos span{display:inline-block;width:9px;height:9px;border-radius:50%;background:#FFC83D;margin:0 6px;animation:brinca 1.2s infinite}
+.puntos span:nth-child(2){animation-delay:.2s}.puntos span:nth-child(3){animation-delay:.4s}
+@keyframes brinca{30%{transform:translateY(-9px)}60%{transform:none}}
+.barras{display:flex;align-items:flex-end;gap:6px;height:110px}
+.barras div{width:15px;border-radius:8px 8px 3px 3px;background:linear-gradient(180deg,#FFC83D,#ff5fa2);height:20%;transition:height .12s}
+.cuenta{width:170px;height:170px;border-radius:50%;border:8px solid #FFC83D;display:flex;align-items:center;justify-content:center;font-family:Titan;font-size:96px;color:#FFD6EC;-webkit-text-stroke:3px #2a1238;text-shadow:0 5px 0 #2a1238;box-shadow:0 0 40px rgba(255,200,61,.5),inset 0 0 30px rgba(255,200,61,.3);background:rgba(20,10,40,.55)}
+.pop{animation:pop .45s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{from{transform:scale(.3);opacity:0}}
+#todos{position:fixed;left:0;right:0;top:22%;z-index:6;display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none}
+.todos{background:linear-gradient(90deg,#ff3d7f,#ff9d3d);border:3px solid #2a1238;box-shadow:0 5px 0 #2a1238;border-radius:22px;padding:10px 18px;font-family:Titan;font-size:30px;color:#fff;-webkit-text-stroke:1.2px #2a1238;transform:rotate(-3deg)}
+#aviso{position:fixed;inset:0;z-index:8;display:flex;align-items:center;justify-content:center;background:rgba(10,4,25,.55);padding:24px}
+.tarj{background:#26215C;border:3px solid #FFC83D;border-radius:26px;padding:22px 18px;text-align:center;box-shadow:0 0 40px rgba(255,200,61,.45);max-width:420px;width:100%}
+#flotan{position:fixed;inset:0;z-index:5;pointer-events:none;overflow:hidden}
+.flota{position:absolute;bottom:90px;font-size:30px;animation:flota 3.2s ease-out forwards;display:flex;flex-direction:column;align-items:center}
+.flota small{font-size:10px;font-weight:800;background:rgba(20,10,40,.7);border-radius:8px;padding:1px 6px;max-width:90px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+@keyframes flota{0%{transform:translateY(0) scale(.6);opacity:0}12%{opacity:1;transform:translateY(-30px) scale(1.15)}100%{transform:translateY(-62vh) translateX(var(--dx)) scale(.9);opacity:0}}
+.hoja{position:fixed;left:0;right:0;bottom:0;z-index:9;max-height:82%;overflow:auto;background:#1a0f30;border-radius:28px 28px 0 0;border-top:2px solid rgba(255,200,61,.55);padding:12px 18px calc(env(safe-area-inset-bottom) + 18px);box-shadow:0 -14px 40px rgba(0,0,0,.6);animation:subeh .3s ease-out}
+@keyframes subeh{from{transform:translateY(100%)}}
+.velo{position:fixed;inset:0;z-index:8;background:rgba(0,0,0,.45)}
+.asa{width:46px;height:5px;border-radius:3px;background:rgba(255,255,255,.35);margin:0 auto 10px}
+.ht{font-family:Titan;font-size:23px;color:#FFD6EC;-webkit-text-stroke:1px #2a1238;text-shadow:0 2px 0 #2a1238}
+.hs{font-size:12.5px;color:#bfaee0;margin:2px 0 8px}
+.et{font-size:13px;font-weight:800;color:#FFC83D;margin:12px 0 7px}
+.fondos{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.fo{height:50px;border-radius:12px;font-size:11.5px;font-weight:800;display:flex;align-items:flex-end;justify-content:center;padding-bottom:4px;border:2.5px solid transparent;text-shadow:0 1px 3px #000}
+.fo.on{border-color:#FFC83D;box-shadow:0 0 12px rgba(255,200,61,.5)}
+.chips{display:flex;gap:7px;flex-wrap:wrap}
+.chip{font-size:13px;font-weight:800;padding:7px 12px;border-radius:16px;background:rgba(255,255,255,.08);border:1.5px solid rgba(255,255,255,.2)}
+.chip.on{background:#FFC83D;color:#2a1238;border-color:#2a1238}
+.colores{display:flex;gap:10px}
+.co{width:32px;height:32px;border-radius:50%;border:2.5px solid rgba(255,255,255,.3)}
+.co.on{border-color:#fff;box-shadow:0 0 0 3px #FFC83D}
+.fila{display:flex;align-items:center;justify-content:space-between;font-size:14px;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.07);gap:10px}
+.sw{width:44px;height:25px;flex:none;border-radius:13px;background:rgba(255,255,255,.2);position:relative;transition:background .2s}
+.sw::after{content:"";position:absolute;left:3px;top:3px;width:19px;height:19px;border-radius:50%;background:#fff;transition:left .2s}
+.sw.on{background:#FFC83D}.sw.on::after{left:22px;background:#2a1238}
+input[type=range]{width:100%;accent-color:#FFC83D}
+.pista{font-size:12px;color:#e9dcff;background:rgba(20,10,40,.6);border:1px solid rgba(255,255,255,.18);border-radius:14px;padding:8px 10px;line-height:1.35;text-align:left}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:9px;width:100%}
+.st{background:rgba(20,10,40,.6);border:1.5px solid rgba(255,200,61,.35);border-radius:16px;padding:9px 6px}
+.st b{display:block;font-family:Titan;font-size:24px;color:#FFC83D;font-weight:400}
+.st span{font-size:12px;color:#e0d2f7}
+#senal{position:fixed;inset:0;z-index:7;background:linear-gradient(180deg,#1c0f3d,#2d1a55 60%,#120a2a);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:26px;text-align:center}
+.barra2{width:70%;height:8px;border-radius:4px;background:rgba(255,255,255,.15);overflow:hidden}
+.barra2 div{height:8px;width:40%;border-radius:4px;background:linear-gradient(90deg,#FFC83D,#ff7eb6);animation:carga 1.4s ease-in-out infinite}
+@keyframes carga{from{transform:translateX(-100%)}to{transform:translateX(250%)}}
+/* fondos */
+.cielo{position:absolute;inset:0}
+.luna{position:absolute;top:61%;right:9%;width:46px;height:46px;border-radius:50%;background:radial-gradient(circle at 38% 38%,#fff,#f1ecff 60%,#d8d0f5);box-shadow:0 0 50px 18px rgba(255,240,255,.3)}
+.mar{position:absolute;left:0;right:0;top:71%;bottom:0;background:linear-gradient(180deg,#3a2470,#150b30)}
+.ola{position:absolute;left:-20%;right:-20%;height:2px;background:rgba(255,200,240,.35);border-radius:2px;animation:ola 7s ease-in-out infinite alternate}
+@keyframes ola{to{transform:translateX(12%)}}
+.palma{position:absolute;bottom:-6px;font-size:120px;filter:brightness(.3) saturate(.4);transform-origin:bottom center;animation:mece 6s ease-in-out infinite alternate}
+@keyframes mece{to{transform:rotate(3deg)}}
+.estr{position:absolute;width:2px;height:2px;border-radius:50%;background:#fff;animation:brilla 3s ease-in-out infinite}
+@keyframes brilla{50%{opacity:.2}}
+.flama{position:absolute;left:50%;bottom:-10%;width:140%;height:70%;transform:translateX(-50%);background:radial-gradient(ellipse at 50% 100%,#ffb13d 0%,#ff5a1f 25%,rgba(150,20,10,.6) 50%,transparent 72%);animation:llama 1.6s ease-in-out infinite alternate}
+@keyframes llama{to{transform:translateX(-50%) scaleY(1.12) scaleX(.96);opacity:.85}}
+.neon{position:absolute;inset:-30%;background:conic-gradient(from 0deg,#ff00d4,#00e5ff,#7a00ff,#ff00d4);filter:blur(60px);opacity:.38;animation:gira 14s linear infinite}
+.claro{--base:#1b1030;--pasada:rgba(27,16,48,.45)}
+.claro #vista,.claro .txt,.claro .peq{color:#1b1030}
+.claro .ln.a{filter:none}
+.claro .cancion{background:rgba(255,255,255,.75);border-color:#2a1238}
+.claro .ct{color:#1b1030}.claro .ca{color:#9a5a00}.claro .dj{color:#4a3a6a}
+.claro .tiempos{color:#4a3a6a}.claro .prog{background:rgba(0,0,0,.15)}
+.contraste{--pasada:rgba(255,255,255,.7)}
+.contraste .ln.a{filter:drop-shadow(0 0 2px #000) drop-shadow(0 0 2px #000)}
+.estilo-contorno .ln.a{-webkit-text-stroke:1.5px #000}
+.estilo-neon .ln.a{filter:drop-shadow(0 0 6px var(--relleno)) drop-shadow(0 0 14px var(--relleno))}
+.estilo-fiesta .ln.a{font-family:Titan;font-weight:400;letter-spacing:.5px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.lento *{animation:none!important}
+</style>
+</head>
+<body>
+<div id="fondo" class="capa"></div>
+<div id="vista" class="capa"></div>
+<div id="flotan"></div>
+<div id="todos" class="oculto"><div class="todos">¡TODOS! 🎤</div><div class="peq" style="color:#fff;font-weight:700;text-shadow:0 1px 4px #000">Llega el coro</div></div>
+<div id="senal" class="oculto">
+ <div style="font-size:80px">📶</div>
+ <div class="grande" style="font-size:29px">Se nos fue la señal</div>
+ <div class="txt" style="font-size:15px">Reconectando con la fiesta<br>de DJ Cocoteando…</div>
+ <div class="barra2"><div></div></div>
+ <div class="peq">No te muevas: en cuanto regrese,<br>la letra sigue justo donde va la canción.</div>
+ <div class="pista" style="margin-top:8px">💡 Revisa que sigas conectado al mismo Wi-Fi que el DJ. Si tu celular dice que el Wi-Fi no tiene internet, toca <b>«Mantener conexión»</b>.</div>
+</div>
+<video id="despierto" src="/a/despierto.mp4" muted playsinline loop style="position:fixed;width:1px;height:1px;opacity:0;pointer-events:none;bottom:0;left:0"></video>
+
+<script>
+"use strict";
+(function(){
+const P=new URLSearchParams(location.search);
+const CODIGO=(P.get('c')||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,8);
+const $=(s,r)=>(r||document).querySelector(s);
+const h=(tag,attrs,...hijos)=>{const e=document.createElement(tag);if(attrs)for(const k in attrs){const v=attrs[k];if(k==='class')e.className=v;else if(k==='style')e.style.cssText=v;else if(k.startsWith('on'))e.addEventListener(k.slice(2),v);else if(v!==false&&v!=null)e.setAttribute(k,v===true?'':v)}for(const c of hijos.flat()){if(c==null||c===false)continue;e.appendChild(typeof c==='string'?document.createTextNode(c):c)}return e};
+const guardar=(k,v)=>{try{localStorage.setItem('coco_'+k,JSON.stringify(v))}catch(e){}};
+const leer=(k,d)=>{try{const v=localStorage.getItem('coco_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}};
+let ID=leer('id',null);if(!ID){ID=Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4);guardar('id',ID)}
+let NOMBRE=leer('nombre','');
+const AJ=Object.assign({tam:1,fondo:'playa',estilo:'normal',color:'#FFC83D',trad:true,contraste:false,vibrar:true,ajuste:0},leer('pantalla',{}));
+const VISTA=$('#vista'),FONDO=$('#fondo');
+const S={fin:leer('fin_'+CODIGO,null),entro:leer('entro_'+CODIGO,false),conectado:false,primera:false,cancion:null,t:{p:0,e:0,s:false,r:1,d:0},info:{n:0,modo:'vivo',reac:true,ped:true},desfase:null,ultimoError:0,pausaDesde:0,pantalla:'',coroVisto:-1,hoja:null};
+const sonido={golpes:null};
+
+/* ── Reloj: la hora del DJ, medida varias veces para quedarnos con la más precisa ── */
+let OFF=leer('off_'+CODIGO,null),mejorRTT=1e9;
+async function medirReloj(veces){
+ for(let i=0;i<veces;i++){
+  try{const t0=performance.now();const r=await fetch('/hora?x='+Math.random(),{cache:'no-store'});const tx=Number(await r.text());const t1=performance.now();const rtt=t1-t0;
+   const o=tx-(t0+t1)/2;if(OFF==null||Math.abs(o-OFF)>1500){OFF=o;mejorRTT=rtt}else if(rtt<mejorRTT*1.5){if(rtt<mejorRTT){OFF=o;mejorRTT=rtt}else{OFF=OFF*.8+o*.2}}guardar('off_'+CODIGO,OFF)}catch(e){}
+  await new Promise(r=>setTimeout(r,120));
+ }
+}
+const ahoraDJ=()=>performance.now()+(OFF||0);
+function posicion(){const t=S.t;let p=t.p;if(t.s&&OFF!=null)p+=(ahoraDJ()-t.e)*(t.r||1);return p+(t.d||0)+AJ.ajuste}
+
+/* ── Fondo de cada quien ── */
+function pintarFondo(){
+ document.documentElement.style.setProperty('--letra',AJ.tam);
+ document.documentElement.style.setProperty('--relleno',AJ.color);
+ document.body.className=(AJ.fondo==='claro'?'claro ':'')+(AJ.contraste?'contraste ':'')+'estilo-'+AJ.estilo+(lento?' lento':'');
+ FONDO.innerHTML='';
+ const f=AJ.fondo;
+ if(f==='playa'){FONDO.style.background='linear-gradient(180deg,#1c0f3d 0%,#4a1d6e 46%,#b0407a 70%,#2a1a4f 71%,#120a2a 100%)';
+  FONDO.append(h('div',{class:'luna'}));for(let i=0;i<22;i++)FONDO.append(h('div',{class:'estr',style:`top:${Math.random()*55}%;left:${Math.random()*100}%;animation-delay:${Math.random()*3}s`}));
+  const m=h('div',{class:'mar'});[12,30,52,74].forEach((t,i)=>m.append(h('div',{class:'ola',style:`top:${t}%;animation-delay:${i*.9}s`})));FONDO.append(m);
+  FONDO.append(h('div',{class:'palma',style:'left:-40px'},'🌴'),h('div',{class:'palma',style:'right:-46px;font-size:140px;animation-delay:2s'},'🌴'));
+  FONDO.append(h('div',{class:'cielo',style:'background:rgba(10,4,25,.35)'}))}
+ else if(f==='fogata'){FONDO.style.background='radial-gradient(circle at 50% 110%,#5a1405,#1a0606 60%,#0a0303)';FONDO.append(h('div',{class:'flama'}),h('div',{class:'cielo',style:'background:rgba(0,0,0,.25)'}))}
+ else if(f==='estrellas'){FONDO.style.background='radial-gradient(circle at 50% 40%,#2a1a6b,#05031a 75%)';for(let i=0;i<70;i++){const s=Math.random()*2.5+1;FONDO.append(h('div',{class:'estr',style:`top:${Math.random()*100}%;left:${Math.random()*100}%;width:${s}px;height:${s}px;animation-delay:${Math.random()*3}s`}))}}
+ else if(f==='neon'){FONDO.style.background='#0a0418';FONDO.append(h('div',{class:'neon'}))}
+ else if(f==='negro'){FONDO.style.background='#000'}
+ else if(f==='claro'){FONDO.style.background='#f6efe4'}
+}
+let lento=false;
+(function(){let n=0,t0=performance.now();function f(){n++;if(n<60)requestAnimationFrame(f);else{const fps=60000/(performance.now()-t0);if(fps<32){lento=true;pintarFondo()}}}requestAnimationFrame(f)})();
+
+/* ── Marca y piezas ── */
+const marca=(estado)=>h('div',{class:'marca'},h('img',{src:'/a/logo.jpg',alt:''}),h('div',{class:'mini'},'COCOTEANDO',h('span',{class:'atm'},'ATM')),estado||null);
+function chipEstado(){if(!S.conectado)return null;const pausa=S.pantalla==='pausa';return h('div',{class:'estado'+(pausa?' pausa':'')},h('i'),(pausa?'EN PAUSA':'EN VIVO')+' · '+S.info.n)}
+const djBox=()=>h('div',{class:'djbox'},h('img',{src:'/a/jubi_dj.png',alt:''}),h('div',{class:'deck'},h('div',{class:'disco'}),h('div',{class:'mezc'},h('i'),h('i'),h('i')),h('div',{class:'disco'})));
+function tarjetaCancion(){const c=S.cancion;if(!c)return null;
+ const port=h('div',{class:'port'});if(c.por){const im=h('img',{src:'/por?c='+CODIGO+'&id='+encodeURIComponent(c.id),alt:''});im.onerror=()=>{port.textContent='🥥'};port.append(im)}else port.textContent='🥥';
+ return h('div',{class:'cancion'},port,h('div',{style:'min-width:0;flex:1'},h('div',{class:'ct'},c.ti||'Sin nombre'),h('div',{class:'ca'},c.ar||''),h('div',{class:'dj'},h('span',{class:'djmini'}),'Pone DJ Cocoteando',c.kar?h('span',{class:'chipk'},'🎤 Karaoke'):null)))}
+const mmss=ms=>{ms=Math.max(0,ms|0);const s=Math.floor(ms/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+
+/* ── Pantallas ── */
+function pantalla(nombre,crear){if(S.pantalla===nombre&&!crear.forzar)return;S.pantalla=nombre;VISTA.innerHTML='';VISTA.append(...[].concat(crear()))}
+
+function vBienvenida(){
+ pantalla('bienvenida',()=>{
+  FONDO.style.background='linear-gradient(180deg,#c2185b 0%,#a64bc4 55%,#7f8cf0 100%)';FONDO.innerHTML='';
+  const campo=h('input',{class:'campo',placeholder:'✏️ Tu nombre (para tus reacciones)',maxlength:'18',value:NOMBRE,autocomplete:'off'});
+  const wv=/; wv\)/.test(navigator.userAgent);
+  return h('div',{class:'centro',style:'gap:10px;overflow:auto'},
+   h('img',{class:'jubi',src:'/a/jubi_fiesta.png',alt:'Jubi y los cocos'}),
+   h('div',{class:'wm'},'COCOTEANDO'),h('div',{class:'wmatm'},'ATM'),
+   h('div',{class:'txt',style:'font-weight:800;font-size:18px'},'¡Bienvenido a la fiesta!',h('br'),'Hoy pone la música',h('br'),h('span',{style:'color:#FFE07A'},'🎧 DJ Cocoteando')),
+   campo,
+   h('button',{class:'boton',onclick:()=>{NOMBRE=campo.value.trim().slice(0,18);guardar('nombre',NOMBRE);S.entro=true;guardar('entro_'+CODIGO,true);despertar();conectar(true);dibujar()}},'¡Entrar a cantar! 🎤'),
+   h('div',{class:'peq',style:'color:#fff'},'🔒 Aquí solo ves la letra. Nadie entra a tu celular y tú no entras al de nadie.'),
+   wv?h('div',{class:'pista'},'💡 Para que se vea mejor, ábrela en Chrome: toca ⋮ y luego «Abrir en Chrome».'):null)
+ });
+}
+
+function vEntrando(){pantalla('entrando',()=>{FONDO.innerHTML='';FONDO.style.background='linear-gradient(180deg,#1c0f3d,#4a1d6e)';
+ return h('div',{class:'centro',style:'gap:16px'},djBox(),h('div',{class:'grande',style:'font-size:27px;margin-top:6px'},'Entrando a la fiesta…'),h('div',{class:'puntos'},h('span'),h('span'),h('span')))})}
+function vSinCodigo(){pantalla('sincodigo',()=>{FONDO.style.background='linear-gradient(180deg,#c2185b,#7f8cf0)';FONDO.innerHTML='';
+ return h('div',{class:'centro'},h('img',{class:'jubi',src:'/a/jubi_fiesta.png',alt:''}),h('div',{class:'grande'},'Falta el código de la fiesta'),h('div',{class:'txt'},'Pídele al DJ que te pase su QR o el link de la invitación.'))})}
+
+let elLetra=null,elProg=null,elT1=null,elT2=null,lineasEl=[],idxPintado=-2,lineasCancion=null;
+function vVivo(){
+ pantalla('vivo',()=>{pintarFondo();
+  elLetra=h('div',{id:'letra'});elProg=h('div');elT1=h('span');elT2=h('span');idxPintado=-2;
+  const botones=['🍻','🔥','👏','😂','❤️','🎤'].map(e=>h('button',{'aria-label':'Reaccionar '+e,onclick:()=>reaccionar(e)},e));
+  return [marca(chipEstado()),tarjetaCancion(),elLetra,h('div',{class:'prog'},elProg),h('div',{class:'tiempos'},elT1,elT2),
+   h('div',{class:'abajo'},S.info.reac?h('div',{class:'reac'},botones):null,h('button',{class:'bmi',onclick:abrirMiPantalla},'🎨 Mi pantalla'))]
+ });
+}
+function vPausa(){
+ pantalla('pausa',()=>{FONDO.innerHTML='';FONDO.style.background='linear-gradient(180deg,#14324a 0%,#1f6b7a 50%,#0e2a3a 100%)';
+  return [marca(chipEstado()),h('div',{class:'centro',style:'gap:14px'},djBox(),
+   h('div',{class:'grande',style:'font-size:27px;margin-top:6px'},'DJ Cocoteando está',h('br'),'escogiendo la que sigue'),
+   h('div',{class:'puntos'},h('span'),h('span'),h('span')),
+   h('div',{class:'txt',style:'font-size:14.5px'},'Échense un trago de coco 🥥',h('br'),'la fiesta no se ha acabado.'),
+   S.info.ped?h('button',{class:'boton',style:'font-size:17px',onclick:abrirPedir},'🙋 Pedirle una canción'):null,
+   S.info.ped?h('div',{class:'peq'},'Tu pedido le llega a DJ Cocoteando y él decide si la pone.'):null),
+   h('div',{class:'abajo'},h('button',{class:'bmi',onclick:abrirMiPantalla},'🎨 Mi pantalla'))]
+ });
+}
+let barras=[];
+function vSinLetra(){
+ pantalla('sinletra',()=>{pintarFondo();barras=[];const b=h('div',{class:'barras'});for(let i=0;i<9;i++){const d=h('div');barras.push(d);b.append(d)}
+  return [marca(chipEstado()),tarjetaCancion(),h('div',{class:'centro',style:'gap:16px'},b,h('div',{class:'grande',style:'font-size:30px'},'Esta va sin letra…',h('br'),'¡a bailar! 💃🕺'),h('img',{class:'jubi',style:'width:min(48vw,190px)',src:'/a/jubi_fiesta.png',alt:''})),
+   h('div',{class:'abajo'},S.info.reac?h('div',{class:'reac'},['🍻','🔥','👏','💃'].map(e=>h('button',{onclick:()=>reaccionar(e)},e))):null,h('button',{class:'bmi',onclick:abrirMiPantalla},'🎨 Mi pantalla'))]
+ });
+}
+let elCuenta=null;
+function vCuenta(){
+ pantalla('cuenta',()=>{pintarFondo();elCuenta=h('div',{class:'cuenta'},'3');
+  return [marca(chipEstado()),h('div',{class:'centro',style:'gap:16px'},h('div',{class:'peq',style:'font-size:15px;color:#FFE07A;font-weight:800'},'AHÍ VIENE LA LETRA'),tarjetaCancion(),elCuenta,h('div',{class:'grande'},'¡Prepárense!'),S.cancion&&S.cancion.kar?h('div',{class:'peq',style:'font-size:14px'},'🎤 Viene en karaoke: ¡ustedes ponen la voz!'):null)]
+ });
+}
+function vFin(){
+ pantalla('fin',()=>{FONDO.innerHTML='';FONDO.style.background='linear-gradient(180deg,#c2185b 0%,#a64bc4 50%,#7f8cf0 100%)';cerrarHoja();
+  const f=S.fin||{};
+  if(f.nada){
+   const tit=f.sacado?'El DJ te sacó de la fiesta':f.cerrada?'La fiesta ya cerró la puerta':'Ahorita no hay fiesta con este código';
+   const sub=f.sacado?'Si fue un error, pídele al DJ que te deje entrar otra vez.':f.cerrada?'Ya no están entrando invitados nuevos. Pídele al DJ que abra la puerta.':'Puede que la fiesta ya haya terminado o que el código esté mal. Pídele al DJ su QR o el link de la invitación.';
+   return h('div',{class:'centro',style:'gap:12px'},h('img',{class:'jubi',style:'width:min(58vw,230px)',src:'/a/jubi_fiesta.png',alt:''}),
+    h('div',{class:'wm',style:'font-size:clamp(28px,9.5vw,38px)'},'COCOTEANDO'),h('div',{class:'wmatm',style:'font-size:16px'},'ATM'),
+    h('div',{class:'grande',style:'font-size:25px;color:#FFE07A'},tit),h('div',{class:'txt',style:'font-size:15px'},sub))
+  }
+  const dur=f.dur?(f.dur>=3600000?Math.floor(f.dur/3600000)+' h '+Math.floor(f.dur%3600000/60000)+' m':Math.max(1,Math.round(f.dur/60000))+' min'):'—';
+  return h('div',{class:'centro',style:'gap:9px;overflow:auto'},
+   h('img',{class:'jubi',style:'width:min(58vw,230px)',src:'/a/jubi_fiesta.png',alt:'Jubi y los cocos'}),
+   h('div',{class:'wm',style:'font-size:clamp(28px,9.5vw,38px)'},'COCOTEANDO'),h('div',{class:'wmatm',style:'font-size:16px'},'ATM'),
+   h('div',{class:'grande',style:'font-size:23px;color:#FFE07A'},'¡Estuvo buena la fiesta,',h('br'),'¿verdad? 🍻'),
+   h('div',{class:'txt',style:'font-size:13.5px'},'DJ Cocoteando ya guardó sus discos 🎧 por ahorita se acabó la fiesta.'),
+   h('div',{class:'stats'},
+    h('div',{class:'st'},h('b',null,String(f.can||0)),h('span',null,'canciones')),
+    h('div',{class:'st'},h('b',null,dur),h('span',null,'de fiesta')),
+    h('div',{class:'st'},h('b',null,String(f.inv||0)),h('span',null,'cocos en la fiesta')),
+    h('div',{class:'st'},h('b',null,(f.reac||0)+' 🍻'),h('span',null,'reacciones'))),
+   f.top?h('div',{class:'peq',style:'color:#fff'},'🏆 La más coreada: ',h('b',null,f.top)):null,
+   h('div',{class:'boton2',style:'color:#fff;border-color:#FFC83D'},'📲 ¿Te gustó? Pídele Cocoteando ATM al DJ'),
+   h('div',{class:'peq',style:'color:#fff'},'¿Regresas por más? Cuando DJ Cocoteando vuelva a compartir, escanea su nuevo QR.'))
+ });
+}
+
+/* ── La letra en vivo ── */
+function lineasDe(c){
+ if(!c||!c.l||!c.l.length)return null;
+ if(c.sinc)return c.l;
+ const n=c.l.length,ini=(c.dur||180000)*.08,fin=(c.dur||180000)*.92;
+ return c.l.map((x,i)=>[ini+(fin-ini)*i/n,x[1]]);
+}
+function indiceEn(L,p){let lo=0,hi=L.length-1,r=-1;while(lo<=hi){const m=(lo+hi)>>1;if(L[m][0]<=p){r=m;lo=m+1}else hi=m-1}return r}
+function pintarLetra(p){
+ const L=lineasCancion;if(!L||!elLetra)return;
+ let i=indiceEn(L,p);
+ if(i!==idxPintado){idxPintado=i;elLetra.innerHTML='';lineasEl=[];
+  const tr=(AJ.trad&&S.cancion.tr)||null;
+  const add=(k,cls)=>{if(k<0||k>=L.length)return;const t=(L[k][1]||'').trim()||'♪';const e=h('div',{class:'ln '+cls},t);elLetra.append(e);lineasEl.push(e);if(cls==='a'&&tr&&tr[k])elLetra.append(h('div',{class:'tr'},tr[k]))};
+  if(i<0){add(0,'s');add(1,'s2')}else{add(i-1,'p');add(i,'a');add(i+1,'s');add(i+2,'s2')}
+  const a=elLetra.querySelector('.a');if(a)a.classList.add('pop');
+ }
+ const a=elLetra.querySelector('.ln.a');
+ if(a&&i>=0){const ini=L[i][0],sig=i+1<L.length?L[i+1][0]:ini+4000;const largo=Math.max(800,Math.min(sig-ini,(L[i][1]||'').length*130+600));
+  const f=Math.max(0,Math.min(1,(p-ini)/largo))*100;
+  const base=getComputedStyle(document.documentElement).getPropertyValue('--base')||'#fff';
+  a.style.backgroundImage=`linear-gradient(90deg,${AJ.color} ${f}%,${base.trim()||'#fff'} ${Math.min(100,f+.5)}%)`}
+}
+function primeraLinea(){const L=lineasCancion;return L&&L.length?L[0][0]:null}
+
+/* ── El ciclo: cada cuadro decide qué se ve ── */
+let ultimoCuadro=0;
+function ciclo(ts){
+ requestAnimationFrame(ciclo);
+ if(lento&&ts-ultimoCuadro<45)return;ultimoCuadro=ts;
+ dibujar();
+}
+function dibujar(){
+ if(!CODIGO){vSinCodigo();return}
+ if(S.fin){vFin();return}
+ if(!S.entro){vBienvenida();return}
+ if(!S.cancion||S.info.modo==='oculta'){if(S.primera||S.info.modo==='oculta')vPausa();else vEntrando();return}
+ const p=posicion();
+ if(!S.t.s){if(!S.pausaDesde)S.pausaDesde=performance.now();if(performance.now()-S.pausaDesde>1500){vPausa();return}}else S.pausaDesde=0;
+ if(!lineasCancion){vSinLetra();moverBarras(p);progreso(p);return}
+ const f=primeraLinea();
+ if(S.t.s&&f!=null&&p<f&&f-p<3600&&f>2500){vCuenta();const n=Math.ceil((f-p)/1200);if(elCuenta&&elCuenta.textContent!==String(n)){elCuenta.textContent=String(Math.max(1,n));elCuenta.classList.remove('pop');void elCuenta.offsetWidth;elCuenta.classList.add('pop')}return}
+ vVivo();pintarLetra(p);progreso(p);coro(p);
+}
+function progreso(p){const d=S.cancion&&S.cancion.dur;if(elProg&&d)elProg.style.width=Math.min(100,p/d*100)+'%';if(elT1){elT1.textContent=mmss(p);elT2.textContent=mmss(d||0)}}
+function moverBarras(p){if(!barras.length)return;const t=p/1000;barras.forEach((b,i)=>{const v=S.t.s?(.25+.75*Math.abs(Math.sin(t*(2.1+i*.37)+i))*(.6+.4*Math.abs(Math.sin(t*.7+i)))):.12;b.style.height=(v*100)+'%'})}
+const TODOS=$('#todos');let todosHasta=0;
+function coro(p){const cs=S.cancion&&S.cancion.coros;if(!cs||!S.t.s){TODOS.classList.add('oculto');return}
+ for(let k=0;k<cs.length;k++){const [a]=cs[k];if(p>=a&&p<a+3500){if(S.coroVisto!==k){S.coroVisto=k;TODOS.classList.remove('oculto');TODOS.firstChild.classList.remove('pop');void TODOS.offsetWidth;TODOS.firstChild.classList.add('pop');if(AJ.vibrar&&navigator.vibrate)try{navigator.vibrate([120,70,120])}catch(e){}}todosHasta=a+3500;return}}
+ if(p>todosHasta||p<todosHasta-4000)TODOS.classList.add('oculto');
+}
+
+/* ── Conexión en vivo (se reconecta sola) ── */
+let fuente=null,reintento=null,errDesde=0;
+function conectar(forzar){
+ if(!CODIGO||!S.entro)return;
+ if(fuente&&!forzar)return;
+ if(fuente){try{fuente.close()}catch(e){}fuente=null}
+ const url='/e?c='+CODIGO+'&id='+encodeURIComponent(ID)+'&n='+encodeURIComponent(NOMBRE||'');
+ fuente=new EventSource(url);
+ fuente.addEventListener('open',()=>{S.conectado=true;errDesde=0;$('#senal').classList.add('oculto');mejorRTT=1e9;medirReloj(5)});
+ fuente.addEventListener('error',()=>{S.conectado=false;if(!errDesde)errDesde=performance.now();
+  setTimeout(()=>{if(!S.conectado&&!S.fin&&errDesde&&performance.now()-errDesde>2400)$('#senal').classList.remove('oculto')},2600);
+  if(fuente&&fuente.readyState===2){fuente=null;clearTimeout(reintento);reintento=setTimeout(()=>conectar(true),2500)}});
+ const ev=(n,f)=>fuente.addEventListener(n,e=>{try{f(JSON.parse(e.data))}catch(x){}});
+ ev('cancion',c=>{S.primera=true;S.cancion=c;lineasCancion=lineasDe(c);S.coroVisto=-1;S.pantalla='';idxPintado=-2});
+ ev('tiempo',t=>{S.t=t;S.primera=true});
+ ev('info',i=>{const antes=JSON.stringify([S.info.reac,S.info.ped,S.info.modo]);S.info=i;if(antes!==JSON.stringify([i.reac,i.ped,i.modo]))S.pantalla='';else{const c=VISTA.querySelector('.estado');if(c)c.lastChild.textContent=(S.pantalla==='pausa'?'EN PAUSA':'EN VIVO')+' · '+i.n}});
+ ev('reac',r=>flotar(r.e,r.de,r.id===ID));
+ ev('aviso',a=>mostrarAviso(a));
+ ev('fin',f=>{S.fin=f;guardar('fin_'+CODIGO,f);guardar('entro_'+CODIGO,false);try{fuente.close()}catch(e){}fuente=null;$('#senal').classList.add('oculto');TODOS.classList.add('oculto');S.pantalla=''});
+ ev('nada',d=>{S.fin=Object.assign({nada:true},d||{});try{fuente.close()}catch(e){}fuente=null;S.pantalla=''});
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.entro&&!S.fin){medirReloj(3);if(!fuente||fuente.readyState===2)conectar(true);S.pantalla='';idxPintado=-2;despertar()}});
+setInterval(()=>{if(S.conectado)medirReloj(2)},20000);
+
+/* ── Reacciones, pedidos y avisos ── */
+let ultimaReac=0;
+function reaccionar(e){const n=performance.now();if(n-ultimaReac<650)return;ultimaReac=n;flotar(e,'',true);
+ fetch('/r?c='+CODIGO+'&id='+encodeURIComponent(ID)+'&n='+encodeURIComponent(NOMBRE||'')+'&e='+encodeURIComponent(e),{method:'POST'}).catch(()=>{})}
+function flotar(e,de,mio){if(mio&&de)return;const f=$('#flotan');if(f.childElementCount>24)return;
+ const x=10+Math.random()*75;const el=h('div',{class:'flota',style:`left:${x}%;--dx:${(Math.random()*60-30)|0}px`},e,de?h('small',null,de):null);f.append(el);setTimeout(()=>el.remove(),3300)}
+let avisoT=null;
+function mostrarAviso(a){let el=$('#aviso');if(el)el.remove();
+ el=h('div',{id:'aviso'},h('div',{class:'tarj pop'},h('div',{style:'font-size:54px'},a.tipo==='ruleta'?'🎰':a.tipo==='dedica'?'💌':'📣'),
+  h('div',{class:'grande',style:'font-size:28px;margin:8px 0'},a.titulo||''),h('div',{class:'txt'},a.texto||'')));
+ document.body.append(el);if(AJ.vibrar&&navigator.vibrate)try{navigator.vibrate(200)}catch(x){}
+ clearTimeout(avisoT);avisoT=setTimeout(()=>el.remove(),5200);el.onclick=()=>el.remove()}
+
+function cerrarHoja(){if(S.hoja){S.hoja.forEach(x=>x.remove());S.hoja=null}}
+function hoja(...hijos){cerrarHoja();const v=h('div',{class:'velo',onclick:cerrarHoja});const ho=h('div',{class:'hoja'},h('div',{class:'asa'}),...hijos);document.body.append(v,ho);S.hoja=[v,ho];return ho}
+function abrirPedir(){
+ const c1=h('input',{class:'campo',placeholder:'🎵 ¿Qué canción quieres?',maxlength:'80'});
+ const c2=h('input',{class:'campo',placeholder:'💌 ¿Se la dedicas a alguien? (opcional)',maxlength:'40',style:'margin-top:8px'});
+ const msg=h('div',{class:'peq',style:'margin-top:8px;min-height:18px','aria-live':'polite'});
+ hoja(h('div',{class:'ht'},'🙋 Pedir canción'),h('div',{class:'hs'},'Le llega a DJ Cocoteando y él decide si la pone.'),c1,c2,
+  h('button',{class:'boton',style:'margin-top:12px;font-size:17px',onclick:async()=>{const t=c1.value.trim();if(!t){msg.textContent='Escribe qué canción quieres primero.';c1.focus();return}
+   try{const r=await fetch('/p?c='+CODIGO+'&id='+encodeURIComponent(ID)+'&n='+encodeURIComponent(NOMBRE||''),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({c:t,d:c2.value.trim()})});
+    msg.textContent=r.status===429?'Ya tienes una canción pedida: espera a que el DJ la vea.':r.ok?'¡Listo! Le llegó a DJ Cocoteando 🎧':'No se pudo mandar. Intenta otra vez.';if(r.ok)setTimeout(cerrarHoja,1600)}catch(e){msg.textContent='No se pudo mandar. Revisa tu conexión.'}}},'Mandar al DJ'),msg)}
+
+function abrirMiPantalla(){
+ const sw=(k,txt)=>{const s=h('div',{class:'sw'+(AJ[k]?' on':''),role:'switch','aria-checked':String(!!AJ[k])});const f=h('div',{class:'fila',role:'button',tabindex:'0',onclick:()=>{AJ[k]=!AJ[k];s.classList.toggle('on',AJ[k]);s.setAttribute('aria-checked',String(AJ[k]));aplicar()}},h('span',null,txt),s);return f};
+ const fondos=[['playa','🌴 Playa','linear-gradient(180deg,#4a1d6e,#b0407a 60%,#2a1a4f 61%)'],['fogata','🔥 Fogata','radial-gradient(circle at 50% 120%,#ff7a2a,#3a0d0d 70%)'],['estrellas','✨ Estrellas','radial-gradient(circle,#2a1a6b,#05031a)'],['neon','💜 Neón','linear-gradient(135deg,#7a00ff,#ff00d4 50%,#00e5ff)'],['negro','⚫ Negro','#000'],['claro','☀️ Para el sol','#f6efe4']];
+ const gf=h('div',{class:'fondos'},fondos.map(([k,n,bg])=>h('button',{class:'fo'+(AJ.fondo===k?' on':''),style:`background:${bg};${k==='claro'?'color:#1b1030;text-shadow:none':''}`,onclick:e=>{AJ.fondo=k;gf.querySelectorAll('.fo').forEach(x=>x.classList.remove('on'));e.currentTarget.classList.add('on');aplicar()}},n)));
+ const estilos=[['normal','Normal'],['neon','Neón'],['contorno','Contorno'],['fiesta','Fiesta']];
+ const ge=h('div',{class:'chips'},estilos.map(([k,n])=>h('button',{class:'chip'+(AJ.estilo===k?' on':''),onclick:e=>{AJ.estilo=k;ge.querySelectorAll('.chip').forEach(x=>x.classList.remove('on'));e.currentTarget.classList.add('on');aplicar()}},n)));
+ const cols=['#FFC83D','#ff5fa2','#5fe3c0','#7aa8ff','#ffffff','#ff7a2a'];
+ const gc=h('div',{class:'colores'},cols.map(c=>h('button',{class:'co'+(AJ.color===c?' on':''),'aria-label':'Color '+c,style:'background:'+c,onclick:e=>{AJ.color=c;gc.querySelectorAll('.co').forEach(x=>x.classList.remove('on'));e.currentTarget.classList.add('on');aplicar()}})));
+ const tam=h('input',{type:'range',min:'0.75',max:'1.7',step:'0.05',value:String(AJ.tam),'aria-label':'Tamaño de la letra',oninput:e=>{AJ.tam=Number(e.target.value);aplicar(true)}});
+ const ajTxt=h('span',{style:'font-weight:800;color:#FFC83D'});const ponAj=()=>{ajTxt.textContent=AJ.ajuste===0?'En su lugar':(AJ.ajuste>0?'+':'')+(AJ.ajuste/1000).toFixed(1)+' s'};ponAj();
+ const aj=h('input',{type:'range',min:'-1500',max:'1500',step:'100',value:String(AJ.ajuste),'aria-label':'Adelantar o atrasar mi letra',oninput:e=>{AJ.ajuste=Number(e.target.value);ponAj();aplicar(true)}});
+ hoja(h('div',{class:'ht'},'🎨 Mi pantalla'),h('div',{class:'hs'},'Solo cambia en tu celular. La fiesta sigue igual para todos.'),
+  h('div',{class:'et'},'Tamaño de la letra'),h('div',{style:'display:flex;align-items:center;gap:10px'},h('b',{style:'font-size:13px'},'A'),tam,h('b',{style:'font-size:24px'},'A')),
+  h('div',{class:'et'},'Fondo'),gf,h('div',{class:'et'},'Estilo de la letra'),ge,h('div',{class:'et'},'Color del relleno'),gc,
+  h('div',{style:'margin-top:8px'},sw('trad','🌐 Ver traducción (si la canción la tiene)'),sw('contraste','👓 Alto contraste'),sw('vibrar','📳 Vibrar en el coro y los avisos')),
+  h('div',{class:'et'},'¿Oyes la música un poco después? ',ajTxt),h('div',{class:'peq',style:'margin-bottom:4px'},'Mueve tu letra solo en tu celular, por si estás lejos de la bocina.'),aj,
+  S.info.ped?h('button',{class:'boton2',style:'margin-top:14px',onclick:abrirPedir},'🙋 Pedirle una canción al DJ'):null);
+}
+function aplicar(suave){guardar('pantalla',AJ);if(suave){document.documentElement.style.setProperty('--letra',AJ.tam);idxPintado=-2;return}pintarFondo();S.pantalla='';idxPintado=-2}
+
+/* ── Pantalla siempre prendida mientras dura la fiesta ── */
+let wl=null;
+async function despertar(){try{if('wakeLock' in navigator&&!wl){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>{wl=null})}}catch(e){}
+ if(!wl){const v=$('#despierto');try{v.play().catch(()=>{})}catch(e){}}}
+document.addEventListener('click',()=>{if(S.entro&&!S.fin)despertar()},{passive:true});
+
+window.cocoPos=()=>Math.round(posicion());
+pintarFondo();
+if(CODIGO){medirReloj(5);if(S.entro){conectar(true)}}
+requestAnimationFrame(ciclo);
+})();
+</script>
+</body>
+</html>

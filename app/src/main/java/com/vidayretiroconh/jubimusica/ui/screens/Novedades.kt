@@ -51,6 +51,21 @@ data class Version(val numero: Int, val nombre: String, val titulo: String, val 
 object Versiones {
     val lista = listOf(
         Version(
+            13, "12", "Fiesta Cocoteando", "26 de diciembre de 2026",
+            listOf(
+                "🍻 Fiesta Cocoteando: tus amigos escanean tu QR (o les mandas la invitación por WhatsApp con Jubi y los cocos) y ven la letra de lo que suena en su propio celular, al mismo tiempo que tú. No instalan nada.",
+                "🎧 Hoy pone la música DJ Cocoteando: ellos solo ven la letra. Nunca tu menú, tus notificaciones ni nada más de tu celular.",
+                "⏱️ Sin retraso: cada celular dibuja la letra con el reloj de tu celular, así que todos van al mismo tiempo aunque el Wi-Fi esté lento. Si la música sale por una bocina Bluetooth, ajustas su retraso para todos.",
+                "🎨 Cada invitado acomoda SU pantalla: tamaño de letra, 6 fondos (playa, fogata, estrellas, neón, negro y uno claro para el sol), estilo y color de la letra, traducción y alto contraste.",
+                "🎤 «¡TODOS!» cuando llega el coro, cuenta regresiva antes de que empiece la letra, y pantalla de «a bailar» en las canciones sin letra.",
+                "🍻 Reacciones que flotan en todas las pantallas (y en la tuya), pedidos de canción con dedicatoria que tú decides si pones, y la ruleta «¿A quién le toca cantar?».",
+                "📶 «El Wi-Fi de la fiesta»: tu celular crea una red solo para la fiesta, sin compartir tu internet, y tus amigos se conectan con un QR sin escribir contraseña.",
+                "🔋 La fiesta sigue aunque salgas de la app o apagues la pantalla, mientras suene la música. Si se va la señal, todos se reconectan solos justo donde va la canción. Si la app se cierra de golpe, la fiesta revive con el mismo código.",
+                "🔒 Pausar compartir, cerrar la puerta a invitados nuevos, silenciar o sacar a alguien, y la fiesta se cierra sola si la música se queda parada.",
+                "🏆 Al final, a todos les sale «¡Estuvo buena la fiesta!» con el resumen de la noche, y tú puedes compartir el recuerdo.",
+            ),
+        ),
+        Version(
             12, "11", "Efectos que viven tu canción", "26 de diciembre de 2026",
             listOf(
                 "🧬 El ADN de cada canción: la app estudia solita el sonido de cada canción (los golpes de la batería, el bajo, la voz y los platillos) y los efectos lo siguen al instante. La fuerza de la voz se mide con la misma inteligencia del karaoke, poco a poco mientras tu celular se carga. Tú no haces nada.",

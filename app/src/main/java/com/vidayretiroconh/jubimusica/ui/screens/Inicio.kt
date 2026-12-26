@@ -128,6 +128,8 @@ fun PantallaInicio(vm: AppViewModel, espacioAbajo: Int) {
                 TeleInicio(
                     vm, saludo() + (a.nombre.takeIf { it.isNotBlank() }?.let { ", $it" } ?: ""), e.canciones.size,
                 ) { agregar.launch(arrayOf("audio/*", "video/*")) }
+                // la fiesta: todos con la letra en su celular
+                if (e.canciones.isNotEmpty()) { Spacer(Modifier.height(12.dp)); TarjetaFiestaMenu { vm.ir(Pantalla.Fiesta) } }
                 imp?.let { TarjetaProgreso(it) }
                 // la app encontró canciones repetidas (misma grabación con distinto nombre)
                 val repetidas by vm.repetidasEncontradas.collectAsState()

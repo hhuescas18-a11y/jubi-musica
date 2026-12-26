@@ -622,6 +622,9 @@ fun PantallaReproductor(vm: AppViewModel) {
             if (bloqueado) Candado(verCandado, alTocar = { verCandado = System.currentTimeMillis() }) {
                 bloqueado = false; vibrar(Toque.EXITO); tocado()
             }
+
+            // ── 5. Fiesta Cocoteando: las reacciones de tus amigos flotan aquí ──
+            ReaccionesFiesta(conChip = !mostrar)
         }
     }
 
@@ -666,6 +669,7 @@ fun PantallaReproductor(vm: AppViewModel) {
                         "cola" -> hojaCola = true
                         "carpeta" -> aCarpeta = true
                         "ambiente" -> vm.ir(Pantalla.Ambiente)
+                        "fiesta" -> vm.ir(Pantalla.Fiesta)
                         "tele" -> hojaTele = true
                         "ajustes" -> vm.ir(Pantalla.Ajustes)
                         "buscar" -> c?.let { vm.buscarLetra(it.id) }
@@ -1679,6 +1683,8 @@ private fun MenuReproductor(
             Mosaico("carpeta", Icons.Rounded.PlaylistAdd, "Agregar a carpeta", if (carpetas.isEmpty()) "En ninguna carpeta" else "Está en: " + carpetas.joinToString(", "), carpetas.isNotEmpty()),
             Mosaico("ambiente", Icons.Rounded.Palette, "Ambiente vivo", Jc.paleta.emoji + " " + Jc.paleta.nombre, true),
         )
+        TarjetaFiestaMenu { vibrar(Toque.CLIC); alElegir("fiesta") }
+        Spacer(Modifier.height(10.dp))
         val tele by vm.transmision.collectAsState()
         TarjetaTele(tele) { vibrar(Toque.CLIC); alElegir("tele") }
         mosaicos.chunked(2).forEach { fila ->

@@ -15,6 +15,12 @@
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <!-- Vibración de los botones (se puede apagar en Ajustes) -->
     <uses-permission android:name="android.permission.VIBRATE" />
+    <!-- Fiesta Cocoteando: crear «el Wi-Fi de la fiesta» (sin internet, solo para la letra) -->
+    <uses-permission android:name="android.permission.CHANGE_WIFI_STATE" />
+    <uses-permission android:name="android.permission.NEARBY_WIFI_DEVICES" android:usesPermissionFlags="neverForLocation" tools:targetApi="33" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" android:maxSdkVersion="32" />
+    <!-- Para que Android no cierre la fiesta a la mitad por ahorrar batería (lo decides tú) -->
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
 
     <!-- Saber si Brave está instalado (para abrir YouTube sin anuncios) y el panel de efectos del celular -->
     <queries>

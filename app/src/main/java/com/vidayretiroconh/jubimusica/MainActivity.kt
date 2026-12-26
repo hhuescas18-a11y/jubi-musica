@@ -310,6 +310,7 @@ internal fun Raiz(vm: AppViewModel) {
                 Pantalla.Resumen -> PantallaResumen(vm)
                 Pantalla.Buscar -> PantallaBuscar(vm)
                 Pantalla.Ambiente -> com.vidayretiroconh.jubimusica.ui.screens.PantallaAmbiente(vm)
+                Pantalla.Fiesta -> com.vidayretiroconh.jubimusica.ui.screens.PantallaFiesta(vm)
             }
         }
         if (conMini) com.vidayretiroconh.jubimusica.ui.components.MiniReproductorSiHaceFalta(vm, pantalla == Pantalla.Inicio, Modifier.align(Alignment.BottomCenter))
