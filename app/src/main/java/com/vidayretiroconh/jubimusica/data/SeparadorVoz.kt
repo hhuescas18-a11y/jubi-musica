@@ -44,18 +44,63 @@ object SeparadorVoz {
     fun borrarTodo(ctx: Context) = carpeta(ctx).listFiles()?.forEach { it.delete() }
 
     /**
-     * Motor de la IA (probado en el celular virtual): el normal del procesador, con los hilos que el celular
-     * puede dar sin trabarse. (El acelerado XNNPACK se probó y gastaba demasiada memoria: se quitó.)
+     * Motor de la IA: el procesador (con los hilos que el celular puede dar sin trabarse) o, si el celular lo tiene,
+     * su chip de inteligencia artificial (NNAPI). (El acelerado XNNPACK se probó y gastaba demasiada memoria: se quitó.)
      */
-    private fun abrir(env: OrtEnvironment, ruta: File): OrtSession? = runCatching {
+    private fun abrir(env: OrtEnvironment, ruta: File, chip: Boolean = false): OrtSession? = runCatching {
         val nucleos = Runtime.getRuntime().availableProcessors()
         val opciones = OrtSession.SessionOptions().apply {
             setIntraOpNumThreads(min(6, max(2, nucleos - 2)))
             setOptimizationLevel(OrtSession.SessionOptions.OptLevel.ALL_OPT)
             runCatching { setMemoryPatternOptimization(true) }
+            // con el chip: en precisión completa (FP32), para que salga igual de fino que con el procesador
+            if (chip) addNnapi()
         }
         env.createSession(ruta.absolutePath, opciones)
     }.getOrNull()
+
+    private fun correr(env: OrtEnvironment, s: OrtSession, x: FloatArray, forma: LongArray): FloatArray =
+        OnnxTensor.createTensor(env, FloatBuffer.wrap(x), forma).use { t ->
+            s.run(mapOf(s.inputNames.first() to t)).use { r -> val fb = (r[0] as OnnxTensor).floatBuffer; FloatArray(fb.remaining()).also { fb.get(it) } }
+        }
+
+    private val esEmulador = android.os.Build.FINGERPRINT.contains("generic") || android.os.Build.HARDWARE.contains("ranchu") || android.os.Build.HARDWARE.contains("goldfish")
+
+    /** Lo que se midió en TU celular: qué motor se usa y cuánto más rápido es (para decirlo con la verdad). */
+    data class Medicion(val chip: Boolean, val msProcesador: Long, val msChip: Long)
+    fun medicion(ctx: Context): Medicion? {
+        val p = ctx.getSharedPreferences("motor_ia", Context.MODE_PRIVATE)
+        val m = p.getInt("motor_v1", -1); if (m < 0) return null
+        return Medicion(m == 1, p.getLong("ms_cpu", 0), p.getLong("ms_chip", 0))
+    }
+
+    /**
+     * La primera vez se mide en TU celular: el mismo pedazo de canción con el procesador y con el chip de IA.
+     * Se queda el chip solo si de verdad es más rápido Y sale igual (diferencia menor al 1 %). Si no, el procesador.
+     */
+    private fun calibrar(ctx: Context, env: OrtEnvironment, ruta: File, cpu: OrtSession, x: FloatArray, forma: LongArray): Pair<OrtSession, FloatArray> {
+        val prefs = ctx.getSharedPreferences("motor_ia", Context.MODE_PRIVATE)
+        val t0 = android.os.SystemClock.elapsedRealtime()
+        val r1 = correr(env, cpu, x, forma)
+        val msCpu = android.os.SystemClock.elapsedRealtime() - t0
+        var elegida = cpu; var msChip = 0L; var usaChip = false
+        if (!esEmulador && android.os.Build.VERSION.SDK_INT >= 27) {
+            val nn = abrir(env, ruta, chip = true)
+            if (nn != null) runCatching {
+                correr(env, nn, x, forma)                       // la primera vez el chip se prepara (no cuenta)
+                val t1 = android.os.SystemClock.elapsedRealtime()
+                val r2 = correr(env, nn, x, forma)
+                msChip = android.os.SystemClock.elapsedRealtime() - t1
+                var dif = 0.0; var tot = 0.0
+                for (i in r1.indices step 7) { dif += kotlin.math.abs(r1[i] - r2[i]); tot += kotlin.math.abs(r1[i]) }
+                if (dif / max(tot, 1e-9) < .01 && msChip < msCpu * .85) { usaChip = true; elegida = nn }
+            }
+            if (!usaChip) runCatching { nn?.close() }
+        }
+        prefs.edit().putInt("motor_v1", if (usaChip) 1 else 0).putLong("ms_cpu", msCpu).putLong("ms_chip", msChip).apply()
+        if (usaChip) runCatching { cpu.close() }
+        return elegida to r1
+    }
 
     /** El modelo va dentro de la app; la primera vez se copia a una carpeta privada para abrirlo sin gastar memoria. */
     private fun rutaModelo(ctx: Context): File? = runCatching {
@@ -86,20 +131,19 @@ object SeparadorVoz {
         progreso("Despertando la inteligencia artificial", .08f)
         val ruta = rutaModelo(ctx) ?: return@withContext "Falta el modelo de voz dentro de la app."
         val env = OrtEnvironment.getEnvironment()
-        val sesion = abrir(env, ruta) ?: return@withContext "No se pudo abrir el modelo de voz."
+        val medido = medicion(ctx)
+        var sesion = (if (medido?.chip == true) abrir(env, ruta, chip = true) else null) ?: abrir(env, ruta) ?: return@withContext "No se pudo abrir el modelo de voz."
+        var porCalibrar = medido == null
         val tmp = File(carpeta(ctx), "$id.tmp")
         val trabajo = coroutineContext.job
-        val nombre = sesion.inputNames.first()
         val forma = longArrayOf(1, 4, Mdx.DIM_F.toLong(), Mdx.DIM_T.toLong())
         try {
             Mdx.separar(pcm, tmp, doble, { x ->
                 trabajo.ensureActive()
-                OnnxTensor.createTensor(env, FloatBuffer.wrap(x), forma).use { t ->
-                    sesion.run(mapOf(nombre to t)).use { r ->
-                        val fb = (r[0] as OnnxTensor).floatBuffer
-                        FloatArray(fb.remaining()).also { fb.get(it) }
-                    }
-                }
+                if (porCalibrar) {
+                    porCalibrar = false
+                    val (s2, r) = calibrar(ctx, env, ruta, sesion, x, forma); sesion = s2; r
+                } else correr(env, sesion, x, forma)
             }) { f ->
                 trabajo.ensureActive() // si tocas «Detener», se para aquí mismo
                 progreso("Separando la voz de la música", .08f + f * .91f)

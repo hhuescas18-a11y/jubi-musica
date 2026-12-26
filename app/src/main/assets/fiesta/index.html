@@ -66,6 +66,10 @@ input{font:inherit}
 .edlineas{display:flex;flex-direction:column;gap:4px;padding:4px 10px}.edln{text-align:left;padding:9px 10px;border-radius:12px;background:rgba(255,255,255,.06);color:#fff;font-size:14.5px}.edln.on{background:rgba(255,200,61,.22)}.edln.ya{color:#FFC83D}
 .edabajo{display:flex;gap:8px;padding:8px 10px}.edabajo .boton{flex:1;font-size:16px;margin:0}
 .edmsg{font-size:13px;color:#FFC83D;text-align:center;min-height:16px;padding:0 10px 4px}
+.sono{width:min(92vw,420px);text-align:left;background:rgba(20,10,40,.45);border-radius:18px;padding:12px 14px;max-height:34vh;overflow:auto}
+.sono>b{display:block;margin-bottom:6px;color:#FFE07A}
+.sonoi{display:flex;gap:10px;align-items:flex-start;padding:5px 0;border-top:1px solid rgba(255,255,255,.1);font-weight:700;font-size:14px}
+.sonoi span{color:#FFC83D;min-width:22px}.sonoi small{display:block;font-weight:500;opacity:.75;font-size:12px}
 .reac .mas{font-size:17px;opacity:.9}
 .emojis{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:6px;margin-top:10px}
 .emojis button{font-size:30px;padding:8px 0;border-radius:16px;background:rgba(255,255,255,.07)}
@@ -329,6 +333,7 @@ function vFin(){
     h('div',{class:'st'},h('b',null,String(f.inv||0)),h('span',null,'cocos en la fiesta')),
     h('div',{class:'st'},h('b',null,(f.reac||0)+' 🍻'),h('span',null,'reacciones'))),
    f.top?h('div',{class:'peq',style:'color:#fff'},'🏆 La más coreada: ',h('b',null,f.top)):null,
+   (()=>{const l=leer('sono_'+CODIGO,[]);if(!l.length)return null;return h('div',{class:'sono'},h('b',null,'🎶 Lo que sonó en la fiesta ('+l.length+')'),...l.slice(-40).map((x,i)=>h('div',{class:'sonoi'},h('span',null,String(i+1)),h('div',null,x.ti,x.ar?h('small',null,x.ar):null))))})(),
    h('div',{class:'boton2',style:'color:#fff;border-color:#FFC83D'},'📲 ¿Te gustó? Pídele Cocoteando ATM al DJ'),
    h('div',{class:'peq',style:'color:#fff'},'¿Regresas por más? Cuando DJ Cocoteando vuelva a compartir, escanea su nuevo QR.'))
  });
@@ -399,7 +404,7 @@ function conectar(forzar){
   setTimeout(()=>{if(!S.conectado&&!S.fin&&errDesde&&performance.now()-errDesde>2400)$('#senal').classList.remove('oculto')},2600);
   if(fuente&&fuente.readyState===2){fuente=null;clearTimeout(reintento);reintento=setTimeout(()=>conectar(true),2500)}});
  const ev=(n,f)=>fuente.addEventListener(n,e=>{try{f(JSON.parse(e.data))}catch(x){}});
- ev('cancion',c=>{S.primera=true;S.cancion=c;lineasCancion=lineasDe(c);S.coroVisto=-1;S.pantalla='';idxPintado=-2});
+ ev('cancion',c=>{S.primera=true;S.cancion=c;try{const l=leer('sono_'+CODIGO,[]);if(c.ti&&(!l.length||l[l.length-1].ti!==c.ti)){l.push({ti:c.ti,ar:c.ar||''});guardar('sono_'+CODIGO,l.slice(-80))}}catch(e){}lineasCancion=lineasDe(c);S.coroVisto=-1;S.pantalla='';idxPintado=-2});
  ev('tiempo',t=>{S.t=t;S.primera=true});
  ev('info',i=>{const antes=JSON.stringify([S.info.reac,S.info.ped,S.info.modo]);S.info=i;if(antes!==JSON.stringify([i.reac,i.ped,i.modo]))S.pantalla='';else{const c=VISTA.querySelector('.estado');if(c)c.lastChild.textContent=(S.pantalla==='pausa'?'EN PAUSA':'EN VIVO')+' · '+i.n}});
  ev('reac',r=>flotar(r.e,r.de,r.id===ID));

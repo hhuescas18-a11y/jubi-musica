@@ -168,6 +168,12 @@ fun HojaKaraoke(vm: AppViewModel, c: Cancion, a: Ajustes) {
                 a.karaokeMaxima,
             ) { v -> vibrar(Toque.LIGERO); vm.cambiarAjustes { it.copy(karaokeMaxima = v) } }
             Spacer(Modifier.height(14.dp))
+            val med = remember(listos, estado.preparando) { SeparadorVoz.medicion(ctx) }
+            if (med != null) Text(
+                if (med.chip && med.msChip > 0) "⚡ Tu celular usa su chip de inteligencia artificial: ${"%.1f".format(med.msProcesador.toFloat() / med.msChip)} veces más rápido que el procesador, con la misma calidad (medido aquí mismo)."
+                else "Tu celular trabaja con su procesador: en la prueba, su chip de IA no salió más rápido o no daba el mismo resultado exacto.",
+                fontSize = 12.sp, lineHeight = 16.sp, color = Jc.Oro, modifier = Modifier.padding(bottom = 8.dp),
+            )
             val (cuantas, bytes) = remember(listos) { SeparadorVoz.espacioUsado(ctx) }
             Text(
                 (if (cuantas == 0) "Todavía ninguna canción tiene karaoke." else "Karaoke listo en $cuantas ${if (cuantas == 1) "canción" else "canciones"} · ${"%.0f".format(bytes / 1_048_576.0)} MB.") +
