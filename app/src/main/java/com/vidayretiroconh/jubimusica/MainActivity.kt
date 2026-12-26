@@ -136,7 +136,9 @@ class MainActivity : ComponentActivity() {
             val nivel = a.vibracion
             val vibrar: (Toque) -> Unit = remember(nivel) { { t: Toque -> Haptica.vibrar(ctx, nivel, t) } }
             TemaJubi(a.escalaLetra) {
-                CompositionLocalProvider(LocalVibrar provides vibrar) {
+                val presion = androidx.compose.material3.ripple()
+                val indicacion = remember(vibrar) { com.vidayretiroconh.jubimusica.ui.components.IndicacionConVibra(presion, vibrar) }
+                CompositionLocalProvider(LocalVibrar provides vibrar, androidx.compose.foundation.LocalIndication provides indicacion) {
                     if (enVentana.value) VentanaFlotante() else Box(Modifier.fillMaxSize()) {
                         Raiz(vm)
                         if (arranque.value) com.vidayretiroconh.jubimusica.ui.components.PantallaArranque { arranque.value = false }

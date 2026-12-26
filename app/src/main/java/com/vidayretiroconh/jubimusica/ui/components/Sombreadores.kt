@@ -49,7 +49,8 @@ float hash(float2 p) {
 float ruido(float2 p) {
     float2 i = floor(p);
     float2 f = fract(p);
-    float2 u = f * f * (3.0 - 2.0 * f);
+    // curva quíntica: sin «escalones» en las orillas de cada cuadrito (antes se notaban cuadros en el agua y el humo)
+    float2 u = f * f * f * (f * (f * 6.0 - 15.0) + 10.0);
     return mix(mix(hash(i), hash(i + float2(1.0, 0.0)), u.x),
                mix(hash(i + float2(0.0, 1.0)), hash(i + float2(1.0, 1.0)), u.x), u.y);
 }
@@ -67,7 +68,8 @@ float fbm(float2 p) {
     float a = 0.5;
     for (int i = 0; i < 5; i++) {
         v += a * ruido(p);
-        p = p * 2.03 + float2(1.7, 9.2);
+        // cada capa va girada: así la cuadrícula del ruido nunca se alinea y no se ven cuadros
+        p = float2(0.8 * p.x - 0.6 * p.y, 0.6 * p.x + 0.8 * p.y) * 2.03 + float2(1.7, 9.2);
         a *= 0.5;
     }
     return v;
@@ -493,7 +495,8 @@ half4 main(float2 fc) {
     float2 qd = float2(uv.x * asp * 90.0, prof * 260.0 / (0.3 + prof * 3.0));
     float2 cd = floor(qd);
     float hd = hash(cd + floor(treal * 9.0) * 0.37);
-    float chispaAgua = step(0.94 - 0.04 * climax, hd) * ex(-dot(qd - cd - 0.5, qd - cd - 0.5) * 6.0) * agudos * smoothstep(0.0, 0.15, prof) * (0.35 + 1.4 * columna);
+    float2 fd = qd - cd - 0.5;
+    float chispaAgua = step(0.94 - 0.04 * climax, hd) * ex(-dot(fd, fd) * 45.0) * agudos * smoothstep(0.0, 0.15, prof) * (0.35 + 1.4 * columna);
     luz += mix(claro, float3(1.0), 0.5) * chispaAgua * 1.6;
     float an = abs(anillo(w, g0)) + abs(anillo(w, g1)) + abs(anillo(w, g2)) + abs(anillo(w, g3)) + abs(anillo(w, g4)) + abs(anillo(w, g5));
     luz += mix(mix(c1, c2, clamp(prof * 2.0, 0.0, 1.0)), float3(1.0), fuerza * 0.4) * min(an, 0.8) * (0.75 + 0.4 * golpe - 0.25 * fuerza) * (1.0 - 0.55 * smoothstep(0.25, 0.6, prof) * fuerza);

@@ -9,12 +9,12 @@
 @font-face{font-family:Titan;src:url(/a/titan.ttf);font-display:swap}
 @font-face{font-family:Outfit;src:url(/a/outfit.ttf);font-display:swap}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-html,body{height:100%;overflow:hidden;background:#120a2a;color:#fff;font-family:Outfit,system-ui,sans-serif;-webkit-user-select:none;user-select:none}
+html,body{height:100%;overflow:hidden;background:transparent;color:#fff;font-family:Outfit,system-ui,sans-serif;-webkit-user-select:none;user-select:none}
 :root{--letra:1;--relleno:#FFC83D;--base:#fff;--pasada:rgba(255,255,255,.45)}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 input{font:inherit}
 .capa{position:fixed;inset:0}
-#fondo{z-index:0;overflow:hidden;transition:background 1s}
+#fondo{z-index:0;background:#120a2a;overflow:hidden;transition:background 1s}
 #vista{z-index:2;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 14px) 16px calc(env(safe-area-inset-bottom) + 14px)}
 .oculto{display:none!important}
 .titan{font-family:Titan,Outfit,sans-serif;letter-spacing:.5px}
@@ -48,6 +48,11 @@ input{font:inherit}
 .reac{display:flex;gap:2px;background:rgba(20,10,40,.65);border-radius:26px;padding:4px 6px}
 .reac button{font-size:23px;padding:3px 4px;border-radius:50%;transition:transform .12s}
 .reac button:active{transform:scale(1.35)}
+.reac .mas{font-size:17px;opacity:.9}
+.emojis{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:6px;margin-top:10px}
+.emojis button{font-size:30px;padding:8px 0;border-radius:16px;background:rgba(255,255,255,.07)}
+.emojis button.pum{animation:pum .35s ease-out}
+@keyframes pum{40%{transform:scale(1.4)}}
 .bmi{margin-left:auto;background:#FFC83D;color:#2a1238;font-weight:800;font-size:13px;border-radius:22px;padding:9px 12px;border:2px solid #2a1238;box-shadow:0 3px 0 #2a1238;white-space:nowrap}
 .centro{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:12px;min-height:0}
 .grande{font-family:Titan;font-size:30px;color:#FFD6EC;-webkit-text-stroke:1.5px #2a1238;text-shadow:0 3px 0 #2a1238;line-height:1.15}
@@ -71,6 +76,13 @@ input{font:inherit}
 .mezc i::after{content:"";position:absolute;left:-4px;width:14px;height:8px;border-radius:3px;background:#FFC83D;animation:sube 1.6s ease-in-out infinite alternate}
 .mezc i:nth-child(2)::after{animation-delay:.4s}.mezc i:nth-child(3)::after{animation-delay:.8s}
 @keyframes sube{from{top:2px}to{top:20px}}
+.coconombre{display:flex;flex-direction:column;align-items:center;margin-bottom:2px}
+.coconombre .wm{font-size:clamp(26px,9vw,40px);text-align:center;max-width:92vw;overflow-wrap:anywhere}
+.coconombre .wmatm{margin:-6px 0 0 0;font-size:16px}
+.djfila{display:flex;align-items:flex-end;justify-content:center;gap:2px}
+.djfila .coco{width:min(22vw,92px);animation:coco 1.6s ease-in-out infinite alternate}
+.djfila .coco.d{animation-delay:.8s}
+@keyframes coco{from{transform:translateY(0) rotate(-4deg)}to{transform:translateY(-8px) rotate(4deg)}}
 .puntos span{display:inline-block;width:9px;height:9px;border-radius:50%;background:#FFC83D;margin:0 6px;animation:brinca 1.2s infinite}
 .puntos span:nth-child(2){animation-delay:.2s}.puntos span:nth-child(3){animation-delay:.4s}
 @keyframes brinca{30%{transform:translateY(-9px)}60%{transform:none}}
@@ -158,7 +170,7 @@ input[type=range]{width:100%;accent-color:#FFC83D}
  <div class="peq">No te muevas: en cuanto regrese,<br>la letra sigue justo donde va la canción.</div>
  <div class="pista" style="margin-top:8px">💡 Revisa que sigas conectado al mismo Wi-Fi que el DJ. Si tu celular dice que el Wi-Fi no tiene internet, toca <b>«Mantener conexión»</b>.</div>
 </div>
-<video id="despierto" src="/a/despierto.mp4" muted playsinline loop style="position:fixed;width:1px;height:1px;opacity:0;pointer-events:none;bottom:0;left:0"></video>
+<video id="despierto" src="/a/despierto.mp4" muted autoplay playsinline loop preload="auto" style="position:fixed;inset:0;width:100%;height:100%;object-fit:cover;z-index:-1;pointer-events:none;background:#000"></video>
 
 <script>
 "use strict";
@@ -212,6 +224,8 @@ let lento=false;
 /* ── Marca y piezas ── */
 const marca=(estado)=>h('div',{class:'marca'},h('img',{src:'/a/logo.jpg',alt:''}),h('div',{class:'mini'},'COCOTEANDO',h('span',{class:'atm'},'ATM')),estado||null);
 function chipEstado(){if(!S.conectado)return null;const pausa=S.pantalla==='pausa';return h('div',{class:'estado'+(pausa?' pausa':'')},h('i'),(pausa?'EN PAUSA':'EN VIVO')+' · '+S.info.n)}
+const cocoNombre=()=>h('div',{class:'coconombre'},h('div',{class:'wm'},'COCO '+((NOMBRE||'').trim()||'FIESTERO').toLocaleUpperCase('es')),h('div',{class:'wmatm'},'ATM'));
+const djConCocos=()=>h('div',{class:'djfila'},h('img',{class:'coco',src:'/a/coco_izq.png',alt:''}),djBox(),h('img',{class:'coco d',src:'/a/coco_der.png',alt:''}));
 const djBox=()=>h('div',{class:'djbox'},h('img',{src:'/a/jubi_dj.png',alt:''}),h('div',{class:'deck'},h('div',{class:'disco'}),h('div',{class:'mezc'},h('i'),h('i'),h('i')),h('div',{class:'disco'})));
 function tarjetaCancion(){const c=S.cancion;if(!c)return null;
  const port=h('div',{class:'port'});if(c.por){const im=h('img',{src:'/por?c='+CODIGO+'&id='+encodeURIComponent(c.id),alt:''});im.onerror=()=>{port.textContent='🥥'};port.append(im)}else port.textContent='🥥';
@@ -238,7 +252,7 @@ function vBienvenida(){
 }
 
 function vEntrando(){pantalla('entrando',()=>{FONDO.innerHTML='';FONDO.style.background='linear-gradient(180deg,#1c0f3d,#4a1d6e)';
- return h('div',{class:'centro',style:'gap:16px'},djBox(),h('div',{class:'grande',style:'font-size:27px;margin-top:6px'},'Entrando a la fiesta…'),h('div',{class:'puntos'},h('span'),h('span'),h('span')))})}
+ return h('div',{class:'centro',style:'gap:14px'},cocoNombre(),djConCocos(),h('div',{class:'grande',style:'font-size:27px;margin-top:6px'},'Entrando a la fiesta…'),h('div',{class:'puntos'},h('span'),h('span'),h('span')))})}
 function vSinCodigo(){pantalla('sincodigo',()=>{FONDO.style.background='linear-gradient(180deg,#c2185b,#7f8cf0)';FONDO.innerHTML='';
  return h('div',{class:'centro'},h('img',{class:'jubi',src:'/a/jubi_fiesta.png',alt:''}),h('div',{class:'grande'},'Falta el código de la fiesta'),h('div',{class:'txt'},'Pídele al DJ que te pase su QR o el link de la invitación.'))})}
 
@@ -246,15 +260,15 @@ let elLetra=null,elProg=null,elT1=null,elT2=null,lineasEl=[],idxPintado=-2,linea
 function vVivo(){
  pantalla('vivo',()=>{pintarFondo();
   elLetra=h('div',{id:'letra'});elProg=h('div');elT1=h('span');elT2=h('span');idxPintado=-2;
-  const botones=['🍻','🔥','👏','😂','❤️','🎤'].map(e=>h('button',{'aria-label':'Reaccionar '+e,onclick:()=>reaccionar(e)},e));
+  const botones=barraReac();
   return [marca(chipEstado()),tarjetaCancion(),elLetra,h('div',{class:'prog'},elProg),h('div',{class:'tiempos'},elT1,elT2),
    h('div',{class:'abajo'},S.info.reac?h('div',{class:'reac'},botones):null,h('button',{class:'bmi',onclick:abrirMiPantalla},'🎨 Mi pantalla'))]
  });
 }
 function vPausa(){
  pantalla('pausa',()=>{FONDO.innerHTML='';FONDO.style.background='linear-gradient(180deg,#14324a 0%,#1f6b7a 50%,#0e2a3a 100%)';
-  return [marca(chipEstado()),h('div',{class:'centro',style:'gap:14px'},djBox(),
-   h('div',{class:'grande',style:'font-size:27px;margin-top:6px'},'DJ Cocoteando está',h('br'),'escogiendo la que sigue'),
+  return [marca(chipEstado()),h('div',{class:'centro',style:'gap:12px'},cocoNombre(),djConCocos(),
+   h('div',{class:'grande',style:'font-size:25px;margin-top:6px'},'DJ Cocoteando está',h('br'),'escogiendo la que sigue'),
    h('div',{class:'puntos'},h('span'),h('span'),h('span')),
    h('div',{class:'txt',style:'font-size:14.5px'},'Échense un trago de coco 🥥',h('br'),'la fiesta no se ha acabado.'),
    S.info.ped?h('button',{class:'boton',style:'font-size:17px',onclick:abrirPedir},'🙋 Pedirle una canción'):null,
@@ -266,7 +280,7 @@ let barras=[];
 function vSinLetra(){
  pantalla('sinletra',()=>{pintarFondo();barras=[];const b=h('div',{class:'barras'});for(let i=0;i<9;i++){const d=h('div');barras.push(d);b.append(d)}
   return [marca(chipEstado()),tarjetaCancion(),h('div',{class:'centro',style:'gap:16px'},b,h('div',{class:'grande',style:'font-size:30px'},'Esta va sin letra…',h('br'),'¡a bailar! 💃🕺'),h('img',{class:'jubi',style:'width:min(48vw,190px)',src:'/a/jubi_fiesta.png',alt:''})),
-   h('div',{class:'abajo'},S.info.reac?h('div',{class:'reac'},['🍻','🔥','👏','💃'].map(e=>h('button',{onclick:()=>reaccionar(e)},e))):null,h('button',{class:'bmi',onclick:abrirMiPantalla},'🎨 Mi pantalla'))]
+   h('div',{class:'abajo'},S.info.reac?h('div',{class:'reac'},barraReac()):null,h('button',{class:'bmi',onclick:abrirMiPantalla},'🎨 Mi pantalla'))]
  });
 }
 let elCuenta=null;
@@ -380,16 +394,33 @@ setInterval(()=>{if(S.conectado)medirReloj(2)},20000);
 
 /* ── Reacciones, pedidos y avisos ── */
 let ultimaReac=0;
-function reaccionar(e){const n=performance.now();if(n-ultimaReac<650)return;ultimaReac=n;flotar(e,'',true);
+const TODOS_EMOJIS=['🍻','🔥','👏','😂','🤣','❤️','❤️‍🔥','💯','🎤','💃','🕺','🥳','🤩','😍','🥰','😘','😚','☺️','😁','😄','🤠','🥵','😈','🫦','🫠','🫶','🫰','🙌','🤘','🥂','🍺','🥥','🎉','😢','😭','🥺','💔','❤️‍🩹'];
+let RECIENTES=(()=>{try{const r=JSON.parse(localStorage.getItem('coco_reac')||'null');if(Array.isArray(r))return r.filter(e=>TODOS_EMOJIS.includes(e)).slice(0,4)}catch(e){}return null})()||['🍻','🔥','👏','😂'];
+function barraReac(){
+ return [...RECIENTES.map(e=>h('button',{'aria-label':'Reaccionar '+e,onclick:()=>reaccionar(e)},e)),
+  h('button',{'aria-label':'Más emojis',class:'mas',onclick:abrirEmojis},'➕')]}
+function abrirEmojis(){
+ hoja(h('div',{class:'ht'},'Reacciona 🎉'),h('div',{class:'hs'},'Le sale a DJ Cocoteando y a todos en la fiesta.'),
+  h('div',{class:'emojis'},TODOS_EMOJIS.map(e=>h('button',{'aria-label':'Reaccionar '+e,onclick:ev=>{reaccionar(e,true);ev.currentTarget.classList.remove('pum');void ev.currentTarget.offsetWidth;ev.currentTarget.classList.add('pum')}},e))))}
+function reaccionar(e,desdeHoja){const n=performance.now();if(n-ultimaReac<650)return;ultimaReac=n;flotar(e,'',true);
+ if(!RECIENTES.includes(e)){RECIENTES=[e,...RECIENTES].slice(0,4);try{localStorage.setItem('coco_reac',JSON.stringify(RECIENTES))}catch(x){}
+  if(!desdeHoja){const r=VISTA.querySelector('.reac');if(r){r.replaceChildren(...barraReac())}}}
  fetch('/r?c='+CODIGO+'&id='+encodeURIComponent(ID)+'&n='+encodeURIComponent(NOMBRE||'')+'&e='+encodeURIComponent(e),{method:'POST'}).catch(()=>{})}
 function flotar(e,de,mio){if(mio&&de)return;const f=$('#flotan');if(f.childElementCount>24)return;
  const x=10+Math.random()*75;const el=h('div',{class:'flota',style:`left:${x}%;--dx:${(Math.random()*60-30)|0}px`},e,de?h('small',null,de):null);f.append(el);setTimeout(()=>el.remove(),3300)}
 let avisoT=null;
+const ICONO={ruleta:'🎰',tetoca:'🎤',todos:'🎤',dedica:'💌',mensaje:'📣',visto:'🎧'};
 function mostrarAviso(a){let el=$('#aviso');if(el)el.remove();
- el=h('div',{id:'aviso'},h('div',{class:'tarj pop'},h('div',{style:'font-size:54px'},a.tipo==='ruleta'?'🎰':a.tipo==='dedica'?'💌':'📣'),
-  h('div',{class:'grande',style:'font-size:28px;margin:8px 0'},a.titulo||''),h('div',{class:'txt'},a.texto||'')));
- document.body.append(el);if(AJ.vibrar&&navigator.vibrate)try{navigator.vibrate(200)}catch(x){}
- clearTimeout(avisoT);avisoT=setTimeout(()=>el.remove(),5200);el.onclick=()=>el.remove()}
+ const mio=a.tipo==='tetoca';
+ el=h('div',{id:'aviso'},h('div',{class:'tarj pop',style:mio?'border-color:#ff5fa2;box-shadow:0 0 50px rgba(255,95,162,.6)':''},
+  h('div',{style:'font-size:54px'},ICONO[a.tipo]||'📣'),
+  h('div',{class:'grande',style:'font-size:'+(mio?32:27)+'px;margin:8px 0'},a.titulo||''),h('div',{class:'txt',style:'font-size:17px'},a.texto||''),
+  h('div',{class:'peq',style:'margin-top:12px'},'Toca para cerrar')));
+ document.body.append(el);
+ if(AJ.vibrar&&navigator.vibrate)try{navigator.vibrate(mio?[200,100,200,100,400]:200)}catch(x){}
+ if(mio||a.tipo==='todos'){for(let k=0;k<14;k++)setTimeout(()=>flotar(['🎉','🎊','🎤','🍻','✨'][k%5],'',false),k*120)}
+ const dura=Math.min(12000,(mio?7000:5200)+String(a.texto||'').length*35);
+ clearTimeout(avisoT);avisoT=setTimeout(()=>el.remove(),dura);el.onclick=()=>el.remove()}
 
 function cerrarHoja(){if(S.hoja){S.hoja.forEach(x=>x.remove());S.hoja=null}}
 function hoja(...hijos){cerrarHoja();const v=h('div',{class:'velo',onclick:cerrarHoja});const ho=h('div',{class:'hoja'},h('div',{class:'asa'}),...hijos);document.body.append(v,ho);S.hoja=[v,ho];return ho}
@@ -430,7 +461,7 @@ document.addEventListener('click',()=>{if(S.entro&&!S.fin)despertar()},{passive:
 
 window.cocoPos=()=>Math.round(posicion());
 pintarFondo();
-if(CODIGO){medirReloj(5);if(S.entro){conectar(true)}}
+if(CODIGO){medirReloj(5);if(S.entro){conectar(true);despertar()}}
 requestAnimationFrame(ciclo);
 })();
 </script>

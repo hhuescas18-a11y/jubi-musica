@@ -23,6 +23,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.ContentCopy
+import androidx.compose.material.icons.rounded.Groups
 import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -104,6 +105,7 @@ fun PantallaFiesta(vm: AppViewModel) {
                 item { Invitados(f) }
                 if (f.pedidos.isNotEmpty()) item { Pedidos(f.pedidos) }
                 item { Acciones(f) { vm.aviso(it) } }
+                item { Mensajes(f) { vm.aviso(it) } }
                 item { Opciones(f) }
                 item {
                     Box(
@@ -328,6 +330,31 @@ private fun Invitados(f: Fiesta.Estado) {
 
 @Composable
 private fun Pedidos(lista: List<ServidorFiesta.Pedido>) {
+    var dedicando by remember { mutableStateOf<ServidorFiesta.Pedido?>(null) }
+    dedicando?.let { p ->
+        AlertDialog(
+            onDismissRequest = { dedicando = null }, containerColor = Jc.Tarjeta,
+            title = { Text("💌 ¿Cómo la enseño?", fontFamily = Caricatura, fontSize = 21.sp, color = Jc.OroClaro) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Text("Así le va a salir a todos:", fontSize = 14.sp, color = Jc.TextoSuave)
+                    listOf(false, true).forEach { anonima ->
+                        if (!anonima && p.nombre.isBlank()) return@forEach
+                        Column(
+                            Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Color(0x55231540))
+                                .border(1.5.dp, Jc.Oro.copy(alpha = .6f), RoundedCornerShape(16.dp))
+                                .clickable { Fiesta.dedicar(p, anonima); dedicando = null }.padding(12.dp),
+                        ) {
+                            Text(if (anonima) "🕶️ Anónima" else "🙋 Con su nombre", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = Jc.Oro)
+                            Text(Fiesta.tituloDedicatoria(p, anonima), fontFamily = Caricatura, fontSize = 17.sp, color = Color(0xFFFFD6EC))
+                            Text(Fiesta.textoDedicatoria(p), fontSize = 14.sp, color = Jc.Texto)
+                        }
+                    }
+                }
+            },
+            confirmButton = {}, dismissButton = { TextButton(onClick = { dedicando = null }) { Text("Cancelar", color = Jc.Texto) } },
+        )
+    }
     Column(Modifier.fillMaxWidth().cristal(RoundedCornerShape(22.dp), activo = true).padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Text("🙋 Te pidieron", fontFamily = Caricatura, fontSize = 17.sp, color = Jc.OroClaro)
         lista.forEach { p ->
@@ -336,8 +363,8 @@ private fun Pedidos(lista: List<ServidorFiesta.Pedido>) {
                 Text("Pedida por ${p.nombre.ifBlank { "alguien" }}" + (if (p.dedica.isNotBlank()) " · 💌 para ${p.dedica}" else ""), fontSize = 13.sp, color = Jc.TextoSuave)
                 Spacer(Modifier.height(6.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    if (p.dedica.isNotBlank()) TextButton(onClick = { Fiesta.dedicar(p) }) { Text("💌 Enseñar la dedicatoria", color = Jc.Oro, fontWeight = FontWeight.Bold) }
-                    TextButton(onClick = { Fiesta.quitarPedido(p.num) }) { Text("Listo", color = Jc.Texto) }
+                    if (p.dedica.isNotBlank()) TextButton(onClick = { dedicando = p }) { Text("💌 Enseñar la dedicatoria", color = Jc.Oro, fontWeight = FontWeight.Bold) }
+                    TextButton(onClick = { Fiesta.pedidoVisto(p) }) { Text("✓ Listo", color = Jc.Texto, fontWeight = FontWeight.Bold) }
                 }
             }
         }
@@ -347,17 +374,51 @@ private fun Pedidos(lista: List<ServidorFiesta.Pedido>) {
 @Composable
 private fun Acciones(f: Fiesta.Estado, aviso: (String) -> Unit) {
     val vibrar = LocalVibrar.current
-    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        BotonBorde("🎰 ¿A quién le toca cantar?", null, Modifier.fillMaxWidth()) {
-            vibrar(Toque.EXITO)
-            val n = Fiesta.ruleta()
-            aviso(if (n == null) "Todavía no hay nadie en la fiesta." else "¡Le toca a $n! 🎤")
+    var escogiendo by remember { mutableStateOf(false) }
+    if (escogiendo) AlertDialog(
+        onDismissRequest = { escogiendo = false }, containerColor = Jc.Tarjeta,
+        title = { Text("🎰 ¿A quién le toca?", fontFamily = Caricatura, fontSize = 21.sp, color = Jc.OroClaro) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("A esa persona le sale en SU celular «¡te toca a ti!» y a los demás «¡le toca a…!».", fontSize = 14.sp, lineHeight = 19.sp, color = Jc.TextoSuave)
+                Text(
+                    "🎲 Al azar", fontSize = 17.sp, fontWeight = FontWeight.Bold, color = Color(0xFF2A1238),
+                    modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Jc.Oro)
+                        .clickable { vibrar(Toque.EXITO); val n = Fiesta.ruleta(); escogiendo = false; n?.let { aviso("¡Le toca a $it! 🎤") } }.padding(12.dp),
+                    textAlign = TextAlign.Center,
+                )
+                f.invitados.forEach { i ->
+                    Text(
+                        "🥥 " + i.nombre.ifBlank { "Sin nombre" }, fontSize = 16.sp, color = Jc.Texto,
+                        modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Color(0x33FFFFFF))
+                            .clickable { vibrar(Toque.EXITO); val n = Fiesta.ruleta(i.id); escogiendo = false; n?.let { aviso("¡Le toca a $it! 🎤") } }.padding(12.dp),
+                    )
+                }
+            }
+        },
+        confirmButton = {}, dismissButton = { TextButton(onClick = { escogiendo = false }) { Text("Cancelar", color = Jc.Texto) } },
+    )
+    Column(Modifier.fillMaxWidth().cristal(RoundedCornerShape(22.dp), activo = true).padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Text("🎤 ¿A quién le toca cantar?", fontFamily = Caricatura, fontSize = 17.sp, color = Jc.OroClaro)
+        Text("Le sale en su celular «¡te toca a ti!» y a los demás «¡le toca a…!».", fontSize = 13.sp, lineHeight = 18.sp, color = Jc.TextoSuave)
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            BotonBorde("🎲 Al azar", null, Modifier.weight(1f)) {
+                if (f.invitados.isEmpty()) aviso("Todavía no hay nadie en la fiesta.")
+                else { vibrar(Toque.EXITO); Fiesta.ruleta()?.let { aviso("¡Le toca a $it! 🎤") } }
+            }
+            BotonBorde("👉 Escoger a alguien", null, Modifier.weight(1f)) {
+                if (f.invitados.isEmpty()) aviso("Todavía no hay nadie en la fiesta.") else escogiendo = true
+            }
         }
-        BotonBorde(if (f.oculta) "👀 Volver a compartir la letra" else "🙈 Pausar compartir (escucho algo solo yo)", null, Modifier.fillMaxWidth()) {
-            vibrar(Toque.CLIC); Fiesta.ocultar(!f.oculta)
+        BotonOro("¡Todos a cantar juntos!", Icons.Rounded.Groups, Modifier.fillMaxWidth()) {
+            vibrar(Toque.EXITO); Fiesta.todosACantar(); aviso("A todos les salió: «¡Todos a cantar juntos!»")
         }
-        if (f.oculta) Text("Tus amigos ven «DJ Cocoteando está escogiendo la que sigue».", fontSize = 13.sp, color = Jc.TextoSuave)
     }
+    Spacer(Modifier.height(14.dp))
+    BotonBorde(if (f.oculta) "👀 Volver a compartir la letra" else "🙈 Pausar compartir (escucho algo solo yo)", null, Modifier.fillMaxWidth()) {
+        Fiesta.ocultar(!f.oculta)
+    }
+    if (f.oculta) Text("Tus amigos ven «DJ Cocoteando está escogiendo la que sigue».", fontSize = 13.sp, color = Jc.TextoSuave, modifier = Modifier.padding(top = 6.dp))
 }
 
 @Composable
@@ -453,3 +514,39 @@ fun ReaccionesFiesta(modifier: Modifier = Modifier, conChip: Boolean = true) {
 }
 
 private fun Modifier.graphicsLayerAlpha(a: Float) = this.then(Modifier.graphicsLayer { alpha = a.coerceIn(0f, 1f) })
+
+/** Mandar un mensaje con la letra de Cocoteando: a todos o solo a una persona (a nadie más le llega). */
+@Composable
+private fun Mensajes(f: Fiesta.Estado, aviso: (String) -> Unit) {
+    val vibrar = LocalVibrar.current
+    var texto by remember { mutableStateOf("") }
+    var para by remember { mutableStateOf<String?>(null) }   // null = todos
+    if (para != null && f.invitados.none { it.id == para }) para = null
+    Column(Modifier.fillMaxWidth().cristal(RoundedCornerShape(22.dp)).padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Text("📣 Mandar un mensaje", fontFamily = Caricatura, fontSize = 17.sp, color = Jc.OroClaro)
+        OutlinedTextField(
+            value = texto, onValueChange = { texto = it.take(140) }, modifier = Modifier.fillMaxWidth(),
+            placeholder = { Text("Escribe tu mensaje…", color = Jc.TextoSuave) }, maxLines = 3,
+            colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = Jc.Oro, unfocusedBorderColor = Color(0x66FFFFFF), focusedTextColor = Jc.Texto, unfocusedTextColor = Jc.Texto, cursorColor = Jc.Oro),
+            supportingText = { Text("${texto.length}/140", color = Jc.TextoSuave) },
+        )
+        Text("Frases rápidas", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = Jc.TextoSuave)
+        androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            listOf("¡Qué buena fiesta! 🍻", "¡Más fuerte! 🎤", "¡Ese coro! 🔥", "Ahí viene una buena 😎", "¡Salud! 🥥", "¡Nadie se va temprano! 🌙").forEach { fr ->
+                Text(fr, fontSize = 13.5.sp, color = Jc.Texto, modifier = Modifier.clip(RoundedCornerShape(14.dp)).background(Color(0x332A1A50))
+                    .border(1.dp, Color(0x55FFFFFF), RoundedCornerShape(14.dp)).clickable { texto = fr }.padding(horizontal = 10.dp, vertical = 6.dp))
+            }
+        }
+        Text("¿Para quién?", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = Jc.TextoSuave)
+        androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            ChipElegir("👥 Todos", para == null, Modifier) { para = null }
+            f.invitados.forEach { i -> ChipElegir("🥥 " + i.nombre.ifBlank { "Sin nombre" }, para == i.id, Modifier) { para = i.id } }
+        }
+        val destino = para?.let { id -> f.invitados.firstOrNull { it.id == id }?.nombre?.ifBlank { "esa persona" } }
+        BotonOro(if (destino == null) "Enviar a todos" else "Enviar solo a $destino", null, Modifier.fillMaxWidth(), habilitado = texto.isNotBlank()) {
+            vibrar(Toque.EXITO)
+            if (Fiesta.mensaje(texto, para)) { aviso(if (destino == null) "Mensaje enviado a todos." else "Mensaje enviado solo a $destino."); texto = "" }
+            else aviso("No se pudo enviar: esa persona ya no está conectada.")
+        }
+    }
+}

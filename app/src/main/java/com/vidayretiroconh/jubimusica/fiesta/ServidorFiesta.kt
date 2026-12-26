@@ -136,6 +136,21 @@ class ServidorFiesta(private val prov: Proveedor) {
     fun publicarTiempo(json: String) { jsonTiempo = json; enviarATodos(evento("tiempo", json)) }
     fun publicarModo(nuevo: String) { modo = nuevo; enviarInfo() }
     fun avisar(json: String) = enviarATodos(evento("aviso", json))
+
+    /** Un aviso solo para un invitado (solo a sus conexiones; nadie más lo ve). Regresa false si ya no está. */
+    fun avisarA(id: String, json: String): Boolean {
+        val suyos = clientes.filter { it.id == id }
+        if (suyos.isEmpty()) return false
+        val txt = evento("aviso", json)
+        suyos.forEach { c -> if (!escribir(c, txt)) { clientes.remove(c); runCatching { c.socket.close() } } }
+        return true
+    }
+
+    /** Un aviso para todos menos uno (por ejemplo: a todos «le toca a Diego», y a Diego «¡te toca a ti!»). */
+    fun avisarMenos(id: String, json: String) {
+        val txt = evento("aviso", json)
+        clientes.filter { it.id != id }.forEach { c -> if (!escribir(c, txt)) { clientes.remove(c); runCatching { c.socket.close() } } }
+    }
     fun enviarInfo() = enviarATodos(evento("info", info()))
 
     fun silenciar(id: String, si: Boolean) { if (si) silenciados.add(id) else silenciados.remove(id) }
@@ -219,8 +234,8 @@ class ServidorFiesta(private val prov: Proveedor) {
         runCatching { s.tcpNoDelay = true }
         val nuevo = !invitados.containsKey(id)
         invitados.getOrPut(id) { Invitado(id, nombre, prov.reloj()) }.also { if (nombre.isNotEmpty()) it.nombre = nombre }
-        // si el mismo invitado se reconecta, la conexión vieja se cierra
-        clientes.filter { it.id == id }.forEach { runCatching { it.socket.close() }; clientes.remove(it) }
+        // el mismo invitado puede tener la página abierta dos veces (dos pestañas): las dos reciben, y cuenta como uno.
+        // (antes la nueva cerraba la vieja y las dos se peleaban: el contador brincaba 1-0-1-0)
         val c = Cliente(id, s, sal)
         // se registra y recibe lo de ahorita de un jalón (nadie le escribe en medio)
         val ok = synchronized(c) {
@@ -322,7 +337,10 @@ class ServidorFiesta(private val prov: Proveedor) {
 
     companion object {
         const val PUERTO = 8765
-        val EMOJIS = setOf("🍻", "🔥", "👏", "😂", "❤️", "🎤", "💃")
+        val EMOJIS = setOf(
+            "🍻", "🔥", "👏", "😂", "🤣", "❤️", "❤️‍🔥", "💯", "🎤", "💃", "🕺", "🥳", "🤩", "😍", "🥰", "😘", "😚", "☺️", "😁", "😄",
+            "🤠", "🥵", "😈", "🫦", "🫠", "🫶", "🫰", "🙌", "🤘", "🥂", "🍺", "🥥", "🎉", "😢", "😭", "🥺", "💔", "❤️‍🩹",
+        )
         private val AZAR = java.security.SecureRandom()
         private const val LETRAS = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"
 

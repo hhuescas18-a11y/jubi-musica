@@ -266,23 +266,59 @@ object Fiesta {
     fun sacar(id: String) { servidor?.sacar(id); refrescarInvitados() }
     fun quitarPedido(num: Long) { servidor?.quitarPedido(num) }
 
-    /** «¿A quién le toca?»: escoge a alguien de la fiesta al azar y se lo anuncia a todos. */
-    fun ruleta(): String? {
+    /** «Listo»: a quien lo pidió (y solo a esa persona) le sale que el DJ ya vio su pedido; ya puede pedir otra. */
+    fun pedidoVisto(p: ServidorFiesta.Pedido) {
+        val s = servidor ?: return
+        s.avisarA(p.invitadoId, aviso("visto", "DJ Cocoteando ya vio tu pedido 👀", "«${p.cancion}»" + (if (p.dedica.isNotBlank()) " · 💌 para ${p.dedica}" else "")))
+        s.quitarPedido(p.num)
+    }
+
+    private fun aviso(tipo: String, titulo: String, texto: String) =
+        "{\"tipo\":\"$tipo\",\"titulo\":${ServidorFiesta.texto(titulo)},\"texto\":${ServidorFiesta.texto(texto)}}"
+
+    /**
+     * «¿A quién le toca cantar?»: a quien le toca le sale en SU celular «¡Diego, te toca a ti!»
+     * y a todos los demás «¡Le toca a Diego!». Sin [id], se escoge al azar.
+     */
+    fun ruleta(id: String? = null): String? {
         val s = servidor ?: return null
-        val conNombre = _estado.value.invitados.filter { it.nombre.isNotBlank() }
-        val n = (conNombre.ifEmpty { _estado.value.invitados }).randomOrNull() ?: return null
+        val lista = _estado.value.invitados
+        val n = (if (id != null) lista.firstOrNull { it.id == id } else (lista.filter { it.nombre.isNotBlank() }.ifEmpty { lista }).randomOrNull()) ?: return null
         val nombre = n.nombre.ifBlank { "alguien de la fiesta" }
-        s.avisar("{\"tipo\":\"ruleta\",\"titulo\":${ServidorFiesta.texto("¡Le toca a $nombre! 🎤")},\"texto\":${ServidorFiesta.texto("Escoge la que sigue y ¡a cantar!")}}")
+        s.avisarA(n.id, aviso("tetoca", if (n.nombre.isNotBlank()) "¡${n.nombre}, te toca a ti!" else "¡Te toca a ti!", "Escoge la que sigue y ¡a cantar! Todos te están viendo 👀"))
+        s.avisarMenos(n.id, aviso("ruleta", "¡Le toca a $nombre!", "Échenle porras 👏"))
         _estado.value = _estado.value.copy(ruleta = nombre)
         return nombre
     }
 
-    /** Enseña la dedicatoria de un pedido en todas las pantallas. */
-    fun dedicar(p: ServidorFiesta.Pedido) {
+    /** «¡Todos a cantar juntos!»: a todos les sale el aviso grande. */
+    fun todosACantar() { servidor?.avisar(aviso("todos", "¡Todos a cantar juntos!", "Esta nos la sabemos todos 🍻")) }
+
+    /**
+     * Enseña la dedicatoria de un pedido en todas las pantallas: con el nombre de quien la mandó o anónima (tú decides).
+     */
+    fun dedicar(p: ServidorFiesta.Pedido, anonima: Boolean) {
         val s = servidor ?: return
-        val para = p.dedica.ifBlank { "todos" }
-        val de = p.nombre.ifBlank { "alguien de la fiesta" }
-        s.avisar("{\"tipo\":\"dedica\",\"titulo\":${ServidorFiesta.texto("Esta va para $para")},\"texto\":${ServidorFiesta.texto("«${p.cancion}», de parte de $de 💌")}}")
+        s.avisar(aviso("dedica", tituloDedicatoria(p, anonima), textoDedicatoria(p)))
+    }
+    fun tituloDedicatoria(p: ServidorFiesta.Pedido, anonima: Boolean) =
+        if (anonima || p.nombre.isBlank()) "Alguien dedica esta canción" else "${p.nombre} dedica esta canción"
+    fun textoDedicatoria(p: ServidorFiesta.Pedido): String {
+        // «para la culera de mi ex», «a Ana», «Ana»: siempre queda «para …» una sola vez
+        val d = p.dedica.trim().replace(Regex("^(para|pa'|pa|a)\\s+", RegexOption.IGNORE_CASE), "")
+        return "«${p.cancion}» para ${d.ifBlank { "todos" }}"
+    }
+
+    /** Un mensaje tuyo con la letra de Cocoteando: para todos ([id] nulo) o solo para una persona. */
+    fun mensaje(texto: String, id: String?): Boolean {
+        val s = servidor ?: return false
+        val t = ServidorFiesta.limpiar(texto, 140)
+        if (t.isBlank()) return false
+        return if (id == null) { s.avisar(aviso("mensaje", "DJ Cocoteando dice:", t)); true }
+        else {
+            val n = _estado.value.invitados.firstOrNull { it.id == id }?.nombre?.ifBlank { null }
+            s.avisarA(id, aviso("mensaje", if (n != null) "$n, DJ Cocoteando te dice:" else "DJ Cocoteando te dice:", t))
+        }
     }
 
     // ───────────── red y link ─────────────

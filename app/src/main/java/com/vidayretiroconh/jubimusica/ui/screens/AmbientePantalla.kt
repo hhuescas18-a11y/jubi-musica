@@ -667,7 +667,7 @@ private fun EditorTema(inicial: Paleta?, a: Ajustes, vm: AppViewModel, alCerrar:
         vibrar(Toque.FUERTE)
     }
 
-    Dialog(onDismissRequest = alCerrar, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+    Dialog(onDismissRequest = alCerrar, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
         Column(
             Modifier.fillMaxSize().background(Jc.Fondo2).statusBarsPadding().navigationBarsPadding()
                 .verticalScroll(rememberScrollState()).padding(18.dp),

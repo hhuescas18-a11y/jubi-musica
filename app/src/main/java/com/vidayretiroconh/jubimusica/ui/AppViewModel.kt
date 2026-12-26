@@ -1680,7 +1680,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             Especial.TODAS -> todas.sortedBy { it.titulo.lowercase() }
             Especial.FAVORITAS -> todas.filter { it.favorita }.sortedBy { it.titulo.lowercase() }
             Especial.MAS -> todas.filter { it.vecesEscuchada > 0 || it.msEscuchado > 0 }
-                .sortedWith(compareByDescending<Cancion> { it.msEscuchado }.thenByDescending { it.vecesEscuchada }).take(100)
+                .sortedWith(compareByDescending<Cancion> { it.msEscuchado }.thenByDescending { it.vecesEscuchada }).take(20)
             Especial.RECIENTES -> todas.sortedByDescending { it.agregadaEn }.take(50)
             Especial.VIDEOS -> todas.filter { it.esVideo }.sortedBy { it.titulo.lowercase() }
             else -> {

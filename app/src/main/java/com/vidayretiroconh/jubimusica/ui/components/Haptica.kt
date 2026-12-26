@@ -5,7 +5,14 @@ import android.os.Build
 import android.os.VibrationEffect
 import android.os.Vibrator
 import android.os.VibratorManager
+import androidx.compose.foundation.IndicationNodeFactory
+import androidx.compose.foundation.interaction.InteractionSource
+import androidx.compose.foundation.interaction.PressInteraction
 import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.node.DelegatableNode
+import androidx.compose.ui.node.DelegatingNode
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 /** Tipos de toque: cada botón vibra distinto según lo que hace. */
 enum class Toque {
@@ -25,7 +32,11 @@ object Haptica {
         if (Build.VERSION.SDK_INT >= 31) ctx.getSystemService(VibratorManager::class.java)?.defaultVibrator
         else @Suppress("DEPRECATION") ctx.getSystemService(Vibrator::class.java)
 
+    /** Última vez que algo vibró (para no vibrar doble cuando el botón ya trae su propia vibración). */
+    @Volatile var ultimo = 0L
+
     fun vibrar(ctx: Context, nivel: Int, t: Toque) {
+        ultimo = android.os.SystemClock.uptimeMillis()
         if (nivel <= 0) return
         val v = vibrador(ctx) ?: return
         if (!v.hasVibrator()) return
@@ -62,3 +73,29 @@ object Haptica {
 
 /** Cualquier pantalla llama LocalVibrar.current(Toque.CLIC) y respeta el nivel elegido. */
 val LocalVibrar = staticCompositionLocalOf<(Toque) -> Unit> { {} }
+
+
+/**
+ * Todo lo que se toca en la app vibra igual de fino: envuelve el efecto de presión normal y, al soltar,
+ * da el «clic» premium. Si el botón ya vibró por su cuenta (éxito, fuerte…), no se repite.
+ */
+class IndicacionConVibra(private val base: IndicationNodeFactory, private val vibrar: (Toque) -> Unit) : IndicationNodeFactory {
+    override fun create(interactionSource: InteractionSource): DelegatableNode = Nodo(base.create(interactionSource), interactionSource, vibrar)
+    override fun equals(other: Any?) = other is IndicacionConVibra && other.base == base && other.vibrar === vibrar
+    override fun hashCode() = base.hashCode() * 31 + vibrar.hashCode()
+
+    private class Nodo(interior: DelegatableNode, val fuente: InteractionSource, val vibrar: (Toque) -> Unit) : DelegatingNode() {
+        init { delegate(interior) }
+        override fun onAttach() {
+            coroutineScope.launch {
+                fuente.interactions.collect { i ->
+                    if (i is PressInteraction.Release) launch {
+                        val t0 = android.os.SystemClock.uptimeMillis()
+                        delay(45)
+                        if (Haptica.ultimo < t0 - 60) vibrar(Toque.CLIC)
+                    }
+                }
+            }
+        }
+    }
+}

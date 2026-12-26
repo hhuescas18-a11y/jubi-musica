@@ -182,7 +182,7 @@ private fun Comparador(
         else -> null
     }
 
-    Dialog(onDismissRequest = {}, properties = DialogProperties(usePlatformDefaultWidth = false, dismissOnClickOutside = false, dismissOnBackPress = false)) {
+    Dialog(onDismissRequest = {}, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false, dismissOnClickOutside = false, dismissOnBackPress = false)) {
         Column(
             Modifier.fillMaxSize().background(Jc.FondoBrillo).statusBarsPadding().navigationBarsPadding()
                 .verticalScroll(rememberScrollState()).padding(18.dp),
@@ -249,6 +249,8 @@ private fun Comparador(
                 else BotonBorde(t, if (op == "ambas" || op == "ninguna") Icons.Rounded.ContentCopy else Icons.Rounded.Delete, Modifier.fillMaxWidth()) { prueba.stop(); alElegir(op) }
                 Text(detalle, fontSize = 12.sp, lineHeight = 16.sp, color = Color.White.copy(alpha = .8f), textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(top = 4.dp, bottom = 12.dp))
             }
+            // aire extra abajo: la última opción nunca queda en la zona de los gestos de atrás/inicio
+            Spacer(Modifier.height(40.dp))
         }
     }
 }

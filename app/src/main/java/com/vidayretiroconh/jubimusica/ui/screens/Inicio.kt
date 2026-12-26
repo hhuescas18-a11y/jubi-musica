@@ -97,7 +97,7 @@ fun PantallaInicio(vm: AppViewModel, espacioAbajo: Int) {
         add(Acceso(Especial.FAVORITAS, "Favoritas", "❤️", e.canciones.count { it.favorita }, colorDe(Especial.FAVORITAS, Color(0xFFC2185B)), e.especiales[Especial.FAVORITAS]))
         // tus canciones ya convertidas en karaoke: se llena sola
         add(Acceso(Especial.KARAOKE, "Karaoke", "🍻", e.canciones.count { it.id in listosKaraoke }, colorDe(Especial.KARAOKE, Color(0xFFD98A0B)), e.especiales[Especial.KARAOKE]))
-        add(Acceso(Especial.MAS, "Las que más escucho", "🔥", e.canciones.count { it.vecesEscuchada > 0 || it.msEscuchado > 0 }, colorDe(Especial.MAS, Color(0xFFB5532E)), e.especiales[Especial.MAS]))
+        add(Acceso(Especial.MAS, "Las que más escucho", "🔥", minOf(20, e.canciones.count { it.vecesEscuchada > 0 || it.msEscuchado > 0 }), colorDe(Especial.MAS, Color(0xFFB5532E)), e.especiales[Especial.MAS]))
         add(Acceso(Especial.RECIENTES, "Recién agregadas", "✨", minOf(50, e.canciones.size), colorDe(Especial.RECIENTES, Jc.Azul), e.especiales[Especial.RECIENTES]))
         val v = e.canciones.count { it.esVideo }
         if (v > 0) add(Acceso(Especial.VIDEOS, "Videos", "🎬", v, colorDe(Especial.VIDEOS, Color(0xFF5B3A8C)), e.especiales[Especial.VIDEOS]))
