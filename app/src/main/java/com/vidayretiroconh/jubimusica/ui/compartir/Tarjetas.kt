@@ -417,7 +417,7 @@ object Tarjetas {
         candidatos += propio
         val zc = (zt + zb) / 2
         val mejor = candidatos.minBy { (x, y) ->
-            ocupado(x, y, esc0) * (if (x to y == propio) .8f else 1f) + abs(y - zc) / H * .02f + abs(x - W / 2f) / W * .01f
+            ocupado(x, y, esc0) * (if (x to y == propio) (if (marcaPendiente != null) .55f else .8f) else 1f) + abs(y - zc) / H * .02f + abs(x - W / 2f) / W * .01f
         }
         return base to LugarMarca(mejor.first / W, mejor.second / H, esc0 / k)
     }
@@ -1185,7 +1185,8 @@ object Tarjetas {
         c.drawText("‹ Mis canciones", r.left + 40f * k, r.top + 80f * k, texto(34f * k, Color.rgb(214, 160, 20), peso(manrope, 700)))
         c.drawText("${d.titulo}".take(28), r.left + 40f * k, r.top + 170f * k, texto(56f * k * t, Color.rgb(30, 24, 20), peso(outfit, 800)))
         c.drawText(d.artista.take(36), r.left + 40f * k, r.top + 220f * k, texto(30f * k, Color.rgb(140, 120, 90), peso(manrope, 600)))
-        bloque(c, d, RectF(r.left + 40f * k, r.top + 270f * k, r.right - 40f * k, r.bottom - 60f * k), 44f * k * t, Color.rgb(70, 60, 50), Color.rgb(20, 16, 12),
+        marca(c, W / 2f, r.bottom - 190f * k, k * .75f)
+        bloque(c, d, RectF(r.left + 40f * k, r.top + 270f * k, r.right - 40f * k, r.bottom - 220f * k), 44f * k * t, Color.rgb(70, 60, 50), Color.rgb(20, 16, 12),
             peso(outfit, 500), peso(outfit, 800), Layout.Alignment.ALIGN_NORMAL, fondoYa = { rr -> p.color = Color.argb(120, 255, 214, 80); c.drawRoundRect(rr, 10f * k, 10f * k, p) })
     }
 
@@ -1256,7 +1257,8 @@ object Tarjetas {
         val tiza = Color.rgb(240, 236, 220); val tizaAm = Color.rgb(255, 222, 120)
         centrado(c, "♪ ${d.titulo} ♪", W / 2f, tabla.top + 100f * k, texto(52f * k * t, tizaAm, peso(outfit, 600)), tabla.width() - 60f * k)
         centrado(c, d.artista, W / 2f, tabla.top + 150f * k, texto(32f * k, alfa(tiza, .8f), peso(outfit, 300, true)), tabla.width() - 60f * k)
-        bloque(c, d, RectF(tabla.left + 50f * k, tabla.top + 190f * k, tabla.right - 50f * k, tabla.bottom - 50f * k), 48f * k * t, alfa(tiza, .78f), tiza, peso(outfit, 400), peso(outfit, 700))
+        bloque(c, d, RectF(tabla.left + 50f * k, tabla.top + 190f * k, tabla.right - 50f * k, tabla.bottom - 210f * k), 48f * k * t, alfa(tiza, .78f), tiza, peso(outfit, 400), peso(outfit, 700))
+        marca(c, W / 2f, tabla.bottom - 185f * k, k * .75f)
     }
 
     // N5. CARTEL DE PALENQUE
@@ -1275,7 +1277,8 @@ object Tarjetas {
         centrado(c, d.artista.uppercase(), W / 2f, H * .25f + hT + 70f * k, texto(46f * k, Color.rgb(60, 10, 30), peso(outfit, 800)), W * .84f)
         val banda = RectF(W * .06f, H * .25f + hT + 110f * k, W * .94f, H * .78f)
         p.color = Color.argb(235, 255, 250, 235); c.drawRoundRect(banda, 20f * k, 20f * k, p)
-        bloque(c, d, RectF(banda.left + 40f * k, banda.top + 30f * k, banda.right - 40f * k, banda.bottom - 30f * k), 46f * k * t, Color.rgb(90, 40, 50), Color.rgb(200, 30, 60), peso(outfit, 600), peso(outfit, 900))
+        bloque(c, d, RectF(banda.left + 40f * k, banda.top + 30f * k, banda.right - 40f * k, banda.bottom - 200f * k), 46f * k * t, Color.rgb(90, 40, 50), Color.rgb(200, 30, 60), peso(outfit, 600), peso(outfit, 900))
+        marca(c, W / 2f, banda.bottom - 175f * k, k * .75f)   // su lugar: abajo de la banda (dentro de la zona segura)
     }
 
     // N6. NEÓN EN LA PARED
